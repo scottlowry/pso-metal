@@ -21,7 +21,7 @@ REPO      := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
 BUILD_DIR := $(REPO)/build
 GXDIR     := $(REPO)/host/gx
 BRINGUP   := $(REPO)/host/bringup
-DECOMP_ROOT ?= $(HOME)/Hermes/pso-decomp/pso-decomp-port-pin
+DECOMP_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../../external/pso-decomp)
 DECOMP_SHA  := 6b38b5383
 
 LINK_TARGET ?= arm64-apple-macos12.0

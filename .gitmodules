@@ -1,0 +1,3 @@
+[submodule "external/pso-decomp"]
+	path = external/pso-decomp
+	url = https://github.com/zeroz41/pso-decomp.git
