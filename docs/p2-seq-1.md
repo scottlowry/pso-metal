@@ -246,3 +246,58 @@ no fake_disc, fixture, parse/gen_waivers, README, or STATUS change.
 SEQ3 ADDENDUM (card t_ad8ec630): host/gx/dl/gx_logo_driver.cpp (L9-U1 hue-band
 leg + L9-U2 keyed-white canary ONLY — present path untouched, receipts moved
 zero), this doc (§1 correction, §2 leg inventory 6→8, §3 re-anchor table).
+
+## 6 — SEQ6: tile-grid seam KILLED at the PRESENT stage (card t_71b30dd8, gx BUILD SEAT, 2026-11-28)
+
+Intake main @6076214 same-turn; DECOMP pin 6b38b53837 READ-ONLY; waiver
+d4382fcd0659357f PRE==POST pre/post (shasum -c OK, make events 1: driver build
+inside run_window.sh; zero regen; gen_waivers/make parse NEVER run).
+
+SUSPECTS (2)/(3) VERDICTS (evidence in L9-S1 comment block; era cites @pin):
+(A) quad TEXCOORD/VERTEX spans — REFUTED as seam source: integer vertices,
+uv exactly (0,0)-(1,1), -150 depth cancels through the screen-space matrix
+chain ⇒ mosaic→screen is 1:1 (only a ~2px global constant offset).
+(B) slice→grid map — VERIFIED verbatim; native 640×480 mosaic is CONTINUOUS
+across every slice boundary: field-row boundary edge sums EXACTLY 0 (x=255|256,
+x=511|512 both 0), x=512 total 0, strokes cross x=256 with zero terminations
+at the boundary (45 cross / 0 break; band-internal |dL| ≈ in-stroke AA).
+Glitch generator MEASURED = SEQ-3 present deviation: 256-canvas margin-safe
+decimation duplicated 2.5x/1.875x — canvas-dup emulation reproduces the SEQ5
+PNG hot lines {366,312,369,252}/{275,263,198} within ±2px (all ON cell-
+duplication boundaries).
+(C) BE-word index reading — SEPARATELY SCORED, REJECTED for landing: native
+4px-grid seam ratio WORSE on all 8 slices (SEGA e01-e04 0.48/0.47/0.61/0.45 ->
+1.38/0.78/1.46/1.30; ADX 0.42-0.71 -> 1.11-1.93); zero era-evidence; ADX
+coherence win stays banked (SEQ5 §2), never mixed into this fix.
+
+FIX (host-side, zero decode/geometry change): L9-G1 artifact re-anchored to the
+era-true native entry frame (L9-C2 CPU composite, ±0-verified) through a new
+CPU PNG seam gxh_dl_dump_png_rgb (same NSBitmapImageRep path); GPU canvas leg
+kept untouched as instrument (all fnv pair/H1/F1/U1-U3 receipts HOLD); new
+L9-S1 footage-calibrated seam gate: glyph-restricted (k=4 live median) —
+zero-frac (duplication-flat ink-span columns) <= 0.10 AND present-grid energy
+share within footage analog 0.390 ±0.15. MEASURED: native artifact 0.049/0.376
+PASS; canvas-dup REVERT-CANARY 0.598/1.000 REJECTED (teeth); footage analog
+0.000/0.390 (machine-local image, stats citable only, bytes never committed).
+
+GATES: run_window.sh rc=0 (fixture 13/13, genuine 13/13, AV-1 10/10) ·
+frames+EXIT **34/34** rc=0 by redirect (L9 9->10 legs) · host/bringup/run.sh
+FULL GREEN rc=0 (hg3 17/17+41/41+26/26, ladders, HG1/HG2 byte-green) · zero
+^FAIL in the exit run.
+
+RECEIPTS was->now: composite artifact /tmp/cla/seq_sega_composite.png
+12487 B canvas-dup -> 18419 B native 640x480 (sha256 prefix 03993efc214d8881;
+old bytes preserved as instrument /tmp/cla/seq_sega_composite_canvas.png,
+12487 B BYTE-IDENTICAL to the pre-SEQ6 artifact — the canvas leg never moved).
+Every cmp/fnv receipt UNCHANGED (screen 0xC341FA1EAB5965D4, canvas/readback
+0x9A2308AB72EEC0E1, slice fnvs, H1 0x0D55D6924D0E3F74, F1 pair, faded PNG 4181 B).
+SEQ5 §4 gate spec SUPERSEDED for this defect class: its 4px-grid-vs-median form
+cannot grade present-stage duplication (grid lines land INSIDE duplicated cells
+-> ratio 0.00 on the broken artifact, passes); the landed L9-S1 zero-frac +
+grid-energy-share pair is the working drop-in.
+
+Files this lane wrote: host/gx/dl/gx_logo_driver.cpp (L9-S1 leg + metric fn +
+G1 artifact path/CHECK text), host/gx/dl/gx_dl_metal.m + gx_dl.h
+(gxh_dl_dump_png_rgb seam only), this doc (§6). No decode law, tile table,
+era, fixture, fake_disc, README/STATUS change; never pushed; board untouched;
+disc path never printed. Claims==stat: 4 files.

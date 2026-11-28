@@ -382,6 +382,24 @@ int gxh_dl_dump_png(const char *path) {
     }
 }
 
+/* P2-SEQ6 (card t_71b30dd8): CPU-raster PNG dump. Same NSBitmapImageRep seam
+ * as gxh_dl_dump_png (zero new deps); source is the L9-C2 native mosaic —
+ * era-true presented frame (quad spans are integer 1:1; see lane receipt). */
+int gxh_dl_dump_png_rgb(const unsigned char *rgb24, int w, int h, const char *path) {
+    @autoreleasepool {
+        if (!rgb24 || w <= 0 || h <= 0) return 6;
+        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc]
+            initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h bitsPerSample:8
+            samplesPerPixel:3 hasAlpha:NO isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
+            bytesPerRow:w * 3 bitsPerPixel:24];
+        if (!rep) return 3;
+        memcpy([rep bitmapData], rgb24, (size_t)w * h * 3);
+        NSData *d = [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+        if (!d.length) return 3;
+        return [d writeToFile:[NSString stringWithUTF8String:path] atomically:YES] ? 0 : 3;
+    }
+}
+
 void gxh_dl_close(void) {
     @autoreleasepool {
         if (g_window) { [g_window close]; g_window = nil; }

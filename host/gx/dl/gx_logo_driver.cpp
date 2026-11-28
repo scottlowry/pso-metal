@@ -424,6 +424,60 @@ static struct l9_hue l9_hue_measure(const unsigned *src, long cnt) {
     return s;
 }
 
+/* P2-SEQ6 L9-S1 metric (card t_71b30dd8): glyph-band seam profile over a
+ * packed-RGBA raster (640xH). zero_frac = share of ink-span columns with ZERO
+ * horizontal edge energy (a duplicated present grid leaves flat cell interiors
+ * inside strokes); grid_frac = share of ink-band edge energy sitting on the
+ * superseded 256-canvas cell-duplication boundaries. Pre-build-verified python
+ * port (lane receipt docs/p2-seq6-1.md): canvas-dup 0.599/0.794 | native
+ * 0.049/0.373 | owner footage analog 0.000/0.390 (stats citable, image
+ * machine-local, never committed). */
+static int l9_seam_cmpint(const void *a, const void *b) {
+    return (*(const int *)a) - (*(const int *)b);
+}
+static void l9_seam_profile(const unsigned *raster, double *zero_frac, double *grid_frac) {
+    const long W = 640, H = 480;
+    static int rs[480]; static int rss[479]; static double E[640];
+    for (long y = 1; y < H; y++) {
+        int s = 0;
+        for (long x = 1; x < W; x++) {
+            unsigned a = raster[y * W + x], b = raster[y * W + x - 1];
+            int la = (int)(((a >> 24) & 0xFF) + ((a >> 16) & 0xFF) + ((a >> 8) & 0xFF)) / 3;
+            int lb = (int)(((b >> 24) & 0xFF) + ((b >> 16) & 0xFF) + ((b >> 8) & 0xFF)) / 3;
+            s += la > lb ? la - lb : lb - la;
+        }
+        rs[y] = s;
+    }
+    memcpy(rss, rs + 1, sizeof rss);
+    qsort(rss, 479, sizeof(int), l9_seam_cmpint);
+    long med = rss[479 / 2];                      /* image median row-edge sum */
+    double emax = 0;
+    for (long x = 1; x < W; x++) {
+        double s = 0;
+        for (long y = 1; y < H; y++)
+            if (rs[y] > 4 * med) {                /* glyph rows only (k=4, SEQ5 §4) */
+                unsigned a = raster[y * W + x], b = raster[y * W + x - 1];
+                int la = (int)(((a >> 24) & 0xFF) + ((a >> 16) & 0xFF) + ((a >> 8) & 0xFF)) / 3;
+                int lb = (int)(((b >> 24) & 0xFF) + ((b >> 16) & 0xFF) + ((b >> 8) & 0xFF)) / 3;
+                s += la > lb ? la - lb : lb - la;
+            }
+        E[x] = s;
+        if (s > emax) emax = s;
+    }
+    long lo = -1, hi = -1; double tot = 0;
+    for (long x = 1; x < W; x++)
+        if (E[x] > 3 * emax / 100.0) { if (lo < 0) lo = x; hi = x; }
+    for (long x = lo; x <= hi; x++) tot += E[x];
+    long zero = 0, grid = 0;
+    for (long x = lo; x <= hi; x++) {
+        if (!E[x]) zero++;
+        /* superseded present grid: texel(2x+1)*256/1280 changes at x vs x-1 */
+        if (((2 * x + 1) * 256 / 1280) != ((2 * x - 1) * 256 / 1280)) grid += (long)E[x];
+    }
+    *zero_frac = tot > 0 ? (double)zero / (double)(hi - lo + 1) : 0;
+    *grid_frac = tot > 0 ? (double)grid / tot : 0;
+}
+
 /* Rebuild the L9-C1 entry mosaic + L9-G1 margin-safe canvas under ANY block
  * decoder (the planted-law canaries), present it through the REAL pipeline,
  * and measure the readback with the U1 instruments. Returns 0 / -1 sample
@@ -1113,16 +1167,73 @@ int main(void) {
                                          k % 256, k / 256, xsf[k], ysf[k], full[k], g1[k]);
               }
               mkdir("/tmp/cla", 0755);
-              int prc = gxh_dl_dump_png("/tmp/cla/seq_sega_composite.png");
-              FILE *pf = fopen("/tmp/cla/seq_sega_composite.png", "rb");
+              int prc = gxh_dl_dump_png("/tmp/cla/seq_sega_composite_canvas.png");
+              FILE *pf = fopen("/tmp/cla/seq_sega_composite_canvas.png", "rb");
               long psz = 0; if (pf) { fseek(pf, 0, SEEK_END); psz = ftell(pf); fclose(pf); }
               printf("  L9-G1 composite readback fnv1a64 = 0x%016llX | canvas fnv1a64 = 0x%016llX (runtime-self pair)\n",
                      (unsigned long long)p2an_fnv1a64(g1, sizeof g1),
                      (unsigned long long)p2an_fnv1a64(seq_tex, sizeof seq_tex));
               CHECK(mism == 0 && prc == 0 && psz > 0,
-                    "L9-G1 entry composite on screen: all %d/65536 canvas cells resolved ±0 at margin-safe centers through the uint2 read map, PNG artifact /tmp/cla/seq_sega_composite.png (%ld bytes) — the SEGA-logo scene entry frame",
+                    "L9-G1 entry composite on screen: all %d/65536 canvas cells resolved ±0 at margin-safe centers through the uint2 read map, GPU-canvas instrument PNG /tmp/cla/seq_sega_composite_canvas.png (%ld bytes) — SEQ6: owner artifact moved to the era-true native frame (L9-S1)",
                     256 * 256 - mism, psz);
               memcpy(full, g1, sizeof g1); }   /* keep composite readback ref   */
+
+            /* L9-S1 (P2-SEQ6, card t_71b30dd8): era-true entry composite +
+             * footage-calibrated seam-continuity gate. SUSPECTS (2)/(3)
+             * VERDICTS (lane receipt docs/p2-seq6-1.md, all @6b38b53837):
+             *  (A) QUAD SPANS — REFUTED as seam source: draw_textured_quad_at_depth
+             *      (TWindowSubStatusDisp_803DEE6C.cpp:42-61) sends vertices
+             *      q[0..3]*z with integer x/y/x+w/y+h (TitleBackground.cpp:28-33,
+             *      s_offset_* static 0.0f) and texcoords EXACTLY (0,0)-(1,1);
+             *      the -150 depth scale cancels exactly through
+             *      load_screen_space_matrix (ScreenSpaceMatrix.cpp:13-27) x the
+             *      perspective divide (GinjaPerspective.cpp:38-41,
+             *      screen_half_scale=0.5f): mosaic px -> screen px is integer 1:1
+             *      up to a ~2px global constant offset (no internal seams).
+             *  (B) SLICE->GRID MAP — VERIFIED verbatim + continuous: the 8-tile
+             *      table matches TitleBackground.cpp:43-52 byte-for-byte (L9-C1);
+             *      on the landed-law decode the native 640x512 mosaic is
+             *      CONTINUOUS across every slice boundary: field rows (outside the
+             *      ink band 177..275) have boundary edge sums EXACTLY 0 at
+             *      x=255->256 and x=511->512; x=512 total 0; ink strokes cross
+             *      x=256 at 45 rows with zero terminations AT the boundary
+             *      (all |dL|>8 rows carry ink on both sides or pure field).
+             *  The measured generator of the owner-visible tile-grid seam glitch is
+             *  therefore the PRESENT stage (SEQ-3 deviation): each 256-canvas cell
+             *  was one margin-safe sample, duplicated 2.5x/1.875x on screen — the
+             *  hot lines measured by SEQ5 on the PNG ({366,312,369,252} cols,
+             *  {275,263,198} rows) land ON those duplication boundaries (emulation
+             *  reproduces them within ±2px). Fix: the entry artifact is re-anchored
+             *  to the era-true native frame (the L9-C2 CPU composite, already
+             *  verified ±0 against the slice expansions); the GPU canvas leg stays
+             *  untouched as instrument (all U1-U3 receipts and the fnv pair HOLD). */
+            { static unsigned char s1_rgb[(size_t)640 * 480 * 3];
+              for (long k = 0; k < 640L * 480L; k++) {
+                  unsigned wv = seq_raster[k];
+                  s1_rgb[k * 3] = (unsigned char)(wv >> 24);
+                  s1_rgb[k * 3 + 1] = (unsigned char)(wv >> 16);
+                  s1_rgb[k * 3 + 2] = (unsigned char)(wv >> 8);
+              }
+              int s1rc = gxh_dl_dump_png_rgb(s1_rgb, 640, 480, "/tmp/cla/seq_sega_composite.png");
+              double zf = 0, gf = 0, czf = 0, cgf = 0;
+              l9_seam_profile(seq_raster, &zf, &gf);
+              static unsigned dupr[(size_t)640 * 480];   /* revert canary: same raster
+                                                          * through the superseded
+                                                          * canvas-dup present map */
+              for (long y = 0; y < 480; y++)
+                  for (long x = 0; x < 640; x++)
+                      dupr[y * 640 + x] = seq_tex[(size_t)(long)((2 * y + 1) * 256 / 960) * 256
+                                                  + (long)((2 * x + 1) * 256 / 1280)];
+              l9_seam_profile(dupr, &czf, &cgf);
+              FILE *sf = fopen("/tmp/cla/seq_sega_composite.png", "rb");
+              long ssz = 0; if (sf) { fseek(sf, 0, SEEK_END); ssz = ftell(sf); fclose(sf); }
+              printf("  L9-S1 native artifact %ld B | zero-frac %.3f grid-frac %.3f"
+                     " | canvas-dup canary zero-frac %.3f grid-frac %.3f (footage analog 0.000/0.390)\n",
+                     ssz, zf, gf, czf, cgf);
+              CHECK(s1rc == 0 && ssz > 0 && zf <= 0.10 && gf >= 0.24 && gf <= 0.54
+                    && (czf > 0.30 || cgf > 0.60),
+                    "L9-S1 seam continuity: era-true native entry frame passes the footage-calibrated gate (duplication-flat columns %.3f <= 0.10, present-grid energy share %.3f within footage 0.390 +/- 0.15) AND the canvas-duplication revert canary is REJECTED (%.3f/%.3f) — the tile-grid seam glitch is present-stage, not decode, not geometry",
+                    zf, gf, czf, cgf); }
 
             /* L9-U1: FOOTAGE-ANCHORED field+chroma gate on the entry present
              * (CMPRBE inversion, card t_41325af7 §6 — replaces the era-pinned

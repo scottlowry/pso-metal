@@ -90,6 +90,9 @@ void  gxh_dl_flush(void);                        /* CA flush + event pump      *
 void  gxh_dl_dump(const char *path);             /* P2 integrator: last drawable -> PPM */
 /* P2-SEQ: last drawable -> PNG (NSBitmapImageRep, no new deps). 0 ok. */
 int   gxh_dl_dump_png(const char *path);
+/* P2-SEQ6: same AppKit PNG seam, but from a CPU RGB24 raster (w*h*3 bytes) —
+ * dumps the era-true native entry frame without touching shader/pipeline. */
+int   gxh_dl_dump_png_rgb(const unsigned char *rgb24, int w, int h, const char *path);
 /* P2-AQ diagnostics: raw point sampler of the last drawable (packed RGBA)
  * and a CPU-side roundtrip print of the live GPU texture. */
 int   gxh_dl_sample(const unsigned *xs, const unsigned *ys,
