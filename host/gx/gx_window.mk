@@ -11,7 +11,7 @@ REPO      := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
 BUILD_DIR := $(REPO)/build
 GXDIR     := $(REPO)/host/gx
 BRINGUP   := $(REPO)/host/bringup
-DECOMP_ROOT ?= $(HOME)/Hermes/pso-decomp/pso-decomp
+DECOMP_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../../external/pso-decomp)
 COMPAT    := $(REPO)/compat/pso_metal_compat.h
 WAIVER_HDR  := $(BUILD_DIR)/waivers/pso_assert_waivers.h
 

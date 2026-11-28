@@ -95,10 +95,10 @@ change doesn't land.
 Prereqs: Apple Silicon, Xcode clang, python3.9+. This repo **does not contain the game
 code** — the era decomp is vendored as the git submodule
 [`external/pso-decomp`](https://github.com/zeroz41/pso-decomp) (pinned `6b38b53837`;
-`git submodule update --init`). The bringup and gx/dl build lanes default `DECOMP_ROOT`
-to that repo-relative path; the parse batteries and `gx_window.mk` still default to a
-separate checkout path — in every case an explicit/exported `DECOMP_ROOT` overrides the
-makefile default (the decomp itself requires your own legally-obtained disc to produce):
+`git submodule update --init`). Every build and parse lane (bringup, gx/dl, gx_window,
+the parse batteries) defaults `DECOMP_ROOT` to that repo-relative path — an
+explicit/exported `DECOMP_ROOT` still overrides for a different world (the decomp itself
+requires your own legally-obtained disc to produce):
 
 ```sh
 make -C build parse DECOMP_ROOT=external/pso-decomp       # arm64_32 legacy gate

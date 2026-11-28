@@ -9,14 +9,14 @@
 #     execute. Real compilation/linking (Phase 1 runtime) happens here.
 #
 # Everything is driven by DECOMP_ROOT so nothing hardcodes a machine:
-#   make -C build parse                     # default DECOMP_ROOT=$(HOME)/Hermes/pso-decomp/pso-decomp
-#   make -C build parse DECOMP_ROOT=/path/to/pso-decomp
+#   make -C build parse                     # default: repo submodule external/pso-decomp (era pin)
+#   make -C build parse DECOMP_ROOT=/path/to/pso-decomp   # env override for a different world
 #   make -C build list-fail                 # -> build/parse_fail.txt
 #   make -C build parse PARSE_TARGET=arm64-apple-macos12.0   # LP64 reality check
 
 REPO         := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 BUILD_DIR    := $(REPO)/build
-DECOMP_ROOT  ?= $(HOME)/Hermes/pso-decomp/pso-decomp
+DECOMP_ROOT  ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../external/pso-decomp)
 COMPAT       := $(REPO)/compat/pso_metal_compat.h
 WAIVER_HDR   := $(BUILD_DIR)/waivers/pso_assert_waivers.h
 PARSE_DIR    := $(BUILD_DIR)/parse
