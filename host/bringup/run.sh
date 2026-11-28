@@ -67,4 +67,8 @@ echo "== P2-INPUT R-D/R-E single source (BRINGUP-6 seat, BRINGUP-7 injected[] sh
 PSO_INPUT_LOG="$R/build/input/run.log" "$R/host/input/run_input.sh"
 echo "hg3_input: EXIT=0 (17/17; suite has live teeth — wrong state cannot pass)"
 echo
+echo "== P2-FONT visit-A (docs/p2-fontq-1.md §4/§5): F1 statics byte-golden — era-parsed golden header vs committed host copy (palette[10]+advance[191]+24 geometry pins, two-source); F2 CI4 decode — calc_ci4_tile_offset/pack_status_flags/upload_font_glyph replayed against local_assets/S18all04.fon (asset fnv re-verified from the SAME file, stride-exact 7232 glyphs), 4 fnv-pinned anchor rects (0x20/0x41/0xDF/0xE000->0xE0 fold edge) + composite; CANARIES ARMED — planted wrong-tile interleave permutation + planted wrong-stride 0x64 MUST trip the pinned fnvs (inert canary = gate FAIL); F3 map_char_to_font_code/get_font_char_advance — 34 pinned (input,code,advance) triples. Fail-closed when local_assets absent (gx preview precedent) =="
+FONT_FON="$B/local_assets/S18all04.fon" "$R/build/bringup/bin/font_test"
+echo "font_test: EXIT=0"
+echo
 echo "BRINGUP GREEN"

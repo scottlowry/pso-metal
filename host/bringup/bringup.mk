@@ -566,6 +566,28 @@ $(BIN)/hg3_trial_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o
 
 all: $(BIN)/hg3_trial_test
 
+# --- P2-FONT visit-A (docs/p2-fontq-1.md §4 legs F1/F2/F3, §5 canaries) -----
+# Two-source F1: gen_font_statics.py parses the era TU at the pin into a
+# build-time golden header; font_test.cpp carries the committed host copy —
+# the gate byte-compares them (HG3-272 pattern). F2/F3 are host re-verbatims
+# of :300/:293/:308/:259/:236 gated against local_assets/S18all04.fon (fnv
+# re-computed at run time from the SAME gitignored file — single-source,
+# never committed). Era deps: TNECFontEORFunction.cpp ONLY (new read edge;
+# the TFST_SRC/TFontSmallTask.cpp edge above is untouched).
+FONT_SRC := $(DECOMP_ROOT)/src/pso/ui/font/TNECFontEORFunction.cpp
+
+$(GEN)/font_statics_golden.h: $(BRINGUP)/gen_font_statics.py $(FONT_SRC) | $(GEN) $(OUT)/waiver.stamp
+	@python3 $(BRINGUP)/gen_font_statics.py $(DECOMP_ROOT) $@
+	@echo "gen: font_statics_golden.h (palette[10] + advance[191] + geometry present-asserts; receipt above)"
+
+$(OUT)/font_test.o: $(BRINGUP)/font_test.cpp $(GEN)/font_statics_golden.h | $(OUT) $(OUT)/waiver.stamp
+	clang++ $(CXXFLAGS) -I$(GEN) -c -o $@ $<
+
+$(BIN)/font_test: $(OUT)/font_test.o | $(BIN)
+	clang++ -target $(LINK_TARGET) -o $@ $^
+
+all: $(BIN)/font_test
+
 clean:
 	@rm -rf $(OUT)
 	@echo "cleaned $(OUT)"
