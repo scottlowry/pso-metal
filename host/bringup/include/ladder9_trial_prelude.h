@@ -71,8 +71,10 @@ struct TAdMultiChgGameModeGC {
     static void free_scene_resources();
     static void apply_bgm_col_ctrl(const char *name);  /* COUNTED :194-198 (audio-dark; skip-set law asserts it never fires for {0,8,23}) */
 };
-struct TAdScrollWinGC {                          /* window chain = (c)/(d) font lane — NOT built (card S13); shell ctor counts */
+struct TWindowMessageLog;                            /* HG3-284: live-handle carrier (obj_heap 0x98 stamp block, TWindowMessageLog.h:33 era assert) */
+struct TAdScrollWinGC {                          /* HG3-284: window-build STORE proof — counted shell flipped to LIVE handle stamp (era ctor :27-61 store law over the §9 census mints); method twins (285-289) stay counted, witnesses hg3_heap_supply.cpp */
     TAdScrollWinGC(class TAdTrialAgreementGC *owner, s32 a, s32 b);
+    TWindowMessageLog *m_window;                 /* era member TAdScrollWinGC.h:28 — NULL at :35, stamped once at :41 (write-once gate) */
 };
 struct TAdAgreementBaseGC : TObject {            /* era header :9 (base state machine = next rung; only the ctor init-list rides here) */
     TAdAgreementBaseGC(TObject *parent);
@@ -97,7 +99,7 @@ struct TAdTimeSetGC : TObject {
 struct TTitleScene : TObject {
     TTitleScene(TObject *parent);                /* COUNTED shell — (d) S16 asset+input heavy (HG3-282 stretch; O1 never reaches it) */
 };
-struct TWindowCtrlMain {                          /* S10 window-ctrl member — COUNTED shell (window lane, roster row 19 family) */
+struct TWindowCtrlMain {                          /* HG3-284 flipped (was COUNTED shell): ctor mints the era root chain (TWindowCtrlMain.cpp:429/:432/:437 law, obj_heap regime TObject.cpp:221-223) — controllers :440-446 stay (c) COUNTED (p9_winctrl_stamp) */
     TWindowCtrlMain();
 };
 struct TAdSinglePlyChrSelectGC {
@@ -166,5 +168,28 @@ extern int g9_area_pending;                      /* is_area_transfer_pending bac
 void g9_note(const char *tag);                   /* separate witness log (g9_log/g9_log_n; the g8/LC7 vectors stay untouched) */
 extern const char *g9_log[256]; extern int g9_log_n;
 extern const void *g9_loud_mode;                 /* mode value at the last loud arm (test-set naming optional) */
+
+/* ---- HG3-284 heap supply S1-S4 + handle stamp (defs hg3_heap_supply.cpp;
+ * spec docs/p2-hg3-284prep-1.md §9 + §1; prep §1 flip list rows) ---- */
+int  p9_heap_supply_boot(void);                  /* S4+S3: allocator install BEFORE any mint (SystemBootInit.cpp:275 call shape, ladder3_test.cpp:228 precedent; init_main_task obj_heap/alt_heap spawn TObject.cpp:250-251) */
+void p9_winctrl_stamp(void);                     /* TWindowCtrlMain ctor root-chain stamp (flip of seam :137) */
+TWindowMessageLog *p9_scroll_window_stamp(TWindowMessageLog **slot, s32 mode, const char *text);  /* the 284 handle stamp (flip of seam :142) */
+void p9_live_handle_gate(int slot_was_null, void *h);   /* write-once + live-handle gate — LB-3 loud (canary (a)) */
+int  p9_teardown_flag_store_law(TObject *o, int impl);  /* §6 flag-store law gate; impl 1 = planted list-insert MUST fail (canary (c)) */
+int  p9_chain_probe(void **a, void **b);         /* xmalloc->global_allocator->sys_alloc->OSAllocFromHeap chain leg */
+int  p9_handle_in_obj_pool(void *p);             /* W-POOL obj_heap span membership (era pool regime, §9 S3) */
+f32  p9_handle_f32(int off);                     /* guest-offset float read off the live 0x98 handle block (0x68/0x6C direct, 0x84/0x94 derived, prep §2) */
+int  p9_entry_count_live(void);                  /* # of the 30 entry mints non-NULL */
+extern int g9_stamp_sys_mints, g9_stamp_objheap_mints, g9_stamp_loud_fires, g9_canary_plant_null;
+extern int g9_stamp_alloc_bytes, g9_stamp_append_lines, g9_stamp_chat_appends;
+extern int g9_stamp_trio[3], g9_stamp_reveal_fires, g9_stamp_clamp_fires;
+extern int g9_stamp_texlist_get_calls, g9_stamp_delay_base, g9_stamp_text_group, g9_stamp_text_id0;
+extern int g9_winctrl_task_root_mint, g9_winctrl_instance_mint, g9_winctrl_viewport_mints, g9_winctrl_ctrl_mints;
+extern void *g9_stamp_handle_block, *g9_stamp_items, *g9_stamp_lines, *g9_stamp_scrollbar;
+extern void *g9_stamp_entry_handles[30];
+extern void *g9_winctrl_task_root, *g9_winctrl_instance, *g9_winctrl_viewport_roots[6];
+extern f32 g9_stamp_marker_uv[4];
+extern char *chat_log_lines[30];                 /* era data def TWindowMessageLog.cpp:31 */
+extern void *scroll_win_texture_handle;          /* era data def TAdScrollWinGC.cpp:22 (.sbss) */
 
 #endif /* LADDER9_TRIAL_PRELUDE_H */

@@ -134,12 +134,12 @@ void TParticleCtrl::init_heap(u32 size) { g9_particle_heap = (int)size; g9_init_
 void TParticleCtrl::create_quad_sprites(void) { g9_quad_sprites++; g9_init_leg_calls[8]++; g9_note("i:quad"); }
 TCameraCtrl::TCameraCtrl(TObject *parent) { g9_cam_ctor++; g9_cam_parent_is_tl_camera = (parent == tl_camera); g9_note("i:cam-ctor"); }  /* (d) lane-J counted; parent arg is era truth */
 void TCameraCtrl::select_active_controller(s32 mode) { g9_cam_mode = mode; g9_note("i:cam-mode"); }  /* distinct from rung-5 activate_camera_mode (era names differ) — mode 9 pin */
-TWindowCtrlMain::TWindowCtrlMain() { g9_winmain_ctor++; g9_note("i:winmain"); }
+TWindowCtrlMain::TWindowCtrlMain() { g9_winmain_ctor++; p9_winctrl_stamp(); g9_note("i:winmain"); }  /* HG3-284 flip: era ctor root-chain law TWindowCtrlMain.cpp:424-448 (obj_heap mints :429/:432/:437); no extra notes — the HG3.276a order vector is strict */
 
 /* ---- S12/S13/S14 shells ---- */
 void TObject::queue_destruction() { g9_queued_destroy_calls++; g9_note("x:queue-destroy"); }
 TAdAgreementBaseGC::TAdAgreementBaseGC(TObject *parent) { (void)parent; g9_note("x:agree-base-ctor"); }
-TAdScrollWinGC::TAdScrollWinGC(TAdTrialAgreementGC *owner, s32 a, s32 b) { (void)owner; g9_scroll_ctor++; g9_scroll_args[0] = a; g9_scroll_args[1] = b; g9_note("x:scroll-shell"); }  /* window chain NOT built (card S13) */
+TAdScrollWinGC::TAdScrollWinGC(TAdTrialAgreementGC *owner, s32 a, s32 b) { (void)owner; g9_scroll_ctor++; g9_scroll_args[0] = a; g9_scroll_args[1] = b; g9_note("x:scroll-shell"); m_window = p9_scroll_window_stamp(&m_window, a, (const char *)(long)b); g9_note("x:scroll-mint"); }  /* HG3-284 flip: counted shell -> live-handle stamp (era ctor :27-61 store law, §9 census mints, write-once gate; method twins 285-289 stay counted) */
 TAdTimeSetGC::TAdTimeSetGC(TObject *parent) { g9_timeset_ctor++; g9_timeset_parent_is_tl_01 = (parent == tl_01); g9_note("x:timeset-ctor"); }
 void TAdTimeSetGC::change_state(s32 new_state) { g9_change_state_calls++; g9_change_state_last = new_state; g9_note("x:change-state"); }
 void TAdTimeSetGC::load_scene_resources() { g9_note("x:timeset-load-w"); }

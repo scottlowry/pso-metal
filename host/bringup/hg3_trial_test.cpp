@@ -39,6 +39,7 @@ struct Shm {
     int present, rtick;
     int probe_slot, scroll, qdestroy, create_total, bgm;
     int loud_fires, audio_loud, shutdown_fires, trial_exit;
+    int stamp_loud;
     int snap_n; int snaps[SNAP_MAX][4];
     int fin[4];
     int change_state_calls, change_state_last, tail6, pend_abort_legs[3];
@@ -62,6 +63,7 @@ static void flush(void) {
     shm->qdestroy = g9_queued_destroy_calls; shm->bgm = g9_bgm_calls;
     shm->loud_fires = g9_fires; shm->audio_loud = g9_audio_loud_fires;
     shm->shutdown_fires = g_shutdown_loud_fires; shm->trial_exit = g8_trial_exit_calls;
+    shm->stamp_loud = g9_stamp_loud_fires;
     shm->change_state_calls = g9_change_state_calls; shm->change_state_last = g9_change_state_last;
     shm->tail6 = g9_tail_calls[0] + g9_tail_calls[1] + g9_tail_calls[2] + g9_tail_calls[3] + g9_tail_calls[4] + g9_tail_calls[5];
     shm->fin[0] = main_phase_state.cur; shm->fin[1] = main_phase_state.prev;
@@ -120,11 +122,17 @@ static const char *INIT_TAIL[2] = { "i:quad", "i:winmain" };
 
 int main() {
     setvbuf(stdout, 0, _IOLBF, 0);
+    int boot_rc = p9_heap_supply_boot();               /* HG3-284 S4/S3: allocator boot BEFORE any mint (SystemBootInit.cpp:275 shape; init_main_task spawn law) */
     DVDInit();
     shm = (struct Shm *)mmap(NULL, sizeof *shm, PROT_READ | PROT_WRITE,
                              MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     CHECK(shm != MAP_FAILED, "HG5-H0 harness: MAP_SHARED witness region live (forked loud runs survive exit(9))");
     g8_flush_hook = flush;
+    CHECK(boot_rc == 0, "HG3.284a/S4+S3 heap supply boot: pso_bringup_install + mini OSInit + init_system_heap_and_global_allocator over the sys-heap carve (SystemBootInit.cpp:275 call shape; constants = ladder3_test.cpp:210-211/:228 precedent) THEN obj_heap = new THeap(0x7a000,16) / alt_heap = new THeap(0x17000,16) per the init_main_task law (TObject.cpp:250-251, pool xmalloc-sourced THeap.cpp:84/:106-107) — era order: supply installed before ANY mint");
+    {   void *pa, *pb;
+        CHECK(p9_chain_probe(&pa, &pb) == 1 && pa != NULL && pb != NULL,
+              "HG3.284b/S1+S2 xmalloc->OSAlloc CHAIN leg: mem_alloc -> xmalloc -> global_allocator->allocate -> sys_alloc -> OSAllocFromHeap (era memory.cpp:26-54 over the 1:1 osalloc_era.c port linked by S1 with memory.o) — two distinct 32B-aligned payloads inside the sys-heap span, both mem_free-able (xfree->release->OSFreeToHeap); new[]/scalar-new ride the same chain via memory.h:12 + the S2 thin wraps");
+    }
 
     /* ================= HG3-277a era data defaults (verbatim lines) ============ */
     CHECK(multi_chg_game_mode_state == 29 && chg_game_mode_state_synced == 29
@@ -210,7 +218,7 @@ int main() {
     multi_chg_game_mode_state = 23; TAdMultiChgGameModeGC::create_mode_scene();   /* case 0x17 = 23 */
     TAdTrialAgreementGC *trial = static_cast<TAdTrialAgreementGC *>(game_mode_scene_instance);
     CHECK(g9_probe_slot == probe0 + 1 && g9_scroll_ctor == scroll0 + 1 && g9_scroll_args[0] == 1 && g9_scroll_args[1] == 0,
-          "HG3.279c case 23 -> new TAdTrialAgreementGC(tl_01) REAL ctor VERBATIM: check_card_file executed (probe_card_slot==0 -> the no-card SHOWS-the-screen branch, MEMSCAN §2), scroll_window shell ctor args (1,0) — the window chain itself NOT built (card S13)");
+          "HG3.279c case 23 -> new TAdTrialAgreementGC(tl_01) REAL ctor VERBATIM: check_card_file executed (probe_card_slot==0 -> the no-card SHOWS-the-screen branch, MEMSCAN §2), scroll_window ctor args (1,0) == era (parent, mode=1, text=0) — HG3-284: the ctor now STAMPS the live window surface (was the NOT-built counted shell)");
     CHECK(trial->m_name == TAdTrialAgreementGC::name
           && strcmp(trial->m_name, "TAdTrialAgreementGC") == 0 && trial->scroll_window != NULL,
           "HG3.279d trial ctor = the m_name pin: instance->m_name == TAdTrialAgreementGC::name (era data slice :52) — shell TObject pinned, agree branch NOT taken (probe zero)");
@@ -218,6 +226,50 @@ int main() {
           "HG3.279e check_card_file returns at the FIRST probe (:58-60): the deeper memcard chain (probe_and_check/wait_for_load/find) is provably UNREACHED with no card — the era first-boot shape, not a stubbed branch");
     CHECK(g9_queued_destroy_calls == qd0 && g9_bgm_calls == bgm0,
           "HG3.279f BGM skip-set law + ctor no-destroy: creates at {0,8,23} fired apply_bgm_col_ctrl ZERO times (all three live in the era :321-330 skip case set) and the REAL ctor never queued destruction (agree auto-advance branch stayed closed)");
+
+    /* ================= HG3-284: live window handle stamp + §9 census ========= */
+    {   TAdScrollWinGC *sw = trial->scroll_window;
+        CHECK(sw != NULL && sw->m_window != NULL && (void *)sw->m_window == g9_stamp_handle_block
+              && p9_handle_in_obj_pool(sw->m_window) == 1,
+              "HG3.284c the handle stamp: TAdScrollWinGC ctor :41 minted m_window LIVE inside the obj_heap pool (era TWindowMessageLog.cpp:269 new -> TObject::operator new -> heap_alloc, TObject.cpp:221-223; 0x98 node per TWindowMessageLog.h:33) — write-once gate passed, slot NULL-before-store per era :35");
+        CHECK(g9_stamp_sys_mints == 33 && g9_stamp_objheap_mints == 9 && p9_entry_count_live() == 30
+              && g9_stamp_items != NULL && g9_stamp_lines != NULL && g9_stamp_scrollbar != NULL,
+              "HG3.284d/§9 census exact: ONE window build mints 33 sys-heap allocations (items + 30 WindowTextEntry + lines 0xF0 + WindowScrollBar) + obj_heap nodes 8 winctrl roots + 1 handle; lines payload era-size exact 0xF0 (30 x {s32,s32}), scrollbar era-size exact 0xC (pointer-free WindowScrollBar.h:25-27); LP64 widths on the pointer-carrying mints disclosed (osalloc_era.c V1 precedent)");
+        CHECK(g9_stamp_delay_base == 0xA && g9_stamp_text_group == 0x1A && g9_stamp_text_id0 == 0xA
+              && g9_stamp_append_lines == 10 && g9_stamp_chat_appends == 0,
+              "HG3.284e ctor store law: get_scroll_delay_for_mode VERBATIM slice (TAdScrollWinGC.cpp:112-130) mode 1 -> base 0xA (:123); 10x append_line(get_localized_text_entry(0x1A, 0xA+i), 1) ride the POINTER-STORE branch (WindowTextEntry.cpp:157-158, flags=1 => no 0x20 => ZERO allocs — append-allocs-zero law, prep §1) with (group,id)=(0x1A,0xA) witnessed; load_chat_history VERBATIM (:33-42) over the all-NULL era twin chat_log_lines[30] (TWindowMessageLog.cpp:31) fired ZERO appends (pinned offline observable, §1)");
+        CHECK(g9_stamp_reveal_fires == 1 && g9_stamp_clamp_fires == 1 && g9_stamp_trio[0] == 1
+              && g9_stamp_trio[1] == 1 && g9_stamp_trio[2] == 1,
+              "HG3.284f reveal/position/reset trio (:54-56) counted as 285-law twins, never faked; load_chat_history's complete_reveal x1 + clamp_scroll_offset x1 fire EXACTLY per the §1 pinned observable");
+        CHECK(p9_handle_f32(0x68) == 0.0f && p9_handle_f32(0x6C) == 0.0f && p9_handle_f32(0x84) == 0.0f && p9_handle_f32(0x94) == 0.0f,
+              "HG3.284g 285 zero-state law on the live handle: scroll_offset[2] @0x68 (DIRECT assert TWindowAddition.h:24), target_scroll_y @0x84 / pending_scroll @0x94 (DERIVED under TWindowMessage.h:42/TWindowMessageLog.h:33 size asserts, prep §2) all era-zero after the full ctor — no counted twin wrote input/scroll state");
+        CHECK(g9_stamp_marker_uv[0] == 0.71875f && g9_stamp_marker_uv[1] == 0.4765625f && g9_stamp_marker_uv[2] == 1.0f && g9_stamp_marker_uv[3] == 0.5546875f,
+              "HG3.284h marker UVs :57-60 VERBATIM (0.71875/0.4765625/1.0/0.5546875)");
+        CHECK(scroll_win_texture_handle == NULL && g9_stamp_texlist_get_calls >= 1 && g9_winctrl_task_root_mint == 1 && g9_winctrl_instance_mint == 1
+              && g9_winctrl_viewport_mints == 6 && g9_winctrl_ctrl_mints == 3
+              && p9_handle_in_obj_pool(g9_winctrl_task_root) && p9_handle_in_obj_pool(g9_winctrl_viewport_roots[0]),
+              "HG3.284i stores: :33 scroll_win_texture_handle = get_player_tex_texture_list() (era-zero offline — texture lane never loaded on this seat) + TWindowCtrlMain root chain: window_task_root/instance/6 viewport window_roots minted through obj_heap per TWindowCtrlMain.cpp:429/:432/:437 (get_client_window_root rides this root, :670->:663-668, viewport 0 in the era-zero non-split default); Screen/Sub/ClipOut (:440-446) stay (c) COUNTED — the row twins 285-289 are stubs, recorded LOUD-by-design, never faked");
+    }
+    {   /* canary (a): planted NULL-handle stamp MUST trip the write-once/live-handle gate */
+        int lf0 = g9_stamp_loud_fires;
+        pid_t k = fork();
+        if (k == 0) { g9_canary_plant_null = 1; static TWindowMessageLog *slot; p9_scroll_window_stamp(&slot, 1, NULL); _exit(0); }
+        int st = 0; while (waitpid(k, &st, 0) < 0) { }
+        CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 9 && shm->stamp_loud == lf0 + 1 && g9_stamp_loud_fires == lf0,
+              "HG3.284j canary (a) TRIPPED x1: a planted NULL-handle stamp died LOUD at the live-handle gate (LB-3 exit(9), flush persisted) — parent COW-clean; the gate canary-can-fail (the golden stamp above passed it live)");
+        k = fork();
+        if (k == 0) { p9_scroll_window_stamp(&trial->scroll_window->m_window, 1, NULL); _exit(0); }   /* write-once: slot already live from the golden stamp */
+        while (waitpid(k, &st, 0) < 0) { }
+        CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 9 && shm->stamp_loud == lf0 + 2 && g9_stamp_loud_fires == lf0,
+              "HG3.284k canary (a2) TRIPPED x1: a SECOND stamp into a live handle slot died LOUD (write-once law — era ctor :35 NULL precedes the single :41 store; the HG1 stamp-at-genesis grammar on the window handle)");
+    }
+    {   /* canary (c): teardown FLAG-STORE law — a planted list-insert MUST fail the gate */
+        TObject lawA, lawB;
+        int ok_store = p9_teardown_flag_store_law(&lawA, 0);
+        int ok_insert = p9_teardown_flag_store_law(&lawB, 1);
+        CHECK(ok_store == 1 && ok_insert == 0 && (lawA.m_flags & 0x0001) != 0 && (lawB.m_flags & 0x0001) == 0,
+              "HG3.284l canary (c) shown: era queue_destruction = m_flags |= 0x0001 (TObject.h:29/:124, twin TAdADXlogo.cpp:69, symbols :733 size:0x10) passes the sweep-consumability gate; the PLANTED R7SEAMS ':F430 list-insert' impl sets no QUEUE bit and FAILS — the refuted law stays refuted (prep §6 correction); seam :140 (HG3-289's row) untouched");
+    }
     game_mode_scene_instance = NULL;
     multi_chg_game_mode_state = 29; bgm0 = g9_bgm_calls;
     TAdMultiChgGameModeGC::create_mode_scene();

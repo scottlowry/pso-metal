@@ -555,12 +555,26 @@ $(OUT)/hg3_trial_seam.o: $(BRINGUP)/hg3_trial_seam.cpp $(M9_PRELUDES) | $(OUT) $
 $(OUT)/hg3_trial_test.o: $(BRINGUP)/hg3_trial_test.cpp $(M9_PRELUDES) | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
+# --- HG3-284 S1-S4 heap supply (docs/p2-hg3-284prep-1.md §9): memory.o link
+# (S1, same VERBATIM era rule :117), the era THeap.cpp VERBATIM twin (S3 — its
+# externs are xmalloc/xfree/memset only, same dependency class as memory.cpp;
+# obj_heap/alt_heap defs :7-8 come with it), and the S2 thin-wrap TU hosting
+# the four foreign-TU era-shape defs + the 284 stamp + the S4 boot. ---
+THEAP_SRC := $(DECOMP_ROOT)/src/pso/system/THeap.cpp
+
+$(OUT)/theap_era.o: $(THEAP_SRC) | $(OUT) $(OUT)/waiver.stamp
+	clang++ $(CXXFLAGS) -c -o $@ $<
+
+$(OUT)/hg3_heap_supply.o: $(BRINGUP)/hg3_heap_supply.cpp $(M9_PRELUDES) | $(OUT) $(OUT)/waiver.stamp
+	clang++ $(CXXFLAGS) -c -o $@ $<
+
 $(BIN)/hg3_trial_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o $(OUT)/dvd_shim.o \
                        $(GEN)/move_data_glue.o \
                        $(GEN)/ladder7_runframe_glue.o $(OUT)/ladder7_seam.o \
                        $(GEN)/ladder8_walk_glue.o $(GEN)/ladder8_s18_glue.o \
                        $(OUT)/hg3_walk_seam.o \
                        $(INPUT_OBJS) \
+                       $(OUT)/memory.o $(OUT)/theap_era.o $(OUT)/hg3_heap_supply.o \
                        $(GEN)/ladder9_trial_glue.o $(OUT)/hg3_trial_seam.o $(OUT)/hg3_trial_test.o | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^ -lm
 
