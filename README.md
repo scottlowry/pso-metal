@@ -12,7 +12,7 @@ Native recompiler port of **Phantasy Star Online Episode I & II Plus** (GameCube
 from — [`zeroz41/pso-decomp`](https://github.com/zeroz41/pso-decomp), consumed as a
 pinned read-only input.
 
-Status: **Phase 3 — the real phase dispatcher walks 1→0xA and the trial scene mints; the CI8 signboard plate is human-verified; CMPR hue defect open (big-endian endpoint fix = card t_41325af7).**
+Status: **Phase 3 — the real phase dispatcher walks 1→0xA and the trial scene mints; the CI8 signboard plate is human-verified; CMPR hue defect CLOSED (BE-u16 RGB565 endpoint law landed, card t_41325af7); SEGA-logo tile-grid seam glitch killed at the present stage (era-true native entry composite + footage-calibrated L9-S1 gate, card t_71b30dd8, `docs/p2-seq-1.md` §6) — owner-eyeball acceptance pending.**
 Era texture-supply code (`init_and_load_tlut` → GVRT/GVPL chain → CLUT expand) executes
 natively end-to-end in real era call order into a Metal drawable. The genuine
 disc signboard plate renders correctly: the two-era defect (flat-vs-**TI 8×4**
@@ -29,7 +29,8 @@ The first linked LP64 Mach-O boots the era logic with 8/8 receipts.
   "The game, rebuilt" — not "the console, simulated."
 - **Not a decompilation.** Byte-matching the era binary is
   [`zeroz41/pso-decomp`](https://github.com/zeroz41/pso-decomp)'s job (100% matched).
-  This repo takes that decomp as a **pinned input** (currently `6b38b5383`) and makes it
+  This repo takes that decomp as a **pinned input** — now vendored as the git
+  submodule `external/pso-decomp`, pinned `6b38b53837` — and makes it
   *run* on a machine that was never a GameCube.
 - **Bring your own content.** No game assets, ROMs, or ISOs here, ever — not in any
   commit, past or future. Everything under `host/bringup/fake_disc/` is synthetic —
@@ -68,7 +69,7 @@ The first linked LP64 Mach-O boots the era logic with 8/8 receipts.
 | true-LP64 parse, full-stack battery stance | **1,258 / 1,680** (measured `docs/p2-stitch-apply4.md`; adoption gated on the handle/adapter programs) |
 | logo | era CLUT supply chain **executing and human-verified** for the CI8 signboard plate (TI 8×4 expand + RGB5A3/BE-carrier fixes per era disassembly witness — that RGB5A3 law is TLUT-only and STANDS); L7-P4 coherence gate with planted wrong-decode canary; **logo-exit scene structure landed**: 8-tile family-base mosaic + 32/61/32-tick fade ledger @30 Hz via the evidenced `GX_FRAMES_EXIT` regime. **CMPR DEFECT CLOSED (card `t_41325af7`, owner footage as external witness — numeric stats only, image never committed)**: disc CMPR endpoints decode as BIG-ENDIAN u16 plain RGB565, index-3 at `c0<=c1` OPAQUE BLACK (RGB565 carries no alpha — escape census 2/61→0/0); the old LE/RGB5A3-shared decode kept the white field but rendered the mark magenta (R-dominant 2895 / B 351) where the owner frame tallies **101037 B-dominant / 0 R-dominant**; post-fix the gate presents R 0 / B 3177 on a 94.43% white field. L9-U1 hue band INVERTED to footage-anchored (R-dominant ≤ 16 both sides, B ≥ 150), planted canaries x2 GPU-proven REJECTED (old law: R 2895 trips the cap; exchanged-halfword black-field model: 0.31% white trips the floor), exit suite 32/32→**33/33**; every decoded-CMPR receipt re-anchored was→now (`docs/p2-seq-1.md` §5, `docs/p2-frames-1.md` §6, `docs/p2-oracle-1.md` §6) |
 | boot | first linked Mach-O, **8/8 receipts**, era PRS/heap/DVD chain end-to-end |
-| suites | bring-up run.sh **GREEN 0 FAIL** (integrator re-run @e454e85, 567 PASS) · **rung-6 walk hg3_walk 26/26** (real dispatcher 1→0xA, exit-table fire-exactly-once, 19-root tree delete) · **rung-6 arrival hg3_trial 41/41** (trial scene minted through the real chain: generated 23+7 pair tables two-source-validated, one-behind sync law live, honest-quit + audio-dark + un-armed canaries trip as designed) · HG-1 29/29 · HG-2 270/270 · ladder7 62/62 · display-list 210/210 · window era FIXTURE 13/13 + GENUINE 13/13 + FRAMES 24/24 + frames+exit **33/33** (CMPRBE: +L9-U3 old-law canary leg) · AV-1 10/10 · VI both branches · link 8/8 — receipts `docs/p2-hg3-1.md`, `docs/p2-hg3-2.md`, `docs/p2-seq-1.md`, `docs/p2-frames-1.md` |
+| suites | bring-up run.sh **GREEN 0 FAIL** (integrator re-run @e454e85, 567 PASS) · **rung-6 walk hg3_walk 26/26** (real dispatcher 1→0xA, exit-table fire-exactly-once, 19-root tree delete) · **rung-6 arrival hg3_trial 41/41** (trial scene minted through the real chain: generated 23+7 pair tables two-source-validated, one-behind sync law live, honest-quit + audio-dark + un-armed canaries trip as designed) · HG-1 29/29 · HG-2 270/270 · ladder7 62/62 · display-list 210/210 · window era FIXTURE 13/13 + GENUINE 13/13 + FRAMES 24/24 + frames+exit **34/34** (CMPRBE: +L9-U3 old-law canary leg; SEQ6: +L9-S1 seam gate — run_window.sh covers the FIXTURE + AV-1 legs only; genuine/frames legs run via local_assets env exports, `host/gx/preview/preview.sh logo-genuine`, `docs/p2-seq-1.md` §4/§6) · AV-1 10/10 · VI both branches · link 8/8 — receipts `docs/p2-hg3-1.md`, `docs/p2-hg3-2.md`, `docs/p2-seq-1.md`, `docs/p2-frames-1.md` |
 | waiver machine | 2,946 / 3,333 asserts over 1,549 types, sha-pinned (D8) across three verify guards |
 | residual classes (measured, owned) | apply-8 LP64 FAIL=513, first-error partition: NJS wall 485 · FloorPop 9 · musyx 2 named · named tail 17 (`docs/p2-stitch-apply8.md` §Battery, `docs/p2-tail-2.md` §1); inert supply authored: adapter-queue 169 rows/673 sites batch-1 top-30 (`docs/p2-adapter-queue-1.md` §0-1), runtime-gated handle rows 258 (`docs/p2-apply7-recensus.md` §3) · packets/PppFrame/MWCC-asm/musyx-main all landed |
 
@@ -92,17 +93,27 @@ change doesn't land.
 ## Building
 
 Prereqs: Apple Silicon, Xcode clang, python3.9+. This repo **does not contain the game
-code** — point it at your own [`pso-decomp`](https://github.com/zeroz41/pso-decomp)
-checkout (the decomp itself requires your own legally-obtained disc to produce):
+code** — the era decomp is vendored as the git submodule
+[`external/pso-decomp`](https://github.com/zeroz41/pso-decomp) (pinned `6b38b53837`;
+`git submodule update --init`). The bringup and gx/dl build lanes default `DECOMP_ROOT`
+to that repo-relative path; the parse batteries and `gx_window.mk` still default to a
+separate checkout path — in every case an explicit/exported `DECOMP_ROOT` overrides the
+makefile default (the decomp itself requires your own legally-obtained disc to produce):
 
 ```sh
-make -C build parse DECOMP_ROOT=/path/to/pso-decomp   # arm64_32 legacy gate
-make -C build parse-lp64 DECOMP_ROOT=/path/to/pso-decomp  # true LP64 battery
+make -C build parse DECOMP_ROOT=external/pso-decomp       # arm64_32 legacy gate
+make -C build parse-lp64 DECOMP_ROOT=external/pso-decomp  # true LP64 battery
 python3 tools/parse_gate.py                            # regression floor
 bash host/bringup/run.sh                               # executing-logic suites (ladders 1-7)
-bash host/gx/run_window.sh                             # logo-visible gates, both regimes
+bash host/gx/run_window.sh                             # logo-visible gates: FIXTURE + AV-1 regimes
 make -f host/link/link.mk run                          # first-link boot slice receipts
 ```
+
+The genuine disc-art logo gate is NOT in run_window.sh: it runs via env exports against
+machine-local `host/bringup/local_assets` (assets gitignored, never committed) —
+`GX_LOGO_GVR`/`GX_LOGO_GVP` via `host/gx/preview/preview.sh logo-genuine`, plus
+`GX_FRAMES_GVM`/`GX_FRAMES_SLICES`/`GX_FRAMES_EXIT` for the frames/exit legs
+(`docs/p2-seq-1.md` §4).
 
 The suites pin the decomp input by sha (AB manifests) and **fail loud on drift** — that
 is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
@@ -112,7 +123,9 @@ is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
 1. **Now**: rung-6 fully landed — "the walk" (HG3-271..274, `docs/p2-hg3-1.md`) **and** arrival at the
    trial agreement screen (HG3-275..281, `docs/p2-hg3-2.md`); in flight: making the trial screen
    INPUT-LIVE (HG3-284..290, `docs/p2-rung7-seams-1.md` + `docs/p2-rd-input-1.md` design). Logo exit
-   signboard plate human-verified; CMPR presented-by hue defect under fix (card t_41325af7). Long-tail class census continues.
+   signboard plate human-verified; CMPR presented-by hue defect closed (t_41325af7); SEGA-logo
+   tile-grid seam glitch killed at the present stage (t_71b30dd8, `docs/p2-seq-1.md` §6) — owner-eyeball
+   acceptance pending. Long-tail class census continues.
 2. **Next**: uaddr-handle program (parse-clean → runtime-correct), link scale-up from the
    boot slice toward real game frame states, MusyX host-shim audio.
 3. **Later**: title → char-select → first area. Playable single-player is the milestone;

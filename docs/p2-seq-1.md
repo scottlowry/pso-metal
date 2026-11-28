@@ -280,10 +280,24 @@ share within footage analog 0.390 ±0.15. MEASURED: native artifact 0.049/0.376
 PASS; canvas-dup REVERT-CANARY 0.598/1.000 REJECTED (teeth); footage analog
 0.000/0.390 (machine-local image, stats citable only, bytes never committed).
 
-GATES: run_window.sh rc=0 (fixture 13/13, genuine 13/13, AV-1 10/10) ·
-frames+EXIT **34/34** rc=0 by redirect (L9 9->10 legs) · host/bringup/run.sh
-FULL GREEN rc=0 (hg3 17/17+41/41+26/26, ladders, HG1/HG2 byte-green) · zero
-^FAIL in the exit run.
+GATES: run_window.sh rc=0 (era FIXTURE 13/13 + AV-1 10/10) · genuine/Frames
+legs via the §4 env-export invocation against machine-local local_assets:
+GENUINE 13/13 · FRAMES 24/24 · frames+EXIT **34/34** rc=0 by redirect
+(L9 9->10 legs; L9-S1 native artifact 0.049/0.376 PASS, canvas-dup
+revert-canary 0.598/1.000 REJECTED) · host/bringup/run.sh FULL GREEN rc=0
+(hg3 17/17+41/41+26/26, ladders, HG1/HG2 byte-green) · zero ^FAIL in the
+exit run. **[PM-DOCFIX CORRECTION, 2026-11-28: this line originally claimed
+run_window.sh ran "genuine 13/13" — FALSE reproduction. run_window.sh
+builds and runs gx_window, then gx_logo in the DEFAULT era CLUT-supply
+FIXTURE regime, then gx_logo_av1 (AV-1 stand-in behind -DGX_LOGO_AV1) — it
+has NO genuine leg and never exports GX_LOGO_GVR/GVP. The genuine gate runs
+via env export against local_assets: host/gx/preview/preview.sh
+logo-genuine exports GX_LOGO_GVR=sinbd.gvr + GX_LOGO_GVP=hyouji_a.gvp
+(driver getenv: the P2-BB V5-S2 "genuine supply hook"), and the frames/exit
+regime adds GX_FRAMES_GVM + GX_FRAMES_SLICES + GX_FRAMES_EXIT — exactly the
+§4 invocation, which is the true reproduction for the 34/34 + L9-S1 numbers
+above (re-verified 2026-11-28: rc=0, 34/34, L9-S1 0.049/0.376 PASS, canary
+0.598/1.000 REJECTED).**
 
 RECEIPTS was->now: composite artifact /tmp/cla/seq_sega_composite.png
 12487 B canvas-dup -> 18419 B native 640x480 (sha256 prefix 03993efc214d8881;
