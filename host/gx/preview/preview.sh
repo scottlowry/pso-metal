@@ -3,7 +3,7 @@
 # demand, repeatedly (docs/p2-preview-1.md). ZERO edits to driver lanes:
 # this script only INVOKES prebuilt binaries and captures their output.
 #
-# usage: preview.sh <window|dl|logo|logo-genuine> [iterations=3]
+# usage: preview.sh <window|dl|logo|logo-genuine|frames-genuine> [iterations=3]
 #   window        build/gxwindow/bin/gx_window — no dump hook exists, so proof
 #                 frames come from CGWindowList window-id screencapture
 #                 (Screen-Recording/TCC-gated -> PREFLIGHTED, see below)
@@ -12,6 +12,16 @@
 #   logo-genuine  gx_logo + GX_LOGO_GVR/GVP from host/bringup/local_assets
 #                 (fails CLOSED when local_assets is absent — by design,
 #                 genuine disc art is gitignored and machine-local)
+#   frames-genuine logo-genuine supply + GX_FRAMES_GVM/SLICES (logo_e.gvm +
+#                 logo_e.slices.json, docs/p2-frames-1.md §3/§5) — L8 needs
+#                 the sinbd supply too, so this is the FULL genuine combo;
+#                 each iteration ends on the presented sega_logo_e01 frame.
+#                 Same fail-CLOSEd grammar when assets are absent. The
+#                 per-iteration window-id capture leg rides ONLY when the
+#                 TCC preflight passes (PREF_OK=1); headless/TCC-blind it is
+#                 MARKED SKIPPED (never exit 4 — the permission-free dump-hook
+#                 leg keeps the subject correct). Caller's GX_FRAMES_EXIT
+#                 rides to the driver by inheritance (L9 scene legs).
 #
 # env:  PREVIEW_HOLD=secs   re-open the driver back-to-back until the deadline
 #                         (human-watch mode: the display sees each render again
@@ -21,7 +31,7 @@
 #       PREVIEW_FORCE_NO_TCC=1   simulate the TCC-denied context to exercise
 #                         the known-mode preflight branch (self-test branch B)
 #
-# exit: 0 green | 2 usage | 3 subject unavailable | 4 preflight TCC known-mode
+# exit: 0 green | 2 usage | 3 subject unavailable (genuine subjects' local_assets) | 4 preflight TCC known-mode
 #       5 driver binary missing | 1 iteration(s) produced no artifact
 set -e
 B=$(cd "$(dirname "$0")" && pwd)
@@ -35,8 +45,8 @@ PPM2PNG="$B/tools/ppm2png.py"
 FAKE_DISC="$R/host/bringup/fake_disc"
 LOGO_ASSETS="$R/host/bringup/local_assets"
 case "$ITERS" in (''|*[!0-9]*) echo "preview: iterations must be a number" >&2; exit 2;; esac
-case "$SUBJECT" in window|dl|logo|logo-genuine) ;; *)
-  echo "usage: preview.sh <window|dl|logo|logo-genuine> [iterations=3]" >&2; exit 2;; esac
+case "$SUBJECT" in window|dl|logo|logo-genuine|frames-genuine) ;; *)
+  echo "usage: preview.sh <window|dl|logo|logo-genuine|frames-genuine> [iterations=3]" >&2; exit 2;; esac
 
 # OUTDIR: refuse any path inside the checkout (PNGs gitignored == PNGs kept
 # out of the repo entirely).
@@ -64,7 +74,8 @@ X                                                                          X
 X  KNOWN MODE: launchd/SSH/CI daemon contexts cannot hold this grant —     X
 X  that is exactly the TCC-blindness seen fleet-side today. It now reads   X
 X  as THIS message, never a silent zero. Capture-free subjects still work  X
-X  there: the dump-hook paths (dl, logo, logo-genuine) need NO permission. X
+X  there: the dump-hook paths (dl, logo, logo-genuine, frames-genuine)     X
+X  all need NO permission.                                                 X
 X==========================================================================X
 EOF
   log "PREFLIGHT FAIL (known mode): Screen Recording not granted to launching context (exit 4)"
@@ -97,12 +108,12 @@ if [ "$SUBJECT" = window ]; then
     loud_no_tcc
   fi
   log "preflight PASS: window-id capture works in this context (probe window $PROBE_WON)"
-elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine ]; then
-  if [ "$SUBJECT" = logo-genuine ]; then
+elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
+  if [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
     GVR="$LOGO_ASSETS/sinbd.gvr"
     GVP="$LOGO_ASSETS/hyouji_a.gvp"
     if [ ! -f "$GVR" ]; then
-      log "logo-genuine UNAVAILABLE: $GVR not present (subject is conditional on local_assets by design)"
+      log "$SUBJECT UNAVAILABLE: $GVR not present (subject is conditional on local_assets by design)"
       echo "  Genuine disc-derived art is gitignored (fnv+dims receipts only — host/bringup/local_assets/)." >&2
       echo "  Land the sinbd GVR (and the f256_hyouji_a.gvp palette sidecar) there machine-side, or use the" >&2
       echo "  fixture regime: preview.sh logo   (exit 3; not a render failure)" >&2
@@ -110,6 +121,49 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine
     fi
     [ -f "$GVP" ] || log "WARN: palette sidecar $GVP absent — running genuine GVR with fixture CLUT; expect the logo hash readback to differ"
     export GX_LOGO_GVR="$GVR"; export GX_LOGO_GVP="$GVP"
+  fi
+  if [ "$SUBJECT" = frames-genuine ]; then
+    # L8 frames supply (docs/p2-frames-1.md §3/§5): decompressed logo_e GVM
+    # archive + its runtime-reference slices sidecar, both gitignored. L8
+    # REQUIRES the sinbd genuine supply above (frames-only combo prints a
+    # loud SKIP note and counts nothing), so this subject is the full combo:
+    # GX_LOGO_GVR/GVP + GX_FRAMES_GVM/SLICES.
+    FVM="$LOGO_ASSETS/logo_e.gvm"
+    SLC="$LOGO_ASSETS/logo_e.slices.json"
+    if [ ! -f "$FVM" ] || [ ! -f "$SLC" ]; then
+      for A in "$FVM" "$SLC"; do
+        [ -f "$A" ] || log "frames-genuine UNAVAILABLE: $A not present (subject is conditional on local_assets by design)"
+      done
+      echo "  Land the logo_e GVM + logo_e.slices.json sidecar in host/bringup/local_assets (gitignored —" >&2
+      echo "  fnv+dims receipts only), or run without the frames regime:" >&2
+      echo "  preview.sh logo-genuine (sinbd supply) / preview.sh logo (fixture regime)" >&2
+      echo "  (exit 3; not a render failure)" >&2
+      exit 3
+    fi
+    export GX_FRAMES_GVM="$FVM"; export GX_FRAMES_SLICES="$SLC"
+    if [ -n "${GX_FRAMES_EXIT:-}" ]; then
+      log "GX_FRAMES_EXIT=$GX_FRAMES_EXIT in caller env — rides to the driver by inheritance: L9 sega-logo scene legs active (final present is the faded-out scene, not sega_logo_e01)"
+    fi
+    # ---- window-id capture leg: SAME real preflight probe as the window
+    # subject, but a denial here MARKS the leg instead of exiting 4 — the
+    # dump-hook leg is permission-free, so the subject stays correct headless.
+    PREF_OK=0
+    if [ "${PREVIEW_FORCE_NO_TCC:-0}" != 1 ] && [ -x "$WINLIST" ]; then
+      for PROBE_ID in $("$WINLIST" --all 2>/dev/null | head -5 | cut -d'|' -f1); do
+        if screencapture -o -x -l"$PROBE_ID" "$OUTDIR/preflight-probe.png" 2>>"$LOGF" \
+           && [ -s "$OUTDIR/preflight-probe.png" ]; then PREF_OK=1; PROBE_WON=$PROBE_ID; break; fi
+      done
+      rm -f "$OUTDIR/preflight-probe.png"
+    fi
+    if [ "$PREF_OK" = 1 ]; then
+      log "preflight PASS: window-id capture works in this context (probe window $PROBE_WON) — per-iteration window leg ENABLED"
+    elif [ "${PREVIEW_FORCE_NO_TCC:-0}" = 1 ]; then
+      log "preflight SIMULATED-DENIED (PREVIEW_FORCE_NO_TCC=1): window-id capture leg MARKED SKIPPED (no exit 4 — dump-hook leg needs no permission)"
+    elif [ ! -x "$WINLIST" ]; then
+      log "winlist helper absent ($WINLIST): window-id capture leg MARKED SKIPPED — build it with 'make -C host/gx/preview' to enable; dump-hook leg unaffected"
+    else
+      log "preflight: NO on-screen window was capturable via screencapture -l (TCC-blind context): window-id capture leg MARKED SKIPPED (no exit 4 — known mode, and the dump-hook leg needs no permission)"
+    fi
   fi
   if [ "$SUBJECT" = dl ]; then
     DRIVER="$R/build/gxdl/bin/gx_dl"; DUMP=/tmp/dl_dump.ppm
@@ -162,6 +216,53 @@ iter_dump() {  # $1 = iteration index — dump-hook subjects: ppm -> stdlib PNG
   fi
 }
 
+iter_frames() {  # $1 = iteration index — frames-genuine: ONE driver launch, TWO legs:
+  #   window leg — per-iteration window-id screencapture (the presented frame
+  #     on the display), ONLY when the preflight passed (PREF_OK=1). gx_logo
+  #     has no hold loop — the window is transient, so poll while the process
+  #     lives (same pattern as iter_window). PREF_OK=0: leg is MARKED SKIPPED,
+  #     not a failure (docs/p2-frames-1.md §5 — capture-free proof is valid).
+  #   dump leg — GX_DL_DEBUG final backbuffer -> stdlib PNG (last render_tick
+  #     = sega_logo_e01, or the faded scene end when GX_FRAMES_EXIT rides);
+  #     missing dump stays a loud zero (exit 1 grammar, like iter_dump).
+  i=$1; png="$OUTDIR/$DUMPBASE-iter$i-$(date +%H%M%S).png"
+  rm -f "$DUMP"
+  wrc=0
+  if [ "${PREF_OK:-0}" = 1 ]; then
+    "$DRIVER" >>"$OUTDIR/driver-iter$i.out" 2>&1 & pid=$!
+    w=""
+    n=0; while [ $n -lt 200 ]; do
+      w=$("$WINLIST" gx_logo 2>/dev/null || echo none)
+      [ "$w" != none ] && break
+      kill -0 $pid 2>/dev/null || break
+      sleep 0.05; n=$((n+1))
+    done
+    if [ -n "$w" ] && [ "$w" != none ]; then
+      ID=$(echo "$w" | cut -d';' -f1); GEO=$(echo "$w" | cut -d';' -f2)
+      wpng="$OUTDIR/frames-iter$i-window-$(date +%H%M%S).png"
+      screencapture -o -x -l"$ID" "$wpng" 2>>"$LOGF" || wrc=1
+      [ -s "$wpng" ] || wrc=1
+      log "iter $i: window leg: gx_logo window $ID @$GEO -> $wpng (screencapture rc=$wrc)"
+      ARTIFACTS="$ARTIFACTS $wpng"
+    else
+      wrc=1; log "iter $i: window leg: NO WINDOW before driver exited — no window artifact (loud zero, rc=$wrc); dump leg still collected"
+    fi
+    set +e; wait $pid; drc=$?; set -e
+  else
+    log "iter $i: window leg MARKED SKIPPED (preflight unavailable — see setup; dump-hook leg unaffected)"
+    set +e; "$DRIVER" >>"$OUTDIR/driver-iter$i.out" 2>&1; drc=$?; set -e
+  fi
+  if [ -s "$DUMP" ]; then
+    python3 "$PPM2PNG" "$DUMP" "$png" >>"$LOGF" 2>&1 || { log "iter $i: ppm2png FAILED"; FAILS=$((FAILS+1)); return; }
+    log "iter $i: driver rc=$drc, dump hook fired -> $png"
+    ARTIFACTS="$ARTIFACTS $png"
+  else
+    log "iter $i: driver rc=$drc, DUMP HOOK DID NOT FIRE ($DUMP absent) — no artifact (loud zero)"
+    FAILS=$((FAILS+1))
+  fi
+  FAILS=$((FAILS+wrc))
+}
+
 # ---- loop mode: N iterations, or PREVIEW_HOLD=secs back-to-back ----
 log "start: subject=$SUBJECT iters=$ITERS hold=${HOLD}s outdir=$OUTDIR"
 ARTIFACTS=""; FAILS=0; i=0
@@ -169,8 +270,9 @@ DEADLINE=$(( $(date +%s) + ${HOLD%.*} ))
 while : ; do
   i=$((i+1))
   case "$SUBJECT" in
-    window) iter_window $i ;;
-    *)      iter_dump $i ;;
+    window)         iter_window $i ;;
+    frames-genuine) iter_frames $i ;;
+    *)              iter_dump $i ;;
   esac
   if [ "${HOLD%.*}" -gt 0 ] 2>/dev/null; then
     [ "$(date +%s)" -lt "$DEADLINE" ] || break

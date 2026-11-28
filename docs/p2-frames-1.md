@@ -126,6 +126,17 @@ the genuine SEGA-mark frame at the 256² 1:1 quad. `GX_DL_DEBUG=1`
 with `failures==0` dumps the same backbuffer to `/tmp/logo_dump.ppm`.
 Integrator may add a `frames-genuine` subject later; nothing here blocks it.
 
+**[PM-FRAMES 2026-11-28: DONE — `preview.sh frames-genuine` landed. Exports the
+logo-genuine regime (`GX_LOGO_GVR`/`GX_LOGO_GVP`) plus `GX_FRAMES_GVM`/
+`GX_FRAMES_SLICES` at the gitignored local_assets pair (`logo_e.gvm` +
+`logo_e.slices.json`), fail-closed with the same exit-3 loud-UNAVAILABLE grammar
+when any required asset is absent. Per-iteration window-id capture leg runs only
+when the existing TCC preflight passes (PREF_OK structure reused); headless it
+reads MARKED SKIPPED and the permission-free dump-hook leg (final backbuffer =
+the last presented frame) still produces proof PNGs. `GX_FRAMES_EXIT` is NOT
+forced — it rides via the inheritance mechanism above when the caller exports
+it, per the notes here.]**
+
 ## 6 — CMPRBE RE-ANCHOR (card t_41325af7, build seat, 2026-11-27)
 
 Endpoint law fixed per docs/p2-oracle-1.md §6 (owner footage as external
