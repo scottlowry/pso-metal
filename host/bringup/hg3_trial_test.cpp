@@ -260,7 +260,7 @@ int main() {
         k = fork();
         if (k == 0) { p9_scroll_window_stamp(&trial->scroll_window->m_window, 1, NULL); _exit(0); }   /* write-once: slot already live from the golden stamp */
         while (waitpid(k, &st, 0) < 0) { }
-        CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 9 && shm->stamp_loud == lf0 + 2 && g9_stamp_loud_fires == lf0,
+        CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 9 && shm->stamp_loud == lf0 + 1 && g9_stamp_loud_fires == lf0,  /* each forked child flushes ITS counter: parent stays at lf0 (COW), child fires exactly x1 */
               "HG3.284k canary (a2) TRIPPED x1: a SECOND stamp into a live handle slot died LOUD (write-once law — era ctor :35 NULL precedes the single :41 store; the HG1 stamp-at-genesis grammar on the window handle)");
     }
     {   /* canary (c): teardown FLAG-STORE law — a planted list-insert MUST fail the gate */
