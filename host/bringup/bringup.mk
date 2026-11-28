@@ -583,7 +583,10 @@ $(GEN)/font_statics_golden.h: $(BRINGUP)/gen_font_statics.py $(FONT_SRC) | $(GEN
 $(OUT)/font_test.o: $(BRINGUP)/font_test.cpp $(GEN)/font_statics_golden.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -I$(GEN) -c -o $@ $<
 
-$(BIN)/font_test: $(OUT)/font_test.o | $(BIN)
+# F4 resolver leg links AE's VERBATIM find_gsl_entry slice (ladder3_gsl_glue.o)
+# — same reuse pattern as ladder4/5; era GSL globals + stride-0x30 walk are era
+# code end to end, the fixture font_gsl_tab.dat is host-authored (disclosed).
+$(BIN)/font_test: $(OUT)/font_test.o $(GEN)/ladder3_gsl_glue.o | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^
 
 all: $(BIN)/font_test

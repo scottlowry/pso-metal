@@ -1,4 +1,4 @@
-// P2-FONT visit-A gate (docs/p2-fontq-1.md §4 legs F1/F2/F3, §5 canaries).
+// P2-FONT visit-A/B gate (docs/p2-fontq-1.md §4 legs F1/F2/F3 + F4, §5 canaries).
 // Era law: external/pso-decomp src/pso/ui/font/TNECFontEORFunction.cpp
 // @6b38b53837 (READ-ONLY pin). Asset: host/bringup/local_assets/S18all04.fon
 // (gitignored disc-derived art — fnv/size receipts only, bytes never commit).
@@ -14,6 +14,9 @@
 //                 swap in calc_ci4_tile_offset) + planted wrong-stride 0x64
 //                 must TRIP the pinned fnvs loud; an inert canary fails the
 //                 gate itself (gate-teeth law).
+//   F4 load/bind: load_menu_font span on host texture substrate, TLUT bank-0
+//                 twin + wrong-bank/flipped-ramp canaries (leg F4, §5), EOR
+//                 spawn, free_menu_font order, GSL-first/else-loose resolver.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -332,6 +335,460 @@ static void leg_f3() {
     printf("  triples: %s\n", failures ? "TRIPPED" : "all match");
 }
 
+// =========================================================== F4 (visit-B) ==
+// load_menu_font span (TNECFontEORFunction.cpp:528-585) on the host texture
+// substrate + TLUT bank-0 twin + EOR spawn + free_menu_font teardown ORDER
+// (:509-515) + disc resolver leg (GSL-first/else-loose, TGStream.cpp:348-369)
+// against fake_disc with the era VERBATIM find_gsl_entry (linked ladder3
+// glue). WRONG-BANK CANARY (§5) is armed and shown TRIPPING before F4 green.
+// Disclosed deviations: era mem_alloc/mem_free/safe_free and the GX/TLUT walls
+// are recorder stubs (ordering + argument law is what gates); the archive
+// branch of the resolver proves SELECTION/SIZE/OFFSET semantics only (the
+// fixture's menu_font.prs row is host fiction — era never loads that name);
+// the loose S18all04.fon supply maps to the gitignored local_assets file via
+// FONT_FON (same disc-FS law, bytes never committed).
+#include <sys/stat.h>
+
+// --- era GLSL-table glue (linked verbatim from ladder3_gsl_glue.o) ---------
+struct GslArchiveEntry {
+    char name[0x20];
+    s32 archive_offset;   // +0x20
+    s32 file_size;        // +0x24
+    s32 decoded_size;     // +0x28
+    u8  field_2C[4];      // +0x2C
+};
+static_assert(sizeof(GslArchiveEntry) == 0x30, "GslArchiveEntry stride == .s 0x800FDDCC addi r31,0x30");
+typedef struct AdxfHandle AdxfHandle;
+GslArchiveEntry *find_gsl_entry(const char *name, s32 unused);  // TGStream.cpp:206-219 VERBATIM
+extern GslArchiveEntry gsl_archive_entries[256];
+extern AdxfHandle *gsl_adxf_handle;
+extern s32 gsl_entry_count;
+
+// --- host substrate: texture layer, recorder stubs, event log --------------
+struct FontSurfaceHeader { u8 *pixels; };
+struct FontSurface       { FontSurfaceHeader header; };
+struct FontTextureObj    { FontSurface *surface; };
+struct FontRenderRect    { void *arg0; u32 w, h, depth; int set; };
+struct NjsTexNameHost    { FontRenderRect *rect; FontTextureObj *texture; u32 code, flags; };
+struct FontTexList       { NjsTexNameHost *textures; s32 count; };
+
+static const char *f4_ev[128]; static int f4_n;
+static void EV(const char *e) { if (f4_n < 128) f4_ev[f4_n++] = e; }
+static int ev_find(const char *what) {
+    for (int i = 0; i < f4_n; i++) if (strcmp(f4_ev[i], what) == 0) return i;
+    return -1;
+}
+#define EV_ORDER(a, b, desc) do { int ia_ = ev_find(a), ib_ = ev_find(b); \
+    CHECK(ia_ >= 0 && ib_ >= 0 && ia_ < ib_, "event order: %s", desc); } while (0)
+
+static int f4_live_allocs, f4_free_bad;
+static void *mem_alloc_h(size_t n, const char *what) {
+    EV(what); ++f4_live_allocs; return calloc(1, n);
+}
+static void mem_free_h(void *p, const char *what) {
+    EV(what); if (!p) ++f4_free_bad; else --f4_live_allocs; free(p);
+}
+
+// NJS/Ginja texture-layer twins (recorder + allocator; law = list load once,
+// page pixels READ BACK through the surface->header.pixels chain :564-565).
+static FontTexList  font_texlist_host;
+static NjsTexNameHost font_texnames_host[2];
+static FontRenderRect font_rects_host[2];
+static FontTextureObj font_texobjs_host[2];
+static FontSurface    font_surfs_host[2];
+static int f4_setrect_calls, f4_setname_calls, f4_loadlist_calls, f4_setlist_calls, f4_rellist_calls;
+static void set_render_rect_h(FontRenderRect *r, void *a, u32 w, u32 h, u32 d) {
+    EV("set_render_rect"); ++f4_setrect_calls; r->arg0 = a; r->w = w; r->h = h; r->depth = d; r->set = 1;
+}
+static void set_texture_name_h(NjsTexNameHost *t, FontRenderRect *r, u32 code, u32 flags) {
+    EV("set_texture_name"); ++f4_setname_calls;
+    t->rect = r; t->code = code; t->flags = flags;
+    int i = (int)(t - font_texnames_host);
+    t->texture = &font_texobjs_host[i];                       // supply: alloc + 0x8000 CI4 page
+    font_surfs_host[i].header.pixels = (u8 *)mem_alloc_h(PAGE, "alloc_page_surface");
+    font_texobjs_host[i].surface = &font_surfs_host[i];
+}
+static void load_texture_list_h(FontTexList *l) { EV("load_texture_list"); ++f4_loadlist_calls; l == &font_texlist_host; }
+static void set_texture_list_h(FontTexList *l)   { EV("set_texture_list");   ++f4_setlist_calls;   l == &font_texlist_host; }
+static void release_texture_list_h(FontTexList *l) {
+    EV("release_texture_list"); ++f4_rellist_calls;
+    for (int i = 0; i < 2; i++) {                              // pages die with the list (1st free leg)
+        mem_free_h(font_surfs_host[i].header.pixels, "free_page_surface");
+        font_surfs_host[i].header.pixels = 0;
+    }
+}
+
+// --- load_menu_font globals (era names) + TLUT bank array (host twin of the
+// GX TLUT: GXInitTlutObj stages pending, GXLoadTlut lands banks[tlut_name]) --
+struct MenuGlyphEntry {
+    u16 code; u8 width; u8 epoch; u8 page; u8 x; u8 y; u8 pad_7[3];
+};
+static_assert(sizeof(MenuGlyphEntry) == 0xA, "MenuGlyphEntry header layout");
+
+struct HostTlutBank { const s16 *lut; unsigned fmt, n; int loaded; };
+#define FONT_TLUT_BANKS 8
+static HostTlutBank font_tlut_banks[FONT_TLUT_BANKS];
+static HostTlutBank font_tlut_pending;
+static int f4_gxinit_calls, f4_gxload_calls, f4_dcf_flush_calls, f4_dcf_last_len;
+static void GXInitTlutObj_h(const s16 *lut, unsigned fmt, unsigned n) {
+    ++f4_gxinit_calls; font_tlut_pending = HostTlutBank{ lut, fmt, n, 1 };
+}
+static void GXLoadTlut_h(unsigned tlut_name) {
+    ++f4_gxload_calls;
+    if (tlut_name < FONT_TLUT_BANKS && font_tlut_pending.loaded)
+        font_tlut_banks[tlut_name] = font_tlut_pending;
+}
+// init_and_load_tlut — GinjaTextureHeader.cpp:56-60 verbatim shape
+static void init_and_load_tlut(s32 tlut_name, s32 format, s32 entry_count, void *entries) {
+    HostTlutBank tlut_obj; (void)tlut_obj;
+    GXInitTlutObj_h((const s16 *)entries, (unsigned)format, (unsigned)entry_count);
+    GXLoadTlut_h((unsigned)tlut_name);
+}
+static void DCFlushRange_h(void *p, s32 len) { EV("DCFlushRange"); ++f4_dcf_flush_calls; f4_dcf_last_len = len; (void)p; }
+
+static s16 *menu_font_palette;
+static u8  *menu_font_glyph_data;
+static s32  menu_font_glyph_data_sectors;
+static u32  font_data_alloc;
+static MenuGlyphEntry *menu_font_glyph_table;
+static s32 menu_font_upload_flags;
+static u8  menu_font_upload_epoch;
+static void *menu_font_object;
+static int   page_bank[2];              // set_context_texture_palette_bank(i, bank)
+static int f4_palette_bank_bind_calls;
+static void set_context_texture_palette_bank_h(int i, int bank) {
+    EV("set_context_texture_palette_bank"); page_bank[i] = bank; ++f4_palette_bank_bind_calls;
+}
+static void clear_words_h(u32 *p, s32 count) {                  // :522-527 verbatim
+    s32 n; for (n = 0; n < count; n++) *p++ = 0;
+}
+
+// EOR task twin (ctor :64-67 binds end_of_render_root + m_name; dtor unlinks)
+struct FontEorTask;
+static FontEorTask *eor_head; static int f4_eor_ctors, f4_eor_dtors;
+struct FontEorTask {
+    const char *m_name; FontEorTask *next;
+    FontEorTask() { EV("eor_ctor"); m_name = "TNECFontEORFunction"; next = eor_head; eor_head = this; }
+    ~FontEorTask() { EV("eor_dtor"); for (FontEorTask **pp = &eor_head; *pp; pp = &(*pp)->next)
+                         if (*pp == this) { *pp = this->next; break; } }
+};
+
+static void font_eor_run_task(int wrong_bank, int ramp_flip) {
+    // TNECFontEORFunction::run_task :54-66 verbatim; the two variant args are
+    // the PLANTED canaries (§5), era law passes (0, 0).
+    if (ramp_flip) {                                          // canary B: flipped palette entries
+        menu_font_palette[0] = 0x7FFF; menu_font_palette[1] = 0x5FFF;
+        menu_font_palette[2] = 0x3FFF; menu_font_palette[3] = 0xFFF;
+    }
+    if (menu_font_upload_flags & 2) {
+        DCFlushRange_h(menu_font_palette, 0x80);
+        init_and_load_tlut(wrong_bank ? GOLDEN_TLUT_BANK + 1 : GOLDEN_TLUT_BANK,
+                           GOLDEN_TLUT_FMT, GOLDEN_TLUT_ENTRIES, menu_font_palette);
+        menu_font_upload_flags &= 0xFFFFFFFD;
+    }
+    if (menu_font_upload_flags & 1) {
+        menu_font_upload_flags &= 0xFFFFFFFE;
+        menu_font_upload_epoch += 1;
+    }
+}
+
+// --- GVM twins (TLobby_800F8AA8.cpp:945-965 law, embedded PRS, no disc) -----
+static int lobby_font_texture_loaded, f4_gvm_load_calls, f4_gvm_release_calls, f4_gvm_release_noop;
+static void load_font_texture_h(int archive_result) {
+    EV("load_font_texture");                                  // :540 — embedded blob
+    ++f4_gvm_load_calls;
+    lobby_font_texture_loaded = 1;
+    if (archive_result == -1) lobby_font_texture_loaded = 0;  // :962-964 r==-1 branch
+}
+static void release_menu_font_h(void) {
+    EV("release_menu_font");                                  // :542
+    if (lobby_font_texture_loaded) ++f4_gvm_release_calls; else ++f4_gvm_release_noop;
+    lobby_font_texture_loaded = 0;
+}
+
+// --- disc resolver leg: TGStream ctor :348-369 + load_file :120-135 shape ---
+static const char *g_fon_path;
+static int f4_loose_probes, f4_archive_hit, f4_seek;
+static s32 f4_resolved_size;
+static char f4_resolved_name[0x21];
+static const char *loose_path_h(const char *name) {
+    static char path[1200];
+    if (strcmp(name, "S18all04.fon") == 0 && g_fon_path) {    // host local_assets mount (disclosed)
+        snprintf(path, sizeof path, "%s", g_fon_path); return path;
+    }
+    const char *root = getenv("PSO_FAKE_DISC");
+    snprintf(path, sizeof path, "%s/%s", root ? root : ".", name);
+    return path;
+}
+static s32 get_disc_file_size_h(const char *name) {           // TLobby_800F8AA8.cpp:1398-1405 (probe)
+    EV("get_disc_file_size"); ++f4_loose_probes;
+    struct stat st;
+    if (stat(loose_path_h(name), &st) != 0) return -1;        // era: ADXF_Open==NULL -> -1
+    return (s32)st.st_size;
+}
+static void gstream_resolve_h(const char *file) {             // ctor :348-369 verbatim branch law
+    GslArchiveEntry *archive_entry = find_gsl_entry(file, 1); // era VERBATIM (linked glue)
+    f4_archive_hit = archive_entry != 0; f4_seek = 0;
+    f4_resolved_name[0] = 0;
+    if (archive_entry != 0) {
+        f4_seek = archive_entry->archive_offset;              // ADXF_Seek(handle, offset, 0)
+        f4_resolved_size = archive_entry->file_size;
+        strncpy(f4_resolved_name, archive_entry->name, 0x20);
+    } else {
+        s32 size = get_disc_file_size_h(file);
+        f4_resolved_size = size;
+        if (size > 0) {                                       // ADXF_Open(file, 0)
+            strncpy(f4_resolved_name, file, 0x20);
+        } else {
+            f4_resolved_size = 0; f4_resolved_name[0] = 0;
+        }
+    }
+}
+static u8 *load_disc_file_h(const char *name, u32 *alloc_bytes) {  // load_disc_file:1382 -> load_file:120-135
+    EV("load_disc_file");
+    gstream_resolve_h(name);
+    if (f4_resolved_size <= 0) return 0;
+    s32 sectors = (f4_resolved_size + 0x7FF) / 2048;
+    u8 *buf = (u8 *)mem_alloc_h((size_t)sectors << 0xB, "alloc_glyph_data");
+    *alloc_bytes = (u32)sectors << 0xB; menu_font_glyph_data_sectors = sectors;
+    FILE *f = fopen(loose_path_h(name), "rb");                // read_sectors_sync twin (loose branch)
+    if (!f || fread(buf, 1, (size_t)f4_resolved_size, f) != (size_t)f4_resolved_size) {
+        fclose(f); return 0;
+    }
+    fclose(f);
+    return buf;
+}
+
+// --- the span, verbatim-ordered (era :528-585) ------------------------------
+static void font_load_span(void) {
+    load_font_texture_h(0);                                   // :540
+    menu_font_glyph_data = load_disc_file_h("S18all04.fon", &font_data_alloc);  // :541
+    release_menu_font_h();                                    // :542
+    for (u32 i = 0; i < 2; i++) {                             // :543-546
+        set_render_rect_h(&font_rects_host[i], 0, GOLDEN_PAGE_W, GOLDEN_PAGE_H, GOLDEN_PAGE_H);
+        set_texture_name_h(&font_texnames_host[i], &font_rects_host[i],
+                           (u32)(i + GOLDEN_TEXNAME_BASE), GOLDEN_TEXNAME_FLAGS);
+    }
+    font_texlist_host.textures = font_texnames_host; font_texlist_host.count = 2;
+    load_texture_list_h(&font_texlist_host);                  // :547
+    static u32 *menu_font_glyph_pixel_buffers[2];             // :548-551
+    for (u32 m = 0; m < 2; m++) {
+        menu_font_glyph_pixel_buffers[m] =
+            (u32 *)font_texlist_host.textures[m].texture->surface->header.pixels;
+        clear_words_h(menu_font_glyph_pixel_buffers[m], (s32)GOLDEN_PAGE_CLEAR_WORDS);
+    }
+    menu_font_palette = (s16 *)mem_alloc_h(GOLDEN_PALETTE_ALLOC, "mem_alloc_palette");  // :552-558
+    clear_words_h((u32 *)menu_font_palette, (s32)GOLDEN_PALETTE_CLEAR_WORDS);
+    menu_font_palette[0] = GOLDEN_RAMP0;
+    menu_font_palette[1] = GOLDEN_RAMP1;
+    menu_font_palette[2] = GOLDEN_RAMP2;
+    menu_font_palette[3] = GOLDEN_RAMP3;
+    set_texture_list_h(&font_texlist_host);                   // :559
+    for (u32 i = 0; i < 2; i++) set_context_texture_palette_bank_h((int)i, (int)GOLDEN_TLUT_BANK);
+    MenuGlyphEntry *g = (MenuGlyphEntry *)mem_alloc_h(GOLDEN_TABLE_BYTES, "mem_alloc_table");
+    menu_font_glyph_table = g;                                // :565-566
+    for (u32 i = 0; i < 2; i++) {                             // :567-581 sentinel fill
+        u32 v = 0;
+        for (u32 j = 0; j < GOLDEN_GRID; j++) {
+            u32 u = 0;
+            for (u32 k = 0; k < GOLDEN_GRID; k++) {
+                g->code = (u16)GOLDEN_SENTINEL_CODE; g->width = (u8)GOLDEN_SENTINEL_WIDTH;
+                g->epoch = (u8)GOLDEN_SENTINEL_EPOCH; g->page = (u8)i; g->x = (u8)u; g->y = (u8)v;
+                ++g; u += GOLDEN_CELL_STEP;
+            }
+            v += GOLDEN_CELL_STEP;
+        }
+    }
+    menu_font_upload_epoch = 0; menu_font_upload_flags = 3;   // :582-583
+    menu_font_object = (void *)(new FontEorTask());           // :584-585
+    f4_eor_ctors = 1;
+}
+static void font_free_span(void) {                            // free_menu_font :509-515
+    EV("delete menu_font_object");
+    delete (FontEorTask *)menu_font_object; menu_font_object = 0; ++f4_eor_dtors;
+    release_texture_list_h(&font_texlist_host);               // 2
+    mem_free_h(menu_font_glyph_table, "mem_free_table");      // 3
+    mem_free_h(menu_font_palette, "mem_free_palette");        // 4
+    mem_free_h(menu_font_glyph_data, "safe_free_glyph_data"); // 5 (safe_free twin)
+    menu_font_glyph_table = 0; menu_font_palette = 0; menu_font_glyph_data = 0;
+}
+
+// --- bank gate: era ramp in bank 0, neighbors pristine, binds == 0 ----------
+static int f4_bank_gate(void) {   // violation bitmask, 0 == clean
+    int v = 0;
+    const HostTlutBank *b0 = &font_tlut_banks[GOLDEN_TLUT_BANK];
+    if (!b0->loaded) v |= 1;
+    else {
+        if (b0->lut != (const s16 *)menu_font_palette) v |= 2;
+        if (b0->fmt != GOLDEN_TLUT_FMT) v |= 4;
+        if (b0->n != GOLDEN_TLUT_ENTRIES) v |= 8;
+        const s16 ramp[4] = { GOLDEN_RAMP0, GOLDEN_RAMP1, GOLDEN_RAMP2, GOLDEN_RAMP3 };
+        for (int k = 0; k < 4; k++) if (b0->lut[k] != ramp[k]) v |= 16;
+        for (unsigned k = 4; k < GOLDEN_TLUT_ENTRIES; k++) if (b0->lut[k] != 0) v |= 32;
+    }
+    for (int i = 0; i < FONT_TLUT_BANKS; i++)
+        if (i != (int)GOLDEN_TLUT_BANK && font_tlut_banks[i].loaded) v |= 64;
+    if (page_bank[0] != (int)GOLDEN_TLUT_BANK || page_bank[1] != (int)GOLDEN_TLUT_BANK) v |= 128;
+    return v;
+}
+
+static void leg_f4() {
+    printf("== F4 load/bind on host substrate + TLUT bank-0 twin + EOR spawn + teardown order + resolver leg ==\n");
+
+    // ---- R: resolver leg, fake_disc fixture (font_gsl_tab.dat, 2 x 0x30) ----
+    AdxfHandle *saved_handle = gsl_adxf_handle;               // ladder3 leaves its fill up; reset
+    gsl_adxf_handle = 0; gsl_entry_count = 0;
+    CHECK(find_gsl_entry((const char *)"menu_font.prs", 1) == 0,
+          "R1 era BOOT truth: no GSL open at init_game_systems (SystemBootInit.cpp:310) -> handle gate :DD84 li r3,0");
+    const char *root = getenv("PSO_FAKE_DISC");
+    char fpath[1200]; snprintf(fpath, sizeof fpath, "%s/font_gsl_tab.dat", root ? root : ".");
+    FILE *ff = fopen(fpath, "rb");
+    CHECK(ff != 0, "R2 fixture font_gsl_tab.dat present in fake_disc");
+    if (ff) {
+        size_t got = fread((char *)gsl_archive_entries, 1, sizeof(GslArchiveEntry) * 2, ff);
+        fclose(ff);
+        CHECK(got == 2 * sizeof(GslArchiveEntry), "R2 font_gsl_tab.dat == 2 x 0x30 entries (got=%zu)", got);
+        gsl_entry_count = 2; gsl_adxf_handle = (AdxfHandle *)0x1;  // host fill stands for open_gsl_archive (ladder3 DA-4)
+        gstream_resolve_h("title.cfg");
+        CHECK(f4_archive_hit == 1 && f4_resolved_size == 0x2A0 && f4_seek == 0x1000
+              && strcmp(f4_resolved_name, "title.cfg") == 0 && f4_loose_probes == 0,
+              "R3 GSL-FIRST over a COLLIDING loose name: archive size 0x2A0 chosen, loose 54-byte title.cfg never probed (ctor :354-359)");
+        gstream_resolve_h("menu_font.prs");
+        CHECK(f4_archive_hit == 1 && f4_resolved_size == 0x200 && f4_seek == 0x800,
+              "R4 archive hit menu_font.prs @offset 0x800 size 0x200 (fixture FICTION — era never loads this name; resolver semantics only, disclosed)");
+        const char *sv_mount = g_fon_path; g_fon_path = 0;   // asset mount OFF: fake_disc purity
+        gstream_resolve_h("S18all04.fon");
+        g_fon_path = sv_mount;
+        CHECK(f4_archive_hit == 0 && f4_resolved_size == 0 && f4_resolved_name[0] == 0 && f4_loose_probes == 1,
+              "R5 miss -> loose branch consulted, absent on fake_disc -> era zeroing :366-367 (loud, no fallback)");
+    }
+    // era boot truth for the span: no archive open
+    gsl_adxf_handle = 0; gsl_entry_count = 0; (void)saved_handle;
+
+    // GVM flag law (r==-1 branch :962-964) on the twins before the real span
+    lobby_font_texture_loaded = 0;
+    load_font_texture_h(-1);
+    release_menu_font_h();
+    CHECK(f4_gvm_release_noop == 1 && f4_gvm_release_calls == 0,
+          "GVM law: archive r==-1 -> lobby_font_texture_loaded stays 0 -> release is no-op (:945-950)");
+    f4_n = 0;
+
+    // ---- load span ----------------------------------------------------------
+    u32 alloc_bytes = 0; (void)alloc_bytes;
+    font_data_alloc = 0;
+    font_load_span();
+    CHECK(strcmp(f4_resolved_name, "S18all04.fon") == 0 && f4_archive_hit == 0
+          && f4_resolved_size == (s32)FON_EXPECT_LEN,
+          "L1 span resolver: boot-true LOOSE branch supplies S18all04.fon (%lld bytes, local_assets mount)",
+          (unsigned long long)FON_EXPECT_LEN);
+    CHECK(menu_font_glyph_data && font_data_alloc == 651264 && menu_font_glyph_data_sectors == 318,
+          "L2 sector-rounded supply: ceil(650880/2048)=318 sectors * 0x800 = %u alloc (load_file :129-131)",
+          (unsigned)font_data_alloc);
+    EV_ORDER("load_font_texture", "load_disc_file", ":540 before :541");
+    EV_ORDER("load_disc_file", "release_menu_font", ":541 before :542 (R2: no pixel use in span — recorder order, disclosed)");
+    CHECK(menu_font_glyph_data && memcmp(menu_font_glyph_data, g_fon, 4096) == 0,
+          "L3 supplied bytes == F0-pinned asset head (single-source local_assets)");
+    CHECK(f4_setrect_calls == 2 && font_rects_host[0].w == GOLDEN_PAGE_W
+          && font_rects_host[0].h == GOLDEN_PAGE_H && font_rects_host[0].depth == GOLDEN_PAGE_H,
+          "L4 two render rects (NULL, 0x208, 0x100, 0x100)");
+    CHECK(f4_setname_calls == 2
+          && font_texnames_host[0].code == GOLDEN_TEXNAME_BASE
+          && font_texnames_host[1].code == GOLDEN_TEXNAME_BASE + 1
+          && font_texnames_host[0].flags == GOLDEN_TEXNAME_FLAGS,
+          "L5 NJS_TEXNAME twin codes 0xDCF28+i flags 0x08800000");
+    CHECK(f4_loadlist_calls == 1 && f4_setlist_calls == 1 && f4_rellist_calls == 0,
+          "L6 list load once + context set once, not yet released");
+    for (int m = 0; m < 2; m++) {
+        const u8 *px = font_surfs_host[m].header.pixels;
+        int allz = px != 0;
+        for (u32 b = 0; b < PAGE && allz; b++) allz = px[b] == 0;
+        CHECK(px && allz, "L7 page %d pixels via surface->header.pixels, cleared 0x2000 words all-zero", m);
+    }
+    // table sentinel law
+    int sentinel_ok = menu_font_glyph_table != 0;
+    for (u32 i = 0; i < 2 && sentinel_ok; i++)
+        for (u32 j = 0; j < GOLDEN_GRID && sentinel_ok; j++)
+            for (u32 k = 0; k < GOLDEN_GRID && sentinel_ok; k++) {
+                MenuGlyphEntry *e = &menu_font_glyph_table[i * 144 + j * 12 + k];
+                sentinel_ok = e->code == (u16)GOLDEN_SENTINEL_CODE && e->width == (u8)GOLDEN_SENTINEL_WIDTH
+                    && e->epoch == (u8)GOLDEN_SENTINEL_EPOCH && e->page == (u8)i
+                    && e->x == (u8)(k * GOLDEN_CELL_STEP) && e->y == (u8)(j * GOLDEN_CELL_STEP);
+            }
+    CHECK(sentinel_ok, "L8 288-entry sentinel fill: code 0x2EF w9 epoch 0xF0, page/row-grid x/y step 20");
+    CHECK(menu_font_upload_epoch == 0 && menu_font_upload_flags == 3, "L9 epoch=0 flags=3 (:582-583)");
+    CHECK(eor_head && eor_head->next == 0 && strcmp(eor_head->m_name, "TNECFontEORFunction") == 0
+          && menu_font_object == (void *)eor_head,
+          "L10 EOR spawn: exactly one task on end_of_render_root, m_name pinned (:584)");
+    CHECK(f4_free_bad == 0 && ev_find("mem_alloc_palette") < ev_find("mem_alloc_table")
+          && ev_find("set_context_texture_palette_bank") >= 0,
+          "L11 alloc/bind shape (palette before table, bank binds present)");
+
+    // ---- CANARIES ARMED — shown TRIPPING before F4 green counts (§5) --------
+    // Era law loads the ramp only via run_task (:55-57): at span exit bank 0
+    // MUST still be unloaded — the gate is non-vacuous from the first tick.
+    int g_pre = f4_bank_gate();
+    CHECK(g_pre == 1, "C0 span-exit gate: bank0 unloaded pre-run_task (mask=%d, expect 1)", g_pre);
+    // era law first so the canaries are measured against a loaded bank 0
+    font_eor_run_task(0, 0);
+    int gA = f4_bank_gate();
+    CHECK(gA == 0, "T0 era-law run_task: bank gate clean (mask=%d)", gA);
+    // canary A: ramp into bank != 0
+    memset(font_tlut_banks, 0, sizeof font_tlut_banks);
+    menu_font_upload_flags = 3; menu_font_upload_epoch = 0;
+    font_eor_run_task(1, 0);
+    int g_canA = f4_bank_gate();
+    // canary B: flipped palette entries (ramp written reversed)
+    memset(font_tlut_banks, 0, sizeof font_tlut_banks);
+    font_tlut_pending = HostTlutBank{ 0, 0, 0, 0 };
+    menu_font_upload_flags = 3; menu_font_upload_epoch = 0;
+    menu_font_palette[0] = 0x7FFF; menu_font_palette[1] = 0x5FFF;
+    menu_font_palette[2] = 0x3FFF; menu_font_palette[3] = 0xFFF;
+    font_eor_run_task(0, 0);
+    int g_canB = f4_bank_gate();
+    printf("  CANARY wrong-bank (ramp->bank %d): gate mask=%d (bank0-loaded=%d bit1, neighbors-touched bit64)\n",
+           (int)GOLDEN_TLUT_BANK + 1, g_canA, (g_canA & 1) != 0);
+    printf("  CANARY flipped-ramp palette:      gate mask=%d (content-mismatch bit16)\n", g_canB);
+    CHECK(g_canA != 0 && (g_canA & 1) && (g_canA & 64), "canary wrong-bank INERT — gate has no teeth");
+    CHECK(g_canB != 0 && (g_canB & 16), "canary flipped-ramp INERT — gate has no teeth");
+    // restore era-law palette/banks for the green pin
+    menu_font_palette[0] = GOLDEN_RAMP0; menu_font_palette[1] = GOLDEN_RAMP1;
+    menu_font_palette[2] = GOLDEN_RAMP2; menu_font_palette[3] = GOLDEN_RAMP3;
+    memset(font_tlut_banks, 0, sizeof font_tlut_banks);
+    font_tlut_pending = HostTlutBank{ 0, 0, 0, 0 };
+    menu_font_upload_flags = 3; menu_font_upload_epoch = 0;
+    font_eor_run_task(0, 0);
+    int g_final = f4_bank_gate();
+    CHECK(g_final == 0, "G0 bank-0 twin clean after canary restore (mask=%d)", g_final);
+    CHECK(f4_dcf_flush_calls >= 1 && f4_dcf_last_len == 0x80,
+          "G1 DCFlushRange(menu_font_palette, 0x80) arity pinned (:56)");
+    CHECK(menu_font_upload_flags == 0 && menu_font_upload_epoch == 1,
+          "G2 clock law: first run_task clears bits 2|1 and epoch 0->1 (:57-64)");
+    int ci = f4_gxinit_calls, cl = f4_gxload_calls;
+    font_eor_run_task(0, 0);
+    CHECK(f4_gxinit_calls == ci && f4_gxload_calls == cl && menu_font_upload_epoch == 1,
+          "G3 idle run_task touches nothing (flags==0 -> both branches skipped)");
+
+    // ---- teardown ORDER (era :509-515: object -> list -> table -> palette -> data)
+    f4_n = 0;
+    font_free_span();
+    const char *want[8] = { "delete menu_font_object", "eor_dtor", "release_texture_list",
+                            "free_page_surface", "free_page_surface",
+                            "mem_free_table", "mem_free_palette", "safe_free_glyph_data" };
+    CHECK(f4_n == 8, "T1 teardown event count == 8 (got %d)", f4_n);
+    for (int i = 0; i < 8 && i < f4_n; i++)
+        CHECK(strcmp(f4_ev[i], want[i]) == 0,
+              "T1 teardown[%d] == %s (got %s)", i, want[i], i < f4_n ? f4_ev[i] : "<missing>");
+    CHECK(f4_eor_dtors == f4_eor_ctors && eor_head == 0,
+          "T2 EOR root empty after teardown (spawn->delete balanced: %d/%d)", f4_eor_ctors, f4_eor_dtors);
+    CHECK(f4_rellist_calls == 1 && font_surfs_host[0].header.pixels == 0,
+          "T3 texture list released exactly once, pages died with it (before table/palette/data)");
+    CHECK(f4_live_allocs == 0 && f4_free_bad == 0,
+          "T4 every span alloc freed (live=%d freed-bad=%d)", f4_live_allocs, f4_free_bad);
+    CHECK(menu_font_object == 0 && menu_font_glyph_table == 0 && menu_font_palette == 0
+          && menu_font_glyph_data == 0, "T5 globals cleared after free (host hygiene twin)");
+    printf("  teardown order LANDED: object -> list -> table -> palette -> data\n");
+}
+
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -343,6 +800,7 @@ int main(int argc, char** argv) {
     if (fread(buf, 1, g_fon_len, f) != g_fon_len) { fprintf(stderr, "FONT FAIL-CLOSED: short read\n"); return 1; }
     fclose(f);
     g_fon = buf;
+    g_fon_path = fon;
     printf("== F0 re-verify: S18all04.fon size=%llu (%%0x5A=%llu, >=0x4380=%d) glyph_count=%llu\n",
            (unsigned long long)g_fon_len, (unsigned long long)(g_fon_len % 0x5A),
            g_fon_len >= 0x4380, (unsigned long long)(g_fon_len / 0x5A));
@@ -357,9 +815,13 @@ int main(int argc, char** argv) {
     leg_f1();
     leg_f2();
     leg_f3();
+    leg_f4();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
-    printf("FONT F1/F2/F3 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned; "
-           "canaries interleave+stride0x64 TRIP; %d map/advance triples\n", N_TRIPLES);
+    printf("FONT F1/F2/F3/F4 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned; "
+           "canaries interleave+stride0x64 TRIP; %d map/advance triples; "
+           "F4 load/bind span + TLUT bank-0 twin + EOR spawn + teardown order object->list->table->palette->data "
+           "+ GSL-first/else-loose resolver (era find_gsl_entry linked); wrong-bank + flipped-ramp canaries TRIP\n",
+           N_TRIPLES);
     return 0;
 }
