@@ -702,3 +702,65 @@ touched); arithmetic in §9 computed this turn (payloads 0x98/0xF0/0x78/30×0x2C
 **[O→RESOLVED]** with their closure cites inline; the §6 correction of the
 R7SEAMS list-insert characterization is evidence, not taste. Claims==stat:
 this docs file only.
+
+---
+
+## 10. PM-SPEC-MICROS addendum (2026-11-28, card `PM-SPEC-MICROS`) — §2 285 carrier offsets two-source-CONFIRMED
+
+Appended, append-only: no existing line of this sheet was reflowed or
+reworded above; §2 line numbers cited by the build seat are unchanged. This
+section closes the §2 "DERIVED (canary-flagged)" label on `target_scroll_y =
+0x84` / `pending_scroll = 0x94` with two independent sources freshly opened
+this turn at pin `6b38b538372ce6d9bba71d318709940398ae89d3` (submodule
+READ-ONLY, clean detached, no checkout; all reads `git show`/`git grep`).
+VERDICT: **CONFIRMED — no correction; the 285 seat leg is NOT blocked.**
+
+**Source 1 — layout walk under the direct size/offset asserts (single chain,
+4-byte members only, no padding possible):** `TWindowAddition : TWindowBase`
+size 0x70 with `content_scale@0x60`/`scroll_offset@0x68` DIRECT asserts
+(TWindowAddition.h:22-24) → `TWindowMessage : public TWindowAddition`
+members in declaration order TWindowMessage.h:28-35: `oldest_line` 0x70,
+`reveal_line` 0x74, `line_display_ticks` 0x78, `lines` 0x7C, `next_line_y`
+0x80, **`target_scroll_y` 0x84**, `next_line` 0x88, `line_count` 0x8C, size
+assert 0x90 (:42) → `TWindowMessageLog : TWindowMessage` members
+`scroll_bar` 0x90, **`pending_scroll` 0x94** (TWindowMessageLog.h:20-21),
+size assert 0x98 (:33). Every member s32/f32/ptr (4 B) ⇒ the walk is forced,
+not assumed.
+
+**Source 2 — scroll-math call-sites on `TWindowMessageLog*`-based objects,
+co-touching the DIRECT-asserted base field `scroll_offset[1]`@0x68 with the
+two derived fields in the same statements (this is what anchors the derived
+offsets to the SAME frame the asserts pin):**
+`update_scroll_animation` — `pending = this->pending_scroll;` then
+`this->target_scroll_y = this->target_scroll_y + pending;` and
+`this->scroll_offset[1] = this->scroll_offset[1] + this->pending_scroll;`
+`this->pending_scroll *= 0.0f;` (TWindowMessageLog.cpp:110-114);
+`clamp_scroll_offset` — `this->target_scroll_y = (f32) this->scroll_offset[1]`
+on clamp (:69, with `scroll_bar->clamp_offset(scroll_offset, …)` :68 = the
+0x68 field's address escaping); `update_fade_offset` — both fields written off
+`frame_size[1]` (:100-101); `reset_scroll` — all three zeroed (:125-127);
+`advance_scroll`/`add_pending_scroll` — `pending_scroll += v` (:130/:133);
+ctor ordering — `scroll_bar = new WindowScrollBar(…)` :311 then
+`this->pending_scroll = 0.0f` :313 (adjacency 0x90/0x94 written back-to-back);
+base-class writers on the same object: `scroll_up_line` writes
+`this->target_scroll_y`, `this->scroll_offset[1]`, `next_line_y` one delta
+(TWindowMessage.cpp:37-39), `update_scroll` eases `scroll_offset[1]` toward
+`target_scroll_y` (:136-146), `append_line` stamps `self->target_scroll_y`
+against `next_line_y`/`scroll_offset[1]`/`frame_size[1]` (:248-253), ctor
+zero :338; cross-TU consumers: `TWindowMessagePage::is_message_window_ready`
+compares `scroll_offset[1] != target_scroll_y` (text_802693B4.cpp:14) and
+`complete_reveal` assigns `scroll_offset[1] = target_scroll_y` (:31 —
+TWindowMessagePage rides the same TWindowMessage prefix); input riders stamp
+`pending_scroll` only through the method legs (TAdScrollWinGC.cpp:97
+`add_pending_scroll`, TWindowSubLog.cpp:44 `add_pending_scroll(-6.0f)`).
+No call-site anywhere contradicts 0x84/0x94 (pin census `git grep
+target_scroll_y|pending_scroll` @ pin = **26 lines**, wc -l counted this
+turn, all rows opened this turn;
+zero-hits control on the same grep family: every hit shown above).
+
+Carriers re-verified this turn: `GvrTextureDesc`/scroll symbols unchanged
+from §2's table; `scroll_offset[2] = 0x68` remains DIRECT (TWindowAddition.h:
+24). The §2 canary-flag remains correct in form (offsets still ship no `.s`
+at pin), but the pair is now two-sourced; the build seat may code 0x84/0x94
+as CONFIRMED. Claims==stat: this appended section only (no existing line
+modified).
