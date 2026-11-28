@@ -18,9 +18,11 @@
  * byte-identical; the witness log here is the separate g9_* vector.
  */
 #include "ladder9_trial_prelude.h"
+#include "f7_seat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 /* ---- witness log (separate from g8_* / LC7_*) ---- */
 const char *g9_log[256]; int g9_log_n;
@@ -42,6 +44,32 @@ int g9_change_state_calls, g9_change_state_last;
 int g9_tail_calls[6];
 const void *g9_loud_mode;
 int g9_area_pending;                        /* is_area_transfer_pending backing (era-zero default 0; S10 abort-branch canary arms 1) */
+
+/* ---- P2-FONT-F7 seat install (trial binary): alloc/free ride the 284 S1-S4
+ * era chain (mem_alloc/safe_free -> xmalloc -> global_allocator -> OSAlloc);
+ * the loose disc-FS branch maps era-verbatim lowercase names onto the
+ * gitignored local_assets mount at PSO_F7_DIR (F4 FONT_FON law, f7supply
+ * note: era FS case-agnostic, loader strings NEVER normalized). */
+static void *f7t_alloc(u32 n) { return mem_alloc(n); }
+static void  f7t_free(void *p) { f7_safe_free(p); }
+static const char *f7t_path(const char *name, char *buf, size_t cap) {
+    const char *root = getenv("PSO_F7_DIR"); snprintf(buf, cap, "%s/%s", root ? root : ".", name); return buf; }
+static s32 f7t_filesize(const char *name) { char b[1200]; struct stat st; if (stat(f7t_path(name, b, sizeof b), &st) != 0) return -1; return (s32)st.st_size; }
+static s32 f7t_readfile(const char *name, void *dst, s32 n) {
+    char b[1200]; FILE *f = fopen(f7t_path(name, b, sizeof b), "rb"); if (!f) return -1;
+    size_t got = fread(dst, 1, (size_t)n, f); fclose(f);
+    if (got < (size_t)n) memset((char*)dst + got, 0, (size_t)n - got);   /* sector tail = present-on-disc padding (load_file law) */
+    return n; }
+static u8 *f7t_state(void) { return TAdSinglePlyChrSelectGC::get_global_state(); }  /* REAL accessor (HG3.281a, generated glue) */
+static void l9_fatal(const char *what);
+static void f7t_loud(const char *why) { l9_fatal(why); }
+static struct F7TInstall { F7TInstall() {
+    F7Seat seat; memset(&seat, 0, sizeof seat);
+    seat.alloc = f7t_alloc; seat.freef = f7t_free; seat.filesize = f7t_filesize; seat.readfile = f7t_readfile;
+    seat.tick = [](void){}; seat.state = f7t_state; seat.loud = f7t_loud;
+    f7_install_seat(&seat);
+} } f7_t_install;
+extern void *mem_alloc(u32); extern void f7_safe_free(void*);
 
 static void l9_fatal(const char *what) {
     fprintf(stderr, "L9 FATAL: %s — era-zero/contract violation (LB-3)\n", what);
@@ -76,7 +104,13 @@ void load_floor_sound_bank(s32 floor) {     /* audio/SoundPlayback.h:22 — L9-2
 /* GMS rows 0..22 (load half fires forward; release half fires only on a reverse walk) */
 P9_LD(0,  "ld:cam.reset_view_state")    P9_RL(0,  "rl:cam.reset")            /* (d) lane-J */
 P9_LD(1,  "ld:cam.init_default_view")   P9_RL(1,  "rl:cam.reset_default_view") /* (d) lane-J */
-P9_LD(2,  "ld:kbd.update_menu")         P9_RL(2,  "rl:kbd.free_soft")        /* (d) font lane */
+/* pair 2 — P2-FONT-F7 flip (f7-1 §3 row 2): BOTH halves counted -> REAL era
+ * chain (TLobby_80132ED0.cpp:30-34 / :25-28 VERBATIM via f7_language.cpp on
+ * the HG3-284 S1-S4 heap supply). Counters/tags/positions byte-identical to
+ * the P9 macros (HG3.276a order vector + INIT_LD[2] stay strict); NO extra
+ * g9_note from the era legs. */
+void p9_slot_ld_2(void) { g9_ld[2]++; g9_slot_calls[2]++; g9_note("ld:kbd.update_menu"); f7_lobby_update_keyboard_menu(); }
+void p9_slot_rl_2(void) { g9_rl[2]++; g9_slot_calls[32 + 2]++; g9_note("rl:kbd.free_soft"); f7_lobby_free_keyboard_soft_resources(); }
 P9_LD(3,  "ld:tex.f256_ad_pic_2")       P9_RL(3,  "rl:chrsel.free_global")
 P9_LD(4,  "ld:tex.f256_backtext")       P9_RL(4,  "rl:chrsel.free_singleton")
 P9_LD(5,  "ld:tex.f128_ray")            P9_RL(5,  "rl:ray.destroy_instance")
@@ -148,7 +182,7 @@ TTitleScene::TTitleScene(TObject *parent) { g9_title_ctor++; g9_title_parent_is_
 void TAdSinglePlyChrSelectGC::run_save_load_sequence() { g9_runsls_calls++; }
 void TAdSinglePlyChrSelectGC::noop() { g9_noop_calls++; }
 void TAdMultiChgGameModeGC::apply_bgm_col_ctrl(const char *name) { (void)name; g9_bgm_calls++; g9_note("x:bgm"); }
-s32 TLanguage::set_language(s8 lang) { (void)lang; g9_tail_calls[0]++; g9_note("t:language"); return 0; }   /* S15 tail — O1: must stay 0 */
+s32 TLanguage::set_language(s8 lang) { g9_tail_calls[0]++; g9_note("t:language"); return f7_tl_set_language(lang); }   /* P2-FONT-F7 flip (prelude :118 row): stub -> REAL TLanguage.cpp:170-190 chain (idempotence early-return law live; the 281c canary arms language==current => era-true 0; O1 NULL-payload boot never reaches the tail) */
 void update_music_stream_gain(s32 user) { g9_tail_calls[1]++; g9_note("t:gain"); }
 void set_cue_stream_user_gain(s32 gain) { g9_tail_calls[2]++; g9_note("t:cue-gain"); }
 

@@ -115,7 +115,7 @@ struct TAdPlayerLoadGC {
     static s32 check_memcard_status(s32 chan);    /* COUNTED — unreachable, assert 0 */
     static s32 find_card_file(saddr chan, const char *name);  /* COUNTED — unreachable, assert 0 */
 };
-struct TLanguage { static s32 set_language(s8 language); };  /* S15 tail — COUNTED (font/language lane; fires ONLY on a non-NULL payload — O1 keeps 0) */
+struct TLanguage { static s32 set_language(s8 language); };  /* P2-FONT-F7 flip (f7-1 §3 row 4): stub -> REAL — def hg3_trial_seam.cpp rides f7_tl_set_language (TLanguage.cpp:170-190 verbatim chain on the f7_language.cpp era globals; same-language early-return idempotence live; fires ONLY on a non-NULL payload — O1 boot stance unchanged) */
 s32 poll_memcard_result(s32 chan);                            /* TAdPlayerLoadGC_801E0C30.cpp:501 — COUNTED, unreachable, assert 0 */
 void update_music_stream_gain(s32 user);                      /* audio/SoundRequests.h:12 — S15 tail COUNTED */
 void set_cue_stream_user_gain(s32 gain);                      /* SoundRequests.h:6 — S15 tail COUNTED */

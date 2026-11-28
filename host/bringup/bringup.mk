@@ -505,6 +505,10 @@ $(GEN)/ladder8_walk_glue.cpp $(GEN)/ladder8_s18_glue.cpp: $(BRINGUP)/gen_ladder8
 $(GEN)/ladder8_walk_glue.o $(GEN)/ladder8_s18_glue.o: $(GEN)/%.o: $(GEN)/%.cpp | $(OUT)
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
+$(OUT)/f7_language.o: $(BRINGUP)/f7_language.cpp $(BRINGUP)/include/f7_seat.h \
+        $(DECOMP_ROOT)/include/pso/unk/text_803DAFA8.h $(DECOMP_ROOT)/include/pso/system/memory.h | $(OUT) $(OUT)/waiver.stamp
+	clang++ $(CXXFLAGS) -c -o $@ $<
+
 $(OUT)/hg3_walk_seam.o: $(BRINGUP)/hg3_walk_seam.cpp $(BRINGUP)/include/ladder7_run_prelude.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
@@ -516,6 +520,8 @@ $(BIN)/hg3_walk_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o 
                       $(GEN)/ladder7_runframe_glue.o $(OUT)/ladder7_seam.o \
                       $(GEN)/ladder8_walk_glue.o $(GEN)/ladder8_s18_glue.o \
                       $(INPUT_OBJS) \
+                      $(OUT)/memory.o $(OUT)/theap_era.o $(OUT)/hg3_heap_supply.o \
+                      $(OUT)/f7_language.o \
                       $(OUT)/hg3_walk_seam.o $(OUT)/hg3_walk_test.o | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^ -lm
 
@@ -575,6 +581,7 @@ $(BIN)/hg3_trial_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o
                        $(OUT)/hg3_walk_seam.o \
                        $(INPUT_OBJS) \
                        $(OUT)/memory.o $(OUT)/theap_era.o $(OUT)/hg3_heap_supply.o \
+                       $(OUT)/f7_language.o \
                        $(GEN)/ladder9_trial_glue.o $(OUT)/hg3_trial_seam.o $(OUT)/hg3_trial_test.o | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^ -lm
 
@@ -594,7 +601,8 @@ $(GEN)/font_statics_golden.h: $(BRINGUP)/gen_font_statics.py $(FONT_SRC) | $(GEN
 	@python3 $(BRINGUP)/gen_font_statics.py $(DECOMP_ROOT) $@
 	@echo "gen: font_statics_golden.h (palette[10] + advance[191] + geometry present-asserts; receipt above)"
 
-$(OUT)/font_test.o: $(BRINGUP)/font_test.cpp $(GEN)/font_statics_golden.h | $(OUT) $(OUT)/waiver.stamp
+$(OUT)/font_test.o: $(BRINGUP)/font_test.cpp $(GEN)/font_statics_golden.h \
+        $(BRINGUP)/f7_language.cpp $(BRINGUP)/include/f7_seat.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -I$(GEN) -c -o $@ $<
 
 # F4 resolver leg links AE's VERBATIM find_gsl_entry slice (ladder3_gsl_glue.o)

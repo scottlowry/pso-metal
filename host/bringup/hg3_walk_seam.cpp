@@ -15,8 +15,10 @@
  * byte-identical (WHAT-GREEN "ladder7_test stays byte-green").
  */
 #include "ladder7_run_prelude.h"
+#include "f7_seat.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* ---- dispatcher externs (S2) ---- */
 s32 actor_frame_tick;                    /* era TLobby_800FD78C.h:8 — dispatcher :379 ++ */
@@ -56,6 +58,24 @@ void TObject::delete_children() {
     g8_delkids_calls++;
     if (g8_delkids_n < 32) g8_delkids_roots[g8_delkids_n++] = this;
 }
+
+extern void *mem_alloc(u32); extern void f7_safe_free(void*);   /* era chain defs: hg3_heap_supply.o S2 + f7_language.cpp (link set extended this leg) */
+
+/* ---- P2-FONT-F7 seat install (walk binary): the free pair runs at era-zero
+ * globals here (no load half ever fires in this binary), so the alloc/free
+ * bindings must only be era-chain-correct, and the disc legs must be
+ * IMPOSSIBLE-BY-CONSTRUCTION loud (LB-3) rather than silently absent. ---- */
+static void  f7_walk_loud(const char *why) { fprintf(stderr, "F7 WALK FATAL: %s (LB-3)\n", why); exit(9); }
+static void *f7w_alloc(u32 n) { return mem_alloc(n); }
+static void  f7w_free(void *p) { f7_safe_free(p); }
+static s32   f7w_no_file(const char *name) { (void)name; f7_walk_loud("F7 disc probe in the walk binary (no load chain here)"); return -1; }
+static void  f7w_loud(const char *why) { f7_walk_loud(why); }
+static struct F7WInstall { F7WInstall() {
+    F7Seat seat; memset(&seat, 0, sizeof seat);
+    seat.alloc = f7w_alloc; seat.freef = f7w_free; seat.filesize = f7w_no_file;
+    seat.tick = [](void){}; seat.loud = f7w_loud;
+    f7_install_seat(&seat);
+} } f7_w_install;
 
 /* ---- S2 dispatcher pre/post seams ---- */
 int g8_init_skip_reset = 0;              /* test arms: continue a walk across re-entry (deviation L8-3 disclosed at the seam; era init_game_systems :296+ is the full boot chain — only the phase-state reset effect is in HG3 scope; the ladder3 suite owns the rest) */
@@ -98,8 +118,8 @@ void p8_counting_exit_trial(void) { g8_trial_exit_calls++; g8_note("exit-trial-w
              P8SLOT(p8_cam_reset)                    /* (d) lane-J — RELEASE */
 /* pair 1 */ void p8_cam_init_default_view(void) { }
              P8SLOT(p8_cam_reset_default_view)        /* (d) lane-J — RELEASE */
-/* pair 2 */ void p8_lobby_update_keyboard_menu(void) { }
-             P8SLOT(p8_lobby_free_keyboard_soft)      /* (d) font/lobby lane — RELEASE */
+/* pair 2 */ void p8_lobby_update_keyboard_menu(void) { }   /* load half — GMS forward-walk seat (hg3_trial, never called HERE — LOAD_HALVES[2] stays 0, asserted) */
+             void p8_lobby_free_keyboard_soft(void) { g8_note("p8_lobby_free_keyboard_soft"); f7_lobby_free_keyboard_soft_resources(); }  /* P2-FONT-F7 flip (f7-1 §3 row 1): (d) counted -> REAL free pair (TLobby_80132ED0.cpp:25-28 VERBATIM via f7_language.cpp; this binary carries NO F7 mints — the era-true release at era-zero globals = NULL-guarded zero-walk + 3 global stores; TLUT banks never freed). g8 tag + REL_ORDER vector byte-identical */
 /* pair 3 */ void p8_tex_register_f256_ad_pic_2(void) { }
              P8SLOT(p8_chrsel_free_global)            /* (d) chr-select lane — RELEASE */
 /* pair 4 */ void p8_tex_register_f256_backtext(void) { }

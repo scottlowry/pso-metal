@@ -247,8 +247,8 @@ LOGO_BACK = {
     "TCameraCtrl::reset":                       R + "cam_reset",                   # (d) lane-J counted — RELEASE half (fires)
     "TCameraCtrl::init_default_view":           R + "cam_init_default_view",       # (d) lane-J counted
     "TCameraCtrl::reset_default_view":          R + "cam_reset_default_view",      # (d) lane-J counted — RELEASE half (fires)
-    "TLobby::update_keyboard_menu":             R + "lobby_update_keyboard_menu",
-    "TLobby::free_keyboard_soft_resources":     R + "lobby_free_keyboard_soft",    # (d) font/lobby lane counted — RELEASE half (fires)
+    "TLobby::update_keyboard_menu":             R + "lobby_update_keyboard_menu",  # (d) — REAL in the TRIAL seat (F7 flip: hg3_trial_seam pair-2 ld half -> f7_lobby_update_keyboard_menu); the walk binary never dispatches load halves (LOAD_HALVES assert)
+    "TLobby::free_keyboard_soft_resources":     R + "lobby_free_keyboard_soft",    # P2-FONT-F7 flip (f7-1 §3 row 3): (d) counted -> REAL free pair (hg3_walk_seam.cpp:102 -> f7_language.cpp; era TLobby_80132ED0.cpp:25-28 ∘ TLanguage.cpp:47-62) — RELEASE half (fires)
     "register_texture_f256_ad_pic_2":           R + "tex_register_f256_ad_pic_2",  # ID-slot (load half) — never called by the reverse walk
     "TAdSinglePlyChrSelectGC::free_global":     R + "chrsel_free_global",          # RELEASE half (fires) — (d) counted
     "register_texture_f256_backtext":           R + "tex_register_f256_backtext",

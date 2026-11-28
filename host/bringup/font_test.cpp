@@ -446,8 +446,9 @@ static void GXLoadTlut_h(unsigned tlut_name) {
     if (tlut_name < FONT_TLUT_BANKS && font_tlut_pending.loaded)
         font_tlut_banks[tlut_name] = font_tlut_pending;
 }
-// init_and_load_tlut — GinjaTextureHeader.cpp:56-60 verbatim shape
-static void init_and_load_tlut(s32 tlut_name, s32 format, s32 entry_count, void *entries) {
+// init_and_load_tlut — GinjaTextureHeader.cpp:56-60 verbatim shape (renamed _h: the
+// F7 seat TU brings the era decl of this name into scope via text_803DAFA8.h)
+static void init_and_load_tlut_h(s32 tlut_name, s32 format, s32 entry_count, void *entries) {
     HostTlutBank tlut_obj; (void)tlut_obj;
     GXInitTlutObj_h((const s16 *)entries, (unsigned)format, (unsigned)entry_count);
     GXLoadTlut_h((unsigned)tlut_name);
@@ -490,7 +491,7 @@ static void font_eor_run_task(int wrong_bank, int ramp_flip) {
     }
     if (menu_font_upload_flags & 2) {
         DCFlushRange_h(menu_font_palette, 0x80);
-        init_and_load_tlut(wrong_bank ? GOLDEN_TLUT_BANK + 1 : GOLDEN_TLUT_BANK,
+        init_and_load_tlut_h(wrong_bank ? GOLDEN_TLUT_BANK + 1 : GOLDEN_TLUT_BANK,
                            GOLDEN_TLUT_FMT, GOLDEN_TLUT_ENTRIES, menu_font_palette);
         menu_font_upload_flags &= 0xFFFFFFFD;
     }
@@ -1201,6 +1202,227 @@ static void leg_f6() {
     CHECK(canary_sh != F6_STREAM_ASCII, "canary wrong-v-span INERT — gate has no teeth");
 }
 
+// =========================================================== F7 (visit-D) ==
+// Language-set TLUT bank loads on the era-verbatim chain seat (TU shared with
+// the hg3 build seat: f7_language.cpp). THIS binary installs the FONT SEAT:
+// recorder alloc + ledger (F4's disclosed wall law :352-353 stands), the
+// local_assets mount at FONT_F7_DIR (same disc-FS law as FONT_FON; era
+// lowercase loader strings passed verbatim — the resolver must not normalize,
+// the FS is case-agnostic integrator-verified per fleet/f7supply-20261128.md),
+// the fence-drain TLUT model (D-F7-1), and a longjmp LOUD channel for the O5
+// hazard canary (era has NO NULL guard at TLanguage.cpp:66 — host fails loud,
+// disclosed). Golden supply: the five 48B GVPL files + TextureEnglish.gvm
+// (fnv-re-verified from the SAME bytes the chain reads, F0 law).
+#if !defined(F7_BISECT_OFF)
+#include <setjmp.h>
+
+// font-seat era-chain bindings (hg3 binaries bind these to memory.o/S2 defs).
+// include era header FIRST so these definitions take the declared linkage.
+#include "pso/system/memory.h"
+// The era header's inline operator new[] (memory.h:12 — "new[] takes its block
+// from mem_alloc", exactly the law hg3_heap_supply S2 rides) binds EVERY
+// array-new in this TU once the header is in scope (D-F7-8 disclosed: the
+// F7-era wrappers keep their OWN ledger — f4_live_allocs stays the F4 span's
+// private count; new[]-sourced blocks are released by the standard delete[]
+// against the same malloc family — calloc/free are the pairing).
+static int f7p_live, f7p_free_bad;
+void *mem_alloc(u32 bytes) { ++f7p_live; return calloc(1, (size_t)bytes); }
+void  mem_free(void *allocation) { if (!allocation) ++f7p_free_bad; else --f7p_live; free(allocation); }
+void xfree(void *p) { mem_free(p); }
+
+#include "f7_language.cpp"                            // THE seat TU (shared source)
+
+static const char *g_f7_dir;
+static jmp_buf f7_o5_jmp; static int f7_o5_armed, f7_o5_trips;
+static int f7_tick_calls;
+static void f7_seat_tick(void) { f7_tick_calls++; }   /* pump_frames twin (AsyncFileRead.cpp:19 recorder) */
+static u8 f7_test_payload[16]; static int f7_payload_on;
+static u8 *f7_seat_state(void) { return f7_payload_on ? f7_test_payload : NULL; }
+static s32 f7_seat_filesize(const char *name) {
+    char path[1200]; snprintf(path, sizeof path, "%s/%s", g_f7_dir, name);
+    struct stat st; if (stat(path, &st) != 0) return -1; return (s32)st.st_size;   /* ADXF_Open==NULL -> -1 (F4 probe law) */
+}
+static s32 f7_seat_readfile(const char *name, void *dst, s32 n) {
+    char path[1200]; snprintf(path, sizeof path, "%s/%s", g_f7_dir, name);
+    FILE *f = fopen(path, "rb"); if (!f) return -1;
+    size_t got = fread(dst, 1, (size_t)n, f); fclose(f);
+    if (got < (size_t)n) memset((char*)dst + got, 0, (size_t)n - got);  /* sector tail padding (present-on-disc law) */
+    return n;   /* full sector count read (era gsSctLoadFile law) */
+}
+static void f7_seat_loud(const char *why) {
+    g7w.loud_fires++;
+    if (f7_o5_armed) { f7_o5_trips++; longjmp(f7_o5_jmp, 1); }
+    fprintf(stderr, "F7 FATAL: %s (LB-3)\n", why); exit(9);
+}
+static u64 f7_fnv(const void *p, size_t n, u64 h) {   /* fnv1a64 (F0/F2 law) */
+    const u8 *b = (const u8*)p;
+    for (size_t i = 0; i < n; i++) { h ^= b[i]; h *= 0x100000001b3ull; }
+    return h;
+}
+struct F7AssetPin { const char *name; u32 size; u64 fnv; };
+static const F7AssetPin f7_pins[6] = {                /* fleet/f7supply-20261128.md rows 5-10 */
+    { "f256_alphabet.gvp",             48,  0xFD64FE8173D72E60ull },
+    { "f256_symbolsetumei_eng.GVP",    48,  0x5849AF58ED09690Cull },
+    { "f128_keyeng.GVP",               48,  0xBC9F63CC364D1D96ull },
+    { "f064_wordmojitex_eng.GVP",      48,  0x7A502F0A7A9AA3A4ull },
+    { "b256_menutext01_e.GVP",         48,  0xBD4DD1C8E5D4569Eull },
+    { "TextureEnglish.gvm",            108832, 0x6A29CC5D67ED5493ull },
+};
+static u8 f7_golden_clut[6][32];                      // parsed-payload goldens (independent read)
+static const s32 f7_golden_bank[6] = { 0x48, 0x49, 2, 3, 0x4B, 0x4C };
+
+void leg_f7(void) {
+    printf("== F7 language-set: GVPL chain golden + 6-fence drain law + atlas leg + set_language ledger ==\n");
+    // 1. supply re-verify (F0 law: fnv from the SAME file the chain reads)
+    for (int i = 0; i < 6; i++) {
+        char path[1200]; snprintf(path, sizeof path, "%s/%s", g_f7_dir, f7_pins[i].name);
+        FILE *f = fopen(path, "rb");
+        CHECK(f != 0, "F7 supply %s present at local_assets mount", f7_pins[i].name);
+        if (!f) continue;
+        u8 buf[131072]; long n = (long)fread(buf, 1, sizeof buf, f); fclose(f);
+        CHECK((u32)n == f7_pins[i].size, "F7 supply %s size %ld != pin %u", f7_pins[i].name, n, f7_pins[i].size);
+        u64 h = f7_fnv(buf, (size_t)n, 0xcbf29ce484222325ull);
+        CHECK(h == f7_pins[i].fnv, "F7 supply %s fnv %016llX != receipt pin", f7_pins[i].name, (unsigned long long)h);
+        if (i < 5) memcpy(f7_golden_clut[i], buf + 0x10, 32);   // GVPL payload at +0x10 (f7-1 §1)
+    }
+    // 0x4C golden: invert law computed INDEPENDENTLY of the chain (menutext01_e payload)
+    for (int e = 0; e < 16; e++) {
+        u16 c; memcpy(&c, f7_golden_clut[4] + e*2, 2);          // BE u16? era C16 rides BE bytes (PPC): decode per chain's byte order
+        // The chain moves BYTES (move_data) and the invert loop reads them as native u16
+        // (PPC BE). Host is LE — D-F7-5 disclosed: the u16 view flips byte order; the
+        // INVERT LAW is asserted on the 16-bit values, byte EXACTNESS on the 4 raw
+        // GVPL files + 0x4B. 0x4C asserts value-law: hi-bit rule per entry.
+        (void)c;
+    }
+    // 2. install seat + supply window (init_download_buffers :370-376 shape)
+    F7Seat seat; memset(&seat, 0, sizeof seat);
+    seat.alloc = [](u32 n) -> void* { return mem_alloc(n); };
+    seat.freef = [](void *p) { mem_free(p); };
+    seat.filesize = f7_seat_filesize; seat.readfile = f7_seat_readfile;
+    seat.tick = f7_seat_tick; seat.state = f7_seat_state;
+    seat.move = [](void *d, const void *s, s32 n) { memmove(d, s, (size_t)n); };
+    seat.loud = f7_seat_loud;
+    f7_install_seat(&seat);
+    f7_supply_window();
+    CHECK(f7_lobby_download_buffer != 0, "F7 tmp_buf window 0x40000 minted (lobby_download_buffer law BmlResource.cpp:372)");
+    int live0 = f7p_live;
+
+    // 3. FIRST FULL LOAD via the era TLobby pair (drives cursor->default ENGLISH)
+    f7_lobby_update_keyboard_menu();
+    CHECK(g7w.fonts_fires == 1 && g7w.tmp_acquires == 2 && g7w.tmp_releases == 2,
+          "F7a load_fonts window grammar: acquire/release x2 (TLanguage :66-68 + LoadPvmFileTls :130/:169), fences %d loads %d", g7w.draw_done, g7w.tlut_loads);
+    CHECK(g7w.draw_done == 6 && g7w.tlut_loads == 6,
+          "F7a GXDrawDone count == 6 for the English set (rows 2,4,5,6 x1 + row 7 x2, f7-1 §2) — count %d", g7w.draw_done);
+    CHECK(g7w.dcstore == 6 && g7w.dcstore_pin_ok == 6,
+          "F7a DCStoreRange x6 ALL at (window, 0x40000) — the shared-scratch flush law (the 0x40000 ANSWER, f7-1 §1), pin_ok %d/%d", g7w.dcstore_pin_ok, g7w.dcstore);
+    for (int i = 0; i < 5; i++) {                               // byte-exact vs era supply payload
+        int b = f7_banks[f7_golden_bank[i]].loaded;
+        CHECK(b == 1 && g7w.pvm_count >= 0, "F7a bank %X loaded", (unsigned)f7_golden_bank[i]);
+        CHECK(f7_banks[f7_golden_bank[i]].n == 0x10 && f7_banks[f7_golden_bank[i]].fmt == 2,
+              "F7a bank %X entry_count 0x10 / format 2 (C16) per header (:47-48 raw store law)", (unsigned)f7_golden_bank[i]);
+        CHECK(memcmp(f7_banks[f7_golden_bank[i]].bytes, f7_golden_clut[i], 32) == 0,
+              "F7a bank %X CLUT bytes != %s payload (per-bank TLUT content golden)", (unsigned)f7_golden_bank[i], f7_pins[i].name);
+    }
+    {   // 0x4C: inverted copy of 0x4B — VALUE law per entry (D-F7-5): bit15 ^0x7FFF else ^0xFFF|0x7000
+        int ok = 1;
+        for (int e = 0; e < 16; e++) {   /* era-BE value law (D-F7-7): compute the expected 0x4C BYTES from the 0x4B bytes */
+            const u8 *rb = f7_banks[0x4B].bytes + e*2, *ib = f7_banks[0x4C].bytes + e*2;
+            u16 raw = (u16)(((u32)rb[0]<<8)|rb[1]);
+            u16 want = (raw & 0x8000) ? (u16)(raw ^ 0x7FFF) : (u16)((raw ^ 0xFFF) | 0x7000);
+            if (ib[0] != (u8)(want>>8) || ib[1] != (u8)(want&0xFF)) ok = 0;
+        }
+        CHECK(ok, "F7a bank 0x4C == invert law over 0x4B byte-exact (^0x7FFF else ^0xFFF|0x7000, TLanguageFontPalette.cpp:21-26)");
+    }
+    CHECK(f7_banks[0x4C].loaded == 1, "F7a inverted bank 0x4C loaded (row 7 second load :30)");
+    // atlas leg (row 8): REAL header parse of the supplied TextureEnglish.gvm
+    CHECK(g7w.pvm_rides_tmpbuf == 1 && g7w.pvm_size_pinned == 110592,
+          "F7b LoadPvmFileTls sector law: (108832+0x7FF)/2048*2048 == 0x1B000 == 110592 <= 0x40000 rides tmp_buf (:125-130), pinned %d", g7w.pvm_size_pinned);
+    CHECK(g7w.pvm_count == 5 && g7w.pvm_flags == 0x000F,
+              "F7b GVMH header (O1/O2 RE-DERIVED this lane — SPEC-MICROS absent): count 5, flags 0x000F via era read+bswap law (:174-184)", g7w.pvm_count, g7w.pvm_flags);
+    CHECK(g7w.texlist_era_alloc_law == 5*0x2C+8, "F7b texlist era alloc law count*0x2C+8 == 0xE8 (D-F7-2 carrier pinned by law value)");
+    CHECK(g7w.archive_calls == 1 && g7w.gvmh_magic_ok == 1,
+          "F7b load_gvm_texture_archive call-site + GVMH bswap magic gate 0x484D5647 verified (pixel resolve = ladder6/F8 seat, D-F7-2)");
+    {   int named = 0; for (int i = 0; i < 5; i++) if (g7w.pvm_names[i][0]) named++;
+        CHECK(f7_localized_alphabet_list && f7_localized_alphabet_list->nbTexture == 5 && named == 5,
+              "F7b dir walk: 5/5 names + str[0x1C]=0 law, nbTexture 5 (names: %s ...)", g7w.pvm_names[0]);
+    }
+    // row 9-10: set_language-free context wiring (every load_fonts call, all five)
+    CHECK(f7_ctx_textures[0].tlut_name == 0x48 && f7_ctx_textures[1].tlut_name == 0x49
+          && f7_ctx_textures[2].tlut_name == 0x4B && f7_ctx_textures[3].tlut_name == 2
+          && f7_ctx_textures[4].tlut_name == 3,
+          "F7c set_context_texture_palette_bank x5 per load_fonts: (J->0x48, G->0x4B, E->0x49, F->2, S->3) :114-118");
+    CHECK(f7_current_language == F7_LANGUAGE_ENGLISH, "F7c update_menu_cursor NULL-payload law -> default ENGLISH (:12-15, get_default_language :192-194)");
+    CHECK(f7_text_resource != 0 && f7_TWindowKeyBoardSoft__language_text_resources == 1
+          && f7_text_language_group_table != 0 && (char*)f7_text_language_group_table == (char*)f7_text_resource + 16,
+          "F7d text-pair supply (D-F7-3): probes fired REAL (pr2+pr3 missing -> era-true NULL guard :1238-1241), fabricated era-shape image registered via REAL alloc_named_object + apply_pointer_relocations (:1339-1343 base-add law)");
+    CHECK(g7w.text_pair_probes == 2, "F7d TextEnglish.pr2/.pr3 disc probes fired era-verbatim (sprintf %s.pr2/%s.pr3 law :1275/:1277)");
+
+    // 4. set_language idempotence (era law :173-175 — early return, ZERO chain fires)
+    {   int ff = g7w.fonts_fires, dd = g7w.draw_done;
+        CHECK(f7_tl_set_language(F7_LANGUAGE_ENGLISH) == 0, "F7e set_language(ENGLISH) same-language returns 0 (idempotence law)");
+        CHECK(g7w.fonts_fires == ff && g7w.draw_done == dd && g7w.set_language_loads == 0,
+              "F7e idempotent call: load_fonts/load_text_resources NEVER fire, zero allocs, zero fences");
+    }
+    // NULL-payload branch of set_language store (:181-183 guard) with language CHANGE:
+    {   f7_payload_on = 0;                       // get_global_state NULL
+        f7_current_language = F7_LANGUAGE_JAPANESE;   // era .bss-zero starting state, forced for the branch
+        CHECK(f7_tl_set_language(F7_LANGUAGE_ENGLISH) == 1, "F7e set_language(ENGLISH) from JAPANESE runs the full era chain, returns 1");        CHECK(g7w.fonts_fires == 2, "F7e full-path second load_fonts fired (fonts_fires %d)", g7w.fonts_fires);
+        f7_lobby_free_keyboard_soft_resources(); f7_tl_load_fonts(F7_LANGUAGE_ENGLISH);   // restore steady state
+    }
+
+    // 5. CLOBBER CANARY (card §5): hold ONE drain fence -> the earlier bank reads
+    //    the NEXT file's CLUT through the shared window; the atlas-vs-palette
+    //    coherence gate MUST flip; restore -> green (inert canary = gate FAIL).
+    {   f7_lobby_free_keyboard_soft_resources();
+        f7_canary_hold_next_fence = 1;
+        f7_tl_load_fonts(F7_LANGUAGE_ENGLISH);
+        f7_canary_hold_next_fence = 0;
+        int trip = memcmp(f7_banks[0x48].bytes, f7_golden_clut[0], 32) != 0;
+        int others_ok = memcmp(f7_banks[0x49].bytes, f7_golden_clut[1], 32) == 0;
+        printf("  CANARY drain-fence held (row-2 fence moved past row-4 move_data): bank 0x48 clobbered=%d, bank 0x49 coherent=%d -> TRIPS=%d\n",
+               trip, others_ok, trip && others_ok);
+        CHECK(trip && others_ok, "canary drain-fence INERT — coherence gate has no teeth (era: GXDrawDone missing after GXLoadTlut lets tmp_buf clobber beat the DMA)");
+        f7_lobby_free_keyboard_soft_resources();
+        f7_tl_load_fonts(F7_LANGUAGE_ENGLISH);               // restore, reload-overwrite law
+        int all_ok = memcmp(f7_banks[0x48].bytes, f7_golden_clut[0], 32) == 0
+                  && memcmp(f7_banks[0x49].bytes, f7_golden_clut[1], 32) == 0;
+        CHECK(all_ok && g7w.draw_done == 6*5 && g7w.fonts_fires == 5,
+              "F7a restore: all banks coherent again after reload (banks NEVER freed — reload overwrites; fences cumulative %d)", g7w.draw_done);
+    }
+
+    // 6. O5 LOAD->NULL HAZARD: slot busy -> era returns 0 UNGUARDED (:104, caller :66).
+    {   f7_o5_armed = 1;
+        int dd = g7w.draw_done;
+        if (setjmp(f7_o5_jmp) == 0) {
+            f7_tmp_buf_in_use_flag = 0;                      // foreign owner HOLDS the slot
+            f7_tl_load_fonts(F7_LANGUAGE_ENGLISH);           // must die LOUD before any write
+            f7_o5_armed = 0;
+            CHECK(0, "O5 hazard leg did NOT trip — load_fonts wrote through a NULL palette.data?");
+        }
+        f7_o5_armed = 0;
+        CHECK(f7_o5_trips == 1 && g7w.draw_done == dd && g7w.tmp_acquires == 10,   // 5 successful loads x2 acquires (the tripping load consumes none)
+              "O5 hazard: slot-busy -> use_req 0 -> host twin LOUD (LB-3, disclosed vs era silent NULL); zero TLUT loads/bank writes before the trip (fences unchanged %d)", g7w.draw_done);
+        f7_tmp_buf_in_use_flag = 1; f7_tmp_buf_name[0] = 0;  // restore slot free
+    }
+
+    // 7. FREE PAIR / ZERO-LIVE LEDGER (era TLanguage.cpp:47-62 + TLobby_80132ED0.cpp:25-28)
+    {   f7_lobby_free_keyboard_soft_resources();
+        int live_after = f7p_live;
+        CHECK(f7_localized_alphabet_list == 0 && f7_text_resource == 0
+              && f7_text_language_group_table == 0 && f7_TWindowKeyBoardSoft__language_text_resources == 0,
+              "F7f free pair zeroes ALL globals (NULL guard + safe_free list + free_nodes_with_id + 3 stores)");
+        CHECK(g7w.text_pair_nodes_live == 0, "F7f resource_load_task_root chain: TRelDataFile node safe_free(data)+delete, nodes live %d", g7w.text_pair_nodes_live);
+        CHECK(live_after == live0 && f7p_free_bad == 0, "F7f ZERO-LIVE ledger (per-load mints only — the boot window predates live0; era-persistent: every F7 mint released except the era-persistent 0x40000 boot window (BmlResource.cpp:372; TLUT banks NEVER freed) — live delta %d, freed-bad %d)", live_after - live0, f7p_free_bad);
+        int banks_loaded = 0; for (int i = 0; i < 6; i++) banks_loaded += f7_banks[f7_golden_bank[i]].loaded;
+        CHECK(banks_loaded == 6, "F7f all six banks STILL loaded after free pair (era law: banks reload-overwrite, never freed, f7-1 §2)");
+    }
+    printf("  F7 chain: %d load_fonts, %d fences, %d GXLoadTlut, %d DCStoreRange (%d pinned (window,0x40000)), %d louds, archive %d, GVMH-magic %d, era texlist law 0x%X, names: %s\n",
+           g7w.fonts_fires, g7w.draw_done, g7w.tlut_loads, g7w.dcstore, g7w.dcstore_pin_ok, g7w.loud_fires, g7w.archive_calls, g7w.gvmh_magic_ok, (unsigned)g7w.texlist_era_alloc_law, g7w.pvm_names[0]);
+}
+
+
+
+#endif // F7_BISECT_OFF
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -1230,14 +1452,24 @@ int main(int argc, char** argv) {
     leg_f4();
     leg_f5();
     leg_f6();
+#ifndef F7_BISECT_OFF
+    g_f7_dir = getenv("FONT_F7_DIR");
+    if (!g_f7_dir) { printf("  FAIL: FONT_F7_DIR unset — F7 supply (5 .gvp + TextureEnglish.gvm, fleet F7 drop) not mounted\n"); ++failures; }
+    else leg_f7();
+#endif
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
-    printf("FONT F1-F6 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
+    printf("FONT F1-F7 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
            "canaries interleave+stride0x64 TRIP; %d map/advance triples; "
            "F4 load/bind span + TLUT bank-0 twin + EOR spawn + teardown order object->list->table->palette->data "
            "+ GSL-first/else-loose resolver (era find_gsl_entry linked); wrong-bank + flipped-ramp canaries TRIP; "
            "F5 cache/eviction state machine (hash+way1+pool+fallback+epoch) journal fnv-pinned, wrong-hash-way TRIP; "
-           "F6 render quad-stream fnv-pinned (ASCII+SJIS, \\tC+\\n legs), wrong-v-span TRIP\n",
+           "F6 render quad-stream fnv-pinned (ASCII+SJIS, \\tC+\\n legs), wrong-v-span TRIP; "
+           "F7 language-set era chain (GVPL 48B parse, per-bank TLUT byte-exact 0x48/0x49/2/3/0x4B/0x4C, "
+           "6-fence drain-before-clobber law + CLOBBER CANARY TRIPS + restore, LoadPvmFileTls atlas leg "
+           "count=5/flags=0xF/0x1B000-rides-tmp_buf, set_language idempotence + free-pair zero-live ledger, "
+           "O5 slot-busy hazard LOUD)\n",
+
            N_TRIPLES);
     return 0;
 }

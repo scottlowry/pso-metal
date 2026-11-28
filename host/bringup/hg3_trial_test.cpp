@@ -345,6 +345,7 @@ int main() {
     {   /* branch-discipline canary (in-process, immediately restored — NOT a
          * supply: no boot state, no file, payload back to NULL on the next line). */
         static SystemSaveData probe_block; memset(&probe_block, 0, sizeof probe_block);
+        probe_block.language = 1;   /* P2-FONT-F7: set_language is now the REAL chain (TLanguage.cpp:170-190) — the canary arms the SAME language the golden walk's update_menu_cursor selected (ENGLISH), so the era-true same-language EARLY RETURN (0) runs; branch discipline + all tail counters unchanged (era-faithful: a changing language would drive the JAPANESE branch, no fleet supply — D-F7-4) */
         reset_main_phase_state();
         int ld24b = g9_ld[24], rl23b = g9_rl[23];
         system_save_payload = &probe_block;
@@ -424,7 +425,43 @@ int main() {
           && g9_audio_arm == 0 && system_save_payload == NULL,
           "HG5-H9 harness closure: row-10 slots restored to the GENERATED stand-ins, audio arm back to the era-honest LB-3 default, payload NULL (O1 stance intact at exit)");
 
-    printf("\n== P2-HG3 rung-6 arrival at the trial screen (HG3-275..281) ==\n");
+    /* ================= P2-FONT-F7: language-set leg on the build seat ========= */
+    {   /* the flipped GMS pair-2 load half ran the era chain REAL inside the
+         * golden walk (INIT_LD[2] fired): fences/loads/DCStores == 6 x fires,
+         * every DCStoreRange pinned at (window, 0x40000), six banks loaded. */
+        int ff = g7w.fonts_fires;
+        CHECK(ff >= 1 && g7w.draw_done == 6*ff && g7w.tlut_loads == 6*ff && g7w.dcstore == 6*ff
+              && g7w.dcstore_pin_ok == g7w.dcstore && f7_window() != NULL,
+              "HG3.F7a pair-2 load-half flip LIVE in the golden walk: %d load_fonts, 6 fences + 6 GXLoadTlut + 6 DCStoreRange@(window,0x40000) per fire (drain-before-clobber + the 0x40000 shared-scratch law on the BUILD seat, era chain over the 284 S1-S4 heap)", ff);
+        int bl = 0; s32 bb[6] = {0x48,0x49,2,3,0x4B,0x4C};
+        for (int i = 0; i < 6; i++) bl += (f7_banks[bb[i]].loaded == 1 && f7_banks[bb[i]].n == 0x10 && f7_banks[bb[i]].fmt == 2);
+        CHECK(bl == 6 && memcmp(f7_banks[0x48].bytes, f7_banks[0x49].bytes, 32) != 0,
+              "HG3.F7b six language banks (0x48/0x49/2/3/0x4B/0x4C) loaded era-exact (entry_count 0x10, C16 fmt 2) and 0x48-vs-0x49 DISTINCT — the fence-per-load drain law is what keeps them distinct (font_test visit-D pins per-bank CONTENT byte-exact vs the GVPL payloads + shows the clobber canary tripping)");
+        CHECK(g7w.pvm_count == 5 && g7w.pvm_flags == 0x000F && g7w.pvm_rides_tmpbuf == 1 && g7w.pvm_size_pinned == 110592
+              && f7_localized_alphabet_list && f7_localized_alphabet_list->nbTexture == 5 && g7w.archive_calls == ff,
+              "HG3.F7c LoadPvmFileTls atlas leg REAL over supplied bytes: GVMH count 5/flags 0x000F (O1/O2 re-derived — SPEC-MICROS absent), 0x1B000 rides tmp_buf, texlist minted via the era chain, archive call-site per fire (pixel resolve = ladder6/F8, D-F7-2)");
+    }
+    CHECK(f7_tl_set_language(F7_LANGUAGE_ENGLISH) == 0 && g7w.set_language_loads == 0,
+          "HG3.F7d set_language idempotence LIVE on the build seat: same-language early-return 0, free pair + loads NEVER fire (era law :173-175)");
+    {   int ff = g7w.fonts_fires;
+        f7_lobby_free_keyboard_soft_resources();
+        CHECK(f7_localized_alphabet_list == NULL && f7_text_resource == NULL && g7w.text_pair_nodes_live == 0,
+              "HG3.F7e free pair on the era heap: texlist + TRelDataFile node released through xfree->OSFreeToHeap, all globals zeroed (era TLanguage.cpp:47-62), TLUT banks stay loaded (never-freed law)");
+        f7_tl_load_fonts(F7_LANGUAGE_ENGLISH);
+        CHECK(g7w.fonts_fires == ff + 1 && f7_banks[0x48].loaded == 1,
+              "HG3.F7e reload-overwrite: banks rewritten without any bank free (f7-1 §2) — fires %d", g7w.fonts_fires);
+    }
+    {   /* D-F7-4 canary, FORKED (LB-3 exit(9) grammar): the German branch has no
+         * fleet supply — the host chain must die LOUD, never silently. */
+        fflush(stdout);
+        pid_t kid = fork();
+        if (kid == 0) { g8_flush_hook = NULL; f7_tl_load_fonts(F7_LANGUAGE_GERMAN); _exit(0); }
+        int st = 0; waitpid(kid, &st, 0);
+        CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 9,
+              "HG3.F7f canary TRIPPED (in-run): un-supplied non-English load_fonts branch dies LOUD at the era-chain guard (exit 9 in a forked child, LB-3) — the gate can fail (D-F7-4 disclosed vs era silent disc-miss crash)");
+    }
+
+    printf("\n== P2-HG3 rung-6 arrival at the trial screen (HG3-275..281 + F7) ==\n");
     printf("  S8/S9/S10/S11/S12/S13(4 arms)/S14/S15 + R-C + O1: dispatcher walks 1->0xA into the REAL init_trial_agreement_phase composition; the 23+7 pair tables GENERATED (two-source byte-validated, 62-callee census); unlanded scene arms + audio-dark trip LB-3 canaries; decline -> request_main_phase(0) -> loop exit -> honest-quit loud\n");
     printf("== P2-HG3 hg3_trial: %d/%d PASS ==\n", total - failures, total);
     return failures == 0 ? 0 : 1;
