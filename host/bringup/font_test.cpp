@@ -17,6 +17,13 @@
 //   F4 load/bind: load_menu_font span on host texture substrate, TLUT bank-0
 //                 twin + wrong-bank/flipped-ramp canaries (leg F4, §5), EOR
 //                 spawn, free_menu_font order, GSL-first/else-loose resolver.
+//   F5 cache:    find_cached_glyph/upload_glyph_if_needed/run_task state-machine
+//                 replay (hash code&0x7F + way1 +0x80, pool [0x100..0x11E],
+//                 permanent fallback [0x11F], pending==cur-1 evict-next);
+//                 CANARY wrong-hash-way (+0x40) TRIPS placement + journal fnv.
+//   F6 render:   draw_menu_font_string + set_glyph_quad_extents + wrappers;
+//                 quad-stream fnv gate for pinned ASCII+SJIS incl. \tC + \n;
+//                 CANARY wrong-v-span (18/128) TRIPS the stream fnv.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -28,6 +35,7 @@ typedef uint32_t u32;
 typedef int32_t  s32;
 typedef uint64_t u64;
 typedef int16_t  s16;
+typedef int8_t   s8;
 
 #include "font_statics_golden.h"  // GENERATED at build time — never committed
 
@@ -789,6 +797,410 @@ static void leg_f4() {
     printf("  teardown order LANDED: object -> list -> table -> palette -> data\n");
 }
 
+// =========================================================== F5 (visit-C) ==
+// Cache/eviction state-machine gate (docs/p2-fontq-1.md §4 F5, §1.3; pure
+// state, zero GPU): find_cached_glyph :353 (128x2-way hash code&0x7F + way1
+// +0x80, 31-entry pool [0x100..0x11E], permanent fallback [0x11F]) +
+// upload_glyph_if_needed :334 trinary epoch law + run_task :54-66 clock
+// round-trip (upload sets flags bit1 -> next tick epoch++). Constants are the
+// generator golden (two-source: era C lines + font_statics_golden.h). Uploads
+// decode through the F2-verbatim path into real 0x8000 page buffers — the F5
+// journal ties cache placement to the gated CI4 decode.
+// CANARY A (§5, visit-C): planted WRONG-HASH-WAY (way1 at +0x40) must trip
+// the collision-placement assert + the journal fnv loud, shown BEFORE green.
+typedef float f32;
+
+struct HostQuad { f32 x0, y0, x1, y1, u0, v0, u1, v1; };
+
+static MenuGlyphEntry *f5_table;
+static u8  f5_epoch;
+static s32 f5_flags;
+static u8 *f5_pg[2];
+static u64 f5_uploads, f5_jh;
+static int f5_tlut_ticks, f5_last_action;
+
+enum { F5_HIT = 1, F5_UPLOAD = 2, F5_EVICT = 3, F5_FALLBACK = 4 };
+
+static void f5_jrn(u32 a, u32 b, u32 c, u32 d, u32 e) {
+    u32 w[5] = { a, b, c, d, e };
+    f5_jh = fnv1a64((const u8 *)w, sizeof w, f5_jh);
+}
+// sentinel fill law = load_menu_font :567-581 (2 pages x 12x12 grid, step 20)
+static void f5_reset(int epoch) {
+    f5_epoch = (u8)epoch; f5_flags = 0; f5_uploads = 0; f5_tlut_ticks = 0;
+    MenuGlyphEntry *g = f5_table;
+    for (u32 i = 0; i < 2; i++)
+        for (u32 j = 0; j < GOLDEN_GRID; j++)
+            for (u32 k = 0; k < GOLDEN_GRID; k++, g++) {
+                g->code = (u16)GOLDEN_SENTINEL_CODE; g->width = (u8)GOLDEN_SENTINEL_WIDTH;
+                g->epoch = (u8)GOLDEN_SENTINEL_EPOCH; g->page = (u8)i;
+                g->x = (u8)(k * GOLDEN_CELL_STEP); g->y = (u8)(j * GOLDEN_CELL_STEP);
+            }
+    memset(f5_pg[0], 0, PAGE); memset(f5_pg[1], 0, PAGE);
+}
+// upload_font_glyph :308 twin — stamps g->code PRE-FOLD + width, decodes via
+// the F2-gated verbatim path, DCStoreRange is the disclosed host no-op.
+static void f5_upload_glyph(u16 code, MenuGlyphEntry *e) {
+    e->code = code;
+    u16 c = code;
+    if (c >= 0xE000) c = (u16)(c - GOLDEN_FOLD);
+    e->width = (u8)get_font_char_advance(c);
+    upload_font_glyph(f5_pg[e->page], g_fon, code, e->x, e->y);
+    f5_flags |= 1;                       // :331 menu_font_upload_flags |= 1
+    ++f5_uploads;
+}
+// upload_glyph_if_needed :334-349 verbatim trinary: hit / pending(cur-1) / re-upload
+static int f5_upload_if_needed(u16 code, MenuGlyphEntry *e, MenuGlyphEntry **pending) {
+    u8 slot_epoch = e->epoch;
+    if (slot_epoch == (u8)f5_epoch) return 0;
+    if (slot_epoch != (u8)(f5_epoch - GOLDEN_PENDING_DELTA)) { f5_upload_glyph(code, e); return 1; }
+    if (*pending == NULL) *pending = e;
+    return 0;
+}
+// find_cached_glyph :353-396 verbatim walk; way_canary==1 plants way1-at-+0x40
+static MenuGlyphEntry *f5_find(u16 code, int way_canary) {
+    s32 way1 = way_canary ? 0x40 : (s32)GOLDEN_WAY1;
+    MenuGlyphEntry *free_slot = NULL;
+    MenuGlyphEntry *g = &f5_table[code & GOLDEN_HASH_MASK];
+    if (g->code == code) { f5_last_action = F5_HIT; return g; }
+    if (g[way1].code == code) { f5_last_action = F5_HIT; return &g[way1]; }
+    if (f5_upload_if_needed(code, g, &free_slot)) { f5_last_action = F5_UPLOAD; return g; }
+    if (f5_upload_if_needed(code, &g[way1], &free_slot)) { f5_last_action = F5_UPLOAD; return &g[way1]; }
+    MenuGlyphEntry *p = &f5_table[GOLDEN_POOL_BASE];
+    for (u32 i = 0; i < GOLDEN_POOL_COUNT; i++, p++) {
+        if (p->code == code) { f5_last_action = F5_HIT; return p; }
+        if (f5_upload_if_needed(code, p, &free_slot)) { f5_last_action = F5_UPLOAD; return p; }
+    }
+    MenuGlyphEntry *q = f5_table;
+    for (u32 j = 0; j < GOLDEN_TABLE_SCAN; j++, q++) {
+        if (q->code == code) { f5_last_action = F5_HIT; return q; }
+        if (f5_upload_if_needed(code, q, &free_slot)) { f5_last_action = F5_UPLOAD; return q; }
+    }
+    if (free_slot == NULL) { f5_last_action = F5_FALLBACK; return &f5_table[GOLDEN_FALLBACK_SLOT]; }
+    f5_upload_glyph(code, free_slot);    // :394 evict-next: first pending slot wins
+    f5_last_action = F5_EVICT;
+    return free_slot;
+}
+// bind_menu_font_glyph :401-410 epoch stamp + journal step (code, slot, action, epoch, flags)
+static MenuGlyphEntry *f5_bind(u16 code, int way_canary) {
+    MenuGlyphEntry *e = f5_find(code, way_canary);
+    e->epoch = f5_epoch;                                 // :404 stamp on the way out
+    f5_jrn(code, (u32)(e - f5_table), (u32)f5_last_action, f5_epoch, (u32)f5_flags);
+    return e;
+}
+// run_task :54-66 clock (record form — the TLUT bank-0 CONTENT law is gated
+// in F4 G1/G2; here only the flags->epoch transition counts)
+static void f5_run_task(void) {
+    if (f5_flags & 2) { ++f5_tlut_ticks; f5_flags &= 0xFFFFFFFD; }
+    if (f5_flags & 1) { f5_flags &= 0xFFFFFFFE; f5_epoch += 1; }
+}
+// craft helper: whole candidate range [0, 0x11F) -> unique never-hit codes 0x2000+i
+static void f5_craft(u8 epoch) {
+    for (u32 i = 0; i < GOLDEN_FALLBACK_SLOT; i++) {
+        f5_table[i].code = (u16)(0x2000 + i);
+        f5_table[i].epoch = epoch;
+    }
+}
+// F5 journal fnv over the B1..B10 curated scenario + F6 cumulative quad-stream
+// fnvs — PINNED from an era-law run, re-computed every gate run.
+#define F5_JOURNAL_PIN 0xB1D4C7B6D683B64Full   // B1..B10 era-law scenario
+#define F6_STREAM_ASCII  0x53C48C3D1EF2A2F7ull // "Menu\tC1 OK\nGo" @ (16,24) s0.5 mb0
+#define F6_STREAM_MB     0xAF46DCE91F2FD43Full // + "\tJHi" @ (8,8) s1.0
+#define F6_STREAM_SJIS   0xD3BC1D3EC042B82Cull // + SJIS 0x82A0 0x82A8 0x8341 (mb1, fold)
+#define F6_STREAM_FINAL  0x29B6A89E4F9B85B1ull // + "A\nB" flags=1 (inline \n +9)
+#define F6_DRAWS_PIN 15
+#define F6_UPLOADS_PIN 15
+
+static void leg_f5() {
+    printf("== F5 cache/eviction state machine (find_cached_glyph :353 + upload_glyph_if_needed :334 + run_task clock) ==\n");
+    if (!f5_table) { f5_table = new MenuGlyphEntry[GOLDEN_TABLE_ENTRIES];
+                     f5_pg[0] = new u8[PAGE]; f5_pg[1] = new u8[PAGE]; }
+
+    // ---- CANARY A FIRST (§5 visit-C): wrong-hash-way, way1 at +0x40 -------
+    f5_jh = 0xcbf29ce484222325ull; f5_reset(0);
+    f5_bind(0x0041, 0);
+    MenuGlyphEntry *era141 = f5_bind(0x141, 0);          // collides on hash 0x41
+    s32 slot_era = (s32)(era141 - f5_table);
+    u64 jh_era = f5_jh;
+    f5_jh = 0xcbf29ce484222325ull; f5_reset(0);
+    f5_bind(0x0041, 1);
+    MenuGlyphEntry *can141 = f5_bind(0x141, 1);
+    s32 slot_can = (s32)(can141 - f5_table);
+    u64 jh_can = f5_jh;
+    printf("  CANARY wrong-hash-way (+0x40): 0x141 placed at slot 0x%02X (era 0x%02X), "
+           "journal %016llX vs era %016llX -> TRIPS=%d\n",
+           (unsigned)slot_can, (unsigned)slot_era, (unsigned long long)jh_can,
+           (unsigned long long)jh_era, (int)(slot_can != slot_era && jh_can != jh_era));
+    CHECK(slot_era == (s32)(0x41 + GOLDEN_WAY1), "era way1 law: slot = (code&0x7F)+0x80 (got 0x%X)", (unsigned)slot_era);
+    CHECK(slot_can == 0x41 + 0x40 && jh_can != jh_era, "canary wrong-hash-way INERT — gate has no teeth");
+
+    // ---- curated era-law scenario (clean state, journal restarts) --------
+    f5_jh = 0xcbf29ce484222325ull;
+    f5_reset(0);                                        // post-run_task steady clock state
+    MenuGlyphEntry *e1 = f5_bind(0x0041, 0);            // B1 fresh sentinel -> way0 re-upload
+    CHECK(e1 - f5_table == 0x41 && f5_last_action == F5_UPLOAD && e1->width == 13,
+          "B1 new code -> way0 slot 0x41 UPLOAD (w=%u act=%d)", e1->width, f5_last_action);
+    u8 *tie = new u8[PAGE]; memset(tie, 0, PAGE);
+    upload_font_glyph(tie, g_fon, 0x41, 100, 100);      // slot 0x41 grid: page0 (100,100)
+    CHECK(fnv1a64(f5_pg[0], PAGE) == fnv1a64(tie, PAGE),
+          "B1d decode tie: F5 upload page0 == F2-verbatim 0x41 rect (F5 rides the gated CI4 path)");
+    delete[] tie;
+    MenuGlyphEntry *e2 = f5_bind(0x0041, 0);
+    CHECK(e2 == e1 && f5_last_action == F5_HIT && f5_uploads == 1, "B2 re-bind -> way0 HIT, zero uploads");
+    MenuGlyphEntry *e3 = f5_bind(0x0141, 0);
+    CHECK(e3 - f5_table == 0x41 + (s32)GOLDEN_WAY1 && f5_last_action == F5_UPLOAD && e3->width == 18,
+          "B3 collision -> way1 slot 0xC1 UPLOAD (hash code&0x7F law)");
+    CHECK(f5_flags == 1, "B3u upload sets flags bit1 (:331)");
+    f5_run_task();                                      // B4 round trip: flags -> epoch++
+    CHECK(f5_epoch == 1 && f5_flags == 0 && f5_tlut_ticks == 0, "B4 run_task: flags&1 -> epoch 0->1");
+    MenuGlyphEntry *e5 = f5_bind(0x0041, 0);
+    CHECK(e5 == e1 && f5_last_action == F5_HIT && e1->epoch == 1,
+          "B5 hit DOMINATES epoch (slot epoch 0 at cur 1, code match -> HIT, restamp)");
+    MenuGlyphEntry *e6 = f5_bind(0x0241, 0);            // B6 way1 slot pending(cur-1) recorded,
+    CHECK(e6 - f5_table == (s32)GOLDEN_POOL_BASE && f5_last_action == F5_UPLOAD && f5_uploads == 3,
+          "B6 pending recorded at 0xC1 but sentinel pool 0x100 re-upload wins (:334 else-branch)");
+    // B7 evict-next law: whole candidate range fresh EXCEPT pending slots;
+    // pool slot 0x105 precedes table slot 7 in walk order -> first pending wins.
+    f5_craft(1);
+    f5_table[0x105].epoch = 0; f5_table[7].epoch = 0;
+    MenuGlyphEntry *e7 = f5_bind(0x0242, 0);
+    CHECK(e7 - f5_table == 0x105 && f5_last_action == F5_EVICT && f5_uploads == 4,
+          "B7 no hit / no stale -> evict FIRST pending (0x105 before 7; got slot 0x%llX act %d)",
+          (unsigned long long)(e7 - f5_table), f5_last_action);
+    // B8 permanent fallback: every candidate slot fresh -> [0x11F], zero uploads,
+    // and the fallback slot is NEVER visited by the walk (no upload ever).
+    f5_craft(1);
+    u64 up_before = f5_uploads;
+    MenuGlyphEntry *e8 = f5_bind(0x0243, 0);
+    MenuGlyphEntry *e8b = f5_bind(0x0243, 0);
+    CHECK(e8 - f5_table == (s32)GOLDEN_FALLBACK_SLOT && f5_last_action == F5_FALLBACK
+          && e8b - f5_table == (s32)GOLDEN_FALLBACK_SLOT && f5_uploads == up_before,
+          "B8 all-fresh -> fallback [0x11F] twice, zero uploads (permanent: walk ranges exclude 0x11F)");
+    // B9 u8 wrap both directions: pending==cur-1 lives in (u8) arithmetic.
+    f5_epoch = 255;                                     // clock walk to the wrap edge
+    f5_craft(255); f5_table[0x51].epoch = 254;
+    MenuGlyphEntry *e9 = f5_bind(0x0251, 0);
+    CHECK(e9 - f5_table == 0x51 && f5_last_action == F5_EVICT,
+          "B9a cur=0xFF: slot epoch 0xFE == (u8)(cur-1) -> pending -> evict way0");
+    f5_run_task();
+    CHECK(f5_epoch == 0 && f5_flags == 0, "B9b run_task epoch 0xFF -> 0 (u8 wrap)");
+    f5_craft(0); f5_table[0x61].epoch = 255;
+    MenuGlyphEntry *e9c = f5_bind(0x0261, 0);
+    CHECK(e9c - f5_table == 0x61 && f5_last_action == F5_EVICT,
+          "B9c cur=0: slot epoch 0xFF == (u8)(0-1) -> pending -> evict");
+    u64 up_scenario = f5_uploads;                       // B10's reset zeroes the counter
+    // B10 era quirk witness: sentinel epoch 0xF0 IS a reachable clock value —
+    // at epoch 240 the whole sentinel table reads 'fresh' -> fallback, zero uploads.
+    f5_reset((int)GOLDEN_SENTINEL_EPOCH);
+    MenuGlyphEntry *e10 = f5_bind(0x0041, 0);
+    CHECK(e10 - f5_table == (s32)GOLDEN_FALLBACK_SLOT && f5_last_action == F5_FALLBACK && f5_uploads == 0,
+          "B10 sentinel-epoch collision at cur 0xF0 -> fallback draw, era-true, zero uploads");
+
+    CHECK(up_scenario == 6, "F5 upload total == 6 across B1..B9 (got %llu)", (unsigned long long)up_scenario);
+    printf("  scenario uploads=%llu final epoch=%u flags=%d; CANARY A %s before green\n",
+           (unsigned long long)up_scenario, (unsigned)f5_epoch, (int)f5_flags,
+           (slot_can != slot_era && jh_can != jh_era) ? "TRIPPED" : "INERT");
+    CHECK(f5_jh == F5_JOURNAL_PIN, "F5 journal fnv %016llX != pin %016llX",
+          (unsigned long long)f5_jh, (unsigned long long)F5_JOURNAL_PIN);
+}
+
+// =========================================================== F6 (visit-C) ==
+// Render quad-stream gate (docs/p2-fontq-1.md §4 F6): draw_menu_font_string
+// :419-484 verbatim walk + parse_text_control_codes :71-92 + bind_menu_font_glyph
+// :401 + set_glyph_quad_extents :99 (18px cell, v1=v0+0.0703125, adv/256 u-span),
+// riding the F5 cache machine and the F2 decode for glyph placement. GATE =
+// fnv over the serialized quad stream (8 f32 + depth + bound page + color per
+// draw, plus begin/list/color bracket tags) for pinned ASCII + SJIS strings
+// incl. \tC color + \n legs — the numbers are the witness.
+// Disclosed deviations: begin/end_screen_draw, set_texture_list,
+// set_default_alpha_blend and draw_textured_quad_at_depth are recorder stubs
+// (zero GPU — stream law is what gates); set_draw_texture_and_color carries
+// (page,color) into every quad record; current_language is a host flag twin
+// of the era global; get_pulse_color is the era-true instance==NULL value
+// -0x1600 (TWindowCtrl_80145A28.cpp:5-8) — no live pulse on host.
+static s32 f6_lang_japanese;             // current_language == LANGUAGE_JAPANESE twin
+static u64 f6_sh;
+static s32 f6_cur_page, f6_cur_color;
+static int f6_draws;
+
+static void qs_u32(u32 v) { f6_sh = fnv1a64((const u8 *)&v, 4, f6_sh); }
+static void qs_f32(f32 v) { u32 b; memcpy(&b, &v, 4); qs_u32(b); }
+
+static void set_default_alpha_blend_h(void) { qs_u32(0xB1E0D0u); }
+static void begin_screen_draw_h(void)       { qs_u32(0x8E6110u); }
+static void end_screen_draw_h(void)         { qs_u32(0xE4D000u); }
+static void set_texture_list_h6(void)       { qs_u32(0x7E1000u); }
+static void set_draw_texture_and_color_h(s32 page, s32 color) {
+    qs_u32(0xD40000u); qs_u32((u32)page); qs_u32((u32)color);
+    f6_cur_page = page; f6_cur_color = color;
+}
+static void f6_reset_gauge(void) {                    // :417 twin
+    begin_screen_draw_h(); set_texture_list_h6(); set_draw_texture_and_color_h(0, -1);
+}
+// parse_text_control_codes :71-92 verbatim (draw path passes color==NULL:
+// \tC is CONSUMED without touching color — era :438; the color!=NULL variant
+// is gated as its own unit below).
+static const char *f6_parse_ctrl(const char *p, s32 *mb, s32 *color) {
+    while (*p == '\t') {
+        switch (*++p) {
+        case 'J': p++; *mb = 1; break;
+        case 'E': p++; *mb = 0; break;
+        case 'C':
+            if (color != NULL) {
+                if (p[1] == 'G') {
+                    *color = (s32)GOLDEN_PULSE_NOINST;   // get_pulse_color(), instance==NULL
+                } else if (p[1] >= '0' && p[1] <= '9') {
+                    *color = (s32)golden_text_control_color_palette[p[1] - '0'];
+                }
+            }
+            p += 2; break;
+        }
+    }
+    return p;
+}
+// set_glyph_quad_extents :99-103 verbatim; v_canary==1 plants WRONG-V-SPAN 18/128
+static void f6_extents(u8 advance, HostQuad *q, int v_canary) {
+    q->x1 = q->x0 + (f32)advance;
+    q->y1 = GOLDEN_CELL_H_F + q->y0;
+    q->u1 = ((f32)advance / GOLDEN_U_DIV) + q->u0;
+    q->v1 = (v_canary ? 0.140625f : 0.0703125f) + q->v0;
+}
+static void draw_textured_quad_at_depth_h(const HostQuad *q, f32 depth) {
+    f6_sh = fnv1a64((const u8 *)q, sizeof *q, f6_sh);
+    qs_f32(depth); qs_u32((u32)f6_cur_page); qs_u32((u32)f6_cur_color);
+    ++f6_draws;
+}
+// bind_menu_font_glyph :401-410 twin over the F5 machine (f5_bind stamps the epoch)
+static u8 f6_bind_glyph(u16 glyph, HostQuad *pos, s32 color) {
+    MenuGlyphEntry *entry = f5_bind(glyph, 0);
+    set_draw_texture_and_color_h(entry->page, color);
+    pos->u0 = (f32)((f32)entry->x / GOLDEN_UV_DIV);
+    pos->v0 = (f32)((f32)entry->y / GOLDEN_UV_DIV);
+    return entry->width;
+}
+// draw_menu_font_string :419-484 verbatim walk
+static void f6_draw_string(const char *s, s32 color, u32 flags, f32 x, f32 y, f32 scale,
+                           int v_canary, int law_check) {
+    s32 mb = 0;
+    HostQuad quad; memset(&quad, 0, sizeof quad);
+    if (*s == 0) return;
+    if (f6_lang_japanese) mb = 1;
+    quad.x0 = x; quad.y0 = y;
+    set_default_alpha_blend_h();
+    f6_reset_gauge();
+    flags &= 1;
+    while (*s != 0) {
+        s = f6_parse_ctrl(s, &mb, NULL);                // era :438 passes color==0
+        s32 c = *(const u8 *)s;
+        if ((s8)c == 0) continue;
+        u32 hi = (u8)c; s++;
+        if (c == 10) {
+            if (flags != 0) quad.x0 += GOLDEN_X_ADV;
+            else { quad.x0 = x; quad.y0 += GOLDEN_NL_Y_STEP; }
+        } else if (c == 0x20) {
+            quad.x0 += GOLDEN_X_ADV;
+        } else {
+            u8 lo;
+            if (mb != 0 && (((c & 0xE0) == 0x80) || ((c & 0xE0) == 0xE0))) {
+                lo = *(const u8 *)s; s++;
+            } else { lo = (u8)hi; hi = 0; }
+            u32 code = ((hi << 8) & 0xFF00) | lo;
+            u8 w = f6_bind_glyph(map_char_to_font_code((u16)code), &quad, color);
+            f6_extents(w, &quad, v_canary);
+            if (law_check) {
+                u32 vb; f32 vs = quad.v1 - quad.v0; memcpy(&vb, &vs, 4);
+                CHECK(vb == GOLDEN_V_SPAN_BITS, "quad v-span bits %08X != era 18/256", (unsigned)vb);
+                CHECK(quad.y1 - quad.y0 == GOLDEN_CELL_H_F, "quad cell height != 18px");
+                CHECK(quad.x1 - quad.x0 == (f32)w && quad.u1 - quad.u0 == (f32)w / GOLDEN_U_DIV,
+                      "quad x/u span != advance law");
+            }
+            draw_textured_quad_at_depth_h(&quad, scale);
+            quad.x0 += (f32)w;
+        }
+    }
+    end_screen_draw_h();
+}
+// wrappers :486-497 + :506
+static void draw_menu_text_h(f32 x, f32 y, const char *text, u32 color) {
+    f6_draw_string(text, (s32)color, 0, x, y, 0.5f, 0, 0);
+}
+static void draw_menu_font_string_white_h(const char *text, f32 x, f32 y) {
+    f6_draw_string(text, -1, 0, x, y, 0.5f, 0, 0);
+}
+
+static void leg_f6() {
+    printf("== F6 render quad-stream (draw_menu_font_string :419 + extents :99) fnv gate ==\n");
+    if (!f5_table) { f5_table = new MenuGlyphEntry[GOLDEN_TABLE_ENTRIES];
+                     f5_pg[0] = new u8[PAGE]; f5_pg[1] = new u8[PAGE]; }
+
+    // ---- parse units (color!=NULL variant + control flow) ----------------
+    s32 mb = 0, col = 0x1234;
+    const char *r = f6_parse_ctrl("\tC5tail", &mb, &col);
+    CHECK(col == (s32)golden_text_control_color_palette[5] && strcmp(r, "tail") == 0,
+          "P1 \\tC5 -> text_control_color_palette[5]=%08X", (unsigned)col);
+    col = -1;
+    r = f6_parse_ctrl("\tCGx", &mb, &col);
+    CHECK(col == (s32)GOLDEN_PULSE_NOINST && strcmp(r, "x") == 0,
+          "P2 \\tCG -> get_pulse_color() era-true instance==NULL value %d", (int)col);
+    r = f6_parse_ctrl("\tC7z", &mb, NULL);
+    CHECK(strcmp(r, "z") == 0, "P3 draw-path law: \\tC consumed with color==NULL (:438)");
+    f6_parse_ctrl("\tJ", &mb, NULL); CHECK(mb == 1, "P4 \\tJ -> mb=1");
+    f6_parse_ctrl("\tE", &mb, NULL); CHECK(mb == 0, "P5 \\tE -> mb=0");
+    mb = 0; r = f6_parse_ctrl("\tQk", &mb, NULL);
+    CHECK(strcmp(r, "Qk") == 0, "P6 non-JEC control: \\t consumed, switch falls through");
+
+    // ---- pinned quad-stream scenario (cumulative stream fnvs) ------------
+    f6_sh = 0xcbf29ce484222325ull; f6_draws = 0;
+    f5_reset(0); f6_lang_japanese = 0;
+    f6_draw_string("Menu\tC1 OK\nGo", -1, 0, 16.0f, 24.0f, 0.5f, 0, 1);  // ASCII + \tC + \n + space
+    u64 s_ascii = f6_sh;
+    f6_draw_string("\tJHi", -1, 0, 8.0f, 8.0f, 1.0f, 0, 1);              // \tJ mid-ASCII + scale 1.0
+    u64 s_mb = f6_sh;
+    f6_lang_japanese = 1;
+    static const char sjis[] = "\x82\xA0\x82\xA8\x83\x41";               // あ い ガ (mb join, >=0xE000 fold)
+    f6_draw_string(sjis, -1, 0, 0.0f, 0.0f, 0.5f, 0, 1);
+    u64 s_sjis = f6_sh;
+    f6_draw_string("A\nB", -1, 1, 4.0f, 4.0f, 0.5f, 0, 1);               // flags&1 inline \n (+9 adv)
+    printf("  stream fnvs: ascii=%016llX +mb=%016llX +sjis=%016llX final=%016llX draws=%d uploads=%llu\n",
+           (unsigned long long)s_ascii, (unsigned long long)s_mb, (unsigned long long)s_sjis,
+           (unsigned long long)f6_sh, f6_draws, (unsigned long long)f5_uploads);
+    CHECK(s_ascii == F6_STREAM_ASCII, "F6 ascii-stream fnv != pin");
+    CHECK(s_mb    == F6_STREAM_MB,    "F6 mb-stream fnv != pin");
+    CHECK(s_sjis  == F6_STREAM_SJIS,  "F6 sjis-stream fnv != pin");
+    CHECK(f6_sh   == F6_STREAM_FINAL, "F6 final stream fnv != pin");
+    CHECK(f6_draws == F6_DRAWS_PIN, "F6 draw count %d != pin", f6_draws);
+    CHECK(f5_uploads == F6_UPLOADS_PIN, "F6 upload count %llu != pin", (unsigned long long)f5_uploads);
+    u64 up_after = f5_uploads;
+    f5_run_task();
+    CHECK(f5_epoch == 1 && f5_flags == 0, "F6 clock: uploads -> flags&1 -> run_task epoch 0->1");
+    f6_draw_string(sjis, -1, 0, 0.0f, 0.0f, 0.5f, 0, 0);
+    CHECK(f5_uploads == up_after, "F6 second frame: hit-dominates-epoch, zero re-uploads");
+    f5_run_task();
+    f6_draw_string(sjis, -1, 0, 0.0f, 0.0f, 0.5f, 0, 0);
+    CHECK(f5_uploads == up_after, "F6 third frame: cached slots live until evicted (no epoch expiry)");
+
+    // ---- wrapper equivalence (streams run in isolated state) --------------
+    u64 w1, w2, w3, w4;
+    f6_sh = 0xcbf29ce484222325ull; f5_reset(0); f6_lang_japanese = 0;
+    draw_menu_text_h(16.0f, 24.0f, "Menu", 0xFF112233u); w1 = f6_sh;
+    f6_sh = 0xcbf29ce484222325ull; f5_reset(0);
+    f6_draw_string("Menu", (s32)0xFF112233u, 0, 16.0f, 24.0f, 0.5f, 0, 0); w2 = f6_sh;
+    f6_sh = 0xcbf29ce484222325ull; f5_reset(0);
+    draw_menu_font_string_white_h("Menu", 16.0f, 24.0f); w3 = f6_sh;
+    f6_sh = 0xcbf29ce484222325ull; f5_reset(0);
+    f6_draw_string("Menu", -1, 0, 16.0f, 24.0f, 0.5f, 0, 0); w4 = f6_sh;
+    CHECK(w1 == w2, "draw_menu_text == draw_menu_font_string(scale 0.5, flags 0) stream-equal");
+    CHECK(w3 == w4, "draw_menu_font_string_white == draw_menu_font_string(color -1) stream-equal");
+
+    // ---- CANARY B (§5 visit-C): planted wrong-v-span 18/128 — must flip ----
+    f6_sh = 0xcbf29ce484222325ull; f6_draws = 0; f5_reset(0); f6_lang_japanese = 0;
+    f6_draw_string("Menu\tC1 OK\nGo", -1, 0, 16.0f, 24.0f, 0.5f, 1, 0);
+    u64 canary_sh = f6_sh;
+    printf("  CANARY wrong-v-span (18/128=0.140625): stream %016llX vs era %016llX -> TRIPS=%d\n",
+           (unsigned long long)canary_sh, (unsigned long long)F6_STREAM_ASCII, (int)(canary_sh != F6_STREAM_ASCII));
+    CHECK(canary_sh != F6_STREAM_ASCII, "canary wrong-v-span INERT — gate has no teeth");
+}
+
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -816,12 +1228,16 @@ int main(int argc, char** argv) {
     leg_f2();
     leg_f3();
     leg_f4();
+    leg_f5();
+    leg_f6();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
-    printf("FONT F1/F2/F3/F4 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned; "
+    printf("FONT F1-F6 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
            "canaries interleave+stride0x64 TRIP; %d map/advance triples; "
            "F4 load/bind span + TLUT bank-0 twin + EOR spawn + teardown order object->list->table->palette->data "
-           "+ GSL-first/else-loose resolver (era find_gsl_entry linked); wrong-bank + flipped-ramp canaries TRIP\n",
+           "+ GSL-first/else-loose resolver (era find_gsl_entry linked); wrong-bank + flipped-ramp canaries TRIP; "
+           "F5 cache/eviction state machine (hash+way1+pool+fallback+epoch) journal fnv-pinned, wrong-hash-way TRIP; "
+           "F6 render quad-stream fnv-pinned (ASCII+SJIS, \\tC+\\n legs), wrong-v-span TRIP\n",
            N_TRIPLES);
     return 0;
 }

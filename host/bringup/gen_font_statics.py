@@ -50,7 +50,35 @@ def main():
         r"DCFlushRange\(menu_font_palette, 0x80\)",
         r"set_context_texture_palette_bank\(i, 0\)",
         r"DCStoreRange\(tex, 0x8000\)",                        # page byte size 0x8000
+        # --- F5 cache/eviction law shapes (visit-C; find_cached_glyph :353,
+        #     upload_glyph_if_needed :334) — each pins a constant the host
+        #     state-machine replay consumes as GOLDEN_*. ---
+        r"g = &menu_font_glyph_table\[code & 0x7F\];",          # hash slot law
+        r"if \(g\[0x80\]\.code == code\) \{",                   # way1 at +0x80
+        r"return &g\[0x80\];",
+        r"p = &menu_font_glyph_table\[0x100\];",                # pool base
+        r"for \(i = 0; i < 0x1F; i\+\+, p\+\+\)",               # 31-entry pool
+        r"for \(j = 0; j < 0x100; j\+\+, q\+\+\)",              # full-table scan
+        r"return &menu_font_glyph_table\[0x11F\];",             # permanent fallback
+        r"slot_epoch != \(u8\)\(menu_font_upload_epoch - 1\)",  # pending == cur-1
+        r"if \(free_slot == NULL\) \{",
+        # --- F6 render law shapes (visit-C; set_glyph_quad_extents :99,
+        #     bind_menu_font_glyph :401, draw_menu_font_string :419) ---
+        r"quad->x1 = quad->x0 \+ advance;",
+        r"quad->y1 = 18\.0f \+ quad->y0;",                      # 18px cell
+        r"quad->u1 = \(advance / 256\.0f\) \+ quad->u0;",       # adv/256 u-span
+        r"quad->v1 = 0\.0703125f \+ quad->v0;",                 # v1=v0+18/256
+        r"pos->u0 = \(f32\) \(\(f32\) entry->x / 256\.0f\);",   # uv origin /256
+        r"pos->v0 = \(f32\) \(\(f32\) entry->y / 256\.0f\);",
+        r"entry->epoch = menu_font_upload_epoch;",              # bind stamps epoch
+        r"quad\.x0 = x;",                                       # \n resets x
+        r"quad\.y0 \+= 20\.0f;",                                # \n line step
+        r"quad\.x0 \+= 9\.0f;",                                 # space + \n-inline
+        r"quad\.x0 \+= \(f32\) w;",                             # advance walk
     ]
+    # era lines are the two-source witness: count-assert the ones that must
+    # appear a fixed number of times.
+    assert len(re.findall(r"quad\.x0 \+= 9\.0f;", src)) == 2, "era: quad.x0 += 9 twice (\\n-inline + space)"
     for pat in checks:
         assert re.search(pat, src), f"era pattern MISSING: {pat}"
 
@@ -97,6 +125,24 @@ def main():
 #define GOLDEN_GLYPH_STRIDE 0x5Au
 #define GOLDEN_CODE_BASE 0x20u
 #define GOLDEN_FOLD 0xDF20u
+/* F5 cache/eviction law constants (visit-C; present-asserted above): */
+#define GOLDEN_HASH_MASK 0x7Fu
+#define GOLDEN_WAY1 0x80u
+#define GOLDEN_POOL_BASE 0x100u
+#define GOLDEN_POOL_COUNT 0x1Fu
+#define GOLDEN_TABLE_SCAN 0x100u
+#define GOLDEN_FALLBACK_SLOT 0x11Fu
+#define GOLDEN_PENDING_DELTA 1u
+/* F6 render law constants (visit-C): era f32 literals pinned as exact bits
+   (0.0703125f == 18/256 -> 0x3D900000; 0.140625f == 18/128 -> 0x3E100000 is
+   the CANARY value, never an era constant). */
+#define GOLDEN_CELL_H_F 18.0f
+#define GOLDEN_U_DIV 256.0f
+#define GOLDEN_UV_DIV 256.0f
+#define GOLDEN_V_SPAN_BITS 0x3D900000u  /* 0.0703125f */
+#define GOLDEN_NL_Y_STEP 20.0f
+#define GOLDEN_X_ADV 9.0f
+#define GOLDEN_PULSE_NOINST 0xFFFEA000u /* s32 -0x1600, TWindowCtrl_80145A28.cpp:5-8 era-true value when instance==NULL */
 #endif
 """
     open(out, "w").write(hdr)
