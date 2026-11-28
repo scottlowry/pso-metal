@@ -21,6 +21,20 @@ Legend: **[C]** = CONFIRMED (both sources opened this turn, cites inline) ·
 **[O]** = OPEN question for the build seat. Nothing in this sheet is invented;
 anything the pin does not show is marked [O].
 
+**PM-HG3-OPENQ pass-2 (card `PM-HG3-OPENQ`, 2026-11-28):** all nine pass-1 **[O]**
+rows were re-adjudicated from sources freshly opened this pass — era pin
+`6b38b53837` re-read (no checkout; submodule verified clean at the pin same-turn),
+host rows re-sampled at the current tip `757ffda` (every host line already cited
+in this sheet re-sampled verbatim this pass: prelude :74-76/:100-102, seam
+:137/:140/:142/:143, ladder7 :126/:135/:137, test :212/:237/:259, crt0 :42-43 —
+all unchanged from `5f319d2`). Outcome: **9/9 closed** — every [O] row resolved
+with C file:line + symbols-row cites, rewritten in place as **[O→RESOLVED]**;
+the allocator gap is resolved to the era call-site census + supply spec in the new
+**§9**. One pass-1-era hand-down is corrected: the R7SEAMS `queue_destruction`
+"linked-list insert" characterization does NOT hold at the pin (§6). No build seat
+question survives this sheet unclosed; the one named residual (§6: host task-tree
+sweep for the real `delete`) is assigned to the pool lane with era law pinned.
+
 ---
 
 ## 0. Leg → seam map (R7SEAMS §1/§3 cross-walk, re-verified at pin)
@@ -110,13 +124,27 @@ HG3-275..281; host globals for the W-POOL regime `host/bringup/crt0.c:42-43`
   "scroll_window shell ctor args (1,0) — the window chain itself NOT built").
 
 **Supply dependencies**:
-- **Message-log surface**: the log ctor calls `load_chat_history()`
-  (`TWindowMessageLog.cpp:314`, body :33) and `chat_log_lines[30]` exists in the
-  header (`TWindowMessageLog.h:35`) [C — surface identified]. Host twin: none
-  (grep of `host/**` this turn: no `chat_log`) → the leg must host-copy or count
-  that path; HOW (real slice vs counted) is [O].
+- **Message-log surface** [O→RESOLVED]: the log ctor calls `load_chat_history()`
+  (`TWindowMessageLog.cpp:314`, body :33-42) over the era zero-init .bss def
+  `char *chat_log_lines[30]` (`TWindowMessageLog.cpp:31`; header decl
+  `TWindowMessageLog.h:35`). **Real slice, (a)-grade**: the body is self-contained
+  (loop `append_line(chat_log_lines[i])` on non-NULL :35-39 + `complete_reveal()`
+  :40 + `clamp_scroll_offset()` :41 — all pinned by §1/§2 rows), **zero allocator
+  calls, zero disc** (symbols `load_chat_history__17TWindowMessageLogFv =
+  .text:0x8026A360; size:0x6C` — :17792). The entry-writer sits on the NET/chat
+  supply path, not the leg: `chat_log_add_line` (`TWindowMessageLog.cpp:224-241`)
+  pulls from `scroll_win_chat_log_heap->heap_alloc` — a second THeap minted by
+  `init_chat_log_heap` (game-mode table row
+  `TAdMultiChgGameModeGC_8023E7A8.cpp:120`; symbols :17815 `0x8026ACDC` / :17814
+  `free_chat_log_lines 0x8026AC50`). Offline trial boot ⇒ all 30 slots NULL ⇒
+  pinned observable = **zero append-fires + complete_reveal ×1 +
+  clamp_scroll_offset ×1**. Host work: era-def twin `chat_log_lines[30]` (the
+  host zero-def era-globals grammar is already committed, `ladder7_seam.cpp:26-33`).
+  Pass-1 [O] real-slice-vs-counted — closed to slice.
 - **Font F-gate ordering**: glyph RENDER is out of scope (class (d) — R7SEAMS
-  T7-S4; the font lane's F1-F3 landed per `docs/p2-fontq-2.md`, F4..F8 HELD).
+  T7-S4; the font lane's F1-F4 landed per `docs/p2-fontq-2.md` /
+  `docs/p2-fontq-3.md` — pass-1 said F4..F8 HELD, corrected at tip `757ffda` —
+  F5..F8 HELD).
   HG3-284 may prove text STORES only; the draw chain
   (`WindowTextEntry::render` → `draw_small_font_string_clipped` symbols :17166 /
   `draw_window_text` :17167) stays (d) [C].
@@ -133,22 +161,57 @@ HG3-275..281; host globals for the W-POOL regime `host/bringup/crt0.c:42-43`
   components = **0x1E0 of the 0x4000 span (2.93%)** [C — re-derived there from
   the same asserts re-opened here]; the residual that only 284 can stamp LIVE is
   the entry/text-store side of `append_line` (see next bullet).
-- [O] **WindowTextEntry sizing**: `append_message_window_line`
-  (`TWindowMessage.cpp:183-212`) writes through `get_array_entry(next_line)` and
-  `scroll_up_line` — this turn's read does NOT show a per-line `new`/`mem_alloc`
-  inside append (entries reach the window via the `message_window_settings`
-  base-ctor path `TWindowMessage.cpp:329`). The bringup7 doc calls this residual
-  "WindowTextEntry allocations made by append_line"; the exact allocation site +
-  size contribution is UNMEASURED at the pin so far → the build seat must
-  measure (walk `TWindowAddition`/entry-array ctor path) before claiming the
-  live-handle stamp formula. Zero invention: no size is stated here.
-- [O] **Host allocator surface**: `mem_alloc` / era `operator new` have **zero
-  definitions under `host/`** (same-turn grep of `host/**` for `mem_alloc` and
-  `operator new` — empty). The W-POOL anchor + `pso_handle_window_bind` regime
-  exists (crt0.c:39-68, hg1_windows.h:70-71), but the real window chain needs a
-  host `mem_alloc`/`new` binding INTO row-2 before any handle can be stamped —
-  decide: promote the ladder6 pool allocator or a new era-shape def (roster
-  `docs/p2-bringup5-roster-1.md` grades govern).
+- [O→RESOLVED] **WindowTextEntry sizing** — measured this pass; the entries mint
+  in exactly ONE place and the append path allocates nothing on the 284 store leg.
+  Chain re-read at pin: `create_message_log_window` runs `set_message_window_size
+  (size, 0x1E)` (`TWindowMessageLog.cpp:268` → body `TWindowMessage.cpp:297-303`,
+  writes `message_window_layout_entries.rows = rows` :302) BEFORE the `new` :269;
+  the base-ctor path `TWindowBase(descriptor, client, parent)`
+  (`TWindowMessage.cpp:329` → `TWindowAddition::TWindowAddition` — body bound in
+  a foreign TU, `TWindowArea.cpp:83-86` → `TWindowBase.cpp:845-848`) runs
+  `init_window` :847 →
+  `init_window_layout_entries(&entry_list, ((WindowDescriptor*)descriptor)->layout,
+  client)` (`TWindowBase.cpp:279`; body `WindowLayoutEntries.cpp:81-132`, symbols
+  `init_window_layout_entries__FP19WindowLayoutEntriesPCvl = .text:0x80257D44;
+  size:0x30C` — :17312): `count = cols*rows = 1×0x1E = 30` :94, `items =
+  mem_alloc(30*4)` = **0x78** :100, and the rows-loop RESETS `rec = desc->recs`
+  every row :104 — with `message_window_layout_entries` = `.data:0x804D06F8;
+  size:0x24` (:43771 = header + ONE 0x1C `TextLayoutRecord`,
+  `WindowLayoutRecord.h:37-44`) it mints **30 identical `case 3` entries**: 30 ×
+  `::operator new(0x2C)` + `__ct__15WindowTextEntryFP16TextLayoutRecordl`
+  :126-128 (symbols `0x8025AF90; size:0xC0` — :17384; entry size 0x2C,
+  `WindowTextEntry.h:36`). The entry ctor itself allocates NOTHING
+  (`WindowTextEntry.cpp:234-249`: record-field copies; `text = rec->text` = NULL
+  :248). The window ctor adds `lines = mem_alloc(0x1E × sizeof(TWindowMessageLine))`
+  = `mem_alloc(0xF0)` (`TWindowMessage.cpp:340`; line record = 2×s32 = 8,
+  `TWindowMessage.h:10-13`) and `new WindowScrollBar` = **0xC**
+  (`TWindowMessageLog.cpp:311`; plain struct NOT under TObject —
+  `WindowScrollBar.h:12-21`, so scalar `::operator new`; symbols
+  `__ct__15WindowScrollBarFPC10NJS_POINT2 = .text:0x8026DA0C; size:0x38` — :17913).
+  `append_message_window_line` writes through `get_array_entry(next_line)`
+  (`TWindowMessage.cpp:191`; impl `entry_list.items[index]`,
+  `TWindowSubStatusDisp.cpp:5`, symbols `0x80223B88; size:0x10` — :15941) and
+  calls `set_text_entry_string(e, text, 0)` for the trial's flags=1 :214-218 —
+  the pointer-store branch (`WindowTextEntry.cpp:157-158`); the `mem_alloc(num+1)`
+  copy :151-153 fires ONLY under flag 0x20 (soft-keyboard writers).
+  `scroll_up_line` (`TWindowMessage.cpp:30-43`) is pure float. Live demand per
+  284 window: totals in §9. Pass-1 [O] "UNMEASURED, no size stated" — closed.
+- [O→RESOLVED] **Host allocator surface**: `mem_alloc` / era scalar `operator new`
+  still have **zero definitions under `host/**`** (re-grepped at tip `757ffda`;
+  F4's `mem_alloc_h` is a test-local calloc twin, `font_test.cpp:385-391`, not an
+  era binding) — but the regime is NOT missing: era `memory.cpp` (home of
+  xmalloc/xfree/sys_alloc/`init_system_heap_and_global_allocator`,
+  `memory.cpp:26-62`) already compiles **VERBATIM from the read-only tree**
+  (`bringup.mk:18` `MEMORY_SRC := $(DECOMP_ROOT)/src/pso/system/memory.cpp`,
+  rule :117) and `osalloc_era.c` is a 1:1 era OSAlloc port (`osalloc_era.c:5-19`)
+  ALREADY LINKED into `hg3_trial_test` (`bringup.mk:558`); the `hg3` rule just
+  doesn't link `$(OUT)/memory.o` yet (`ladder_test` does, `bringup.mk:170`).
+  The decision closes to **era-shape defs, not ladder6 promotion**: W-POOL
+  (crt0.c:42-43) is a 0x4000 *tag-space shape anchor* with no node allocator
+  (`hg1_windows.h:63-65` = anchor-table struct; :16-17 names it obj_heap-SHAPE),
+  while the era `obj_heap` is `xmalloc(0x7a000)` (`THeap.cpp:80-84`). The full
+  call-site census and the exact thin-supply spec (S1-S4) are **§9**. Pass-1 [O]
+  "promote-or-new" — closed to new-thin-wraps + existing-port link.
 - Disc supply: none for the store-level leg itself. Text group 0x1A content is
   era-source data (`text_language_group_table`), host-copied per W-STATIC-TREE
   law; glyph assets ride the font lane (path-class: **root-level menu-font
@@ -178,15 +241,32 @@ HG3-275..281; host globals for the W-POOL regime `host/bringup/crt0.c:42-43`
 
 **Stamp site**: same glue TU as 284; the slice is (a)-grade float math ONCE the
 3-float state + scrollbar extent are host-side — which only the 284 window chain
-lands → **ordering dependency 284 ⇒ 285** [C (dependency), O (exact host field
-layout — the L7-1 carrier must grow to hold the three floats; prelude :74-76
-carrier has NO members today)].
+lands → **ordering dependency 284 ⇒ 285** [C (dependency); O→RESOLVED (exact host
+field layout): pin the carrier to the era offsets — `scroll_offset[2]` = **0x68**
+(DIRECT assert, `TWindowAddition.h:19/:24`), `target_scroll_y` = **0x84**,
+`pending_scroll` = **0x94** (DERIVED from field order under the size asserts
+`TWindowMessage.h:42` ⇒ 0x90 and `TWindowMessageLog.h:20-21/:33` ⇒ 0x98;
+`lines` @0x7C/`next_line_y` @0x80 sit ahead of target_scroll_y in
+`TWindowMessage.h:28-35`) — derived offsets are canary targets for the build
+seat, direct asserts are hard (prelude :74-76 carrier today has NO members)].
 **Counted rows it flips**: none directly — 285 rides the 284 flip list. If 285
 lands verbatim-slice it consumes the same `g9_*` witnesses, no new counter.
-**Supply**: none disc-side. [O] `update_fade_offset` (`TWindowMessageLog.cpp:92-104`,
-symbols :17796 `0x8026A52C`) also touches the 3 floats from the FADE side —
-R7SEAMS did not put it in any 284..290 leg; decide whether the 285 test pins it
-as untouched or slices it.
+**Supply**: none disc-side. [O→RESOLVED] `update_fade_offset`
+(`TWindowMessageLog.cpp:92-104`, symbols :17796 `0x8026A52C`) is **pinned
+UNTOUCHED** for 285 — provably not-called on the host seat, two grounds: (1) its
+only era caller is the WINDOW's own `run_task` :296 (this pass's grep: def :92,
+call :296, decl `TWindowMessageLog.h:16` — nothing else), and that run_task runs
+only from the client-root task-tree sweep (the ctor chain attaches the window to
+`get_client_window_root(client)`, `TWindowBase.cpp:846` →
+`TWindowCtrlMain.cpp:670`), which bringup keeps COUNTED (`TWindowCtrlMain` shell,
+`ladder9_trial_prelude.h:100-102`); `TAdScrollWinGC::run_task`
+(`TAdScrollWinGC.cpp:75-103`) never calls `m_window->run_task()` — it touches only
+the scroll-float methods. (2) Even if pumped, its float writes are guarded by
+`height_change != 0` :99, which needs the `update_fade` tween to move
+`frame_size[1]` (`TWindowBase.h:33`; symbols `update_fade__11TWindowBaseFv =
+.text:0x80246258` :16780) — a TWindowBase-family method this sheet never claimed. Test posture: assert
+zero-fire, no carrier growth for fade state. Pass-1 [O] untouched-vs-sliced —
+closed to untouched.
 
 ---
 
@@ -225,13 +305,28 @@ and the pump gate :52
 `void controller_stuff(void) { l7_note(LC7_CTRL_STUFF); g_ctrl_calls++;`
 is the seam that fires `pso_input_pump_frame()` (BRINGUP7 step-3, already in
 committed state).
-**Supply**: [O] `cstick_y` raw→bank-copy path: `pso_input_pad_axes` writes the
-seat's shadow (`pso_input_injected[4]`, `docs/p2-bringup7-input-1.md` landed
-step 1) — the exact per-frame order that lands `cstick_y` into
-`controller_physical_port_bank.controllers[0]` at the 0x1A context offset the
-era pump uses is the seat's read_pads→bind law; 286's test must drive
-`pso_input_pad_axes(0,0,0,d,d)` per the BRINGUP7 §HOLD note and assert the
-sign-split, not poke the bank field directly.
+**Supply**: [O→RESOLVED] the `cstick_y` raw→bank-copy law is **era-verbatim on
+the host seat already**: `pso_input_pump_frame` runs
+`read_pads → bind_controller_devices → controller_stuff →
+update_keyboard_input_frame` in era order (`host/input/input_state.cpp:139-144`)
+and `controller_stuff`/`read_pads` are LINKED ERA SLICES (slice list
+`gen_input_pump.py:24-28` names ControllerInput.cpp functions;
+`input_slices.sha256` pins the era file's sha `f84360c2af…` at the pin). The
+law the 286 test asserts, cited at pin: bank-1 pass `pad =
+controller_physical_port_bank.controllers` (`ControllerInput.cpp:302`), slot
+copy gated by `source_status[i] == 1` :308, **`cstick_y = -slot->substickY`**
+:322-323 — the sign flip is the ERA's (PADStatus-native `substickY` is inverted;
+the injector stores the raw `(s8)cy` and defers, `input_state.cpp:121-122`),
+deadzone `(-31, 31] → pad->cstick_y = 0` :336-338 — measured on the FLIPPED
+value, so it is asymmetric in raw-PADStatus terms. So `pso_input_pad_axes
+(0,0,0,cx,cy)` + one pump lands `controllers[0].cstick_y = -cy` unless
+`cy ∈ [-31, +30]` (raw), which lands 0. The test drives
+`pso_input_pad_axes(0,0,0,d,d)` per BRINGUP7 §HOLD and asserts the sign-split
+THROUGH the pump (direct bank pokes are now CLOSED as a posture: the same era
+slice runs seat-side, so a direct poke would test nothing the pump doesn't).
+Symbols `controller_stuff__Fv = .text:0x801A5F1C; size:0x5F4` (:11509),
+`bind_controller_devices__Fv = .text:0x801A6510` (:11510). Pass-1 [O]
+raw→bank law — closed.
 **Disc supply**: none.
 
 ---
@@ -273,9 +368,22 @@ state3/4/5 fires :93-101; `prev!=state` frames-reset :103-105) — symbols
 **Handle / window types**: `callback_window` is a **`TWindowCallBack*`**
 (`create_callback` returns `new TWindowCallBack`, `TAdEnterSerialAccessGC_802ACF04.cpp:7-8`;
 `close__11TWindowBaseFv = .text:0x80244A14` symbols :16757 — the `close()` the
-state2 fires :83) [C]. **Rider [O]**: `TAdBackGC` + `TAdBackTxtGC` are minted by
-the base ctor :123-124 but are in NO rung-7 seam row; the 287 slice must count
-them or land their (a)-grade ctors — R7SEAMS did not decide.
+`close()` the state2 fires :83) [C]. **Rider [O→RESOLVED]**: `TAdBackGC` +
+`TAdBackTxtGC` (base ctor mints `TAdAgreementBaseGC.cpp:123-124`) close to
+**(a)-grade verbatim slices** — the ctors are pure field stores with NO inner
+allocation: `m_name / m_depth = -400.0f / render_direct = 1`
+(`TAdBackGC.cpp:76-80`; symbols :19020) and `m_name / frame = -1 / m_depth =
+0.0025641026f / render_direct = 1` (`TAdBackTxtGC.cpp:65-70`; symbols :19059);
+run_tasks are empty / a frame-tick to 0xE (`TAdBackGC.cpp:73` /
+`TAdBackTxtGC.cpp:53-59`); carrier sizes 0x24 / 0x28 (`TAdBackGC.h:24`,
+`TAdBackTxtGC.h:26`). Their `new` rides `TObject::operator new → obj_heap`
+(`TObject.cpp:221-223`) — the SAME §9 seam, no extra supply. Roster rows 4/5
+grade the TEXTURE register/release functions (c)
+(`docs/p2-bringup5-roster-1.md:39-40` = `register_texture_f256_ad_pic_2`
+`TAdBackGC.cpp:90`, `TAdSinglePlyChrSelectGC::free_global` :84, and the
+TAdBackTxtGC twins :80/:86) — those are render-side and NOT what 287 mints; the
+render bodies (`TAdBackGC.cpp:53+`, `TAdBackTxtGC.cpp:34-51`) stay (d) with the
+font/draw lane. Pass-1 [O] counted-vs-sliced — closed to sliced, cited.
 **Stamp site**: `TAdTrialAgreementGC::run_task` = `update_state()`
 (`TAdTrialAgreementGC.cpp:76-78` [C]) reaches the glue TU where HG3-280 landed
 the STORE-LEVEL fires — test rows `hg3_trial_test.cpp:236-245` (quoted below in
@@ -331,9 +439,17 @@ bank), confirm reads the bank: a bank-only injection drives 287's B-read and
 turn from :131/:140/:145 vs :158 — pin it in the canary). `pso_input_pad_press`
 (`pso_input.h:80` [C verbatim]: `void  pso_input_pad_press(s32 port0_3, u16 pad_bits);    /* PADStatus-native button word     */`)
 plus `pso_input_key_report` (:83) are the two-source API pair.
-**Disc supply**: none (texture-rect visuals `update_texture_rectangles` :127 is
-(d)-grade asset ride — [O] whether 288 counts it; it fires BEFORE the gate at
-:127 every frame).
+**Disc supply**: none — and the pass-1 (d) label was misapplied:
+`update_texture_rectangles` (`TAdSelectCurGC.cpp:40-74`, symbols
+`update_texture_rectangles__14TAdSelectCurGCFl = .text:0x802AEAA4; size:0x104`
+:19708) writes BAKED UV float constants into the member `quads[48]` (@0xBC,
+48 × 0x20, `TAdSelectCurGC.h:43/:56-57`) keyed by `confirmation_result()` —
+zero allocator, zero disc, `frame` arg unused in the body; only its OUTPUT is
+consumed by the (d)-grade `draw_quads` path. [O→RESOLVED] 288 **slices it
+verbatim** — it fires pre-gate every frame (:127, so the slice must run before
+the :128 gate like the era) — with the switch-gap canary: `confirmation_result ∉
+{0,1}` ⇒ no quad-table write (the switch has NO default, :44-72). Pass-1 [O]
+count-vs-slice — closed to slice.
 
 ---
 
@@ -372,12 +488,34 @@ NULL-out visible through `g9_note` witness tags.
   `extern int g9_queued_destroy_calls, g9_runsls_calls, g9_noop_calls;`
 - test expectation `hg3_trial_test.cpp:259-261` (HG3.278a: "queue_destruction
   counted deferral — allocator walk is the pool lane's").
-**[O] real teardown**: `queue_destruction` remains a counter in bringup (R7SEAMS
-T7-S7: no linked-list slot like era `:F430` semantics). 289's honest ceiling per
-that seam row is FIRE-COUNT + NULL-OUT order proof; the era list-insert is a
-pool-lane prerequisite, not a 289 sub-leg. The W-POOL free path (`mem_free` at
-`TWindowMessage.cpp:327`, era dtor of TWindowMessageLog `delete scroll_bar`
-`TWindowMessageLog.cpp:300`) inherits the same [O] allocator gap as §1.
+**[O→RESOLVED with correction] real teardown**: the pin shows era
+`queue_destruction` is a **flag store, not a linked-list insert** —
+`m_flags |= QUEUE_DESTRUCTION` (bit 0x0001, `TObject.h:29`; inline def
+`TObject.h:124`, out-of-line twin `TAdADXlogo.cpp:69`; symbols
+`queue_destruction__7TObjectFv = .text:0x80019A50; size:0x10` :733). The R7SEAMS
+T7-S7 phrase "no linked-list slot like era `:F430` semantics" therefore does NOT
+hold at the pin — there is no era list-insert to wait for. Consumption is the
+task-tree sweep `TObject::run_tasks` (`TObject.cpp:116-140`:
+`QUEUE_DESTRUCTION && !DISALLOW_DESTRUCTION → delete node` :122-123;
+`CHILD_QUEUE_DESTRUCTION → delete_children + run_task` :125-128; symbols
+`run_tasks__7TObjectFv = .text:0x8022A8DC; size:0xF8` :16160). Consequences for
+289: the ceiling RAISES from fire-count to **(a)-grade FLAG-STORE slice** — the
+carrier grows `m_flags` and `queue_destruction` sets 0x0001 visibly (the counted
+def `hg3_trial_seam.cpp:140` becomes store+counter), keeping the two-4.5-timer
+order + NULL-out proofs; the real `delete` still needs the client-root tree pump
+(TWindowCtrlMain stays counted, §2) — **named residual, assigned to the pool lane:
+host task-tree sweep with `DISALLOW_DESTRUCTION` respect**, not an era-semantics
+question. The W-POOL free path is fully era-mapped now (no longer an [O] void):
+`TObject::operator delete → obj_heap->heap_free` (`TObject.cpp:225-227`,
+`heap_free__5THeapFPv = .text:0x8014106C` :8514), `mem_free → xfree →
+global_allocator->release` (`TOBoss4Rock.cpp:8-11` twin def; `memory.cpp:45-47`,
+symbols `mem_free = .text:0x80147A80` :8738), the TWindowMessage dtor
+`mem_free(lines)` (`TWindowMessage.cpp:326-328`) and the log dtor
+`delete scroll_bar` (`TWindowMessageLog.cpp:299-302`) all land on the §9 supply —
+the dtor CHAIN executes only under the pool-lane sweep. `clear_chat_log`
+(dtor call `TAdScrollWinGC.cpp:67-73`, symbols :17789) rides the chat-heap
+release (`TWindowMessageLog.cpp:160-173`, `scroll_win_chat_log_heap->heap_free`
++ `move_words`).
 **Disc supply**: none.
 
 ---
@@ -424,19 +562,115 @@ arrival at 8. R-G posture stands: host keeps `probe_card_slot(0)==0` so the
 
 ## 8. Cross-leg ledger (for the build seat)
 
-| leg | flips counted rows at | two-source status | supply dependency | top OPEN items |
+| leg | flips counted rows at | two-source status | supply dependency | OPEN disposition (pass-2) |
 |---|---|---|---|---|
-| 284 | prelude :74-76/:100-102 + seam :137/:142 | symbols+C ✓ | host `mem_alloc`/`new` def MISSING; message-log surface; font F-gate boundary | WindowTextEntry alloc-site sizing; allocator promotion choice |
-| 285 | (rides 284) | symbols+C ✓ | 284 lands the float state first | carrier layout; `update_fade_offset` posture |
-| 286 | ladder7_seam :135/:137 reached via pump flip | symbols+C ✓ | input seat LIVE (0x1B0 era layout) | raw→bank copy law for cstick_y |
-| 287 | prelude :54 (+ carrier :77-79 growth) | symbols+C ✓ | R-E both-source canaries | TAdBackGC/TAdBackTxtGC counted-vs-sliced |
-| 288 | carrier growth; `play_sound_effect` roster | symbols+C✓ | bank-vs-cis asymmetry (RE-VERIFIED) | `update_texture_rectangles` posture |
-| 289 | seam :140 witness order | symbols+C ✓ | allocator free-path gap (shared w/ 284) | real queue_destruction list = pool lane, not 289 |
-| 290 | test-file only | symbols+C ✓ | none new | — |
+| 284 | prelude :74-76/:100-102 + seam :137/:142 | symbols+C ✓ | §9 supply spec (era-port link + 4 thin defs + verbatim THeap) | CLOSED: entry sizing measured (§1); allocator §9; chat-log slice (§1) |
+| 285 | (rides 284) | symbols+C ✓ | 284 lands the float state first | CLOSED: carrier offsets pinned (§2); `update_fade_offset` pinned not-called (§2) |
+| 286 | ladder7_seam :135/:137 reached via pump flip | symbols+C ✓ | input seat LIVE (0x1B0 era layout) | CLOSED: raw→bank law = linked era slice, flip+deadzone cited (§3) |
+| 287 | prelude :54 (+ carrier :77-79 growth) | symbols+C ✓ | R-E both-source canaries | CLOSED: TAdBackGC/TAdBackTxtGC = (a)-grade slices (§4); ride §9 obj_heap |
+| 288 | carrier growth; `play_sound_effect` roster | symbols+C✓ | bank-vs-cis asymmetry (RE-VERIFIED) | CLOSED: `update_texture_rectangles` = verbatim slice + switch-gap canary (§5) |
+| 289 | seam :140 witness order | symbols+C ✓ | §9 free-path (era-mapped) | CLOSED w/ correction: flag-store era law pinned; real delete = POOL-LANE task-tree sweep (named residual, §6) |
+| 290 | test-file only | symbols+C ✓ | none new | none was open; unaffected |
 
 Order forced by evidence: **284 → 285 → 286** (handle must be live for :96/:100
 guards and for the 3-float state); 287/288 independent of 284 after the seat;
 289 needs 284 (m_window) + 287 (state2); 290 rides existing REAL slices.
+
+## 9. Host `mem_alloc`/`new` supply gap — era call-site census + supply spec (PM-HG3-OPENQ deliverable)
+
+**Era chain, fully mapped (every link opened this pass at `6b38b53837`):**
+two regimes, both terminating in the era OS heap —
+- `mem_alloc` / `operator new[]`: decls `extern "C" mem_alloc` + inline
+  `operator new[] → mem_alloc` (`include/pso/system/memory.h:7/:12`); defs
+  `mem_alloc(bytes) = xmalloc(bytes)` and NULL-guarded `mem_free = xfree`
+  (`src/pso/boss/darkfalz/TOBoss4Rock.cpp:13/:8-11` — note: the era binds these
+  in a BOSS TU); symbols `mem_alloc = .text:0x80147AA8; size:0x20` (:8739),
+  `mem_free = .text:0x80147A80` (:8738).
+- `xmalloc = global_allocator->allocate` (`memory.cpp:34-36`); the table is
+  installed by `init_system_heap_and_global_allocator` = `OSCreateHeap(start,
+  start+size)` + `global_allocator = &sys_allocator_func_table`
+  (`memory.cpp:26-29`, table :12); `sys_alloc = OSAllocFromHeap(sys_heap_handle,
+  size)` (`memory.cpp:52-54`); symbols `xmalloc__FUl = .text:0x803DE838`
+  (:26763), `sys_alloc__FUl = .text:0x803DE8BC` (:26766),
+  `sys_allocator_func_table = .rodata:0x8047E428` (:40403).
+- scalar `::operator new / ::operator delete = xmalloc / xfree`
+  (`src/pso/quest/TQuestListVM_8007EAF8.cpp:38/:34-36` — bound in a QUEST-VM TU);
+  symbols `__nw__FUl = .text:0x8007EB94` (:3293), `__dl__FPv = .text:0x8007EB74`
+  (:3292) — same 0x8007Exxx home block as the defining file name.
+- `obj_heap` regime: `TObject::operator new/delete → obj_heap->heap_alloc/
+  heap_free` (`TObject.cpp:221-227`); THeap node allocator (`THeap.cpp:48-74`,
+  `heap_alloc__5THeapFUl = .text:0x80141140` :8516; coalescing free :10-35,
+  `heap_free__5THeapFPv = .text:0x8014106C` :8514); spawn law
+  `TMainTask::init_main_task`: `obj_heap = new THeap(0x7a000, 16)`,
+  `alt_heap = new THeap(0x17000, 16)` (`TObject.cpp:249-251`;
+  `init_main_task__9TMainTaskFv = .text:0x8022A174` :16143) — and the THeap pool
+  itself is `xmalloc(size)` (`THeap.cpp:80-84`), object via
+  `THeap::operator new → xmalloc` (:106-107, dtor/del :76-78/:102-104).
+  **Every chain bottoms in xmalloc.**
+
+**Census — mints reached by ONE HG3-284 window build** (trial: rows = 0x1E from
+`create_message_log_window` `TWindowMessageLog.cpp:268`, cols = 1 from
+`message_window_layout_entries` `TWindowMessage.cpp:260-263`):
+
+| call site | mints | chain | regime | payload | ×n | symbols |
+|---|---|---|---|---|---|---|
+| `TWindowMessageLog.cpp:269` | `new TWindowMessageLog` | TObject::new → heap_alloc | obj_heap | 0x98 | 1 | :17813 (§1) |
+| `TWindowMessage.cpp:340` | `lines[30]` | mem_alloc → xmalloc | sys heap | 0xF0 | 1 | :8739 |
+| `WindowLayoutEntries.cpp:100` | `items[30]` ptrs | mem_alloc → xmalloc | sys heap | 0x78 | 1 | :17312 |
+| `WindowLayoutEntries.cpp:126` | WindowTextEntry | `::operator new(0x2C)` → xmalloc | sys heap | 0x2C | **30** (0x528) | :3293/:17384 |
+| `TWindowMessageLog.cpp:311` | WindowScrollBar | `::operator new` → xmalloc | sys heap | 0xC | 1 | :3293/:17913 |
+
+Totals: obj_heap consumption `0xA0` node bytes
+(`(sizeof(heap_node)-1)+align+0x98`, rounded — `THeap.cpp:55-57`); sys-heap
+payload `0x69C` across **33 allocations** = `0xD40` of OSAlloc cells under the
+port's 32B-header + round-32B rule (`osalloc_era.c:5-19`: `0x120 + 0xA0 +
+30×0x60 + 0x40`). **Append-path mints: ZERO** for this leg (flags=1 store path,
+§1 sizing bullet). 287's rider adds two obj_heap nodes (0x24/0x28 payloads →
+`0x30` each by the same law). Per-process once (not per-window): THeap spawn
+cells `0x7a020` + `0x40` (obj heap 0x7a000, `THeap.cpp:80-84`) and `0x17020` +
+`0x40` (alt heap, `TObject.cpp:251`).
+
+**Which existing host seam serves it:** the OSAlloc regime is ALREADY inside
+`hg3_trial_test` — `osinit.c:25-43` runs the era-shaped boot (OSInitAlloc @
+arena+0x400000, `OSCreateHeap(+0x518000)` — span `0x518000` ≫ all census
+demands) on the `osalloc_era.c` 1:1 port (`bringup.mk:558` links it), and the
+port's cell law is era-golden-verified H1-H7 (`ladder_test.cpp:127-175`, xmalloc
+addr 0x803DE838 quoted at :31 — == symbols row). The era-verbatim compile
+grammar for `memory.cpp` is likewise already committed (`bringup.mk:18` + rule
+:117; linked by `ladder_test` :170). **Nothing has to be invented** — the gap is
+four mechanical links/defs, spec'd next; landing belongs to the build seat (this
+sheet is zero-build).
+
+**Exact supply spec (S1-S4, no code here):**
+- **S1** add `$(OUT)/memory.o` to the `hg3_trial_test` rule (`bringup.mk:558-564`)
+  — supplies xmalloc/xfree/sys_alloc/free_to_sys_heap/
+  init_system_heap_and_global_allocator/global_allocator verbatim from era.
+- **S2** one host seam TU with the FOUR era-shape thin defs re-expressed
+  verbatim, because the era binds them in un-compilable foreign TUs:
+  `extern "C" mem_alloc/mem_free` bodies per `TOBoss4Rock.cpp:8-13` and scalar
+  `::operator new/::operator delete` bodies per
+  `TQuestListVM_8007EAF8.cpp:34-38` (`new[]` comes free via `memory.h:12` once
+  mem_alloc exists). Roster grammar classifies these as **(c)** — "crosses an
+  allocator seam" (`docs/p2-bringup5-roster-1.md:11-13`).
+- **S3** the THeap twin: compile era `THeap.cpp` verbatim under the S1 grammar
+  (its externs are xmalloc/xfree/memset only — same dependency class as
+  memory.cpp) and host the `obj_heap/alt_heap` defs (`THeap.cpp:7-8`), spawned
+  per the `init_main_task` law (`TObject.cpp:249-251`) into xmalloc-backed pools
+  — era truth: the pools are NOT fixed-address, so the W-POOL anchor
+  (crt0.c:42-43, 0x4000) is only the tag-space SHAPE window
+  (`hg1_windows.h:16-17` "obj_heap regime SHAPE") and cannot itself hold the
+  era-sized 0x7a000 heap; do not conflate. `ladder7_seam.cpp:32` already
+  zero-defs `THeap *game_heap` era-style.
+- **S4** seat boot order: call `init_system_heap_and_global_allocator` over the
+  chosen sys-heap carve (era `SystemBootInit.cpp:275` call-site; committed
+  precedent `ladder3_test.cpp:228`) BEFORE minting, so every handle the 284
+  stamp mints lives in an era pool and enters the W-POOL/
+  `pso_handle_window_bind` regime (`hg1_windows.h:70-71`) legally.
+
+Answer to pass-1's either/or: **a new era-shape binding (S2) sitting on the
+EXISTING OSAlloc port + era memory.cpp link (S1/S4), plus the verbatim THeap
+(S3) for the TObject-side chain** — promoting ladder6's L6_POOL statics would
+NOT match era (era obj_heap is xmalloc-sourced, dynamically spawned).
 
 ## Method / honesty
 
@@ -446,3 +680,25 @@ is verbatim from the committed tree `main`@`5f319d2`. Zero builds, zero repo
 writes outside this file; no disc path printed (font asset named by path-class
 only); submodule never checked out or modified; waiver header untouched; never
 pushed; board untouched. [O] entries are questions, not claims.
+
+PASS-2 addendum (PM-HG3-OPENQ): the pass-2 cites (headers `memory.h`,
+`TWindowAddition.h`, `TWindowBase.h`, `TWindowMessage.h`, `TWindowMessageLog.h`,
+`WindowScrollBar.h`, `WindowTextEntry.h`, `TAdSelectCurGC.h`, `TAdBackGC.h`,
+`TAdBackTxtGC.h`, `WindowLayoutRecord.h`, `TObject.h`; sources `memory.cpp`,
+`THeap.cpp`, `TObject.cpp`, `TWindowBase.cpp`, `TWindowAddition.cpp`,
+`WindowLayoutEntries.cpp`, `WindowTextEntry.cpp`, `TWindowSubStatusDisp.cpp`,
+`TOBoss4Rock.cpp`, `TQuestListVM_8007EAF8.cpp`, `TAdADXlogo.cpp`,
+`TAdBackGC.cpp`, `TAdBackTxtGC.cpp`, `ControllerInput.cpp` pump body,
+`TWindowCtrlMain.cpp`, `TAdSelectCurGC.cpp`, `TAdScrollWinGC.cpp`
+pump-absence read; host `osalloc_era.c`, `osinit.c`, `bringup.mk`,
+`host/input/input_state.cpp`, `gen_input_pump.py`, `input_slices.sha256`,
+`ladder3_test.cpp`, `ladder_test.cpp`, `font_test.cpp`) were ALL opened this
+pass at the same pin / current tip — no memory cites; the submodule was read
+in place (clean at `6b38b538372ce6d9bba71d318709940398ae89d3` verified
+same-turn, no checkout), host greps target the committed tree only (the 5
+dirty/untracked lanes seen in `git status` were NOT read as authority and NOT
+touched); arithmetic in §9 computed this turn (payloads 0x98/0xF0/0x78/30×0x2C/
+0xC; cells 0x120+0xA0+30×0x60+0x40 = 0xD40, 33 allocs). Pass-1 [O] rows are now
+**[O→RESOLVED]** with their closure cites inline; the §6 correction of the
+R7SEAMS list-insert characterization is evidence, not taste. Claims==stat:
+this docs file only.
