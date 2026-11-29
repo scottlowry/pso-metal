@@ -59,7 +59,8 @@ void TObject::delete_children() {
     if (g8_delkids_n < 32) g8_delkids_roots[g8_delkids_n++] = this;
 }
 
-extern void *mem_alloc(u32); extern void f7_safe_free(void*);   /* era chain defs: hg3_heap_supply.o S2 + f7_language.cpp (link set extended this leg) */
+extern "C" void *mem_alloc(u32);   /* era linker name: memory.h:6 extern "C" block — hg3_heap_supply.o exports _mem_alloc */
+extern void f7_safe_free(void*);   /* port-local C++ — matches f7_language.cpp def */
 
 /* ---- P2-FONT-F7 seat install (walk binary): the free pair runs at era-zero
  * globals here (no load half ever fires in this binary), so the alloc/free

@@ -50,6 +50,8 @@ int g9_area_pending;                        /* is_area_transfer_pending backing 
  * the loose disc-FS branch maps era-verbatim lowercase names onto the
  * gitignored local_assets mount at PSO_F7_DIR (F4 FONT_FON law, f7supply
  * note: era FS case-agnostic, loader strings NEVER normalized). */
+extern "C" void *mem_alloc(u32);   /* era linker name (memory.h:6 extern "C") */
+extern void f7_safe_free(void*);   /* port-local C++ */
 static void *f7t_alloc(u32 n) { return mem_alloc(n); }
 static void  f7t_free(void *p) { f7_safe_free(p); }
 static const char *f7t_path(const char *name, char *buf, size_t cap) {
@@ -69,7 +71,6 @@ static struct F7TInstall { F7TInstall() {
     seat.tick = [](void){}; seat.state = f7t_state; seat.loud = f7t_loud;
     f7_install_seat(&seat);
 } } f7_t_install;
-extern void *mem_alloc(u32); extern void f7_safe_free(void*);
 
 static void l9_fatal(const char *what) {
     fprintf(stderr, "L9 FATAL: %s — era-zero/contract violation (LB-3)\n", what);

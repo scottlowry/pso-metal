@@ -15,6 +15,7 @@
  * (L7-P12/L8 discipline — counters survive the exit(9)).
  */
 #include "ladder9_trial_prelude.h"
+#include "f7_seat.h"                                    /* F7 witness/seat decls (hg3_trial_test F7a-f legs) */
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -133,6 +134,13 @@ int main() {
         CHECK(p9_chain_probe(&pa, &pb) == 1 && pa != NULL && pb != NULL,
               "HG3.284b/S1+S2 xmalloc->OSAlloc CHAIN leg: mem_alloc -> xmalloc -> global_allocator->allocate -> sys_alloc -> OSAllocFromHeap (era memory.cpp:26-54 over the 1:1 osalloc_era.c port linked by S1 with memory.o) — two distinct 32B-aligned payloads inside the sys-heap span, both mem_free-able (xfree->release->OSFreeToHeap); new[]/scalar-new ride the same chain via memory.h:12 + the S2 thin wraps");
     }
+
+    /* P2-FONT-F7 supply order (era grammar): init_download_buffers :370-376
+     * mints the 0x40000 tmp_buf window at BOOT, before any phase can load —
+     * host shape: immediately after the S4 heap boot leg, font_test.cpp:1306
+     * precedent. Without it tmp_buf_use_req returns 0 (busy-flag zero-init)
+     * and TLanguage's unguarded :66 trips the O5 LOUD leg. */
+    f7_supply_window();
 
     /* ================= HG3-277a era data defaults (verbatim lines) ============ */
     CHECK(multi_chg_game_mode_state == 29 && chg_game_mode_state_synced == 29
