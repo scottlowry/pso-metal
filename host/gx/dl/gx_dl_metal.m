@@ -26,7 +26,11 @@ static id<CAMetalDrawable>     g_last_drawable;
 static id<MTLRenderPipelineState> g_pso;
 static id<MTLTexture>          g_tex;
 static id<MTLSamplerState>     g_smp;
+static id<MTLSamplerState>     g_smp_lin;    /* P3-SEQ9 R-d1: era LINEAR/LINEAR */
+static id<MTLSamplerState>     g_smp_use;    /* selected by GX_DL_FILTER        */
+static id<MTLRenderPipelineState> g_pso_plate; /* R-d2: lazy sample() plate PSO  */
 static unsigned                g_width, g_height;
+static int                     g_linear;      /* 1 when GX_DL_FILTER=linear      */
 
 /* 8 floats: ndc.xy, rgba, uv — matches the GP dispatch output layout. */
 static const char *g_vs =
@@ -125,9 +129,23 @@ int gxh_dl_open(unsigned width, unsigned height) {
         NSError *err = nil;
         int fshop = getenv("GX_DL_FSHOP") ? atoi(getenv("GX_DL_FSHOP")) : 0;
         if (fshop < 0 || fshop > 6) fshop = 0;
+        /* P3-SEQ9 R-d1 (docs/p3-seq9-drawgap-1.md §2.1/§2.2): sampler regime.
+         * GX_DL_FILTER=nearest|linear, DEFAULT nearest — every existing ±0
+         * readback gate (L7-P1/L8-P1/L9-G1) stays on the read() failure-
+         * surface-free path. linear regime swaps in the proven sample()
+         * fragment body (FSHOP=3 lowering, P2-AQ note above blesses it). */
+        const char *filt_env = getenv("GX_DL_FILTER");
+        g_linear = (filt_env && !strcmp(filt_env, "linear")) ? 1 : 0;
+        if (filt_env && !g_linear && strcmp(filt_env, "nearest"))
+            fprintf(stderr, "gxh_dl: GX_DL_FILTER='%s' unrecognized -> nearest (fail-closed)\n", filt_env);
         NSString *src;
         const char *texn_env = getenv("GX_DL_TEXN");   /* P2-BA V3: N x N texel grid */
-        if (texn_env && fshop == 0) {
+        if (g_linear && fshop == 0) {
+            /* R-d1 §2.2: sample(smp, uv) body — sampler state is LIVE here
+             * (the read() bodies ignore it entirely). Texture dims need no
+             * shader constants: sample() normalizes through the texture. */
+            src = [NSString stringWithFormat:@"%s%s", g_vs, g_fs[3]];
+        } else if (texn_env && fshop == 0) {
             /* P2-AQ R2/§2.5 binding: vector read(uint2(cx, cy)) ONLY — the
              * scalar overload is miscompiled on this machine (docs/p2-gx-dl2.md
              * §2). This runtime-formatted body keeps the shipped 4x4 path
@@ -135,6 +153,14 @@ int gxh_dl_open(unsigned width, unsigned height) {
              * floor/last-texel constants for the 32x32 PAL8 logo texture. */
             int tn = atoi(texn_env);
             if (tn < 1 || tn > 1024) tn = 4;
+            /* R-d1 §2.5 plumbing: per-axis texel-grid constants (drawgap-1
+             * "extend, don't drop") — GX_DL_TEXW/TEXH carry the header-peeked
+             * dims; both default to TEXN, so every square supply (today's
+             * entire fleet) emits the byte-identical body. */
+            int tw = getenv("GX_DL_TEXW") ? atoi(getenv("GX_DL_TEXW")) : tn;
+            int th = getenv("GX_DL_TEXH") ? atoi(getenv("GX_DL_TEXH")) : tn;
+            if (tw < 1 || tw > 1024) tw = tn;
+            if (th < 1 || th > 1024) th = tn;
             static char body[512];
             snprintf(body, sizeof body,
                 "fragment float4 fmain(VIn in[[stage_in]],\n"
@@ -142,7 +168,7 @@ int gxh_dl_open(unsigned width, unsigned height) {
                 "    uint cx = min(uint(in.uv.x * %d.0), %du);\n"
                 "    uint cy = min(uint(in.uv.y * %d.0), %du);\n"
                 "    return tex.read(uint2(cx, cy)) * in.col;\n"
-                "}\n", tn, tn - 1, tn, tn - 1);
+                "}\n", tw, tw - 1, th, th - 1);
             printf("gxh_dl: TEXN=%d uint2-fragment variant: '%.*s%s",
                    tn, 60, body, "...'\n");
             src = [NSString stringWithFormat:@"%s%s", g_vs, body];
@@ -169,12 +195,25 @@ int gxh_dl_open(unsigned width, unsigned height) {
         g_pso = [g_device newRenderPipelineStateWithDescriptor:pd error:&err];
         if (!g_pso) { fprintf(stderr, "gxh_dl: pipeline: %s\n",
                               err.localizedDescription.UTF8String); return 3; }
+        /* R-d1 §2.3 — GX filter-mode mapping (era seam documentation; the
+         * logo chain never calls GXInitTexObjLOD, so the GXInitTexObj
+         * DEFAULTS are the era state: MIN LINEAR + MAG LINEAR + CLAMP/CLAMP
+         * — docs/p3-seq9-era-draw-1.md §3, GXTexture.c:181/184/203 at pin):
+         *   GX_LINEAR -> MTLSamplerMinMagFilterLinear   GX_NEAREST -> Nearest
+         *   GX_CLAMP  -> MTLSamplerAddressModeClampToEdge
+         *   GX_REPEAT -> MTLSamplerAddressModeRepeat
+         *   GX_MIRROR -> MTLSamplerAddressModeMirrorRepeatOnce  (GXEnum.h:182-187)
+         * Era default == GX_DL_FILTER=linear + the ClampToEdge modes below. */
         MTLSamplerDescriptor *sd = [MTLSamplerDescriptor new];
         sd.minFilter = sd.magFilter = MTLSamplerMinMagFilterNearest; /* exact-texel gate */
         sd.sAddressMode = sd.tAddressMode = MTLSamplerAddressModeClampToEdge;
         g_smp = [g_device newSamplerStateWithDescriptor:sd];
-        printf("gxh_dl: window+pipeline open '%s' %ux%u, device=%s\n",
-               g_window.title.UTF8String, width, height, g_device.name.UTF8String);
+        sd.minFilter = sd.magFilter = MTLSamplerMinMagFilterLinear;  /* era LINEAR/LINEAR */
+        g_smp_lin = [g_device newSamplerStateWithDescriptor:sd];
+        g_smp_use = g_linear ? g_smp_lin : g_smp;
+        printf("gxh_dl: window+pipeline open '%s' %ux%u, device=%s, filter=%s@CLAMP\n",
+               g_window.title.UTF8String, width, height, g_device.name.UTF8String,
+               g_linear ? "LINEAR" : "nearest");
         return 0;
     }
 }
@@ -216,7 +255,7 @@ int gxh_dl_draw(const float *vc, unsigned nverts,
         if (!enc) return 3;
         [enc setRenderPipelineState:g_pso];
         [enc setFragmentTexture:g_tex atIndex:0];
-        [enc setFragmentSamplerState:g_smp atIndex:0];
+        [enc setFragmentSamplerState:g_smp_use atIndex:0];  /* R-d1 regime select */
         if (nverts) {
             id<MTLBuffer> vb = [g_device newBufferWithBytes:vc
                 length:nverts * 8 * sizeof(float)
@@ -224,6 +263,85 @@ int gxh_dl_draw(const float *vc, unsigned nverts,
             [enc setVertexBuffer:vb offset:0 atIndex:0];
             [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0
                     vertexCount:nverts];
+        }
+        [enc endEncoding];
+        [d present];
+        [cb commit];
+        g_last_cb = cb; g_last_drawable = d;
+        return 0;
+    }
+}
+
+/* P3-SEQ9 R-d2 (docs/p3-seq9-drawgap-1.md §2.5, option (b) — seat call):
+ * native settled-plate present = ndraws (texture, triangle-run) pairs under
+ * ONE pass descriptor, ONE present. Each slice binds its own texture, so
+ * CLAMP is per-slice like the era's 8 GXTexObj — NO cross-slice blend at
+ * the x=256/512 seams (the atlas option (c) would have invented that law).
+ * Fragment = the proven sample() body (lazily-built dedicated PSO: one read
+ * body hardcodes ONE texel grid and cannot address 256² + 128² slices on
+ * one pipeline; sample() gets dims from the texture). Sampler = g_smp_use
+ * (GX_DL_FILTER regime). Lazy PSO build keeps default launches free of any
+ * extra shader compile; gxh_dl_draw itself is untouched. */
+int gxh_dl_draw_plate(unsigned ndraws, const float *vc, const unsigned *nv,
+                      const unsigned *ws, const unsigned *hs,
+                      const unsigned char *const *rgba8,
+                      double r, double g, double b, double a) {
+    @autoreleasepool {
+        if (!g_layer || !g_pso || !ndraws) return 3;
+        if (!g_pso_plate) {
+            NSError *pe = nil;
+            NSString *psrc = [NSString stringWithFormat:@"%s%s", g_vs, g_fs[3]];
+            id<MTLLibrary> plib = [g_device newLibraryWithSource:psrc options:nil error:&pe];
+            if (!plib) { fprintf(stderr, "gxh_dl plate shader: %s\n",
+                                 pe.localizedDescription.UTF8String); return 3; }
+            MTLRenderPipelineDescriptor *ppd = [MTLRenderPipelineDescriptor new];
+            ppd.vertexFunction   = [plib newFunctionWithName:@"vmain"];
+            ppd.fragmentFunction = [plib newFunctionWithName:@"fmain"];
+            ppd.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
+            MTLVertexDescriptor *pvd = [MTLVertexDescriptor vertexDescriptor];
+            pvd.attributes[0].format = MTLVertexFormatFloat2;   /* ndc pos  */
+            pvd.attributes[0].offset = 0;  pvd.attributes[0].bufferIndex = 0;
+            pvd.attributes[1].format = MTLVertexFormatFloat4;   /* color0   */
+            pvd.attributes[1].offset = 8;  pvd.attributes[1].bufferIndex = 0;
+            pvd.attributes[2].format = MTLVertexFormatFloat2;   /* texcoord0*/
+            pvd.attributes[2].offset = 24; pvd.attributes[2].bufferIndex = 0;
+            pvd.layouts[0].stride = 32;
+            ppd.vertexDescriptor = pvd;
+            g_pso_plate = [g_device newRenderPipelineStateWithDescriptor:ppd error:&pe];
+            if (!g_pso_plate) { fprintf(stderr, "gxh_dl plate pipeline: %s\n",
+                                        pe.localizedDescription.UTF8String); return 3; }
+        }
+        id<CAMetalDrawable> d = [g_layer nextDrawable];
+        if (!d) { fprintf(stderr, "gxh_dl plate: nextDrawable nil\n"); return 5; }
+        MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor new];
+        rpd.colorAttachments[0].texture     = d.texture;
+        rpd.colorAttachments[0].loadAction  = MTLLoadActionClear;
+        rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+        rpd.colorAttachments[0].clearColor  = MTLClearColorMake(r, g, b, a);
+        unsigned total = 0;
+        for (unsigned i = 0; i < ndraws; i++) total += nv[i];
+        id<MTLCommandBuffer> cb = [g_queue commandBuffer];
+        id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rpd];
+        if (!enc) return 3;
+        [enc setRenderPipelineState:g_pso_plate];
+        id<MTLBuffer> vb = [g_device newBufferWithBytes:vc
+            length:(NSUInteger)total * 8 * sizeof(float)
+            options:MTLResourceStorageModeShared];
+        [enc setVertexBuffer:vb offset:0 atIndex:0];
+        unsigned start = 0;
+        for (unsigned i = 0; i < ndraws; i++) {
+            MTLTextureDescriptor *td = [MTLTextureDescriptor
+                texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+                                             width:ws[i] height:hs[i] mipmapped:NO];
+            td.usage = MTLTextureUsageShaderRead;
+            id<MTLTexture> t = [g_device newTextureWithDescriptor:td];
+            [t replaceRegion:MTLRegionMake3D(0, 0, 0, ws[i], hs[i], 1)
+                 mipmapLevel:0 withBytes:rgba8[i] bytesPerRow:ws[i] * 4];
+            [enc setFragmentTexture:t atIndex:0];
+            [enc setFragmentSamplerState:g_smp_use atIndex:0];
+            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:start
+                    vertexCount:nv[i]];
+            start += nv[i];
         }
         [enc endEncoding];
         [d present];
@@ -334,6 +452,39 @@ void gxh_dl_dump(const char *path) {
         unsigned char *px = (unsigned char *)malloc(bpr * tex.height);
         [tex getBytes:px bytesPerRow:bpr
            fromRegion:MTLRegionMake2D(0, 0, tex.width, tex.height) mipmapLevel:0];
+        /* P3-SEQ9 R-d2 addendum (docs/p3-seq9-drawgap-1.md §6): the era boot
+         * present path IS a deflicker — get_render_mode_for_tv_format maps
+         * every TV format to an IntDf mode (gjSystem.c:214-218) and IntDf
+         * carries vfilter {8, 8, 10, 12, 10, 8, 8} sum 64 (GXFrameBuf.c:42-44
+         * verbatim; plain 480i would be {0,0,21,22,21,0,0}), applied at every
+         * EFB->XFB copy via GXSetCopyFilter (GXFrameBuffer.h:29). The port
+         * has no hardware copy stage, so the verbatim 7-tap/64 kernel rides
+         * row-domain on the dumped settled frame: GX_DL_DEFLICKER=1 (default
+         * OFF — every ±0 gate unaffected). Edge rows clamp (port choice at
+         * this seam: the hardware filter runs on interlaced copy lines this
+         * progressive dump does not have); round-to-nearest via +32>>6.
+         * Column-edge raggedness is NOT this kernel's domain — that is the
+         * R-d1 LINEAR sampler at fractional offset. */
+        const char *dfenv = getenv("GX_DL_DEFLICKER");
+        if (dfenv && !strcmp(dfenv, "1")) {
+            static const unsigned wf[7] = { 8, 8, 10, 12, 10, 8, 8 };
+            NSUInteger h = tex.height;
+            unsigned char *src = (unsigned char *)malloc(bpr * h);
+            memcpy(src, px, bpr * h);
+            for (NSUInteger y = 0; y < h; y++)
+                for (NSUInteger x = 0; x < bpr; x++) {
+                    unsigned acc = 0;
+                    for (int t = 0; t < 7; t++) {
+                        long yy = (long)y + t - 3;
+                        if (yy < 0) yy = 0;
+                        if (yy >= (long)h) yy = (long)h - 1;
+                        acc += wf[t] * src[(NSUInteger)yy * bpr + x];
+                    }
+                    px[y * bpr + x] = (unsigned char)((acc + 32) >> 6);
+                }
+            free(src);
+            printf("gxh_dl: deflicker applied to dump — IntDf 7-tap {8,8,10,12,10,8,8}/64 row-domain\n");
+        }
         FILE *fp = fopen(path, "wb");
         fprintf(fp, "P6\n%lu %lu\n255\n", (unsigned long)tex.width, (unsigned long)tex.height);
         unsigned char *row = (unsigned char *)malloc(tex.width * 3);
@@ -405,5 +556,6 @@ void gxh_dl_close(void) {
         if (g_window) { [g_window close]; g_window = nil; }
         g_layer = nil; g_last_cb = nil; g_last_drawable = nil;
         g_pso = nil; g_tex = nil; g_smp = nil;
+        g_smp_lin = nil; g_smp_use = nil; g_pso_plate = nil;
     }
 }

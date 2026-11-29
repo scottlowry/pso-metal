@@ -93,6 +93,13 @@ int   gxh_dl_dump_png(const char *path);
 /* P2-SEQ6: same AppKit PNG seam, but from a CPU RGB24 raster (w*h*3 bytes) —
  * dumps the era-true native entry frame without touching shader/pipeline. */
 int   gxh_dl_dump_png_rgb(const unsigned char *rgb24, int w, int h, const char *path);
+/* P3-SEQ9 R-d2: native settled-plate present — ndraws (texture, triangle-
+ * run) binds under ONE pass descriptor, ONE present (per-slice CLAMP, no
+ * cross-slice blend). vc layout == gxh_dl_draw's (8 floats/vertex). 0 ok. */
+int   gxh_dl_draw_plate(unsigned ndraws, const float *vc, const unsigned *nv,
+                        const unsigned *ws, const unsigned *hs,
+                        const unsigned char *const *rgba8,
+                        double r, double g, double b, double a);
 /* P2-AQ diagnostics: raw point sampler of the last drawable (packed RGBA)
  * and a CPU-side roundtrip print of the live GPU texture. */
 int   gxh_dl_sample(const unsigned *xs, const unsigned *ys,

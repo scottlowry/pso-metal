@@ -591,6 +591,62 @@ static int l9_alt_law_present(
     return 0;
 }
 
+/* ================= P3-SEQ9 R-d2: native settled-plate composition =========
+ * drawgap §2.5 law: 8 quads at the title_background_tiles rects (the table
+ * below, verbatim TitleBackground.cpp:43-52, hoisted from the L9-C1 block —
+ * ONE copy shared with the scene legs), per-slice CMPR expansion through the
+ * SAME gxh_cmpr_expand_ti8x8 as L8-P1/L9-C2, white modulate color0, opaque
+ * (settled = hold tick, fade alpha 0), presented in ONE frame —
+ * gxh_dl_draw_plate (option (b): 8 texture binds + 8 triangle runs under
+ * one pass descriptor; per-slice CLAMP like the era's 8 GXTexObj).
+ * tex_base arg: SEGA 8 / ADX 0 / ST 16 (gbix macros :216-222) so the
+ * boot-order phases land free (§2.5, Q5).
+ * Half-texel law (§2.4 — pick ONE, documented at the site): uv 0..1 across
+ * the quad rect with NO -0.5 inset; Metal maps pixel center X+j+0.5 to
+ * texcoord j-off, so an INTEGER GX_LOGO_OFF_* stays an exact texel hit
+ * (nearest-identical, ±0 instruments safe) and only the era's FRACTIONAL
+ * part activates the LINEAR blend (era-draw §3; placeholder 2.0/0.0, Q2
+ * calibration = owner pair-run).
+ * Winding + uv order mirror render_tick's era recipe (px{0,0,1,1},
+ * py{0,1,1,0}, uv{00,01,11,10}, tris (0,1,2)+(0,2,3) — gx_dl QUADS expand).
+ * The 640x512 layout overflows the 480 field; the Metal viewport clips e08's
+ * bottom 32 rows natively (era-faithful clip, L9-C1 geometry law). */
+static const int seq_tiles[8][5] = {
+    { 0x200, 0x180, 0x80, 0x80, 7 }, { 0x200, 0x100, 0x80, 0x80, 6 },
+    { 0x200, 0x80,  0x80, 0x80, 5 }, { 0x200, 0x0,   0x80, 0x80, 4 },
+    { 0x0,   0x100, 0x100, 0x100, 1 },{ 0x0,   0x0,   0x100, 0x100, 0 },
+    { 0x100, 0x100, 0x100, 0x100, 3 },{ 0x100, 0x0,   0x100, 0x100, 2 } };
+
+static int compose_settled_plate(int tex_base, double offx, double offy) {
+    static float vc[8 * 6 * 8];                      /* 16 tris / 48 verts    */
+    static unsigned nv[8], ws[8], hs[8];
+    static const unsigned char *texp[8];
+    static unsigned char slab[8][262144];            /* max slice 256^2 RGBA8 */
+    for (int i = 0; i < 8; i++) {
+        int k = tex_base + seq_tiles[i][4];
+        unsigned w = l8_w[k], h = l8_h[k];
+        if (k < 0 || k >= LOGO_E_COUNT || !l8_px[k]) return -1;
+        if (w != (unsigned)seq_tiles[i][2] || h != (unsigned)seq_tiles[i][3]) return -1;
+        gxh_cmpr_expand_ti8x8(l8_px[k], slab[i], w, h);
+        ws[i] = w; hs[i] = h; texp[i] = slab[i]; nv[i] = 6;
+        double x0 = seq_tiles[i][0] + offx, y0 = seq_tiles[i][1] + offy;
+        double pxq[4] = { x0, x0, x0 + w, x0 + w };
+        double pyq[4] = { y0, y0 + h, y0 + h, y0 };
+        const float su[4] = { 0, 0, 1, 1 }, tv[4] = { 0, 1, 1, 0 };
+        const int qtri[6] = { 0, 1, 2, 0, 2, 3 };
+        float *v = vc + i * 6 * 8;
+        for (int t = 0; t < 6; t++) {
+            float *o = v + t * 8;
+            const int q = qtri[t];
+            o[0] = (float)(2.0 * pxq[q] / 640.0 - 1.0);        /* viewport (0,0,640,480) */
+            o[1] = (float)(1.0 - 2.0 * pyq[q] / 480.0);
+            o[2] = o[3] = o[4] = o[5] = 1.0f;                  /* color0 white           */
+            o[6] = su[q]; o[7] = tv[q];
+        }
+    }
+    return gxh_dl_draw_plate(8, vc, nv, ws, hs, texp, 0, 0, 0, 1.0); /* clear black (TLogo.cpp:69) */
+}
+
 int main(void) {
     setvbuf(stdout, 0, _IOLBF, 0);
     /* V5b: TEXN must match the SUPPLY grid, not the fixture. Genuine GVRT
@@ -598,7 +654,7 @@ int main(void) {
      * the pipeline is built (loader leg; era bodies untouched). Unset fixture
      * regime keeps TEXN=32 byte-identically. */
     const char *gvr_env0 = getenv("GX_LOGO_GVR");
-    unsigned texn_g = 32;
+    unsigned texn_g = 32, texw_g = 32, texh_g = 32;
     if (gvr_env0) {
         FILE *pf = fopen(gvr_env0, "rb");
         unsigned char hd[0x10];
@@ -606,11 +662,22 @@ int main(void) {
             unsigned pw = (unsigned)((hd[0xC] << 8) | hd[0xD]);
             unsigned ph = (unsigned)((hd[0xE] << 8) | hd[0xF]);
             if (pw && pw == ph && pw <= 1024) texn_g = pw;
+            if (pw && pw <= 1024) texw_g = pw;          /* R-d1: per-axis, extend */
+            if (ph && ph <= 1024) texh_g = ph;
         }
         if (pf) fclose(pf);
     }
     char texn_buf[16]; snprintf(texn_buf, sizeof texn_buf, "%u", texn_g);
     setenv("GX_DL_TEXN", texn_buf, 1);
+    /* R-d1 §2.5 plumbing: publish the peeked dims per-axis (GX_DL_TEXW/TEXH).
+     * The square law above STAYS (BB-4 quad sizing); today's whole supply
+     * fleet is square, so the shipped read body is byte-identical — the
+     * axes exist for the first non-square supply to extend into. */
+    char texw_buf[16], texh_buf[16];
+    snprintf(texw_buf, sizeof texw_buf, "%u", texw_g);
+    snprintf(texh_buf, sizeof texh_buf, "%u", texh_g);
+    setenv("GX_DL_TEXW", texw_buf, 1);
+    setenv("GX_DL_TEXH", texh_buf, 1);
     if (texn_g != 32) {   /* BB-4: 1:1 quad at the genuine grid (fixture shape untouched) */
         QX0 = 320.0 - texn_g / 2.0; QY0 = 240.0 - texn_g / 2.0;
         QX1 = QX0 + texn_g;         QY1 = QY0 + texn_g;
@@ -1104,11 +1171,8 @@ int main(void) {
             /* L9-C1: tile table verbatim (TitleBackground.cpp:43-52):
              * {x,y,w,h,tex}; draw order i=0..7 is right-column-first,
              * disjoint => order-insensitive geometry. */
-            static const int seq_tiles[8][5] = {
-                { 0x200, 0x180, 0x80, 0x80, 7 }, { 0x200, 0x100, 0x80, 0x80, 6 },
-                { 0x200, 0x80,  0x80, 0x80, 5 }, { 0x200, 0x0,   0x80, 0x80, 4 },
-                { 0x0,   0x100, 0x100, 0x100, 1 },{ 0x0,   0x0,   0x100, 0x100, 0 },
-                { 0x100, 0x100, 0x100, 0x100, 3 },{ 0x100, 0x0,   0x100, 0x100, 2 } };
+            /* (R-d2: seq_tiles hoisted to file scope — ONE verbatim table,
+             * shared with the settled-plate helper; contents unchanged.) */
             int seen[LOGO_E_COUNT]; memset(seen, 0, sizeof seen);
             long area_total = 0, area_vis = 0;
             int c1_ok = 1;
@@ -1629,6 +1693,37 @@ int main(void) {
                     "L9-K1 canaries FAIL AS REQUIRED: the wrong family base (0 == ADX, TAdADXlogo.cpp:33) breaks the composite map (%ld cells differ), 30.0f pacing derives %d != 61 hold ticks, and a 1.0f/tick fade cannot reach 255 by the era's 32nd tick — only the evidenced model passes",
                     cx_mism, hold30);
             }
+        }
+
+        /* ================= P3-SEQ9 R-d2: native settled-plate present =======
+         * GX_FRAMES_SETTLED=1 (sibling of the GX_FRAMES_EXIT gate, drawgap
+         * §2.6): the run's LAST present is the native 640x480 settled 8-quad
+         * plate — no canvas-duplication stretch (SEQ-3 forbidden, era-draw
+         * §5), LINEAR@CLAMP when GX_DL_FILTER=linear (R-d1). The existing
+         * GX_DL_DEBUG dump hook below then emits the settled backbuffer to
+         * the PPM the preview subject already converts
+         * (frames-genuine DUMP/ppm2png legs); GX_DL_DEFLICKER=1 rides the verbatim IntDf kernel on
+         * that dump (§6 addendum). Owner pair-run = same binary, env-only
+         * difference (nearest vs linear; §2.6 closes Q1 without extra build
+         * events). DEVIATION SETTLE-1 (host-seam direct call, FRM-3
+         * precedent: the L8 second-present leg): the plate bypasses GP FIFO replay because
+         * gx_dl's single-texture draw cannot bind 8 GXTexObj in one frame
+         * (pipeline reality row, drawgap §1); batch budget fine — 16 tris /
+         * 32 verts vs MAX_TRIS 4096 / MAX_VERTS 2048 (gx_dl.c:72-73). */
+        if (getenv("GX_FRAMES_SETTLED")) {
+            printf("\n== P3-SEQ9 R-d: settled-plate regime (GX_FRAMES_SETTLED) ==\n");
+            double offx = getenv("GX_LOGO_OFF_X") ? atof(getenv("GX_LOGO_OFF_X")) : 2.0;
+            double offy = getenv("GX_LOGO_OFF_Y") ? atof(getenv("GX_LOGO_OFF_Y")) : 0.0;
+            const char *fl = getenv("GX_DL_FILTER");
+            const char *df = getenv("GX_DL_DEFLICKER");
+            int prc = compose_settled_plate(8, offx, offy);   /* SEGA brand block */
+            gxh_dl_flush();
+            printf("  R-d2 plate: tex_base 8 (sega_logo_e01..e08 @ seq_tiles rects), offset (%.3f,%.3f) px"
+                   " [GX_LOGO_OFF_X/Y; fractional part activates LINEAR, Q2 calibration open],"
+                   " filter %s@CLAMP, deflicker %s\n",
+                   offx, offy, (fl && !strcmp(fl, "linear")) ? "LINEAR" : "nearest",
+                   (df && !strcmp(df, "1")) ? "IntDf 7-tap/64 (dump path)" : "off");
+            CHECK(prc == 0, "R-d2 settled-plate present: ONE GPU present, 8 per-slice texture binds under one pass descriptor (era-true 8-GXTexObj CLAMP law, no cross-slice blend), native 640x480, clear black, white modulate, alpha 0, e08 bottom clip by viewport — rc=%d (GX_FRAMES_EXIT may still ride; the settled present is LAST either way)", prc);
         }
     }
 

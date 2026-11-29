@@ -25,7 +25,9 @@
 #                 TCC preflight passes (PREF_OK=1); headless/TCC-blind it is
 #                 MARKED SKIPPED (never exit 4 — the permission-free dump-hook
 #                 leg keeps the subject correct). Caller's GX_FRAMES_EXIT
-#                 rides to the driver by inheritance (L9 scene legs).
+#                 rides to the driver by inheritance (L9 scene legs); so does
+#                 GX_FRAMES_SETTLED (R-d: final present = native settled
+#                 plate, docs/p3-seq9-drawgap-1.md §2.6).
 #
 # env:  PREVIEW_HOLD=secs   re-open the driver back-to-back until the deadline
 #                         (human-watch mode: the display sees each render again
@@ -147,6 +149,9 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
     export GX_FRAMES_GVM="$FVM"; export GX_FRAMES_SLICES="$SLC"
     if [ -n "${GX_FRAMES_EXIT:-}" ]; then
       log "GX_FRAMES_EXIT=$GX_FRAMES_EXIT in caller env — rides to the driver by inheritance: L9 sega-logo scene legs active (final present is the faded-out scene, not sega_logo_e01)"
+    fi
+    if [ -n "${GX_FRAMES_SETTLED:-}" ]; then
+      log "GX_FRAMES_SETTLED=$GX_FRAMES_SETTLED in caller env — rides to the driver by inheritance: run's LAST present is the native settled 8-quad plate (R-d2); regime envs ride too: GX_DL_FILTER=${GX_DL_FILTER:-nearest} GX_DL_DEFLICKER=${GX_DL_DEFLICKER:-off} GX_LOGO_OFF_X/Y=${GX_LOGO_OFF_X:-2.0}/${GX_LOGO_OFF_Y:-0.0}"
     fi
     # ---- window-id capture leg: SAME real preflight probe as the window
     # subject, but a denial here MARKS the leg instead of exiting 4 — the
