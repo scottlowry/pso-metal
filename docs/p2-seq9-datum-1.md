@@ -78,3 +78,37 @@ Machine-local probe renders (never committed): `/tmp/cla_audit_e01_repo_S_x4.png
 Stop-condition: no law variant reproduces the reference structure → STOP + datum; never
 force a gate onto a bug. Final fidelity verdict belongs to the owner's eyeball, not the
 gates.
+
+## 5. CORRECTION (2026-11-29, post-SEQ9) — decode-side premise REFUTED
+
+Card t_seq9fix returned STOP (commit nothing; 1 build event, cap 3 honored). Outcome:
+
+- **The comb is NOT decode-side.** 40+ decode-law variants (endpoint BE/LE × index-bit
+  × sub-order rm/cm/morton/rev × tile-walks × oracle-coherence exact port) produce the
+  bands under every law that keeps glyph + coherence (lane bisection; integrator
+  spot-verified the load-bearing witness below, not the full sweep).
+- **Integrator-verified witness**: raw e01 bytes at block@27520 =
+  `ff ff 09 50 55 55 00 00` (ep0=white, idx word `55550000` = two literal white texel
+  rows then two blue rows in one sub-block); field tiles encode white as
+  ep0=black/ep1=white/all-idx1. The bands are authored era content — gloss/combed
+  wordmark stripes baked in the GVM texel data. No decode law can remove them.
+- **§1 scale-space correction**: the census measured ref band spacing in screenshot
+  pixels (clusters 189-193/224-227/259-262/365-367, spacings 34.5/35/105.5/33 px —
+  reproduced by integrator). At the ref's own texel scale (~2.6-2.8 px/texel per SEQ8
+  §1's ratio) those spacings ≈ 13-texel rows = our comb pitch; the bbox-derived scale
+  (2.15) reads them as ~16. The ref scale is UNRESOLVED here — immaterial to the
+  decode question, because the bands are in the bytes regardless.
+- **The two owner complaints decompose**: "just the S" = presentation gap (preview
+  ends on e01 alone; the settled 4-slice plate is the real artifact, regenerated
+  byte-identical this run — 03993efc family unmoved); "glitchy lines" = draw-side
+  (port nearest 1:1 renders the baked bands as hard pure-white double rows with zero
+  AA; era GX MAG/MIN LINEAR @ CLAMP + ~2px fractional offset renders them soft with
+  AA shoulders — per docs/p3-seq9-era-draw-1.md §3).
+- **Dispositions**: L9-S1 bands kept (era-true); L9-S2 comb-pin stays dead; L9-S3
+  capture model (`/tmp/cla/seq_sega_composite_capture.png`) is the review-grade
+  eyeball artifact. Errata re-disposition landed as 5676016 (74 rows re-disposed:
+  DELETE 2 / INVERT 0 / RE-ANCHOR 25 / SURVIVES 47).
+- **Open follow-ups**: draw-side spec (card t_drawgap, docs/p3-seq9-drawgap-1.md) and
+  the owner's eyeball verdict — accept era-true bands as presented (capture model /
+  settled plate), or green-light LINEAR-sampling work (R-d). Fidelity verdict is the
+  owner's, not the gates'.
