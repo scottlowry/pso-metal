@@ -98,3 +98,13 @@ add only, no -A, no amend, never pushed; board untouched (card t_seq8fix).
 Claims==stat: exactly 4 files — host/gx/dl/gx_logo_driver.cpp (edit),
 docs/p2-seq8fix-1.md (new), docs/p2-seq7-1.md (errata append),
 docs/p2-seq8-1.md (errata append).
+
+## ERRATA (t_decodfix build seat, 2026-11-29 — append-only)
+
+CMPR row-byte bit-order defect FIXED in host/gx/dl/gx_logo_clut.h (LSB-first ->
+MSB-first texel columns, dolphin TextureDecoder_Common.cpp law; docs/p2-seq9-datum-1.md
+§6). Every DECODE-product pin in this file regenerates; new values per
+docs/p2-seq9-datum-1.md §7 (composite c5dbc75d.../18011 B, capture d5ede9bb.../29799 B,
+canvas 0da56e92.../12082 B, screen fnv 0x40CAE59E0D47FF9C, canvas pair 0xFC6DDD859FC8C462,
+L8-P3 0x9361A12592C3EAFF/0x519212BF0EC01446, L8-P4 0.0804/0.1599, S1 zf/gf 0.046/0.398).
+Supply-side raw goldens (sinbd/hyouji_a fnvs, slice fnvs) UNMOVED — re-hashed same-turn.

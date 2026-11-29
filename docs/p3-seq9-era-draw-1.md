@@ -209,3 +209,20 @@ None — zero builds, zero launches, one doc (own-path add). Era submodule read
 object-level only at 6b38b53837; disc-image path never printed; local_assets
 referenced by path class + tracked-name only; reused cites (frames-spec F5,
 datum §1/§3, L9 receipts) all re-opened same-turn before restating.
+
+## ERRATA (t_decodfix build seat, 2026-11-29 — append-only)
+
+1. **Hardware-order citation INVERTED** (claim inherited from
+   `docs/p2-seq9-datum-1.md` §2 "SPEC ORDER (YAGCD CMPR / dolphin
+   TextureDecoder: tile sub-blocks TL,BL,TR,BR)"): dolphin-emu
+   `TextureDecoder_Common.cpp` `TexDecoder_DecodeTexel` CMPR places sub-blocks
+   `blkOff = (blkT<<1) + blkS` = **row-major TL,TR,BL,BR** — the port's landed
+   placement order was always CORRECT; what the port had wrong was the
+   row-byte **index bit order** (LSB-first read vs MSB-first hardware law,
+   fixed this event — datum §6). Any sheet row citing "TL,BL,TR,BR as the
+   dolphin/spec order" is void.
+2. §3's "this cannot cause the 13-px comb (decode-side per datum §3)" — the
+   draw-law conclusion stands (nearest-vs-LINEAR explains the HARDNESS of the
+   rows, not their existence); "decode-side" now resolves per datum §6: bands
+   = era-authored (unmoved), edge columns = bit-order defect (fixed). §6 Q3's
+   "decode-law delta" open item is CLOSED for the bit-order class.

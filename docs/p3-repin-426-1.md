@@ -226,8 +226,9 @@ step regenerates from tip worktree per v3 §3.4; the pin-vs-regen mismatch preda
    re-approval + TSV re-key for 46 lost names (seat/integrator).
 5. Gates (only build events; target ≤1 + 1 fix iteration): `bash host/bringup/run.sh` rc=0 AND
    exactly **14** `EXIT=0` echo lines (re-counted at HEAD: 14) AND `bash host/gx/run_window.sh`
-   rc=0 AND first-window composite sha == 03993efc214d8881440a26d11213538b802091101d0d3b1f89f1b145d2aab658
-   (p2-seq8fix-1.md:74) — byte-equal or STOP.
+   rc=0 AND first-window composite sha == c5dbc75d45563d882e6beb493bf34c75a138e083f665b0964251cc198bbdf2fb
+   (t_decodfix re-pin per docs/p2-seq9-datum-1.md §7; was 03993efc…/18419 B — decode-law fix, not supply drift;
+   byte-equal or STOP.
 
 ## 7. Stop-conditions v4 (v3 #9–#16 carry verbatim; #15 re-verified at tip — qualified asserts hold)
 

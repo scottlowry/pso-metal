@@ -206,7 +206,9 @@ that DOES exist — `int init_sound_mode();` @SoundRequests.h:36 — is already 
 5. **Gates (the only build events, target ≤1 + 1 fix iteration per 425-1 §8):**
    `bash host/bringup/run.sh` rc=0 AND exactly **14 `EXIT=0` lines** (current HEAD count,
    re-verified this turn) AND `bash host/gx/run_window.sh` rc=0 AND first-window composite sha
-   == **03993efc214d8881440a26d11213538b802091101d0d3b1f89f1b145d2aab658** (p2-seq8fix-1.md:74) —
+   == **c5dbc75d45563d882e6beb493bf34c75a138e083f665b0964251cc198bbdf2fb** (t_decodfix
+   re-pin, docs/p2-seq9-datum-1.md §7 — was 03993efc…/18419 B, moved by the authorized
+   CMPR bit-order decode fix, NOT by supply drift; 18011 B) —
    **MUST stay byte-equal, else STOP** (composite drift = pixel/era-truth regression, never
    re-pin the sha to unblock).
 
@@ -219,7 +221,7 @@ that DOES exist — `int init_sound_mode();` @SoundRequests.h:36 — is already 
 13. bringup.mk / generator existence loop (step 3) finds any era path still dead at tip;
 14. move_data sig count ≠ 1 at MemoryMove.cpp:8 (S20 guard);
 15. TLobby::clear_callback_and_reset_keyboard or TParticleCtrl::init_heap found bare at regen (they are asserted STAY-qualified this turn — a flip means datum under-scoped again: STOP and re-datum);
-16. composite sha ≠ 03993efc (step 5).
+16. composite sha ≠ c5dbc75d (step 5; t_decodfix re-pin, datum §7).
 
 ## 5. HONEST COVERAGE
 
