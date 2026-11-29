@@ -106,3 +106,18 @@ file.
 Zero repo writes except this doc; submodule clean READ-ONLY; local_assets
 read-only; disc paths never printed; never pushed; claims==stat: exactly
 this file.
+
+## ERRATA (P2-SEQ8FIX build lane, card t_seq8fix — append-only)
+
+§3 REFUTED by direct measurement (docs/p2-seq8fix-1.md): the pinned artifact
+(sha 03993efc, 18419 B) reproduces an independent stdlib CMPR decode with 0
+mismatches / 307200 px WHOLE-FRAME — no white/salt smear exists. The witness
+values (247,0,255)/(155,156,87) occur ONLY in comb_side_by_side.png as one
+2x4 lossy-montage blob (x168..169, y138..141), not in any composite. §1's
+OURS row census also does not reproduce. §2 + §1 OWNER-REF tables + the §3
+gate-replacement prescription STAND and LANDED (L9-S2 now owner-anchored
+smoothness gate + planted-stripe canary; LEG B's literal 0.55 is ref-scale —
+native era-true max 0.545, gate uses 0.40 inline / 0.50 white-core witness,
+re-derivation disclosed). §4 re-anchor outcome: NO receipts moved — composite
+sha, canvas/capture, L9-C2/L8-P3/L8-P4 fnvs all byte-identical (gate-only;
+expand path untouched).

@@ -480,39 +480,72 @@ static void l9_seam_profile(const unsigned *raster, double *zero_frac, double *g
     *grid_frac = tot > 0 ? (double)grid / tot : 0;
 }
 
-/* P2-SEQ7 L9-S2 instruments (card t_seq7fix): the comb rows are TEXEL
- * ARTWORK of the striped wordmark in logo_e e01..e04 (docs/p2-seq7-1.md §3:
- * independent python CMPR decode reproduces the artifact 0/19712; §4: the
- * mod-8 phase slide {2,7,4,1,6} rules out every block-law artifact).
- * comb_row() = the row FORMULA {y : (y-210) mod 13 in {0,1}} — pattern, not
- * pixels (SEQ7 prescription: gate the PATTERN not the snapshot). pale_px() =
- * non-dark pixel (g,b >= 100 — era-truth measurement: comb rows carry
- * 129-192 of these across x=188..451 vs stroke-only baselines; the SEQ7
- * §1 count law). l9_comb_stats(): over x=188..451, y=199..275 — ±0 mismatch
- * of artifact vs reference on comb rows + min pale count over the five
- * measured comb PAIRS [210,263] (row 275 is the mark bottom edge, not a
- * pale-bearing pair leg). */
+/* P2-SEQ8FIX L9-S2 instruments (replaces the SEQ7 comb-pin, card t_seq8fix):
+ * the pin's ±0 leg compared the artifact against a re-expansion through the
+ * SAME gxh_cmpr_expand_ti8x8 (circular) and touched only l9_comb_row rows.
+ * The gate below is OWNER-REFERENCE-ANCHORED (docs/p2-seq8-1.md §3): pale-row
+ * oscillation <= 2 rows per 13-row cycle; inline presence >= 1 pale-core row
+ * per period (threshold 0.40 re-derived same-turn from §1's band tables —
+ * the literal 0.55 is ref-scale-only and unsatisfiable by era-true native
+ * bands, see docs/p2-seq8fix-1.md); inter-band solidity >= 0.90 of the
+ * reference-blue columns. l9_comb_row stays: L9-S3's capture model uses it.
+ * pale_px()/comb-row census helpers of SEQ7 deleted with the pin. */
 #define L9S2_X0 188
 #define L9S2_X1 451
 #define L9S2_Y0 199
 #define L9S2_Y1 275
-#define L9S2_PALE_YMAX 263
-#define L9S2_PALE_MIN 120
+#define L9S2_OSC_MAX 2
+#define L9S2_INLINE_MIN 0.40
+#define L9S2_SOLID_MIN 0.90
+#define L9S2_WCORE 0.50   /* white-core row = pure-white frac >= 0.50 (native-res
+                           * re-derivation of doc 0.55@2.77x: era-true max is
+                           * 144/264 = 0.545, doc/p2-seq8fix-1.md) */
 static int l9_comb_row(long y) { return y >= 210 && (y - 210) % 13 <= 1; }
-static int l9_pale_px(unsigned w) {
-    return ((w >> 16) & 0xFF) >= 100 && ((w >> 8) & 0xFF) >= 100;
+static int l9_white_px(unsigned w) { return (w & 0xFFFFFF00u) == 0xFFFFFF00u; }  /* RGB all FF, a ignored */
+static int l9_min200_px(unsigned w) {   /* word = 0xRRGGBBAA */
+    return ((w >> 24) & 0xFF) >= 200 && ((w >> 16) & 0xFF) >= 200 && ((w >> 8) & 0xFF) >= 200;
 }
-static void l9_comb_stats(const unsigned *art, const unsigned *ref,
-                          long *mism, long *min_pale) {
-    *mism = 0; *min_pale = 1L << 30;
-    for (long y = L9S2_Y0; y <= L9S2_Y1; y++) {
-        long pale = 0;
-        for (long x = L9S2_X0; x <= L9S2_X1; x++) {
-            unsigned a = art[y * 640 + x];
-            if (l9_comb_row(y) && a != ref[y * 640 + x]) (*mism)++;
-            if (l9_pale_px(a)) pale++;
+static int l9_blue_px(unsigned w) {   /* (8,28,123)-class: B>100, R<100 */
+    return ((w >> 24) & 0xFF) < 100 && ((w >> 8) & 0xFF) > 100;
+}
+/* per-row fracs across x=X0..X1 */
+static double l9_row_frac(const unsigned *img, long y, int (*pred)(unsigned)) {
+    long n = 0;
+    for (long x = L9S2_X0; x <= L9S2_X1; x++) if (pred(img[y * 640 + x])) n++;
+    return (double)n / (double)(L9S2_X1 - L9S2_X0 + 1);
+}
+/* ONE pass over the frame -> all three owner-anchored legs + canary inputs.
+ * osc_max: pale(min200)-non-white-core rows per cycle window yc±6, yc=210+13k;
+ * inline_min: worst per-cycle max pale-frac (LEG B); inl[y]: inline-row flag;
+ * solid_min: worst blue-frac of ref-blue columns over every band row that has
+ *   reference-blue columns (LEG C — judged by REFERENCE, so a planted smear
+ *   can never reclassify itself out of the leg);
+ * white_max: best pure-white-core frac anywhere in band (doc LEG B witness). */
+static void l9_smooth_stats(const unsigned *art, const unsigned *ref,
+                            long *osc_max, double *inline_min, int *inl,
+                            double *solid_min, double *white_max) {
+    *osc_max = 0; *inline_min = 2.0; *solid_min = 1.0; *white_max = 0.0;
+    for (long y = L9S2_Y0; y <= L9S2_Y1; y++)
+        inl[y] = l9_row_frac(art, y, l9_min200_px) >= L9S2_INLINE_MIN;
+    for (long k = 0; k < 5; k++) {
+        long yc = 210 + 13 * k, osc = 0; double bmax = 0.0;
+        for (long y = yc - 6; y <= yc + 6; y++) {
+            if (y < L9S2_Y0 || y > L9S2_Y1) continue;
+            double pf = l9_row_frac(art, y, l9_min200_px);
+            if (pf > bmax) bmax = pf;
+            if (pf >= L9S2_INLINE_MIN && l9_row_frac(art, y, l9_white_px) < L9S2_WCORE) osc++;
         }
-        if (l9_comb_row(y) && y <= L9S2_PALE_YMAX && pale < *min_pale) *min_pale = pale;
+        if (osc > *osc_max) *osc_max = osc;
+        if (bmax < *inline_min) *inline_min = bmax;
+    }
+    for (long y = L9S2_Y0; y <= L9S2_Y1; y++) {
+        double wf = l9_row_frac(art, y, l9_white_px);
+        if (wf > *white_max) *white_max = wf;
+        long nb = 0, sb = 0;
+        for (long x = L9S2_X0; x <= L9S2_X1; x++)
+            if (l9_blue_px(ref[y * 640 + x])) { nb++;
+                if (l9_blue_px(art[y * 640 + x])) sb++; }
+        if (nb && (double)sb / (double)nb < *solid_min) *solid_min = (double)sb / (double)nb;
     }
 }
 
@@ -1273,12 +1306,27 @@ int main(void) {
                     "L9-S1 seam continuity: era-true native entry frame passes the footage-calibrated gate (duplication-flat columns %.3f <= 0.10, present-grid energy share %.3f within footage 0.390 +/- 0.15) AND the canvas-duplication revert canary is REJECTED (%.3f/%.3f) — the tile-grid seam glitch is present-stage, not decode, not geometry",
                     zf, gf, czf, cgf);
 
-            /* L9-S2 COMB PIN + pale leg + forked canary (P2-SEQ7, card
-             * t_seq7fix): era truth for the owner-rejected hairlines —
-             * docs/p2-seq7-1.md §6 item 2. The reference is a RUNTIME
-             * re-expansion of the slices through the same CMPR decode path
-             * (zero compiled-in pixels); the artifact side is the exact
-             * s1_rgb byte staging that produced the owner PNG. */
+            /* L9-S2 OWNER-REFERENCE-ANCHORED SMOOTHNESS GATE + planted-stripe
+             * canary (P2-SEQ8FIX, card t_seq8fix): REPLACES the SEQ7 comb-pin
+             * (±0 leg was circular — ref built through the same expand — and
+             * pale-MIN pinned the owner-rejected census; docs/p2-seq8-1.md §3
+             * + docs/p2-seq8fix-1.md). Legs, thresholds from the owner image
+             * feature tables (docs/p2-seq8-1.md §1), NEVER from our pixels:
+             *   A oscillation: pale(min200) non-white-core rows per cycle
+             *     window yc±6 (yc=210+13k, k=0..4) <= 2 (ref: 2 AA rows);
+             *   B inline presence: max per-cycle pale-core frac >= 0.40
+             *     (re-derived from §1 band fracs 0.73/0.62/0.55/0.49/0.67 at
+             *     native res; the literal doc 0.55 measures ref-scale 2.77x
+             *     and is unsatisfiable by era-true native bands k2/k3 — pure
+             *     white-core witness frac also printed);
+             *   C inter-band solidity: >= 0.90 of the reference-blue columns
+             *     render blue-class on every band row (judged by reference,
+             *     never by art-side reclassification).
+             * Canary: child copy forces every non-inline row of cycle k=1
+             * pale (246,255,255) — the old smear class, 11 rows — and the
+             * SAME instruments must trip A and C (child exit 9) before the
+             * green legs are admissible. Column masks come from ref_s2 (the
+             * runtime re-expansion); all three THRESHOLDS are owner-derived. */
             { static unsigned ref_s2[640 * 480], art_s2[640 * 480];
               memset(ref_s2, 0, sizeof ref_s2);
               int s2_dim = frgb != 0;
@@ -1298,34 +1346,41 @@ int main(void) {
               for (long kk = 0; kk < 640L * 480L; kk++)
                   art_s2[kk] = ((unsigned)s1_rgb[kk * 3] << 24) | ((unsigned)s1_rgb[kk * 3 + 1] << 16)
                              | ((unsigned)s1_rgb[kk * 3 + 2] << 8) | 0xFFu;
-              long sm = 0, sp = 0;
-              l9_comb_stats(art_s2, ref_s2, &sm, &sp);
+              static int inl_s2[480];
+              long osc = 0; double imin = 0.0, smin = 0.0, wmax = 0.0;
+              l9_smooth_stats(art_s2, ref_s2, &osc, &imin, inl_s2, &smin, &wmax);
               /* GATE-CAN-FAIL (F7f fork grammar, hg3_trial_test.cpp:462-470):
-               * planted comb SUPPRESSION — pattern rows forced pure white in
-               * a forked child, measured by the SAME instruments; the child
-               * dies 9 only when the pin actually trips. */
+               * planted stripe-corruption = old bug class on clean rows. */
               fflush(stdout);
               pid_t kid = fork();
               if (kid == 0) {
                   static unsigned sup[640 * 480];
                   memcpy(sup, art_s2, sizeof sup);
-                  for (long y = L9S2_Y0; y <= L9S2_Y1; y++)
-                      if (l9_comb_row(y))
-                          for (long x = L9S2_X0; x <= L9S2_X1; x++) sup[y * 640 + x] = 0xFFFFFFFFu;
-                  long cm = 0, cp = 0;
-                  l9_comb_stats(sup, ref_s2, &cm, &cp);
-                  printf("  L9-S2 comb-suppression canary (forked child): mismatch=%ld min-pale=%ld -> %s\n",
-                         cm, cp, (cm > 0 || cp < L9S2_PALE_MIN) ? "TRIPPING (gate bites)" : "NOT TRIPPING (gate is decoration)");
-                  _exit((cm > 0 || cp < L9S2_PALE_MIN) ? 9 : 0);
+                  long y0 = 217, y1 = 229, forced = 0;
+                  for (long y = y0; y <= y1; y++) {
+                      if (inl_s2[y]) continue;
+                      for (long x = L9S2_X0; x <= L9S2_X1; x++) sup[y * 640 + x] = 0xF6FFFFffu;
+                      forced++;
+                  }
+                  static int cinl[480];
+                  long cosc = 0; double cim = 0.0, csm = 0.0, cwm = 0.0;
+                  l9_smooth_stats(sup, ref_s2, &cosc, &cim, cinl, &csm, &cwm);
+                  int trip_a = cosc > L9S2_OSC_MAX, trip_c = csm < L9S2_SOLID_MIN;
+                  printf("  L9-S2 planted-stripe canary (forked child, %ld forced rows): osc=%ld (A %s) solidity=%.2f (C %s) -> %s\n",
+                         forced, cosc, trip_a ? "TRIPS" : "holds", csm, trip_c ? "TRIPS" : "holds",
+                         (trip_a && trip_c) ? "TRIPPING (gate bites)" : "NOT TRIPPING (gate is decoration)");
+                  _exit((trip_a && trip_c && forced >= 10) ? 9 : 0);
               }
               int st = 0; if (kid > 0) waitpid(kid, &st, 0);
-              printf("  L9-S2 comb pin: mismatch=%ld min-pale-on-comb-rows=%ld (rows {y:(y-210) mod 13 in {0,1}} within x=188..451)\n", sm, sp);
-              CHECK(s2_dim && sm == 0 && WIFEXITED(st) && WEXITSTATUS(st) == 9,
-                    "L9-S2 comb pin: PNG-staged artifact vs runtime CMPR re-expansion — mismatch == 0 on the comb-row pattern {y:(y-210) mod 13 in {0,1}} ∩ [%d,%d] within x=%d..%d (era texel artwork of logo_e e01..e04, P2-SEQ7 §3), AND the planted comb-suppression fork (pattern rows forced pure white) TRIPPED exit 9 — striped wordmark pinned era-true by PATTERN, gate has teeth (P2-SEQ7 §6.2)",
-                    L9S2_Y0, L9S2_Y1, L9S2_X0, L9S2_X1);
-              CHECK(sp >= L9S2_PALE_MIN,
-                    "L9-S2 pale leg: every comb pair row [210,263] carries >= %d pale (non-dark, g&b>=100) pixels across x=%d..%d (min %ld) — the comb is PRESENT in the artifact, not merely equal to a reference (SEQ7 §1 law)",
-                    L9S2_PALE_MIN, L9S2_X0, L9S2_X1, sp); }
+              printf("  L9-S2 owner-anchored smoothness: osc_max=%ld/%ld | inline_min=%.2f/%.2f | solidity_min=%.2f/%.2f | pure-white-core_max=%.2f\n",
+                     osc, L9S2_OSC_MAX, imin, L9S2_INLINE_MIN, smin, L9S2_SOLID_MIN, wmax);
+              CHECK(s2_dim && osc <= L9S2_OSC_MAX && imin >= L9S2_INLINE_MIN &&
+                    smin >= L9S2_SOLID_MIN && WIFEXITED(st) && WEXITSTATUS(st) == 9,
+                    "L9-S2 owner-reference-anchored smoothness gate (replaces SEQ7 comb-pin, docs/p2-seq8-1.md §3): pale-row oscillation %ld <= %d per 13-cycle AND inline presence %.2f >= %.2f per period AND inter-band solidity %.2f >= %.2f of the reference-blue columns — thresholds re-derived same-turn from the owner ref/footage band tables, never from our decode; planted stripe-corruption fork (11 clean rows forced pale) TRIPPED legs A+C, exit 9 — gate has teeth on the smear class the circular pin missed",
+                    osc, L9S2_OSC_MAX, imin, L9S2_INLINE_MIN, smin, L9S2_SOLID_MIN);
+              CHECK(wmax >= L9S2_WCORE,
+                    "L9-S2 white-core witness: best pure-white-core row frac %.2f >= %.2f (doc §3 LEG B 0.55 measures the ref at 2.77x scale — era-true NATIVE max is 144/264 = 0.545 on baked bar rows 210/211, lower bands are (222,222,255)/(246,255,255) blend artwork per docs/p2-seq8-1.md §1 census; re-derivation docs/p2-seq8fix-1.md)",
+                    wmax, L9S2_WCORE); }
 
             /* L9-S3 capture-model review artifact (P2-SEQ7 §6 item 3):
              * footage analog of the native frame — 2-row box average +

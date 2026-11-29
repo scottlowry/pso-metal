@@ -134,3 +134,16 @@ Files this lane wrote: docs/p2-seq7-1.md ONLY. Claims==stat: exactly this
 one file; zero builds; zero launches; submodule READ-ONLY @6b38b53837;
 footage paths never printed; local_assets read-only (gvm/slices.json bytes,
 never committed); never pushed; board untouched.
+
+## ERRATA (P2-SEQ8FIX, card t_seq8fix, 2026-11-28 — append-only)
+
+§6 item 2 (L9-S2 comb-pin) SUPERSEDED — landed then REPLACED by the
+owner-reference-anchored smoothness gate (oscillation<=2/cycle, inline
+pale-core frac>=0.40 native-res re-derivation of the doc's ref-scale 0.55,
+inter-band solidity>=0.90 of reference-blue columns; planted-stripe canary
+exit 9). The pin's ±0 leg was CIRCULAR (reference built through the same
+gxh_cmpr_expand_ti8x8) and gated only comb rows. §4 row 7 "CONFIRMED" and
+the 0/19712 cross-check STAND (re-verified 0/307200 whole-frame this lane —
+independent stdlib decode); §3 comb-as-artwork stands. docs/p2-seq8fix-1.md
+is the authority for the gate and for the refutation of p2-seq8-1.md §3's
+78%-corruption claim (montage mosquito noise, not artifact pixels).
