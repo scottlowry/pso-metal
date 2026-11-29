@@ -24,6 +24,9 @@
 //   F6 render:   draw_menu_font_string + set_glyph_quad_extents + wrappers;
 //                 quad-stream fnv gate for pinned ASCII+SJIS incl. \tC + \n;
 //                 CANARY wrong-v-span (18/128) TRIPS the stream fnv.
+//   F8.G1 widths: calc_text_width trio :112/:147/:198 first landing + the 16
+//                 width-only consumer rows (docs/p2-font-f8-1.md §4 G1);
+//                 CANARIES trio-swap + mask-swap MUST trip the pinned widths.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -1423,6 +1426,201 @@ void leg_f7(void) {
 
 
 #endif // F7_BISECT_OFF
+// --------------------------------------------------------------- F8.G1 ----
+// P2-FONT-F8 G1 first-landing duty (docs/p2-font-f8-1.md §3/§4 G1): the
+// calc_text_width trio — TNECFontEORFunction.cpp:112 (TWindowSubStatusDisp
+// member) / :147 (free) / :198 (fullwidth) @6b38b53837 — era-verbatim twins
+// over the landed F3 statics (file :130/:140). Disclosed artifact: era :112
+// decomp shows `((u16(*)(u32))map_char_to_font_code)(code);` then
+// `w += (u8)((u32(*)(void))get_font_char_advance)();` — on PPC r3 carries
+// map's return into the no-arg adv call; the twin writes the semantics
+// adv(map(code)) (same disclosure style as the :419 f6 walk above).
+static u32 f8_calc_text_width_substatus(const char *s) {   // :112 verbatim
+    f32 max = 0.0f;
+    u32 w = 0;
+    u8 c;
+    s32 hi;
+    int code;
+    u8 lo;
+    if (s == NULL) {
+        return 0;
+    }
+    while (*s != 0) {
+        c = *s++;
+        hi = c;
+        if (c == '\n') {                                     // era EMPTY branch: no max, no reset
+        } else if (c == ' ') {
+            w += 9;
+        } else {
+            if ((c & 0xE0) == 0x80) { lo = *s++; } else { lo = c; hi = 0; }
+            code = (hi << 8) & 0xFF00;
+            code = code | lo;
+            w += (u8)get_font_char_advance(map_char_to_font_code((u16)code));
+        }
+    }
+    if (0.0f < (f32)w) { max = (f32)w; }                     // tail-only max law
+    return (u32)max;
+}
+static u32 f8_calc_text_width(const char *s) {               // :147 verbatim
+    f32 max = 0.0f;
+    u32 w = 0;
+    u8 c;
+    s32 hi;
+    int code;
+    u8 lo;
+    if (s == 0) { return 0; }
+    while ((*s) != 0) {
+        c = *(s++);
+        hi = c;
+        if (c == '\n') {
+            if (max < ((f32)w)) { max = (f32)w; }
+            w = 0;
+        } else if (c == ' ') {
+            w += 9;
+        } else {
+            if ((c & 0xE0) == 0x80) { lo = (u8)(*(s++)); } else { lo = c; hi = 0; }
+            code = (hi << 8) & 0xFF00;
+            code = code | lo;
+            w += (u8)get_font_char_advance(map_char_to_font_code((u16)code));
+        }
+    }
+    if (max < ((f32)w)) { max = (f32)w; }
+    return (u32)max;
+}
+static u32 f8_calc_fullwidth_text_width(const char *s) {     // :198 verbatim
+    f32 max = 0.0f;
+    u32 w = 0;
+    u8 c;
+    s32 hi;
+    int code;
+    u8 lo;
+    if (s == NULL) { return 0; }
+    while (*s != 0) {
+        c = *s++;
+        hi = c;
+        if (c == '\n') {
+            if (max < (f32)w) { max = (f32)w; }
+            w = 0;
+        } else if (c == ' ') {
+            w += 0x12;                                       // fullwidth space law
+        } else {
+            if ((c & 0xE0) == 0xE0) { lo = *s++; } else { lo = c; hi = 0; }  // mask delta vs :112/:147
+            code = (hi << 8) & 0xFF00;
+            code = code | lo;
+            w += (u8)get_font_char_advance((u16)code);        // raw code — NO map (era :227 cast artifact)
+        }
+    }
+    if (max < (f32)w) { max = (f32)w; }
+    return (u32)max;
+}
+// era-shape get_localized_text_entry twin — SAME interned payload as
+// hg3_heap_supply.cpp:133 p9_get_localized_text_entry ("g%02X:%02X", home
+// TLobby_80132ED0.cpp:22-24); font_test links no heap supply, widths gate on
+// that payload shape (pure math, no new carrier — map §4 G1 smallest slice).
+static const char *f8_localized(s32 g, s32 id) {
+    static char buf[16][24];
+    snprintf(buf[id & 15], sizeof buf[0], "g%02X:%02X", (unsigned)g, (unsigned)id);
+    return buf[id & 15];
+}
+// TAdSubPlyItemGC::format_level_text twin — TAdSubPlyItemGC.cpp:66-70 verbatim
+// (memset 0x40 + "LV%d"); must land with the SubPly rows (map G1 row 4).
+static u8 *f8_format_level_text(int level, u8 *dst) {
+    memset(dst, 0, 0x40);
+    sprintf((char *)dst, "LV%d", level);
+    return dst;
+}
+static u32 f8_bits(f32 v) { u32 b; memcpy(&b, &v, 4); return b; }
+
+static void leg_f8_g1() {
+    printf("== F8.G1 width-only consumers — calc_text_width trio :112/:147/:198 first landing (16 rows) ==\n");
+    // trio pre-leg laws: NULL/empty guards + the space-constant delta (:147 vs :198)
+    CHECK(f8_calc_text_width(NULL) == 0 && f8_calc_text_width_substatus(NULL) == 0
+          && f8_calc_fullwidth_text_width(NULL) == 0, "F8.T trio NULL -> 0 (era guards)");
+    CHECK(f8_calc_text_width("") == 0 && f8_calc_text_width_substatus("") == 0
+          && f8_calc_fullwidth_text_width("") == 0, "F8.T trio empty -> 0");
+    CHECK(f8_calc_text_width(" ") == 9 && f8_calc_text_width_substatus(" ") == 9
+          && f8_calc_fullwidth_text_width(" ") == 0x12, "F8.T space law 9/9/0x12 — trio delta pinned");
+    // R1 TAdAgreementBaseGC.cpp:43 — pos[i].x = 320 - (calc_text_width(loc(0x1B,i))>>1), i<2
+    {   u32 w0 = f8_calc_text_width(f8_localized(0x1B, 0)), w1 = f8_calc_text_width(f8_localized(0x1B, 1));
+        f32 x0 = 320.0f - (f32)(w0 >> 1), x1 = 320.0f - (f32)(w1 >> 1);
+        CHECK(w0 == 67 && w1 == 67 && f8_bits(x0) == 0x438F8000 && f8_bits(x1) == 0x438F8000,
+              "F8.G1a TAdAgreementBaseGC.cpp:43 w=67/67 pos.x=287.0 (bits %08X/%08X)", f8_bits(x0), f8_bits(x1)); }
+    // R2 TAdEnterSerialAccessGC.cpp:118 — 320 - (calc_text_width(loc(0x17,4))>>1)
+    {   u32 w = f8_calc_text_width(f8_localized(0x17, 4)); f32 x = 320.0f - (f32)(w >> 1);
+        CHECK(w == 67 && f8_bits(x) == 0x438F8000, "F8.G1b Serial:118 w=67 x=287.0 (bits %08X)", f8_bits(x)); }
+    // R3 TAdEp3Exist.cpp:43 — 320 - (calc_text_width(loc(0x2C,0xA))>>1U)
+    {   u32 w = f8_calc_text_width(f8_localized(0x2C, 0xA)); f32 x = 320.0f - (f32)(w >> 1U);
+        CHECK(w == 69 && f8_bits(x) == 0x438F0000, "F8.G1c Ep3Exist:43 w=69 x=286.0 (bits %08X)", f8_bits(x)); }
+    // R4/R5 TAdSubPlyItemGC.cpp:38/:53 — calc_text_width(format_level_text(level))
+    {   u8 lt[0x40]; u32 w = f8_calc_text_width((char *)f8_format_level_text(42, lt));
+        f32 x = (180.0f + 0.0f) - (f32)w;                     // name_pos[i].x era data supply = 0 gate
+        u32 w2 = f8_calc_text_width((char *)f8_format_level_text(7, lt));
+        CHECK(w == 48 && f8_bits(x) == 0x43040000 && w2 == 36,
+              "F8.G1d/e SubPly:38/:53 LV42=48 LV7=36 x=132.0 (bits %08X)", f8_bits(x)); }
+    // R6 TAdTitleGC.cpp:108 — pos[0] = 620 - calc_text_width(text)
+    {   u32 w = f8_calc_text_width("SONIC ADVENTURE"); f32 p = (f32)((6.2e+02f) - (f32)w);
+        CHECK(w == 175 && f8_bits(p) == 0x43DE8000, "F8.G1f Title:108 w=175 pos0=445.0 (bits %08X)", f8_bits(p)); }
+    // R7 TObjTombstone.cpp:495 — m = max calc_text_width(labels[i]), i<6; m *= 0.5f
+    {   const char *labels[6] = { "SCOTT", "AI", "", "PSO", "X", "12345678" };
+        f32 m = 0.0f;
+        for (s32 i = 0; i < 6; i++) { f32 w = (f32)f8_calc_text_width(labels[i]); if (m < w) m = w; }
+        m *= 0.5f;
+        CHECK(f8_bits(m) == 0x42400000, "F8.G1g Tombstone:495 max-w=96 half=48.0 (bits %08X)", f8_bits(m)); }
+    // R8 TObjTombstone.cpp:516 — p.x -= 0.5f * TWindowSubStatusDisp::calc_text_width(name)
+    // (the :516 row exercises the :112 MEMBER twin — both symbol variants live)
+    {   u32 w = f8_calc_text_width_substatus("SCOTT"); f32 px = 100.0f - 0.5f * (f32)w;
+        CHECK(w == 63 && f8_bits(px) == 0x42890000, "F8.G1h Tombstone:516 :112-twin w=63 p.x=68.5 (bits %08X)", f8_bits(px)); }
+    // R9 TDLGraph.cpp:237 — left = x - calc_text_width(str), str = sprintf("%3d%%",42)
+    {   char buf[8]; sprintf(buf, "%3d%%", 42);               // " 42%" — space leg via the +9 law
+        u32 w = f8_calc_text_width(buf); f32 left = 300 - (f32)w;
+        CHECK(w == 48 && f8_bits(left) == 0x437C0000, "F8.G1i TDLGraph:237 \"%%3d%%%%\" w=48 left=252.0 (bits %08X)", f8_bits(left)); }
+    // R10 TObjAreaWarpEndingJung.cpp:1095 — width = calc_text_width(text) >> 1
+    {   u32 width = f8_calc_text_width("AREA WARP") >> 1;
+        CHECK(f8_calc_text_width("AREA WARP") == 109 && width == 54, "F8.G1j Jung:1095 w=109 half=54"); }
+    // R11 TObjOnlineEndingMain.cpp:308 — u32 width = calc_text_width(name)
+    {   u32 width = f8_calc_text_width("ONLINE");
+        CHECK(width == 67, "F8.G1k OnlineEnding:308 w=67"); }
+    // R12 TAdEnterBaseGC.cpp:156 — half_width = calc_text_width(loc(23,4))>>1
+    // (decimal 23 == hex 0x17: SAME payload as G1b — cross-row identity gate)
+    {   u32 half_width = f8_calc_text_width(f8_localized(23, 4)) >> 1;
+        CHECK(half_width == 33 && half_width == (f8_calc_text_width(f8_localized(0x17, 4)) >> 1),
+              "F8.G1l EnterBase:156 half=33, decimal/hex id cross-check"); }
+    // R13 TAdEnterBaseGC.cpp:360 — len = calc_text_width("*")
+    {   u32 len = f8_calc_text_width("*");
+        CHECK(len == 11, "F8.G1m EnterBase:360 \"*\" w=11"); }
+    // R14 TAdTimeSetGC.cpp:1067 — w = -0.5f * (f32)calc_text_width(s),
+    // s = sprintf(\"%d/%02d/%02d %s\", 2004,3,15, loc(0x1C, weekday+13)) weekday=1 -> (0x1C,14)
+    {   char buf[64]; sprintf(buf, "%d/%02d/%02d %s", 2004, 3, 15, f8_localized(0x1C, 14));
+        u32 w = f8_calc_text_width(buf); f32 wf = -0.5f * (f32)w;
+        CHECK(w == 194 && f8_bits(wf) == 0xC2C20000, "F8.G1n TimeSet:1067 \"%s\" w=194 w=-97.0 (bits %08X)", buf, f8_bits(wf)); }
+    // R15 TAdTimeSetGC.cpp:1072 — default branch: w = -0.5f * (f32)calc_fullwidth_text_width(s)
+    {   char buf[64]; sprintf(buf, "%02d/%02d/%d %s", 3, 15, 2004, f8_localized(0x1C, 14));
+        u32 w = f8_calc_fullwidth_text_width(buf); f32 wf = -0.5f * (f32)w;
+        CHECK(w == 203 && f8_bits(wf) == 0xC2CB0000, "F8.G1o TimeSet:1072 \"%s\" fw w=203 w=-101.5 (bits %08X)", buf, f8_bits(wf)); }
+    // R16 WindowTextEntry.cpp:112 — advance-measure leg (era :112 line, non-small
+    // branch): w = get_font_char_advance(map_char_to_font_code(c)); SJIS pair rides
+    // the trio (147 consumes 0x82-lead as MB -> mapped >0xDF -> 0x12 per char).
+    {   u32 m1 = get_font_char_advance(map_char_to_font_code(0x41)),
+            m2 = get_font_char_advance(map_char_to_font_code(0xDF)),
+            m3 = get_font_char_advance(map_char_to_font_code((u16)0x8140)),
+            m4 = get_font_char_advance(map_char_to_font_code((u16)0x82A0));
+        u32 sj = f8_calc_text_width("\x82\xA0\x82\xA1");
+        CHECK(m1 == 13 && m2 == 10 && m3 == 18 && m4 == 18 && sj == 36,
+              "F8.G1p WindowTextEntry:112 adv-measure {13,10,18,18} + SJIS w=36"); }
+    // CANARIES (gate-teeth law, AGENTS §1): the trio's DELTA IS the gate (map
+    // G1 row 7) — a planted twin swap MUST break a pinned consumer width.
+    {   u32 pin = f8_calc_text_width("AB\nC");                // :147: widest-line 25
+        u32 planted = f8_calc_text_width_substatus("AB\nC");  // :112: \\n ignored -> 38
+        printf("  CANARY trio-swap (planted :112 twin into :147 pin \"AB\\nC\"): pin=25 planted=%d -> TRIPS=%d\n",
+               planted, planted != pin);
+        CHECK(planted != pin && pin == 25, "canary trio-swap INERT — newline-handling gate has no teeth");
+        u32 pin2 = f8_calc_text_width("\x82\xA0");            // :147: MB pair -> 18
+        u32 planted2 = f8_calc_fullwidth_text_width("\x82\xA0"); // :198: 0xE0 mask misses 0x82 -> 23
+        printf("  CANARY mask-swap (planted :198 mask into :147 pin 0x82A0): pin=18 planted=%d -> TRIPS=%d\n",
+               planted2, planted2 != pin2);
+        CHECK(planted2 != pin2 && pin2 == 18, "canary mask-swap INERT — lead-byte-mask gate has no teeth");
+    }
+}
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -1457,9 +1655,10 @@ int main(int argc, char** argv) {
     if (!g_f7_dir) { printf("  FAIL: FONT_F7_DIR unset — F7 supply (5 .gvp + TextureEnglish.gvm, fleet F7 drop) not mounted\n"); ++failures; }
     else leg_f7();
 #endif
+    leg_f8_g1();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
-    printf("FONT F1-F7 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
+    printf("FONT F1-F8 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
            "canaries interleave+stride0x64 TRIP; %d map/advance triples; "
            "F4 load/bind span + TLUT bank-0 twin + EOR spawn + teardown order object->list->table->palette->data "
            "+ GSL-first/else-loose resolver (era find_gsl_entry linked); wrong-bank + flipped-ramp canaries TRIP; "
@@ -1468,7 +1667,9 @@ int main(int argc, char** argv) {
            "F7 language-set era chain (GVPL 48B parse, per-bank TLUT byte-exact 0x48/0x49/2/3/0x4B/0x4C, "
            "6-fence drain-before-clobber law + CLOBBER CANARY TRIPS + restore, LoadPvmFileTls atlas leg "
            "count=5/flags=0xF/0x1B000-rides-tmp_buf, set_language idempotence + free-pair zero-live ledger, "
-           "O5 slot-busy hazard LOUD)\n",
+           "O5 slot-busy hazard LOUD); "
+           "F8.G1 width trio :112/:147/:198 landed + 16 width-only consumer rows pinned, "
+           "trio-swap + mask-swap canaries TRIP\n",
 
            N_TRIPLES);
     return 0;
