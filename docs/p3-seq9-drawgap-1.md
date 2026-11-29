@@ -177,6 +177,37 @@ R-d2/R-d4 own those files cleanly. Re-anchor every line number above at typing t
 6. L9-S2 disposition: replace or re-derive legs A/B/C toward §3 (seat lane of t_seq9fix's
    successor decides; meter here).
 
+## 6 — Addendum (integrator relay, owner GO received): present-path deflicker + build authorization
+
+**Owner GO (this session, explicit):** implement the real Metal path — LINEAR sampler +
+settled plate + deflicker at present — in ONE build-seat event; owner judges the actual
+render, not CPU proxies. R-d1+R-d2+R-d3 land together; R-d4 gate rewrite rides AFTER the
+owner eyeball (gates derive from the owner reference, and the render must be judged
+first).
+
+**New era finding (integrator, post-lane): the era boot present path runs a DEFlicker.**
+`get_render_mode_for_tv_format` (gjSystem.c:214-218) maps every TV format to an IntDf
+mode: VI_NTSC→`GXNtsc480IntDf`, VI_PAL→`GXPal528IntDf`, VI_MPAL→`GXMpal480IntDf`.
+Object verbatim at the pin (GXFrameBuf.c:42-44): vfilter = **{8, 8, 10, 12, 10, 8, 8}**
+(sum 64) — a 7-tap vertical smoothing applied at every EFB→XFB copy via
+`GXSetCopyFilter` (GXFrameBuffer.h:29). Plain 480i (`GXNtsc480Int`, :46-48) uses
+{0,0,21,22,21,0,0} — the Df suffix IS the smoothing. The port has zero equivalent.
+
+**Scope into R-d2/R-d3:** env-gated `GX_DL_DEFLICKER=1` (default off — every ±0 gate
+stays green) applying the verbatim 7-tap/64 kernel vertically to the presented/dumped
+settled plate. Simplest faithful form: CPU post-filter inside the `GX_DL_DEBUG` dump
+hook path on the settled frame (row-domain, zero Metal churn); the row-domain filter
+does NOT address column-edge raggedness — that is R-d1's LINEAR sampler. Both are in
+scope per the GO.
+
+**Integrator CPU-proxy datum (context only — NOT the acceptance artifact):** with the
+verbatim kernel, SEGA letter-region column-spike 15.98→15.85 (deflicker alone;
+row-domain as predicted), +0.3-texel tent 13.16; ref 3.66 (ref includes capture-chain
+upscaling a 1:1 CPU proxy cannot replicate). Owner verdict on the proxy stack: "just
+making it blurry" — proxies overstated softness and still showed the gloss stripes.
+Expected GPU truth: tight ~1px AA transitions (LINEAR @ fractional offset), stripes
+REMAIN soft (era-true artwork, present in the owner reference at 13-texel pitch).
+
 ## Deviations introduced
 
 None — zero builds, zero launches, one doc (own-path add). Owner reference scanned as the
