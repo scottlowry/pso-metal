@@ -115,7 +115,7 @@ void gx_dl_fifo_call_display_list(const void *list, u32 nbytes) {
     fifo_put(be((u32)(p & 0xFFFFFFFFu)));
     fifo_put(be(nbytes));
 }
-void gx_dl_end(void) { /* era GXEnd is the no-op inline (GXVert.h:151)       */ }
+void gx_dl_end(void) { /* era GXEnd is the no-op inline (GXVert.h:172)       */ }
 u32 gx_dl_fifo_len(void) { return g_fifo_n; }
 
 /* ---------------- decode side (GP dispatch) -------------------------------- */
