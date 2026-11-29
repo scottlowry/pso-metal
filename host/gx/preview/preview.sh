@@ -78,7 +78,7 @@ X                                                                          X
 X  KNOWN MODE: launchd/SSH/CI daemon contexts cannot hold this grant —     X
 X  that is exactly the TCC-blindness seen fleet-side today. It now reads   X
 X  as THIS message, never a silent zero. Capture-free subjects still work  X
-X  there: dump-hook subjects (dl, logo, menu, logo-genuine, frames-genuine) X
+X  there: dump-hook subjects (dl, logo, menu, logo-genuine, frames-genuine)X
 X  all need NO permission.                                                 X
 X==========================================================================X
 EOF
