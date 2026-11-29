@@ -1103,7 +1103,7 @@ int main(void) {
                 double c_cmpr = p2frmb_coherence(got, 256, 256);
                 double c_i4 = p2frmb_coherence(canary_w, 256, 256);
                 printf("  L8-P4 coherence (sega_logo_e01 readback): CMPR = %.4f | planted I4-TI CANARY = %.4f "
-                       "(CMPRBE python re-measure, BE/565 law: 0.1058 / 0.8321; threshold 0.500)\n", c_cmpr, c_i4);
+                       "(t_decodfix MSB-first re-measure: 0.0804 / 0.8321; pre-bit-fix 0.1058; threshold 0.500)\n", c_cmpr, c_i4);
                 CHECK(c_cmpr < 0.5 && c_i4 >= 0.5,
                       "L8-P4 CMPR-vs-I4 coherence gate: genuine sega_logo_e01 readback decodes coherent under the CMPR TI 8x8 law (<0.5) AND the superseded manifest-\"I4\" decode FAILS the same metric (>=0.5) — owner-verified board tiles sega_e01/e02");
             }

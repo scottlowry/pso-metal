@@ -157,9 +157,14 @@ static inline void gxh_pal8_clut_expand_ti8x4(const void *lut, unsigned fmt,
  * human-confirmed) + CMPRBE endianness fix (card t_41325af7, owner boot
  * footage as external witness — numeric stats citable, image never
  * committed): 8x8 tiles of 32 B, four 4x4 DXT1 blocks row-major within the
- * tile (rm = bx + 2*by, the surviving ordering probe), block bytes {c0 u16
- * BE, c1 u16 BE, 4 index bytes — texel (x,y) at 2 bits, 2*(x&3) of byte
- * 4+(y&3)}, 4-colour interpolation: c0>c1 -> [c0,c1,(2c0+c1)/3,(c0+2c1)/3];
+ * tile (rm = bx + 2*by, the surviving ordering probe — dolphin-emu
+ * TextureDecoder_Common.cpp TexDecoder_DecodeTexel CMPR: blkOff=(blkT<<1)+blkS
+ * confirms row-major TL,TR,BL,BR), block bytes {c0 u16
+ * BE, c1 u16 BE, 4 index bytes — texel (x,y) at 2 bits, MSB-FIRST within the
+ * row byte: shift 6-2*(x&3) of byte 4+(y&3) — t_decodfix hardware law per
+ * dolphin TextureDecoder_Common.cpp `int rs = 6 - (ss << 1); colorSel =
+ * (colorSel >> rs) & 3;`; the port's pre-fix LSB-first read (2*(x&3))
+ * mirrored every 4-texel group horizontally}, 4-colour interpolation: c0>c1 -> [c0,c1,(2c0+c1)/3,(c0+2c1)/3];
  * else 3-colour [c0,c1,(c0+c1)/2] + GC index-3 OPAQUE BLACK (0,0,0,255)
  * (hardware has no CMPR alpha; RGB565 carries none). Endpoints through the
  * dedicated RGB565 decoder gxh_rgb565_rgba8 — NOT the TLUT RGB5A3 path
@@ -171,8 +176,13 @@ static inline void gxh_pal8_clut_expand_ti8x4(const void *lut, unsigned fmt,
  * 82.8% white field); the fixed law presents R 0 / B 3177 on a 94.4%
  * white field — glyph structure was already correct under both readings
  * (index bits unaffected), which is why every self-consistent gate passed
- * for days. Oracle coherence anchors RE-MEASURED under this law (was
- * 0.159/0.241 under RGB5A3 endpoints): sega_e01 0.1058 / e02 0.1738 vs
+ * for days. NOTE (t_decodfix): "index bits unaffected" held only for the
+ * ENDPOINT change — the row-byte BIT ORDER was itself a defect (LSB-first
+ * port read vs MSB-first hardware law, dolphin TextureDecoder_Common.cpp),
+ * mirroring every 4-texel group horizontally; docs/p2-seq9-datum-1.md §6.
+ * Oracle coherence anchors RE-MEASURED under this law (was
+ * 0.159/0.241 under RGB5A3 endpoints): sega_e01 0.1058 / e02 0.1738 (pre-bit-fix;
+ * t_decodfix MSB-first re-measure 0.0804 / 0.1599) vs
  * I4-TI canary 0.8321/0.8332 (layout-only, law-independent)
  * (docs/p2-oracle-1.md §3). */
 static inline void gxh_cmpr_block_rgba8(const unsigned char *blk,
@@ -195,7 +205,7 @@ static inline void gxh_cmpr_block_rgba8(const unsigned char *blk,
     }
     for (int y = 0; y < 4; y++)
         for (int x = 0; x < 4; x++) {
-            unsigned idx = (blk[4 + y] >> (2 * x)) & 3;
+            unsigned idx = (blk[4 + y] >> (6 - 2 * x)) & 3;   /* GC HW: MSB-first texel columns (t_decodfix; dolphin TexDecoder_DecodeTexel rs=6-(ss<<1)) */
             out[y * 4 + x][0] = pal[idx][0]; out[y * 4 + x][1] = pal[idx][1];
             out[y * 4 + x][2] = pal[idx][2]; out[y * 4 + x][3] = pal[idx][3];
         }
@@ -251,7 +261,7 @@ static inline void gxh_cmpr_block_rgba8_le5a3_canary(const unsigned char *blk,
     }
     for (int y = 0; y < 4; y++)
         for (int x = 0; x < 4; x++) {
-            unsigned idx = (blk[4 + y] >> (2 * x)) & 3;
+            unsigned idx = (blk[4 + y] >> (6 - 2 * x)) & 3;   /* GC HW: MSB-first texel columns (t_decodfix; dolphin TexDecoder_DecodeTexel rs=6-(ss<<1)) */
             out[y * 4 + x][0] = pal[idx][0]; out[y * 4 + x][1] = pal[idx][1];
             out[y * 4 + x][2] = pal[idx][2]; out[y * 4 + x][3] = pal[idx][3];
         }
@@ -284,7 +294,7 @@ static inline void gxh_cmpr_block_rgba8_swapfield_canary(const unsigned char *bl
     }
     for (int y = 0; y < 4; y++)
         for (int x = 0; x < 4; x++) {
-            unsigned idx = (blk[4 + y] >> (2 * x)) & 3;
+            unsigned idx = (blk[4 + y] >> (6 - 2 * x)) & 3;   /* GC HW: MSB-first texel columns (t_decodfix; dolphin TexDecoder_DecodeTexel rs=6-(ss<<1)) */
             out[y * 4 + x][0] = pal[idx][0]; out[y * 4 + x][1] = pal[idx][1];
             out[y * 4 + x][2] = pal[idx][2]; out[y * 4 + x][3] = pal[idx][3];
         }
