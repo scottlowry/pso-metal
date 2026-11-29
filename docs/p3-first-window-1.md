@@ -12,14 +12,14 @@ through Metal, human-eyeballable** — with every rung gated by an existing dump
 - `host/gx/dl/gx_dl_metal.m` — NSWindow (:108) + CAMetalLayer (:112–120) + `nextDrawable`
   (:206) + real vertex/fragment pipeline compiled from embedded source (:30+), RGBA8 texture
   + sampler (:188–207), `gxh_dl_open/close/draw/flush/present` (protos `gx_dl.h:79–109`;
-  present call site `gx_logo_driver.cpp:386`). **This is the "logo drawable path" — an on-screen
+  present call site `gx_logo_driver.cpp:388`; anchors re-pinned per p3-anchor-audit-2). **This is the "logo drawable path" — an on-screen
   window that has already presented real decoded art.**
 - `host/gx/gx_metal.m` + `host/gx/gx_window_driver.c` (P2-W) — the VI-era twin: black/white
   clear-frame replay through `GXSetCopyClear`/`GXCopyDisp` (driver header cites
   SystemBootInit.cpp:231-246); built binary `build/gxwindow/bin/gx_window` is preview.sh's
   `window` subject with live on-screen capture.
 - Dump-hook grammar (no new machinery needed): `GX_DL_DEBUG=1` → `gxh_dl_dump("/tmp/*_dump.ppm")`
-  (`gx_logo_driver.cpp:1441-1443`, `gx_dl_driver.c:176-178`) → `host/gx/preview/preview.sh`
+  (`gx_logo_driver.cpp:1635-1637`, `gx_dl_driver.c:176-178`) → `host/gx/preview/preview.sh`
   subjects `dl|logo|logo-genuine|frames-genuine` → `tools/ppm2png.py` → PNG outside repo;
   `window`/`frames-genuine` add TCC-preflighted `screencapture -l<id>` via
   `build/gxpreview/bin/winlist`. Pixel-verify: `gxh_dl_verify` / `gxh_dl_sample` (`gx_dl.h:87,98`).
@@ -92,7 +92,7 @@ or new GP-type decode.
 - **R-b — glyph atlas live.** M3: upload one 128×128 font page; draw one pinned string via
   M4 emitter. Gate: PNG shows legible glyphs AND F6 quad-stream fnv of the emitted walk ==
   pinned stream anchor (same numbers, CPU-stream vs GPU-emit two-source).
-  Canary: plant wrong v-span (18/128 precedent, font_test.cpp:24 F6 header) — stream fnv MUST trip.
+  Canary: plant wrong v-span (18/128 precedent, font_test.cpp:26 F6 header) — stream fnv MUST trip.
   Est. **3 events**.
 - **R-c — real wire, era layer order.** Replace thin-quad substitutes with LINES/LINE_STRIP
   GP types authored as G1 (separators), keep chrome; scene geometry reads 284 live carriers
