@@ -28,6 +28,8 @@ MainPhaseState main_phase_state;
 #include <stdlib.h>
 #include <sys/stat.h>          /* P2-SEQ L9: /tmp/cla artifact dir (mkdir -p) */
 #include <sys/types.h>
+#include <unistd.h>            /* P2-SEQ7 L9-S2: forked canary (F7f grammar)  */
+#include <sys/wait.h>          /* waitpid/WIFEXITED                            */
 
 extern "C" {
 uint64_t p2an_fnv1a64(const void *buf, size_t n);
@@ -476,6 +478,42 @@ static void l9_seam_profile(const unsigned *raster, double *zero_frac, double *g
     }
     *zero_frac = tot > 0 ? (double)zero / (double)(hi - lo + 1) : 0;
     *grid_frac = tot > 0 ? (double)grid / tot : 0;
+}
+
+/* P2-SEQ7 L9-S2 instruments (card t_seq7fix): the comb rows are TEXEL
+ * ARTWORK of the striped wordmark in logo_e e01..e04 (docs/p2-seq7-1.md §3:
+ * independent python CMPR decode reproduces the artifact 0/19712; §4: the
+ * mod-8 phase slide {2,7,4,1,6} rules out every block-law artifact).
+ * comb_row() = the row FORMULA {y : (y-210) mod 13 in {0,1}} — pattern, not
+ * pixels (SEQ7 prescription: gate the PATTERN not the snapshot). pale_px() =
+ * non-dark pixel (g,b >= 100 — era-truth measurement: comb rows carry
+ * 129-192 of these across x=188..451 vs stroke-only baselines; the SEQ7
+ * §1 count law). l9_comb_stats(): over x=188..451, y=199..275 — ±0 mismatch
+ * of artifact vs reference on comb rows + min pale count over the five
+ * measured comb PAIRS [210,263] (row 275 is the mark bottom edge, not a
+ * pale-bearing pair leg). */
+#define L9S2_X0 188
+#define L9S2_X1 451
+#define L9S2_Y0 199
+#define L9S2_Y1 275
+#define L9S2_PALE_YMAX 263
+#define L9S2_PALE_MIN 120
+static int l9_comb_row(long y) { return y >= 210 && (y - 210) % 13 <= 1; }
+static int l9_pale_px(unsigned w) {
+    return ((w >> 16) & 0xFF) >= 100 && ((w >> 8) & 0xFF) >= 100;
+}
+static void l9_comb_stats(const unsigned *art, const unsigned *ref,
+                          long *mism, long *min_pale) {
+    *mism = 0; *min_pale = 1L << 30;
+    for (long y = L9S2_Y0; y <= L9S2_Y1; y++) {
+        long pale = 0;
+        for (long x = L9S2_X0; x <= L9S2_X1; x++) {
+            unsigned a = art[y * 640 + x];
+            if (l9_comb_row(y) && a != ref[y * 640 + x]) (*mism)++;
+            if (l9_pale_px(a)) pale++;
+        }
+        if (l9_comb_row(y) && y <= L9S2_PALE_YMAX && pale < *min_pale) *min_pale = pale;
+    }
 }
 
 /* Rebuild the L9-C1 entry mosaic + L9-G1 margin-safe canvas under ANY block
@@ -1228,12 +1266,113 @@ int main(void) {
               FILE *sf = fopen("/tmp/cla/seq_sega_composite.png", "rb");
               long ssz = 0; if (sf) { fseek(sf, 0, SEEK_END); ssz = ftell(sf); fclose(sf); }
               printf("  L9-S1 native artifact %ld B | zero-frac %.3f grid-frac %.3f"
-                     " | canvas-dup canary zero-frac %.3f grid-frac %.3f (footage analog 0.000/0.390)\n",
+                     " | canvas-dup canary zero-frac %.3f grid-frac %.3f (footage analog 0.000/0.390; 0.000 = noise-floor value, not flatness-free)\n",
                      ssz, zf, gf, czf, cgf);
               CHECK(s1rc == 0 && ssz > 0 && zf <= 0.10 && gf >= 0.24 && gf <= 0.54
                     && (czf > 0.30 || cgf > 0.60),
                     "L9-S1 seam continuity: era-true native entry frame passes the footage-calibrated gate (duplication-flat columns %.3f <= 0.10, present-grid energy share %.3f within footage 0.390 +/- 0.15) AND the canvas-duplication revert canary is REJECTED (%.3f/%.3f) — the tile-grid seam glitch is present-stage, not decode, not geometry",
-                    zf, gf, czf, cgf); }
+                    zf, gf, czf, cgf);
+
+            /* L9-S2 COMB PIN + pale leg + forked canary (P2-SEQ7, card
+             * t_seq7fix): era truth for the owner-rejected hairlines —
+             * docs/p2-seq7-1.md §6 item 2. The reference is a RUNTIME
+             * re-expansion of the slices through the same CMPR decode path
+             * (zero compiled-in pixels); the artifact side is the exact
+             * s1_rgb byte staging that produced the owner PNG. */
+            { static unsigned ref_s2[640 * 480], art_s2[640 * 480];
+              memset(ref_s2, 0, sizeof ref_s2);
+              int s2_dim = frgb != 0;
+              for (int i = 0; s2_dim && i < 8; i++) {
+                  int k = 8 + seq_tiles[i][4];
+                  gxh_cmpr_expand_ti8x8(l8_px[k], frgb, (unsigned)seq_tiles[i][2], (unsigned)seq_tiles[i][3]);
+                  for (int ty = 0; ty < seq_tiles[i][3]; ty++) {
+                      int sy = seq_tiles[i][1] + ty; if (sy >= 480) continue;
+                      for (int tx = 0; tx < seq_tiles[i][2]; tx++) {
+                          int sx = seq_tiles[i][0] + tx; if (sx >= 640) continue;
+                          const unsigned char *p = frgb + ((size_t)ty * seq_tiles[i][2] + tx) * 4;
+                          ref_s2[sy * 640 + sx] = ((unsigned)p[0] << 24) | ((unsigned)p[1] << 16)
+                                                | ((unsigned)p[2] << 8) | p[3];
+                      }
+                  }
+              }
+              for (long kk = 0; kk < 640L * 480L; kk++)
+                  art_s2[kk] = ((unsigned)s1_rgb[kk * 3] << 24) | ((unsigned)s1_rgb[kk * 3 + 1] << 16)
+                             | ((unsigned)s1_rgb[kk * 3 + 2] << 8) | 0xFFu;
+              long sm = 0, sp = 0;
+              l9_comb_stats(art_s2, ref_s2, &sm, &sp);
+              /* GATE-CAN-FAIL (F7f fork grammar, hg3_trial_test.cpp:462-470):
+               * planted comb SUPPRESSION — pattern rows forced pure white in
+               * a forked child, measured by the SAME instruments; the child
+               * dies 9 only when the pin actually trips. */
+              fflush(stdout);
+              pid_t kid = fork();
+              if (kid == 0) {
+                  static unsigned sup[640 * 480];
+                  memcpy(sup, art_s2, sizeof sup);
+                  for (long y = L9S2_Y0; y <= L9S2_Y1; y++)
+                      if (l9_comb_row(y))
+                          for (long x = L9S2_X0; x <= L9S2_X1; x++) sup[y * 640 + x] = 0xFFFFFFFFu;
+                  long cm = 0, cp = 0;
+                  l9_comb_stats(sup, ref_s2, &cm, &cp);
+                  printf("  L9-S2 comb-suppression canary (forked child): mismatch=%ld min-pale=%ld -> %s\n",
+                         cm, cp, (cm > 0 || cp < L9S2_PALE_MIN) ? "TRIPPING (gate bites)" : "NOT TRIPPING (gate is decoration)");
+                  _exit((cm > 0 || cp < L9S2_PALE_MIN) ? 9 : 0);
+              }
+              int st = 0; if (kid > 0) waitpid(kid, &st, 0);
+              printf("  L9-S2 comb pin: mismatch=%ld min-pale-on-comb-rows=%ld (rows {y:(y-210) mod 13 in {0,1}} within x=188..451)\n", sm, sp);
+              CHECK(s2_dim && sm == 0 && WIFEXITED(st) && WEXITSTATUS(st) == 9,
+                    "L9-S2 comb pin: PNG-staged artifact vs runtime CMPR re-expansion — mismatch == 0 on the comb-row pattern {y:(y-210) mod 13 in {0,1}} ∩ [%d,%d] within x=%d..%d (era texel artwork of logo_e e01..e04, P2-SEQ7 §3), AND the planted comb-suppression fork (pattern rows forced pure white) TRIPPED exit 9 — striped wordmark pinned era-true by PATTERN, gate has teeth (P2-SEQ7 §6.2)",
+                    L9S2_Y0, L9S2_Y1, L9S2_X0, L9S2_X1);
+              CHECK(sp >= L9S2_PALE_MIN,
+                    "L9-S2 pale leg: every comb pair row [210,263] carries >= %d pale (non-dark, g&b>=100) pixels across x=%d..%d (min %ld) — the comb is PRESENT in the artifact, not merely equal to a reference (SEQ7 §1 law)",
+                    L9S2_PALE_MIN, L9S2_X0, L9S2_X1, sp); }
+
+            /* L9-S3 capture-model review artifact (P2-SEQ7 §6 item 3):
+             * footage analog of the native frame — 2-row box average +
+             * deterministic ±1 noise — written through the existing CPU PNG
+             * dump hook to /tmp/cla/ (machine-local, never committed). This,
+             * NOT the raw digital render, is what gets presented for human
+             * eyeball verdicts: the comb must collapse to gloss (pale-vs-blue
+             * red-channel delta <= 140, SEQ7 §6 measured 206 vs 8 -> 126) and
+             * the ±1-noise zero-frac must equal the footage noise floor
+             * EXACTLY (0.000). */
+            static unsigned model_w[640 * 480];
+            static unsigned char mrgb[(size_t)640 * 480 * 3];
+            for (long y = 0; y < 480; y++)
+                for (long x = 0; x < 640; x++) {
+                    unsigned a0 = seq_raster[y * 640 + x];
+                    unsigned a1 = seq_raster[(y < 479 ? y + 1 : y) * 640 + x];
+                    unsigned wv = 0;
+                    for (int c = 0; c < 3; c++) {
+                        int v0 = (int)((a0 >> (24 - 8 * c)) & 0xFF),
+                            v1 = (int)((a1 >> (24 - 8 * c)) & 0xFF);
+                        int m = (v0 + v1) / 2 + (int)((x + 2 * y) % 3) - 1;
+                        if (m < 0) m = 0; if (m > 255) m = 255;
+                        wv |= (unsigned)m << (24 - 8 * c);
+                        mrgb[(size_t)(y * 640 + x) * 3 + c] = (unsigned char)m;
+                    }
+                    model_w[y * 640 + x] = wv | 0xFFu;
+                }
+            double zf_m = 0, gf_m = 0;
+            l9_seam_profile(model_w, &zf_m, &gf_m);
+            long rp = 0, rb = 0; double sp_r = 0, sb_r = 0;   // BLUE-channel means
+            for (long y = L9S2_Y0; y <= L9S2_Y1; y++) if (l9_comb_row(y))
+                for (long x = L9S2_X0; x <= L9S2_X1; x++) {
+                    unsigned wv = model_w[y * 640 + x];
+                    int r = (int)((wv >> 24) & 0xFF), b = (int)((wv >> 8) & 0xFF);
+                    if (r >= 128 && r < 250) { sp_r += b; rp++; }
+                    else if (r < 128 && b > r + 32) { sb_r += b; rb++; }
+                }
+            double s3_delta = (rp && rb) ? sp_r / (double)rp - sb_r / (double)rb : 9999.0;
+            mkdir("/tmp/cla", 0755);
+            int prc3 = gxh_dl_dump_png_rgb(mrgb, 640, 480, "/tmp/cla/seq_sega_composite_capture.png");
+            FILE *cf = fopen("/tmp/cla/seq_sega_composite_capture.png", "rb");
+            long csz = 0; if (cf) { fseek(cf, 0, SEEK_END); csz = ftell(cf); fclose(cf); }
+            printf("  L9-S3 capture model %ld B | comb pale-b mean %.1f vs blue-b mean %.1f (delta %.1f <= 140) | zero-frac %.3f grid-frac %.3f\n",
+                   csz, rp ? sp_r / (double)rp : 0.0, rb ? sb_r / (double)rb : 0.0, s3_delta, zf_m, gf_m);
+            CHECK(prc3 == 0 && csz > 0 && rp > 0 && rb > 0 && s3_delta <= 140.0 && zf_m == 0.0,
+                  "L9-S3 capture-model review artifact: 2-row box average + deterministic +/-1 noise of the native frame — comb-row pale-vs-blue delta %.1f <= 140 (SEQ7 §6 measured 206 vs 8 -> 126) AND post-model zero-frac %.3f == 0.000 EXACTLY (ours+/-1noise = footage noise-floor; the era 0.000 target is unreachable by any faithful DIGITAL artifact — present the capture model, not the raw frame, for eyeball verdicts)",
+                  s3_delta, zf_m); }
 
             /* L9-U1: FOOTAGE-ANCHORED field+chroma gate on the entry present
              * (CMPRBE inversion, card t_41325af7 §6 — replaces the era-pinned
