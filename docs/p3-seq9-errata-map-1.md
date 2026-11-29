@@ -150,3 +150,118 @@ means "re-derive from owner reference / post-fix artifacts", not "the spec order
 Total items: 93. DECOMP pin untouched; zero builds; zero launches; all locations re-read at
 HEAD 6b60620 same-turn; local_assets/disc never touched; own-path add only; never pushed.
 Claims==stat: exactly this file.
+
+## Execution ledger — re-disposition under SEQ9 STOP
+
+Status at halt (card t_erratapass, zero-build): premise flip received mid-pass; ZERO target-doc
+content edits and ZERO commits had landed, so nothing under the old premise needs reverting.
+All 93 anchors were re-verified on disk at HEAD 01fe997 (b73b387/1a7b13d/01fe997 are docs-only
+adds — every cited line still exact). No row below is executed; this ledger re-issues
+dispositions for a future errata pass under the live premise. Rows #1–21 (cpp/clut) remain
+execution-excluded regardless: t_seq9fix owns those files.
+
+New authority (supersedes docs/p2-seq9-datum-1.md's decode-side call): SEQ9 build seat
+(t_seq9fix) STOPped with exhaustive bisection — 40+ decode-law variants (endpoint BE/LE ×
+index-bit order × sub-order rm/cm/morton/rev × tile-walks); NO law removes the 13-pitch bands.
+Raw CMPR index bytes of sega_logo_e01 carry literal mostly-idx0 white rows at ~13-texel pitch
+(witness tile@27520 `ff ff 09 50 55 55 00 00` = seq8 §2a bytes); owner reference contains the
+SAME band structure at its own texel scale (~2.6–2.77 px/texel: ref clusters 34/35 px ≈ 13
+texel rows). Comb = era-true gloss artwork. Render deltas: (a) PRESENTATION — preview ends on
+e01 alone; settled 4-slice plate is the real artifact; (b) DRAW-SIDE — port nearest 1:1 hard
+rows vs era GX LINEAR@CLAMP + ~2px fractional-offset bilinear (soft core + AA shoulders).
+The 19 SURVIVES rows (#8, 11, 24, 30, 32–36, 41, 42, 53, 56, 61, 66, 70, 71, 73, 80) stand
+unlisted. Original disposition -> corrected disposition:
+
+Section 1 (cpp/clut; still t_seq9fix-owned):
+- #1 INVERT->SURVIVES — "era-true native bands" label revived: bands are texel artwork.
+- #2 INVERT->SURVIVES — OSC_MAX=2/INLINE_MIN=0.40 admit era-true ref behavior, not a bug.
+- #3 DELETE->SURVIVES — l9_comb_row period/phase is a legitimate artwork predicate.
+- #4 INVERT->SURVIVES — the 13-px cycle exists in era truth; metric grid valid.
+- #5 RE-ANCHOR->SURVIVES — "era-true native frame" true; rejection = presentation/draw, separate disclosure.
+- #6 INVERT->SURVIVES — entry composite carries era-true artwork; label stands.
+- #7 RE-ANCHOR->RE-ANCHOR — dup-grid-seam attribution stands; hot rows 263/275 are comb rows crossing y=256 (artwork), re-anchor to presentation/draw delta, not owner-ref re-derivation.
+- #9 INVERT->RE-ANCHOR — "not decode" now proven by bisection; "present-stage, not geometry" re-anchors: visible hardness is draw-side (nearest vs LINEAR@CLAMP).
+- #10 INVERT->SURVIVES — ref band table (seq8 §1) realigned: "1 white core + AA" = same bands at 2.77× texel scale.
+- #12 RE-ANCHOR->SURVIVES — no fixed-decode re-measure is coming; leg values stand.
+- #13 INVERT->SURVIVES — CHECK's "never from our decode" valid; datum's pitch-36 misread is what dies.
+- #14 INVERT->SURVIVES — "baked bar rows 210/211" = era-true baked artwork; 0.545 max stands.
+- #15 DELETE->RE-ANCHOR — gloss-collapse model legitimized (footage gloss is era output) but re-anchor: era smoothness = bilinear draw, not box-average+±1 noise.
+- #16 DELETE->RE-ANCHOR — comb-row scan survives as artwork predicate; 2-row/±1 model re-anchors to LINEAR@CLAMP AA-shoulder truth.
+- #17 DELETE->RE-ANCHOR — eyeball directive no longer hides a bug (none exists); re-anchor to settled-plate + LINEAR preview as the true instrument.
+- #18 RE-ANCHOR->SURVIVES — 0.1058/0.8321 are layout-only anchors; bisection leaves layout intact.
+- #19 INVERT->SURVIVES — rm=bx+2*by "surviving" pick confirmed inert by bisection; sub-order immaterial.
+- #20 INVERT->SURVIVES — "correct under both readings" true; circularity indictment dies (exoneration now backed by exhaustive variants).
+- #21 RE-ANCHOR->SURVIVES — layout-only anchors hold; draw fix changes sampler, not texel layout.
+
+Section 2 (docs/p2-seq-1.md):
+- #22 RE-ANCHOR->SURVIVES — slice/screen fnvs are decode products; decode law unchanged.
+- #23 RE-ANCHOR->RE-ANCHOR — canvas/readback pair moves only if draw-side fix lands; re-anchor to that landing.
+- #25 RE-ANCHOR->RE-ANCHOR — H1/F1 readback-sampled fnvs conditional on draw fix; terminal-black fnv stands.
+- #26 RE-ANCHOR->RE-ANCHOR — counts move from new presentation/draw legs, not comb-leg deletions.
+- #27 RE-ANCHOR->RE-ANCHOR — census fnvs stand (decode); presented-canvas percentages re-anchor to draw-side landing only.
+- #28 INVERT->SURVIVES — suspect (C) rejection stands: 4px-grid metric AND bisection both reject.
+- #29 RE-ANCHOR->SURVIVES — L9-S1 native receipts measure a correct era-true artifact; no re-measure pending.
+- #31 RE-ANCHOR->RE-ANCHOR — canvas/capture pins conditional on draw/presentation landing; CPU-composite sha 03993efc + screen fnv stand absent present-stage change.
+
+Section 3 (docs/p2-seq7-1.md):
+- #37 INVERT->SURVIVES — mod-8 slide phase argument vindicated; datum's 18-variant counterexample refuted by 40+-variant STOP.
+- #38 INVERT->SURVIVES — row 6 REFUTED correct: index/block-order family exhausted by bisection.
+- #39 INVERT->SURVIVES — row 7 striped-wordmark artwork CONFIRMED is era truth again.
+- #40 INVERT->RE-ANCHOR — ref shows the SAME bands at texel scale, so "footage shows no hairlines" was a misread; re-anchor: footage smoothness = analog bandwidth + bilinear draw, bands present.
+- #43 INVERT->SURVIVES — era truth has comb; 0.000-target-unreachable claim stands.
+- #44 INVERT->SURVIVES — SEQ7 core thesis vindicated; CMPR law exonerated by bisection, not circularity.
+- #45 RE-ANCHOR->RE-ANCHOR — keep leg; receipts re-measure only at draw-side landing; bands anchor to ref's own 34/35px cluster census.
+- #46 DELETE->SURVIVES — comb-pin's era-truth framing legitimized (leg itself already retired by SEQ8FIX).
+- #47 DELETE->RE-ANCHOR — capture artifact survives as footage analog; re-anchor: real eyeball gap = settled plate + LINEAR draw.
+- #48 INVERT->RE-ANCHOR — by-construction critique dies; re-anchor: era-truth now backed by bisection + ref census, not by the ±0 pin.
+- #49 INVERT->SURVIVES — SEQ8FIX errata's STAND rulings on rows 7/37/44 were correct; datum's re-inversion dies with its premise.
+
+Section 4 (docs/p2-seq8-1.md):
+- #50 DELETE->DELETE — stays deleted: OURS census non-reproducing (572/630/58 per seq8fix §1) — arithmetic defect, premise-independent.
+- #51 INVERT->SURVIVES — ref era-true inline band at same period-13 texel pitch: vindicated (34/35px ÷ 2.6–2.77 ≈ 13).
+- #52 INVERT->SURVIVES — "2 hard pale rows instead of 1 white + AA" remains a true defect statement; cause re-anchored (seq8fix already) to draw-side zero-AA.
+- #54 INVERT->SURVIVES — mod-4-slide argument + "bars genuine artwork matching ref position AND pitch" vindicated by bisection.
+- #55 INVERT->SURVIVES — pitch 36 = 13·2.77 stands: ref cluster spacing IS the 13-cycle at ref scale.
+- #57 DELETE->DELETE — 78%-corruption verdict stays dead: refuted by montage-mosquito witness autopsy — premise-independent.
+- #58 INVERT->SURVIVES — LEG A ≤2 pale rows/cycle pins era-true ref behavior (y222,227).
+- #59 INVERT->SURVIVES — LEG B era inline band at period 13±1 is era truth.
+- #60 RE-ANCHOR->SURVIVES — anti-smear axis + reference-blue column set valid as anchored; no datum-census re-derivation needed.
+- #62 RE-ANCHOR->RE-ANCHOR — 03993efc bytes change only if artifact source gains present-stage/draw change; prediction now conditional, not "expected".
+- #63 DELETE->RE-ANCHOR — capture-model legitimation target becomes the draw-side fix, not a decode fix.
+- #64 RE-ANCHOR->RE-ANCHOR — decode-side fnvs (L9-C2 screen/slice, L8-P4) stand; drawn readback fnvs conditional on draw-side landing.
+- #65 INVERT->SURVIVES — "(decode law itself stands — bars are artwork)" was TRUE all along.
+- #67 INVERT->SURVIVES — "§2 + §1 OWNER-REF tables + gate prescription STAND and LANDED" realigned: ref tables were correct.
+- #68 INVERT->SURVIVES — "native era-true max 0.545, gate 0.40/0.50" era-true again.
+- #69 RE-ANCHOR->SURVIVES — "NO receipts moved / byte-identical (expand path untouched)" was correct; expand path stays untouched.
+
+Section 5 (docs/p2-seq8fix-1.md):
+- #72 INVERT->SURVIVES — "§2a TRUE: block@27520 bars baked — comb era-true, kept" is the vindicated verdict.
+- #74 INVERT->SURVIVES — BAKED-artwork constraint vindicated; keep ruling stands.
+- #75 DELETE->SURVIVES — l9_comb_row keep survives: artwork predicate, not bug-pinning.
+- #76 INVERT->SURVIVES — LEG A values measured on era-true rows; ref analogue y222,227 was a correct read.
+- #77 INVERT->SURVIVES — era-true NATIVE pure-white max 0.545 (row 210) stands.
+- #78 RE-ANCHOR->SURVIVES — ref-blue column set needs no re-derivation under ref's own band census.
+- #79 INVERT->SURVIVES — white-core witness 0.545 witnesses era-truth, legitimately.
+- #81 RE-ANCHOR->RE-ANCHOR — pins regenerate only at draw/presentation landing; p2-seq-1.md:303 "still exact" ruling stands meanwhile.
+- #82 RE-ANCHOR->RE-ANCHOR — 37/37 green was green on an era-true decode; counts move via new settled-plate/draw legs, not bug-leg deletions.
+
+Section 6 (README.md, docs/STATUS.md):
+- #83 RE-ANCHOR->RE-ANCHOR — era-true label revived, but "killed at present stage / acceptance pending" still stale: owner rejection valid, re-anchor to presentation (e01-alone) + draw-side deltas per SEQ9 STOP.
+- #84 RE-ANCHOR->RE-ANCHOR — decoded-CMPR numbers stand (no decode change); count portion still stale — exit regime 37/37 at 04fc1a1 (datum §gate note), may move again at SEQ9 build.
+- #85 RE-ANCHOR->RE-ANCHOR — README:72 "34/34" stale on disk regardless of premise; re-anchor to 37/37, count moves at draw/presentation landing.
+- #86 RE-ANCHOR->RE-ANCHOR — same as #83 (roadmap mirror line).
+- #87 INVERT->RE-ANCHOR — "owner-verified" covers the CI8 signboard plate (oracle §5, issue #8) and stands; re-anchor with scope note: CMPR logo frame verdict pending settled-plate preview, not owner-verified.
+
+Section 7 (artifact pin family):
+- #88 RE-ANCHOR->SURVIVES — 0.1058/0.1738 prototype anchors under the intact layout law hold.
+- #89 RE-ANCHOR->RE-ANCHOR — drawn-readback fnvs move only at draw-side landing; not at decode.
+- #90 INVERT->SURVIVES — "layout pick STANDS" revived: bisection proves sub-order/layout immaterial to the bands.
+- #91 RE-ANCHOR->SURVIVES — coherence table is layout-law product; layout unchanged.
+- #92 INVERT->SURVIVES — byte-equal stop law correct again: no decode drift expected; composite drift = regression.
+- #93 INVERT->SURVIVES — Composite-sha-03993efc STOP condition carries forward, now with live backing.
+
+Corrected aggregates over the 74 re-disposed rows (machine-checked vs list above):
+DELETE 2 (#50, #57) · INVERT 0 · RE-ANCHOR 25 (#7, #9, #15, #16, #17, #23, #25, #26, #27, #31,
+#40, #45, #47, #48, #62, #63, #64, #81, #82, #83, #84, #85, #86, #87, #89) ·
+SURVIVES 47 (all remaining rows above). 2+0+25+47 = 74. Original counts (10/37/27/19) void as
+dispositions; this ledger supersedes them until a future pass executes against target docs.
