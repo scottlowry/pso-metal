@@ -169,10 +169,23 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
       log "preflight: NO on-screen window was capturable via screencapture -l (TCC-blind context): window-id capture leg MARKED SKIPPED (no exit 4 — known mode, and the dump-hook leg needs no permission)"
     fi
   fi
-  # ---- menu subject (P3-R-a, docs/p3-rachrome-1.md §6): pure fixture regime,
-  # no local_assets gate. Window-id capture leg rides with the SAME
-  # marked-skip grammar as frames-genuine (dump-hook leg needs no permission).
+  # ---- menu subject (P3-R-a, docs/p3-rachrome-1.md §6; P3-R-b, docs/
+  # p3-rb-text-1.md §3 + rbcd-plan H2): the R-b fail-closed loader makes this
+  # subject local_assets-conditional — export the font supply (GX_MENU_FON/
+  # GX_MENU_GVP; rbcd-plan H8 namespace: chrome R-c reserves GX_MENU_GVR/
+  # GX_MENU_CLUT), fail-closed exit 3 with the logo-genuine grammar.
+  # Window-id capture leg rides with the SAME marked-skip grammar as
+  # frames-genuine (dump-hook leg needs no permission).
   if [ "$SUBJECT" = menu ]; then
+    RB_FON="$LOGO_ASSETS/S18all04.fon"
+    RB_GVP="$LOGO_ASSETS/b256_menutext01_e.GVP"
+    if [ ! -f "$RB_FON" ] || [ ! -f "$RB_GVP" ]; then
+      log "menu UNAVAILABLE: R-b font supply not present (subject is conditional on local_assets by design since P3-R-b)"
+      echo "  Land S18all04.fon + b256_menutext01_e.GVP in host/bringup/local_assets (gitignored — fnv+dims receipts only)." >&2
+      echo "  (exit 3; not a render failure)" >&2
+      exit 3
+    fi
+    export GX_MENU_FON="$RB_FON"; export GX_MENU_GVP="$RB_GVP"
     PREF_OK=0
     if [ "${PREVIEW_FORCE_NO_TCC:-0}" != 1 ] && [ -x "$WINLIST" ]; then
       for PROBE_ID in $("$WINLIST" --all 2>/dev/null | head -5 | cut -d'|' -f1); do

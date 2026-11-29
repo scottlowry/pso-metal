@@ -20,6 +20,7 @@
 #define GX_MENU_DL_H
 
 #include "gx_dl.h"
+#include "gx_logo_clut.h"        /* P3-R-b: gxh_tlut_rgba8 for the CI4 expand   */
 #include <string.h>
 
 /* F(v) = BE32 IEEE754 of f32 v (sheet §3 helper) */
@@ -39,6 +40,11 @@ static inline u32 gx_menu_f32w(f32 v) {
 
 #define GX_MENU_LISTA_WORDS 88u   /* 352 B: fan 17 + quad 65 + pad 6 */
 #define GX_MENU_LISTB_WORDS 32u   /* 128 B: header 1 + 4x6 + pad 7   */
+/* P3-R-b (docs/p3-rb-text-1.md §2): string LIST-B — 1 cmd + 6*4N content
+ * words + terminator, padded to a 32 B multiple. N=5 ("PSO EP"): 121 + 1
+ * term + 6 pad = 128 words = 512 B. nverts field is 16-bit: strings up to
+ * 4096 glyphs ride one list (loud cap: split at 256 verts, R-b pins 5). */
+#define GX_MENU_LISTBS_WORDS 128u
 
 /* §3a LIST-A: interior era fan (draw_viewport_fill shape, 4 verts x 4 words)
  * + ONE QUADS vertex descriptor, 4 bands x 4 verts x 4 words, band corner
@@ -153,6 +159,123 @@ static const u32 gx_menu_list_b[GX_MENU_LISTB_WORDS] = {
     GX_MENU_W(0x42840000u),GX_MENU_W(0x43A60000u),GX_MENU_W(0xC1200000u),0xFFFFFFFFu,GX_MENU_W(0x3DA00000u),GX_MENU_W(0x3DD00000u),  /* (66,332) uv(20,26)*/
     GX_MENU_W(0x42840000u),GX_MENU_W(0x439D0000u),GX_MENU_W(0xC1200000u),0xFFFFFFFFu,GX_MENU_W(0x3DA00000u),GX_MENU_W(0x3D000000u),  /* (66,314) uv(20,8) */
     0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
+};
+
+/* =====================================================================
+ * P3-R-b (docs/p3-rb-text-1.md): REAL menu-font text line.
+ *
+ * String LIST-B generalization: per-glyph six-word quads (POS->CLR->TEX,
+ * R-a §3b corner order (x0,y0)(x0,y1)(x1,y1)(x1,y0)) from the advance law.
+ * Emission per §2: x1 = x0 + adv, y1 = y0 + 18, u0 = slotx/256,
+ * u1 = u0 + adv/256, v0 = sloty/256, v1 = v0 + 0.0703125 (= 18/256).
+ * z-word era DEPTH LAW: text rides draw_textured_quad_at_depth(q, 0.5f)
+ * (TWindowSubStatusDisp.cpp:45) -> z = -1/0.5 = -2.0f = 0xC0000000 —
+ * NOT R-a chrome's -10.0f.
+ * ===================================================================== */
+
+/* "PSO EP" pinned law (§2): origin (70,330); walk 70->81(P,11)->92(S,11)
+ * ->105(O,13)->+9=114->125(E,11)->136(P,11) = era-true total advance 66.
+ * Slots pg0 row0 (RB-D3 sequential placement, f5_reset grid law). */
+#define GX_MENU_RB_GY      330.0f
+#define GX_MENU_RB_ZB      0xC0000000u     /* f32 -2.0f era text depth   */
+#define GX_MENU_RB_H       18.0f           /* glyph cell height px       */
+#define GX_MENU_RB_SPACE   9u              /* space leg: cursor += 9     */
+#define GX_MENU_RB_ADVP    11u
+#define GX_MENU_RB_ADVS    11u
+#define GX_MENU_RB_ADVO    13u
+#define GX_MENU_RB_ADVE    11u
+#define GX_MENU_RB_SLXP    0u              /* slot x: P(0) S(20) O(40) E(60) */
+#define GX_MENU_RB_SLXS    20u
+#define GX_MENU_RB_SLXO    40u
+#define GX_MENU_RB_SLXE    60u
+
+typedef struct { f32 x0; u8 adv; u16 slotx; u16 sloty; } GxMenuGlyph;
+   /* caller walks: x0 cursor += adv; space leg = cursor += 9, no entry */
+
+/* §2 builder: returns word count incl. terminator; caller pads to 32 B
+ * multiple. cmd = (0x80|4)<<24 | (4n)<<8 (QUADS fmt4, never 0x98-family). */
+static inline u32 gx_menu_build_list_b_str(u32 *d, f32 gy, u32 ZB, u32 CI,
+                                           const GxMenuGlyph *g, u32 n) {
+    u32 zb = GX_MENU_W(ZB), ci = CI;   /* color word raw — W() note above */
+    u32 w = 0;
+    d[w++] = (GX_DL_QUADS | GX_VT_FMT4) << 24 | ((4u * n) << 8);
+    for (u32 i = 0; i < n; i++) {
+        f32 x0 = g[i].x0, x1 = x0 + (f32)g[i].adv;
+        f32 y1 = gy + GX_MENU_RB_H;
+        f32 u0 = (f32)g[i].slotx / 256.0f, u1 = u0 + (f32)g[i].adv / 256.0f;
+        f32 v0 = (f32)g[i].sloty / 256.0f, v1 = v0 + 0.0703125f;
+        d[w++] = gx_menu_f32w(x0); d[w++] = gx_menu_f32w(gy);  d[w++] = zb; d[w++] = ci;
+        d[w++] = gx_menu_f32w(u0); d[w++] = gx_menu_f32w(v0);
+        d[w++] = gx_menu_f32w(x0); d[w++] = gx_menu_f32w(y1);  d[w++] = zb; d[w++] = ci;
+        d[w++] = gx_menu_f32w(u0); d[w++] = gx_menu_f32w(v1);
+        d[w++] = gx_menu_f32w(x1); d[w++] = gx_menu_f32w(y1);  d[w++] = zb; d[w++] = ci;
+        d[w++] = gx_menu_f32w(u1); d[w++] = gx_menu_f32w(v1);
+        d[w++] = gx_menu_f32w(x1); d[w++] = gx_menu_f32w(gy);  d[w++] = zb; d[w++] = ci;
+        d[w++] = gx_menu_f32w(u1); d[w++] = gx_menu_f32w(v0);
+    }
+    d[w++] = 0x00000000u;
+    while (w < GX_MENU_LISTBS_WORDS) d[w++] = 0x00000000u;   /* pad to 512 B */
+    return w;
+}
+
+/* CI4 TI8x8 expand: shape-twin of the landed gxh_pal8_clut_expand_ti8x4
+ * (gx_logo_clut.h:134, anchor-audit corrected lines). 32 B/tile; per-texel
+ * byte fetch + nibble select = RB-D1 (left texel = HIGH nibble, standard
+ * GC CI4; the F2 pack law at font_test.cpp:187 writes the nibble fields in
+ * this pairing — wrong order trips T1/T2/T5 per sheet §4). TLUT lookup via
+ * the landed gxh_tlut_rgba8 (fmt 2 = RGB5A3, BE u16 read). */
+static inline void gxh_ci4_expand_ti8x8(const void *lut, unsigned fmt,
+                                        const unsigned char *page,
+                                        unsigned char *rgba8,
+                                        unsigned w, unsigned h) {
+    for (unsigned y = 0; y < h; y++)
+        for (unsigned x = 0; x < w; x++) {
+            size_t src = (size_t)32 * ((x >> 3) + (w >> 3) * (y >> 3))
+                       + (size_t)4 * (y & 7) + ((x >> 1) & 3);
+            unsigned char b = page[src];
+            unsigned idx = (x & 1) ? (b & 0xFu) : (b >> 4);
+            gxh_tlut_rgba8(lut, fmt, (unsigned char)idx,
+                           rgba8 + ((size_t)y * w + x) * 4);
+        }
+}
+
+/* §2 concrete "PSO EP" array (BE32 sheet notation, 128 words / 512 B;
+ * GX_MENU_W on data words, color words raw, cmd raw — R-a §3c law).
+ * Two-source gate: gx_menu_build_list_b_str(g_pso_ep,...) == this, memcmp. */
+__attribute__((aligned(32)))
+static const u32 gx_menu_list_b_str[GX_MENU_LISTBS_WORDS] = {
+    0x84001400u,GX_MENU_W(0x428C0000u),GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x00000000u),GX_MENU_W(0x00000000u),GX_MENU_W(0x428C0000u),
+    GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x00000000u),
+    GX_MENU_W(0x3D900000u),GX_MENU_W(0x42A20000u),GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3D300000u),GX_MENU_W(0x3D900000u),GX_MENU_W(0x42A20000u),
+    GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3D300000u),
+    GX_MENU_W(0x00000000u),GX_MENU_W(0x42A20000u),GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3DA00000u),GX_MENU_W(0x00000000u),GX_MENU_W(0x42A20000u),
+    GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3DA00000u),
+    GX_MENU_W(0x3D900000u),GX_MENU_W(0x42B80000u),GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3DF80000u),GX_MENU_W(0x3D900000u),GX_MENU_W(0x42B80000u),
+    GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3DF80000u),
+    GX_MENU_W(0x00000000u),GX_MENU_W(0x42B80000u),GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3E200000u),GX_MENU_W(0x00000000u),GX_MENU_W(0x42B80000u),
+    GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3E200000u),
+    GX_MENU_W(0x3D900000u),GX_MENU_W(0x42D20000u),GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3E540000u),GX_MENU_W(0x3D900000u),GX_MENU_W(0x42D20000u),
+    GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3E540000u),
+    GX_MENU_W(0x00000000u),GX_MENU_W(0x42E40000u),GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3E700000u),GX_MENU_W(0x00000000u),GX_MENU_W(0x42E40000u),
+    GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3E700000u),
+    GX_MENU_W(0x3D900000u),GX_MENU_W(0x42FA0000u),GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3E8E0000u),GX_MENU_W(0x3D900000u),GX_MENU_W(0x42FA0000u),
+    GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3E8E0000u),
+    GX_MENU_W(0x00000000u),GX_MENU_W(0x42FA0000u),GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x00000000u),GX_MENU_W(0x00000000u),GX_MENU_W(0x42FA0000u),
+    GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x00000000u),
+    GX_MENU_W(0x3D900000u),GX_MENU_W(0x43080000u),GX_MENU_W(0x43AE0000u),GX_MENU_W(0xC0000000u),
+    0xFFFFFFFFu,GX_MENU_W(0x3D300000u),GX_MENU_W(0x3D900000u),GX_MENU_W(0x43080000u),
+    GX_MENU_W(0x43A50000u),GX_MENU_W(0xC0000000u),0xFFFFFFFFu,GX_MENU_W(0x3D300000u),
+    GX_MENU_W(0x00000000u),0x00000000u,
+    0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,0x00000000u,
 };
 
 #endif /* GX_MENU_DL_H */
