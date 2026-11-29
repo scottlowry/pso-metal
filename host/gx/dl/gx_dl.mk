@@ -26,10 +26,11 @@ OBJCFLAGS := -fobjc-arc -g -Wall -D_DARWIN_C_SOURCE -I$(BRINGUP)/include \
              -I$(GXDIR) -I$(DLDIR) -isysroot $(SDK) -target $(LINK_TARGET)
 FRAMEWORKS := -framework Foundation -framework AppKit -framework Metal -framework QuartzCore
 
-.PHONY: all clean logo logo-av1
+.PHONY: all clean logo logo-av1 menu
 all: $(BIN)/gx_dl
 logo: $(BIN)/gx_logo
 logo-av1: $(BIN)/gx_logo_av1
+menu: $(BIN)/gx_menu
 
 # ---- P2-BA V4: LOGO VISIBLE binary (docs/p2-v-wave.md) ----
 # Era-chain objects come from the bringup fragment (sub-make; the WAIVER_HDR
@@ -87,6 +88,22 @@ $(BIN)/gx_logo_av1: $(OUT)/gx_logo_driver_av1.o $(OUT)/gen/ladder6_logo_glue.o \
         $(BUILD_DIR)/bringup/.ba-stamp | $(BIN)
 	clang -target $(LINK_TARGET) -o $@ $(OUT)/gx_logo_driver_av1.o $(OUT)/gen/ladder6_logo_glue.o \
 	  $(OUT)/gen/ladder6_gx_glue.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o $(BRINGOBJS) $(FRAMEWORKS)
+
+# ---- P3-R-A gx_menu (docs/p3-rachrome-1.md §6): clone of the logo rule minus
+# the ladder6 objs — pure host BE32 word tables, era-CLUT supply NOT needed
+# (synthetic fixture bank via header-only gx_logo_clut.h inlines). C++ TU
+# under the same COMMON compat/waiver -include regime, no NJS shadow (none of
+# the NJS-shadowed era headers are included).
+MENUXXFLAGS := -std=c++17 -g $(COMMON) -I$(BRINGUP) -I$(BRINGUP)/include \
+               -I$(GXDIR) -I$(DLDIR) -target $(LINK_TARGET)
+$(OUT)/gx_menu_driver.o: $(DLDIR)/gx_menu_driver.cpp $(DLDIR)/gx_menu_dl.h \
+        $(DLDIR)/gx_logo_clut.h $(DLDIR)/gx_dl.h $(GXDIR)/gx_era.h \
+        $(BRINGUP)/pso_bringup.h | $(OUT)
+	clang++ $(MENUXXFLAGS) -c -o $@ $<
+
+$(BIN)/gx_menu: $(OUT)/gx_menu_driver.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o \
+        $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o | $(BIN)
+	clang++ -target $(LINK_TARGET) -o $@ $^ $(FRAMEWORKS)
 # NOTE: gx_dl.o/gx_dl_metal.o/gx_dl_driver.o rules unchanged above; the
 # shipped 4x4 gate path is byte-identical (GX_DL_TEXN unset there).
 

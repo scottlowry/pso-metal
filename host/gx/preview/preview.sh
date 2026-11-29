@@ -3,11 +3,15 @@
 # demand, repeatedly (docs/p2-preview-1.md). ZERO edits to driver lanes:
 # this script only INVOKES prebuilt binaries and captures their output.
 #
-# usage: preview.sh <window|dl|logo|logo-genuine|frames-genuine> [iterations=3]
+# usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine> [iterations=3]
 #   window        build/gxwindow/bin/gx_window — no dump hook exists, so proof
 #                 frames come from CGWindowList window-id screencapture
 #                 (Screen-Recording/TCC-gated -> PREFLIGHTED, see below)
 #   dl            build/gxdl/bin/gx_dl         — GX_DL_DEBUG -> /tmp/dl_dump.ppm
+#   menu          build/gxdl/bin/gx_menu       — P3-R-a window chrome (docs/
+#                 p3-rachrome-1.md): GX_DL_DEBUG -> /tmp/menu_dump.ppm; the
+#                 window-id capture leg rides when TCC preflight passes
+#                 (same marked-skip grammar as frames-genuine)
 #   logo          build/gxdl/bin/gx_logo       — GX_DL_DEBUG -> /tmp/logo_dump.ppm
 #   logo-genuine  gx_logo + GX_LOGO_GVR/GVP from host/bringup/local_assets
 #                 (fails CLOSED when local_assets is absent — by design,
@@ -45,8 +49,8 @@ PPM2PNG="$B/tools/ppm2png.py"
 FAKE_DISC="$R/host/bringup/fake_disc"
 LOGO_ASSETS="$R/host/bringup/local_assets"
 case "$ITERS" in (''|*[!0-9]*) echo "preview: iterations must be a number" >&2; exit 2;; esac
-case "$SUBJECT" in window|dl|logo|logo-genuine|frames-genuine) ;; *)
-  echo "usage: preview.sh <window|dl|logo|logo-genuine|frames-genuine> [iterations=3]" >&2; exit 2;; esac
+case "$SUBJECT" in window|dl|menu|logo|logo-genuine|frames-genuine) ;; *)
+  echo "usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine> [iterations=3]" >&2; exit 2;; esac
 
 # OUTDIR: refuse any path inside the checkout (PNGs gitignored == PNGs kept
 # out of the repo entirely).
@@ -74,7 +78,7 @@ X                                                                          X
 X  KNOWN MODE: launchd/SSH/CI daemon contexts cannot hold this grant —     X
 X  that is exactly the TCC-blindness seen fleet-side today. It now reads   X
 X  as THIS message, never a silent zero. Capture-free subjects still work  X
-X  there: the dump-hook paths (dl, logo, logo-genuine, frames-genuine)     X
+X  there: dump-hook subjects (dl, logo, menu, logo-genuine, frames-genuine) X
 X  all need NO permission.                                                 X
 X==========================================================================X
 EOF
@@ -108,7 +112,7 @@ if [ "$SUBJECT" = window ]; then
     loud_no_tcc
   fi
   log "preflight PASS: window-id capture works in this context (probe window $PROBE_WON)"
-elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
+elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
   if [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
     GVR="$LOGO_ASSETS/sinbd.gvr"
     GVP="$LOGO_ASSETS/hyouji_a.gvp"
@@ -165,10 +169,35 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine
       log "preflight: NO on-screen window was capturable via screencapture -l (TCC-blind context): window-id capture leg MARKED SKIPPED (no exit 4 — known mode, and the dump-hook leg needs no permission)"
     fi
   fi
+  # ---- menu subject (P3-R-a, docs/p3-rachrome-1.md §6): pure fixture regime,
+  # no local_assets gate. Window-id capture leg rides with the SAME
+  # marked-skip grammar as frames-genuine (dump-hook leg needs no permission).
+  if [ "$SUBJECT" = menu ]; then
+    PREF_OK=0
+    if [ "${PREVIEW_FORCE_NO_TCC:-0}" != 1 ] && [ -x "$WINLIST" ]; then
+      for PROBE_ID in $("$WINLIST" --all 2>/dev/null | head -5 | cut -d'|' -f1); do
+        if screencapture -o -x -l"$PROBE_ID" "$OUTDIR/preflight-probe.png" 2>>"$LOGF" \
+           && [ -s "$OUTDIR/preflight-probe.png" ]; then PREF_OK=1; PROBE_WON=$PROBE_ID; break; fi
+      done
+      rm -f "$OUTDIR/preflight-probe.png"
+    fi
+    if [ "$PREF_OK" = 1 ]; then
+      log "preflight PASS: window-id capture works in this context (probe window $PROBE_WON) — per-iteration window leg ENABLED"
+    elif [ "${PREVIEW_FORCE_NO_TCC:-0}" = 1 ]; then
+      log "preflight SIMULATED-DENIED (PREVIEW_FORCE_NO_TCC=1): window-id capture leg MARKED SKIPPED (no exit 4 — dump-hook leg needs no permission)"
+    elif [ ! -x "$WINLIST" ]; then
+      log "winlist helper absent ($WINLIST): window-id capture leg MARKED SKIPPED — build it with 'make -C host/gx/preview' to enable; dump-hook leg unaffected"
+    else
+      log "preflight: NO on-screen window was capturable via screencapture -l (TCC-blind context): window-id capture leg MARKED SKIPPED (no exit 4 — known mode, and the dump-hook leg needs no permission)"
+    fi
+  fi
   if [ "$SUBJECT" = dl ]; then
     DRIVER="$R/build/gxdl/bin/gx_dl"; DUMP=/tmp/dl_dump.ppm
+  elif [ "$SUBJECT" = menu ]; then
+    DRIVER="$R/build/gxdl/bin/gx_menu"; DUMP=/tmp/menu_dump.ppm; WINNAME=gx_menu
   else
     DRIVER="$R/build/gxdl/bin/gx_logo"; DUMP=/tmp/logo_dump.ppm
+    [ "$SUBJECT" = frames-genuine ] && WINNAME=gx_logo
   fi
   [ -x "$DRIVER" ] || { log "driver binary missing: $DRIVER (ORCL's lane output — run_dl.sh / gx_dl.mk owner-side; this lane never builds drivers)"; exit 5; }
   [ -d "$FAKE_DISC" ] || { log "PSO_FAKE_DISC tree missing: $FAKE_DISC"; exit 5; }
@@ -232,7 +261,7 @@ iter_frames() {  # $1 = iteration index — frames-genuine: ONE driver launch, T
     "$DRIVER" >>"$OUTDIR/driver-iter$i.out" 2>&1 & pid=$!
     w=""
     n=0; while [ $n -lt 200 ]; do
-      w=$("$WINLIST" gx_logo 2>/dev/null || echo none)
+      w=$("$WINLIST" "${WINNAME:-gx_logo}" 2>/dev/null || echo none)
       [ "$w" != none ] && break
       kill -0 $pid 2>/dev/null || break
       sleep 0.05; n=$((n+1))
@@ -242,7 +271,7 @@ iter_frames() {  # $1 = iteration index — frames-genuine: ONE driver launch, T
       wpng="$OUTDIR/frames-iter$i-window-$(date +%H%M%S).png"
       screencapture -o -x -l"$ID" "$wpng" 2>>"$LOGF" || wrc=1
       [ -s "$wpng" ] || wrc=1
-      log "iter $i: window leg: gx_logo window $ID @$GEO -> $wpng (screencapture rc=$wrc)"
+      log "iter $i: window leg: ${WINNAME:-gx_logo} window $ID @$GEO -> $wpng (screencapture rc=$wrc)"
       ARTIFACTS="$ARTIFACTS $wpng"
     else
       wrc=1; log "iter $i: window leg: NO WINDOW before driver exited — no window artifact (loud zero, rc=$wrc); dump leg still collected"
@@ -270,9 +299,9 @@ DEADLINE=$(( $(date +%s) + ${HOLD%.*} ))
 while : ; do
   i=$((i+1))
   case "$SUBJECT" in
-    window)         iter_window $i ;;
-    frames-genuine) iter_frames $i ;;
-    *)              iter_dump $i ;;
+    window)              iter_window $i ;;
+    frames-genuine|menu) iter_frames $i ;;
+    *)                   iter_dump $i ;;
   esac
   if [ "${HOLD%.*}" -gt 0 ] 2>/dev/null; then
     [ "$(date +%s)" -lt "$DEADLINE" ] || break
