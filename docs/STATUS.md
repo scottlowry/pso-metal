@@ -14,7 +14,7 @@ line; where the receipt predates apply-8 the era is named. Consistency audit:
 | true-LP64 parse (official `make -C build parse-lp64`) | **1,167 PASS / 513 FAIL** of 1,680 (69.5%) | `docs/p2-stitch-apply8.md:24` |
 | arm64_32 legacy parse anchor | **1,605 / 1,680**; regression floor 1,605 (`python3 tools/parse_gate.py`) | `docs/p2-stitch-apply7.md:47`; gate on disk `tools/parse_gate.py:34` |
 | rebind collateral (regressions vs control battery) | **empty set** | `docs/p2-stitch-apply7.md:48`, `docs/p2-apply7-recensus.md:37` |
-| executing suites (`bash host/bringup/run.sh`) | **200/200 PASS**, exit 0 | `docs/p2-ladder7-play2.md`, re-verified integrator 2026-11-27 |
+| executing suites (`bash host/bringup/run.sh`) | **575/575 PASS**, 15 binaries EXIT=0, exit 0 | per-suite N/N sum verified same-run; integrator re-run @d45497e 2026-11-28 |
 | frame-loop test binary | **43/43 PASS** (28 PLAY-1 + 15 PLAY-2) | `docs/p2-ladder7-play2.md:29` |
 | display-list replay | **210/210** samples, verify_failures=0 | `docs/p2-stitch-apply7.md:56` |
 | logo window gates | genuine regime **13/13** (incl. L7-P4 coherence + wrong-decode canary) + fixture/AV-1 regimes green; human-verified render | `docs/p2-oracle-1.md` §5, integrator suite rerun 2026-11-27 (WIN_RC=0) |
