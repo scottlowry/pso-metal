@@ -22,6 +22,15 @@ unanimous witness set demands (witness §2/§3: both repo-side floor laws are ±
 consensus on 5-bit and 3-bit-α rows). V-FLOOR is retained below as the fallback minimal-
 diff variant; where its anchors differ from V-BITREP they are listed in the same row.
 
+**[post-v5] same-file addendum (re-verify at commit step, HEAD `d72747a`):** wave moved
+mid-lane — `38e8b9e` v5 step-1 re-anchored `gx_logo_driver.cpp` only in the
+`:1059→:1133`/`:1069→:1143` region (below every cite used here) and `9153ebc` detached
+the gitlink to `8369a016f`. `git diff 74af6c0..HEAD` on `gx_logo_clut.h`,
+`gx_menu_driver.cpp`, `gx_menu_dl.h` = EMPTY, so every §1/§4 line cite (:51-64, :249-250,
+:813/:828/:927, :215/:221/:222/:233-235/:436/:131) re-verified byte-identical at HEAD
+this step. No NEW era reads were made; @`6b38b53837` pin cites are inherited verbatim
+from rc-retype/witness and their values are era-independent (host-side decode mirrors).
+
 ## 1. Correction diff — `host/gx/dl/gx_logo_clut.h:51-64` (branch swap + scaling)
 
 Three edits, all inside this header; every consumer (tlut fmt==2, CI4 menu expand,
