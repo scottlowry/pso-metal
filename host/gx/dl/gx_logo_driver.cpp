@@ -489,17 +489,25 @@ static void l9_seam_profile(const unsigned *raster, double *zero_frac, double *g
  * the literal 0.55 is ref-scale-only and unsatisfiable by era-true native
  * bands, see docs/p2-seq8fix-1.md); inter-band solidity >= 0.90 of the
  * reference-blue columns. l9_comb_row stays: L9-S3's capture model uses it.
- * pale_px()/comb-row census helpers of SEQ7 deleted with the pin. */
+ * pale_px()/comb-row census helpers of SEQ7 deleted with the pin.
+ * P3-RD4: legs re-derived to drawgap §3 G1/G2 acceptance form; osc/inline retired —
+ * era gloss is content (docs/p3-seq9-drawgap-1.md §3 retirement, §7 owner verdict). */
 #define L9S2_X0 188
 #define L9S2_X1 451
 #define L9S2_Y0 199
 #define L9S2_Y1 275
-#define L9S2_OSC_MAX 2
-#define L9S2_INLINE_MIN 0.40
+#define L9S2_FLAG 0.50    /* P3-RD4 §3 G1: owner census flag (drawgap §0, >=0.5 pale) */
+#define L9S2_CLUS_MIN 3   /* §3 G1: >=3 flagged clusters inside ink band rows 177-275 */
+#define L9S2_PITCH_MIN 3  /* §3 G1: >=3 cluster-start gaps within +-1 of a 13-texel
+                           * multiple (ref spacing itself shows multi-band skips:
+                           * drawgap §0 gaps 35/35/106/34 px = 13.2/13.2/40/12.8
+                           * texels at 2.62-2.69 px/texel — not a new threshold) */
+#define L9S2_YMIN 177     /* §3 G1 / era-draw §4 ink-band lower bound */
 #define L9S2_SOLID_MIN 0.90
 #define L9S2_WCORE 0.50   /* white-core row = pure-white frac >= 0.50 (native-res
                            * re-derivation of doc 0.55@2.77x: era-true max is
-                           * 144/264 = 0.545, doc/p2-seq8fix-1.md) */
+                           * 144/264 = 0.545, docs/p2-seq8fix-1.md; post-fix
+                           * witness 0.55 UNMOVED, docs/p2-seq9-datum-1.md §6/§7) */
 static int l9_comb_row(long y) { return y >= 210 && (y - 210) % 13 <= 1; }
 static int l9_white_px(unsigned w) { return (w & 0xFFFFFF00u) == 0xFFFFFF00u; }  /* RGB all FF, a ignored */
 static int l9_min200_px(unsigned w) {   /* word = 0xRRGGBBAA */
@@ -514,29 +522,28 @@ static double l9_row_frac(const unsigned *img, long y, int (*pred)(unsigned)) {
     for (long x = L9S2_X0; x <= L9S2_X1; x++) if (pred(img[y * 640 + x])) n++;
     return (double)n / (double)(L9S2_X1 - L9S2_X0 + 1);
 }
-/* ONE pass over the frame -> all three owner-anchored legs + canary inputs.
- * osc_max: pale(min200)-non-white-core rows per cycle window yc±6, yc=210+13k;
- * inline_min: worst per-cycle max pale-frac (LEG B); inl[y]: inline-row flag;
- * solid_min: worst blue-frac of ref-blue columns over every band row that has
- *   reference-blue columns (LEG C — judged by REFERENCE, so a planted smear
- *   can never reclassify itself out of the leg);
- * white_max: best pure-white-core frac anywhere in band (doc LEG B witness). */
-static void l9_smooth_stats(const unsigned *art, const unsigned *ref,
-                            long *osc_max, double *inline_min, int *inl,
-                            double *solid_min, double *white_max) {
-    *osc_max = 0; *inline_min = 2.0; *solid_min = 1.0; *white_max = 0.0;
-    for (long y = L9S2_Y0; y <= L9S2_Y1; y++)
-        inl[y] = l9_row_frac(art, y, l9_min200_px) >= L9S2_INLINE_MIN;
-    for (long k = 0; k < 5; k++) {
-        long yc = 210 + 13 * k, osc = 0; double bmax = 0.0;
-        for (long y = yc - 6; y <= yc + 6; y++) {
-            if (y < L9S2_Y0 || y > L9S2_Y1) continue;
-            double pf = l9_row_frac(art, y, l9_min200_px);
-            if (pf > bmax) bmax = pf;
-            if (pf >= L9S2_INLINE_MIN && l9_row_frac(art, y, l9_white_px) < L9S2_WCORE) osc++;
-        }
-        if (osc > *osc_max) *osc_max = osc;
-        if (bmax < *inline_min) *inline_min = bmax;
+/* P3-RD4 band census over the native settled-plate raster (the L9-C2 CPU
+ * composite == the nearest settled plate content by construction: R-d2 draws
+ * the SAME gxh_cmpr_expand_ti8x8 expansions at 1:1, L9-C2 ±0 leg proves the
+ * raster equals them — drawgap §0 "the port's nearest 1:1 draw emits the same
+ * 13-texel pitch"). ONE pass: G1 presence+pitch clusters, SEQ8FIX solidity
+ * (REFERENCE-judged, unchanged math), white-core witness. Canary inputs ride
+ * the same function. */
+static int l9s2_flagged(const unsigned *art, long y) {
+    return l9_row_frac(art, y, l9_min200_px) >= L9S2_FLAG;
+}
+static void l9_band_stats(const unsigned *art, const unsigned *ref,
+                          long *nclus, long *npitch, double *solid_min,
+                          double *white_max) {
+    long starts[480], n = 0;
+    *nclus = 0; *npitch = 0; *solid_min = 1.0; *white_max = 0.0;
+    for (long y = L9S2_YMIN; y <= L9S2_Y1; y++)
+        if (l9s2_flagged(art, y) && (y == L9S2_YMIN || !l9s2_flagged(art, y - 1)))
+            starts[n++] = y;
+    *nclus = n;
+    for (long i = 1; i < n; i++) {
+        long g = starts[i] - starts[i - 1], m = (g + 6) / 13;   /* nearest k >= 1 */
+        if (m >= 1 && g >= 13 * m - 1 && g <= 13 * m + 1) (*npitch)++;
     }
     for (long y = L9S2_Y0; y <= L9S2_Y1; y++) {
         double wf = l9_row_frac(art, y, l9_white_px);
@@ -1331,8 +1338,11 @@ int main(void) {
              *      CONTINUOUS across every slice boundary: field rows (outside the
              *      ink band 177..275) have boundary edge sums EXACTLY 0 at
              *      x=255->256 and x=511->512; x=512 total 0; ink strokes cross
-             *      x=256 at 45 rows with zero terminations AT the boundary
-             *      (all |dL|>8 rows carry ink on both sides or pure field).
+             *      x=256 at 45 rows (PRE-FIX; post-t_decodfix 66 crossing-ink
+             *      rows on the non->=240 class and |dL|>8 rows 73->12 —
+             *      disclosed re-anchor, docs/p2-seq9-datum-1.md §8 G5) with
+             *      zero terminations AT the boundary (terminations = 0 post-
+             *      fix, §8).
              *  The measured generator of the owner-visible tile-grid seam glitch is
              *  therefore the PRESENT stage (SEQ-3 deviation): each 256-canvas cell
              *  was one margin-safe sample, duplicated 2.5x/1.875x on screen — the
@@ -1370,27 +1380,41 @@ int main(void) {
                     "L9-S1 seam continuity: era-true native entry frame passes the footage-calibrated gate (duplication-flat columns %.3f <= 0.10, present-grid energy share %.3f within footage 0.390 +/- 0.15) AND the canvas-duplication revert canary is REJECTED (%.3f/%.3f) — the tile-grid seam glitch is present-stage, not decode, not geometry",
                     zf, gf, czf, cgf);
 
-            /* L9-S2 OWNER-REFERENCE-ANCHORED SMOOTHNESS GATE + planted-stripe
-             * canary (P2-SEQ8FIX, card t_seq8fix): REPLACES the SEQ7 comb-pin
-             * (±0 leg was circular — ref built through the same expand — and
-             * pale-MIN pinned the owner-rejected census; docs/p2-seq8-1.md §3
-             * + docs/p2-seq8fix-1.md). Legs, thresholds from the owner image
-             * feature tables (docs/p2-seq8-1.md §1), NEVER from our pixels:
-             *   A oscillation: pale(min200) non-white-core rows per cycle
-             *     window yc±6 (yc=210+13k, k=0..4) <= 2 (ref: 2 AA rows);
-             *   B inline presence: max per-cycle pale-core frac >= 0.40
-             *     (re-derived from §1 band fracs 0.73/0.62/0.55/0.49/0.67 at
-             *     native res; the literal doc 0.55 measures ref-scale 2.77x
-             *     and is unsatisfiable by era-true native bands k2/k3 — pure
-             *     white-core witness frac also printed);
-             *   C inter-band solidity: >= 0.90 of the reference-blue columns
-             *     render blue-class on every band row (judged by reference,
-             *     never by art-side reclassification).
-             * Canary: child copy forces every non-inline row of cycle k=1
-             * pale (246,255,255) — the old smear class, 11 rows — and the
-             * SAME instruments must trip A and C (child exit 9) before the
-             * green legs are admissible. Column masks come from ref_s2 (the
-             * runtime re-expansion); all three THRESHOLDS are owner-derived. */
+            /* L9-S2 P3-RD4 OWNER-REFERENCE-ANCHORED BAND-CHARACTER GATE +
+             * re-pinned canaries (drawgap §3 G1/G2 acceptance legs, §7 verdict;
+             * sheet docs/p3-rd4-presheet-1.md). Legs, thresholds from the owner
+             * image scan (drawgap §0) + datum §8 post-fix re-measure, NEVER
+             * from our decode:
+             *   G1 presence+pitch: >=3 flagged clusters (pale-frac >= 0.50)
+             *     inside ink-band rows 177-275, >=3 start gaps within +-1 of a
+             *     13-texel multiple (expected 6 clusters / 3 gaps {13,14,26},
+             *     datum §8 G1 row, nearest 1:1);
+             *   C inter-band solidity (SEQ8FIX machinery, unchanged math):
+             *     >= 0.90 of reference-blue columns render blue-class, judged
+             *     by REFERENCE (expected 1.00, datum §6/§7 UNMOVED);
+             *   G2 witness: best pure-white-core frac >= 0.50 (expected 0.55).
+             * G2-full (flank pale, shoulder/core white cap 0.50) and G3 ramp
+             * (>=0.90) are LINEAR-regime CAPABILITY legs on the §2.6 pair-run
+             * — report-only, decoupled from acceptance (fails by construction
+             * on the owner-accepted nearest plate; §7). They measure the SAME
+             * settled content: nearest 1:1 has no AA shoulders by construction
+             * (drawgap §0), so a CHECK here would be an inverted gate.
+             * Canary re-pin (§3 retirement: "plant gloss" is NO LONGER the
+             * corruption model — forced-pale on clean rows simulated the very
+             * era content now accepted). Two forked children (F7f grammar),
+             * two trip codes:
+             *   STRIP (exit 9): gloss rows of the comb law forced to the
+             *     reference blue class (8,28,123) = draw-side band-DROP
+             *     (absence) — must trip G1 (pitch clause: survivors {177-181}
+             *     {183-198} {264} leave gaps 6/81, 0 pitch-consistent) and
+             *     must NOT misbite C (blue-on-blue; discrimination proof);
+             *   SMEAR (exit 8): cycle-k=1 inter-band rows (217-222, 225-229,
+             *     11 rows) forced (246,255,255) = off-pitch bleed, the legacy
+             *     smear class — must trip C (expected trip_g1 collateral too:
+             *     merged run 217-229 breaks the gap set). Neither model
+             *     plants gloss ONTO clean inter-band rows as a failure — the
+             *     strip model REMOVES era content, the smear model bleeds
+             *     OFF-pitch (both corrupt away from the accepted era truth). */
             { static unsigned ref_s2[640 * 480], art_s2[640 * 480];
               memset(ref_s2, 0, sizeof ref_s2);
               int s2_dim = frgb != 0;
@@ -1410,41 +1434,60 @@ int main(void) {
               for (long kk = 0; kk < 640L * 480L; kk++)
                   art_s2[kk] = ((unsigned)s1_rgb[kk * 3] << 24) | ((unsigned)s1_rgb[kk * 3 + 1] << 16)
                              | ((unsigned)s1_rgb[kk * 3 + 2] << 8) | 0xFFu;
-              static int inl_s2[480];
-              long osc = 0; double imin = 0.0, smin = 0.0, wmax = 0.0;
-              l9_smooth_stats(art_s2, ref_s2, &osc, &imin, inl_s2, &smin, &wmax);
-              /* GATE-CAN-FAIL (F7f fork grammar, hg3_trial_test.cpp:462-470):
-               * planted stripe-corruption = old bug class on clean rows. */
+              long nc = 0, np = 0; double smin = 0.0, wmax = 0.0;
+              l9_band_stats(art_s2, ref_s2, &nc, &np, &smin, &wmax);
+              /* GATE-CAN-FAIL (F7f fork grammar, hg3_trial_test.cpp:462-470). */
               fflush(stdout);
-              pid_t kid = fork();
-              if (kid == 0) {
+              pid_t kid1 = fork();
+              if (kid1 == 0) {
                   static unsigned sup[640 * 480];
                   memcpy(sup, art_s2, sizeof sup);
-                  long y0 = 217, y1 = 229, forced = 0;
-                  for (long y = y0; y <= y1; y++) {
-                      if (inl_s2[y]) continue;
-                      for (long x = L9S2_X0; x <= L9S2_X1; x++) sup[y * 640 + x] = 0xF6FFFFffu;
-                      forced++;
-                  }
-                  static int cinl[480];
-                  long cosc = 0; double cim = 0.0, csm = 0.0, cwm = 0.0;
-                  l9_smooth_stats(sup, ref_s2, &cosc, &cim, cinl, &csm, &cwm);
-                  int trip_a = cosc > L9S2_OSC_MAX, trip_c = csm < L9S2_SOLID_MIN;
-                  printf("  L9-S2 planted-stripe canary (forked child, %ld forced rows): osc=%ld (A %s) solidity=%.2f (C %s) -> %s\n",
-                         forced, cosc, trip_a ? "TRIPS" : "holds", csm, trip_c ? "TRIPS" : "holds",
-                         (trip_a && trip_c) ? "TRIPPING (gate bites)" : "NOT TRIPPING (gate is decoration)");
-                  _exit((trip_a && trip_c && forced >= 10) ? 9 : 0);
+                  long forced = 0;
+                  for (long y = L9S2_Y0; y <= L9S2_Y1; y++)
+                      if (l9_comb_row(y)) {
+                          for (long x = L9S2_X0; x <= L9S2_X1; x++) sup[y * 640 + x] = 0x081C7Bffu;
+                          forced++;
+                      }
+                  long cn = 0, cp = 0; double csm = 0.0, cwm = 0.0;
+                  l9_band_stats(sup, ref_s2, &cn, &cp, &csm, &cwm);
+                  int trip_g1 = cn < L9S2_CLUS_MIN || cp < L9S2_PITCH_MIN;
+                  printf("  L9-S2 planted-strip canary (fork, %ld comb rows blued): clusters=%ld pitch=%ld (G1 %s) solidity=%.2f (C %s)\n",
+                         forced, cn, cp, trip_g1 ? "TRIPS" : "holds", csm,
+                         csm < L9S2_SOLID_MIN ? "TRIPS" : "holds");
+                  _exit((trip_g1 && csm >= L9S2_SOLID_MIN && forced >= 10) ? 9 : 0);
               }
-              int st = 0; if (kid > 0) waitpid(kid, &st, 0);
-              printf("  L9-S2 owner-anchored smoothness: osc_max=%ld/%ld | inline_min=%.2f/%.2f | solidity_min=%.2f/%.2f | pure-white-core_max=%.2f\n",
-                     osc, L9S2_OSC_MAX, imin, L9S2_INLINE_MIN, smin, L9S2_SOLID_MIN, wmax);
-              CHECK(s2_dim && osc <= L9S2_OSC_MAX && imin >= L9S2_INLINE_MIN &&
-                    smin >= L9S2_SOLID_MIN && WIFEXITED(st) && WEXITSTATUS(st) == 9,
-                    "L9-S2 owner-reference-anchored smoothness gate (replaces SEQ7 comb-pin, docs/p2-seq8-1.md §3): pale-row oscillation %ld <= %d per 13-cycle AND inline presence %.2f >= %.2f per period AND inter-band solidity %.2f >= %.2f of the reference-blue columns — thresholds re-derived same-turn from the owner ref/footage band tables, never from our decode; planted stripe-corruption fork (11 clean rows forced pale) TRIPPED legs A+C, exit 9 — gate has teeth on the smear class the circular pin missed",
-                    osc, L9S2_OSC_MAX, imin, L9S2_INLINE_MIN, smin, L9S2_SOLID_MIN);
+              pid_t kid2 = fork();
+              if (kid2 == 0) {
+                  static unsigned sup[640 * 480];
+                  memcpy(sup, art_s2, sizeof sup);
+                  long forced = 0;
+                  for (long y = 217; y <= 229; y++)
+                      if (!l9_comb_row(y)) {
+                          for (long x = L9S2_X0; x <= L9S2_X1; x++) sup[y * 640 + x] = 0xF6FFFFffu;
+                          forced++;
+                      }
+                  long cn = 0, cp = 0; double csm = 0.0, cwm = 0.0;
+                  l9_band_stats(sup, ref_s2, &cn, &cp, &csm, &cwm);
+                  int trip_c = csm < L9S2_SOLID_MIN;
+                  printf("  L9-S2 planted-smear canary (fork, %ld inter-band rows (246,255,255)): solidity=%.2f (C %s) clusters=%ld pitch=%ld (G1 %s)\n",
+                         forced, csm, trip_c ? "TRIPS" : "holds", cn, cp,
+                         (cn < L9S2_CLUS_MIN || cp < L9S2_PITCH_MIN) ? "collateral TRIPS" : "holds");
+                  _exit((trip_c && forced >= 10) ? 8 : 0);
+              }
+              int st1 = 0, st2 = 0;
+              if (kid1 > 0) waitpid(kid1, &st1, 0);
+              if (kid2 > 0) waitpid(kid2, &st2, 0);
+              printf("  L9-S2 owner-anchored band character: clusters=%ld/%ld pitch_gaps=%ld/%ld | solidity_min=%.2f/%.2f | pure-white-core_max=%.2f\n",
+                     nc, L9S2_CLUS_MIN, np, L9S2_PITCH_MIN, smin, L9S2_SOLID_MIN, wmax);
+              CHECK(s2_dim && nc >= L9S2_CLUS_MIN && np >= L9S2_PITCH_MIN &&
+                    smin >= L9S2_SOLID_MIN && WIFEXITED(st1) && WEXITSTATUS(st1) == 9 &&
+                    WIFEXITED(st2) && WEXITSTATUS(st2) == 8,
+                    "L9-S2 owner-reference-anchored band-character gate (P3-RD4 re-derivation, docs/p3-seq9-drawgap-1.md §3 + §7): era-true 13-texel gloss PRESENT — %ld clusters >= %ld flagged (pale>=0.50 census, drawgap §0) inside ink band 177-275 AND %ld pitch-13±1 (multiple-tolerant, §0 ref spacing) start gaps >= %ld AND inter-band solidity %.2f >= %.2f of reference-blue columns; planted-strip canary (content REMOVAL, exit 9) TRIPS G1 without misbiting C, planted-smear canary (off-pitch bleed, exit 8) TRIPS C — gloss-planting retired as corruption model per §3; G2-full/G3 ride the LINEAR pair-run capability report (docs/p3-rd4-presheet-1.md §0)",
+                    nc, L9S2_CLUS_MIN, np, L9S2_PITCH_MIN, smin, L9S2_SOLID_MIN);
               CHECK(wmax >= L9S2_WCORE,
-                    "L9-S2 white-core witness: best pure-white-core row frac %.2f >= %.2f (doc §3 LEG B 0.55 measures the ref at 2.77x scale — era-true NATIVE max is 144/264 = 0.545 on baked bar rows 210/211, lower bands are (222,222,255)/(246,255,255) blend artwork per docs/p2-seq8-1.md §1 census; re-derivation docs/p2-seq8fix-1.md)",
+                    "L9-S2 white-core witness (G2 core, nearest form): best pure-white-core row frac %.2f >= %.2f (doc §3 LEG B 0.55 measures the ref at 2.77x scale — era-true NATIVE max is 144/264 = 0.545 on baked bar rows 210/211, lower bands are (222,222,255)/(246,255,255) blend artwork per docs/p2-seq8-1.md §1 census; re-derivation docs/p2-seq8fix-1.md; post-fix 0.55 UNMOVED docs/p2-seq9-datum-1.md §6)",
                     wmax, L9S2_WCORE); }
+
 
             /* L9-S3 capture-model review artifact (P2-SEQ7 §6 item 3):
              * footage analog of the native frame — 2-row box average +
