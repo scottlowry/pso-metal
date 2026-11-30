@@ -4,7 +4,7 @@
  * docs/p2-memcard-1.md §3 (HG3-281 = NULL-branch leg ONLY — no card shim, no
  * SystemSaveData supply; the payload pointer stays era-zero NULL at every
  * walk; the single non-NULL probe is an in-process, immediately-restored
- * branch-discipline canary, never a boot state).
+ * branch-discipline canary, never a boot state). T1 golden HG3.281e adds a SECOND transient in-process arm (docs/p3-t1-presheet-1.md), same restore-next-statement grammar — still never a boot state.
  *
  * Builds ON TOP of the BRINGUP-4 walk (hg3_walk 26/26 untouched — this is a
  * separate binary; the dispatcher/exit-table S18 machinery and the 22-row
@@ -365,6 +365,79 @@ int main() {
         system_save_payload = NULL;
         multi_chg_game_mode_state = 29; chg_game_mode_state_synced = 29; game_mode_scene_change_state = 0;
         CHECK(good, "HG3.281c canary-can-fail: a transient non-NULL payload (restored the very next statement) flips apply_settings to the era tail — gains/sound-mode counted, unload+load lobby walk the REAL reverse/forward walkers over the generated 7-pair table, open_title_scene REAL store fires (synced 29 one-behind, mode 0). Under O1 this branch NEVER executes at boot — the payload stays NULL; the canary only proves the :888 branch is load-bearing, not decorative");
+    }
+    /* ============ HG3-281e/S15 T1 golden: payload-arm -> title MINTS =========
+     * docs/p3-t1-presheet-1.md §0/§2. SYNTHETIC stand-in (test-minted, zeroed
+     * except language==ENGLISH to ride the F7 same-language early-return,
+     * D-F7-4), transient arm restored next statement — O1 intact: no boot
+     * supply, no card shim. Era law: TAdTimeSetGC.cpp:892-898 tail order @pin
+     * + open_title_scene :313-317 + frame wrapper :497-509 + case 0 :336-338
+     * (all VERBATIM slices landed via gen_ladder9_trial.py). */
+    {   static SystemSaveData t1_payload;           /* carrier prelude :128; consumed-field offsets match era TAdSinglePlyChrSelectGC.h:35-47 @pin */
+        memset(&t1_payload, 0, sizeof t1_payload);
+        t1_payload.language = 1;                    /* F7_LANGUAGE_ENGLISH (f7_seat.h:22) */
+        reset_main_phase_state();
+        multi_chg_game_mode_state = 8; chg_game_mode_state_synced = 8;
+        game_mode_scene_change_state = 0; game_mode_scene_instance = &timeset;
+        int cs_e = g9_change_state_calls, ti_e = g9_title_ctor, qd_e = g9_queued_destroy_calls;
+        int pr_e = g_present_calls, rt_e = g_render_tick_calls, log_e = g9_log_n;
+        int tb_e[6], lb[7], rb[7];
+        for (int i = 0; i < 6; i++) tb_e[i] = g9_tail_calls[i];
+        for (int i = 0; i < 7; i++) { lb[i] = g9_ld[23+i]; rb[i] = g9_rl[23+i]; }
+        system_save_payload = &t1_payload;          /* TRANSIENT arm — the T1 stand-in */
+        timeset.apply_settings();                   /* REAL slice :885-899 — TAIL branch */
+        system_save_payload = NULL;                 /* restored next statement (281c grammar) */
+        {   static const char *const T1_TAIL[18] = {   /* era :892-898 call order, two-source vs era file */
+                "t:language", "t:gain", "t:cue-gain", "t:sound-mode",
+                "rl:lobby.free_global", "rl:tex.chr_sel_slot_free", "rl:tex.select_cursor_free",
+                "rl:tex.select_gamen_free", "rl:tex.player_tex_free", "rl:tex.midashi_free",
+                "rl:lobby.destroy_global",
+                "ld:lobby.init_title_scene", "ld:tex.midashi", "ld:tex.player_tex",
+                "ld:tex.select_gamen", "ld:tex.select_cursor", "ld:tex.chr_sel_slot",
+                "ld:lobby.update_cursor" };
+            int okv = g9_log_n == log_e + 18;
+            for (int i = 0; okv && i < 18; i++) okv = !strcmp(g9_log[log_e + i], T1_TAIL[i]);
+            int deltas = g9_tail_calls[0] == tb_e[0] + 1 && g9_tail_calls[1] == tb_e[1] + 1
+                      && g9_tail_calls[2] == tb_e[2] + 1 && g9_tail_calls[3] == tb_e[3] + 1
+                      && g9_tail_calls[4] == tb_e[4] && g9_tail_calls[5] == tb_e[5];
+            for (int i = 0; i < 7; i++) deltas = deltas && g9_ld[23+i] == lb[i] + 1
+                                            && g9_rl[23+i] == rb[i] + 1;
+            CHECK(okv && deltas && g9_change_state_calls == cs_e
+                  && multi_chg_game_mode_state == 0 && chg_game_mode_state_synced == 8
+                  && game_mode_scene_change_state == 1 && game_mode_scene_instance == &timeset
+                  && system_save_payload == NULL,
+                  "HG3.281e-a/S15-T1 golden: non-NULL stand-in drives the FULL era tail in :892-898 order (18-note vector; unload = reverse walk over the 7 lobby pairs 29->23, load = forward 23->29, call_funcs_reverse/run_load_callback_table REAL riders gen :172-177) — NO :888 early-return (change_state count unmoved), open_title_scene REAL stores (synced 8 one-behind, mode 0, change 1), live scene untouched, payload back to NULL");
+        }
+        int st1 = -1;
+        run_game_mode_select_frame();               /* case 1: destroy the time-set shell */
+        st1 = game_mode_scene_change_state;
+        run_game_mode_select_frame();               /* case 2: create case 0 -> MINT title */
+        CHECK(g9_queued_destroy_calls == qd_e + 1 && st1 == 2
+              && g9_title_ctor == ti_e + 1 && g9_title_parent_is_tl_01
+              && game_mode_scene_instance != NULL && game_mode_scene_instance != &timeset
+              && game_mode_scene_change_state == 0
+              && g_present_calls == pr_e + 2 && g_render_tick_calls == rt_e + 2,
+              "HG3.281e-b/S15-T1 golden walk: the REAL change-state machine walks 1->2->0 on the post-arm stores — time-set destroyed exactly once (queue_destruction counted deferral), create_mode_scene case 0 MINTS TTitleScene(tl_01) through the era switch (shell ctor counted — T3 owns the real ctor); frame spine law held (2 frames -> present==render_tick delta-for-delta, R9); title REACHED by the chain, not by store poke");
+        game_mode_scene_instance = NULL;
+        multi_chg_game_mode_state = 29; chg_game_mode_state_synced = 29; game_mode_scene_change_state = 0;   /* harness restore (era .data mutable); payload stays NULL */
+    }
+    /* HG3-281f T1 canary (can fail): planted NULL restores the EARLY-RETURN on
+     * the IDENTICAL pre-state — proves 281e flipped by the ARM, not residue. */
+    {   reset_main_phase_state();
+        multi_chg_game_mode_state = 8; chg_game_mode_state_synced = 8;
+        game_mode_scene_change_state = 0; game_mode_scene_instance = &timeset;
+        int cs_f = g9_change_state_calls, ti_f = g9_title_ctor, log_f = g9_log_n;
+        int tb_f[6]; for (int i = 0; i < 6; i++) tb_f[i] = g9_tail_calls[i];
+        timeset.apply_settings();                   /* payload NULL — era boot stance */
+        CHECK(g9_change_state_calls == cs_f + 1 && g9_change_state_last == 1
+              && g9_log_n == log_f + 1 && !strcmp(g9_log[log_f], "x:change-state")
+              && g9_tail_calls[0] == tb_f[0] && g9_tail_calls[1] == tb_f[1]
+              && g9_tail_calls[2] == tb_f[2] && g9_tail_calls[3] == tb_f[3]
+              && multi_chg_game_mode_state == 8 && game_mode_scene_change_state == 0
+              && g9_title_ctor == ti_f && game_mode_scene_instance == &timeset,
+              "HG3.281f T1 canary TRIPPED (teeth): planted NULL restores the :888-891 early-return — change_state(1)+return ONLY (single note x:change-state), tail counters frozen, stores unmoved, title never re-minted; 281e ran the OPPOSITE branch on identical pre-state, so the gate can fail");
+        game_mode_scene_instance = NULL;
+        multi_chg_game_mode_state = 29; chg_game_mode_state_synced = 29; game_mode_scene_change_state = 0;
     }
     reset_main_phase_state();
     timeset.restart_main_phase();                        /* REAL slice :901-903 */
