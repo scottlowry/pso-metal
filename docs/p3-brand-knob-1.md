@@ -106,3 +106,7 @@ Sega default touches NOTHING observable: all needles are substitutions whose seg
 ## Deviations introduced
 
 None — zero builds, zero launches, one doc (own-path add). Mirror in scratch (machine-local, not committed); supply read raw-bytes only; disc paths never printed; local_assets path class + hashes only. Claims==stat: docs/p3-brand-knob-1.md
+
+## ADDENDUM (same file, same-turn re-verify at commit HEAD 8ae4ad3 — v5 landed mid-lane)
+
+Wave moved mid-task: `38e8b9e`/`9153ebc` (v5 steps 1+2) landed BEFORE this doc's commit, so the footer's `@6b38b53837` reflects the READ-time pin (cites re-read there), while the gitlink is now **detached @8369a016f** — untouched by this lane (this lane made zero submodule writes). Stop-3 discharged pre-seat: all §1 [post-v5] era cites re-opened object-level at 8369a016f this turn — brand selectors UNMOVED `TAdSEGAlogo.cpp:67` (…, 8, …) / `TAdSoniclogo.cpp:30` (…, 16, …) / `TAdADXlogo.cpp:33` (…, 0, …), `TitleBackground.cpp` tile table present (7 sites) — spec types with NO era re-anchor work. All host cites re-verified byte-exact at 8ae4ad3 (v5's driver hunks landed at :46/:95 only, net-zero line count): :663/:989-990/:1176/:1187/:1220/:1312/:1422/:1696/:1711/:1756/:1762 all hold, CHECK total 42 holds, preview.sh :54-55/:153-155 hold.
