@@ -2,9 +2,9 @@
 
 Authored at pso-metal HEAD `ccb1fda` (git rev-parse same-turn; wave moved mid-lane:
 `6967cfa` T3-presheet + anchor-audit-3, `ccb1fda` a3-impact — all three consumed below; code
-files unchanged since `6dd82df`, docs-only diff verified). Submodule `external/pso-decomp`
-READ-ONLY detached `6b38b538372ce6d9bba71d318709940398ae89d3` (gitlink at HEAD unchanged —
-v5 re-pin BUILD SEAT live, landed shape NOT yet in tree). Docs consumed in full THIS turn:
+files unchanged since `6dd82df`, docs-only diff verified). Submodule `external/pso-decomp` READ-ONLY detached `8369a016f` at commit step (v5 step-2
+detach `9153ebc` landed mid-lane; era-authoritative reads in consumed sheets are @`6b38b53837`
+pin numbers; this lane wrote zero submodule bytes). Docs consumed in full THIS turn:
 p3-title-census-1, p3-t1-presheet-1 (LANDED c7f1ecf), p3-rd4-presheet-1 (LANDED ae03529),
 p3-rc-retype-1, p3-rc-seat-datum-1 §4, p3-rc-prep-1, p3-t2-presheet-1, p3-t3-presheet-1,
 p3-title-supply-1, p3-repin-426-2, p3-anchor-audit-3 (errata inherited, rows cited in §0.2),
@@ -246,7 +246,32 @@ staging arrival, not seat time.** If bytes arrive mid-queue, T4 fires immediatel
 Integrator fold: run.sh:62 rung-6 prose stale since T1 (disclosed twice) — fold one line into
 the next bringup receipt, not a lane edit.
 
-Discipline: zero builds, zero launches, zero disc reads; submodule untouched @`6b38b53837`;
+## 7. Landing-wave addendum (committed-lane facts, same-turn re-verify at 7f5ac11)
+
+Wave moved again at write/commit step: `de7658a` **T4-presheet LANDED**, `38e8b9e` v5 step 1
+(typed set 154 rules/171 replacements on tracked files, S1-S24 seams, §2i cites re-anchored
+:1059→:1133/:1069→:1143) + `9153ebc` v5 step 2 (**gitlink detached @8369a016f**) landed.
+Consequences, deltas to §0-§6 only:
+- **v5 residue** = regen/B4/build-gate steps remain in-seat (detach done); EV-1/EV-2 re-anchor
+  duty is now LIVE — T2/T3 intake types needles at HEAD ≥ `9153ebc`, tip sides already
+  byte-verified by the seat's own step-1 re-anchor.
+- **EV-7 RESOLVED by T4 sheet**: `gx_menu_dl.h` UNEDITED by T4 (new `gx_title_dl.h` +
+  `gx_title_driver.cpp` + mk target + preview subjects) → no #endif clash; only preview.sh
+  4-line dispatch family (EV-6) remains.
+- **§2 record 0xA correction (T4 sheet authority)**: `color.a = wave/2.0f`
+  (`TTitleMenu.cpp:54` — census dropped the /2); note bytes 127/255/127/0 @ f=0/30/60/90;
+  period exactly 120 frames (182.04445 ≈ 65536/360). PRESS START LIST-B concrete
+  (193,338)-(449,370), z=`0xC1200000`; menu rows 0xB-0xE all texid 0.
+- **T4 verdict updated**: sheet present → HOLD bytes (H-2) + **a3 CONDITIONAL only** (H-1:
+  title source carries NO format field; contested-polarity route fires ONLY if real GVRT
+  fmt==2-CLUT — a3-census owns verdict) + HOLD T2/T3 land (H-3, now satisfied on paper).
+  Gates: no owner-image anchors exist yet — structural SG-1..5 + synth blink leg; footage ask
+  joins supply-ask. 3 ev cap 4.
+- §1.2 EV-3 unchanged (TUnk tip decision still T3's); §5 event budget unchanged (T4 typ 3 = cap 4 → ceiling 15).
+- `docs/p3-supply-ask-1.md` seen untracked in tree (sibling lane, NOT mine — untouched).
+
+Discipline: zero builds, zero launches, zero disc reads; submodule checkout/gitlink untouched
+by this lane (@8369a016f post-v5-step-2);
 era/tip reads object-level via the consumed sheets (no new era reads needed — audit-3 203-unit
 pass covers them); host cites machine-counted same-turn (`git show HEAD:` CHECK grep = 64);
 disc paths never printed, local_assets path-class names only; own-path add exactly this doc;
