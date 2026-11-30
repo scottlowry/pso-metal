@@ -208,6 +208,33 @@ making it blurry" — proxies overstated softness and still showed the gloss str
 Expected GPU truth: tight ~1px AA transitions (LINEAR @ fractional offset), stripes
 REMAIN soft (era-true artwork, present in the owner reference at 13-texel pitch).
 
+## 7 — Owner eyeball verdict (2026-11-30): acceptance regime = NEAREST; §5 Q1 resolved
+
+Artifacts: settled plate re-rendered on the FIXED decode at HEAD `17ef3e4` (t_decodfix,
+CMPR row-byte index bits now MSB-first), `preview.sh frames-genuine 1`, OUTDIR outside
+repo, rc=0, logo suite 25/25 PASS. Three legs shown to owner: (1) linear+GX_DL_DEFLICKER,
+(2) linear+0.3-texel offset, (3) nearest. Owner, verbatim: "none of them have the vertical
+banding now. 1 is blurry. 2 and 3 look almost the same. can't decide which of 2 and 3 is
+better looking. i think 3 is a little sharper and best."
+
+Resolved:
+- **§5 Q1:** accepted presentation regime = **NEAREST settled plate** (GX_DL_FILTER
+  default unchanged). LINEAR stays as env-gated capability, not the owner look.
+- **GX_DL_DEFLICKER rejected as look** ("blurry") — permanent default-off; code kept.
+- t_decodfix's bit-order diagnosis externally confirmed: zero vertical banding on all
+  three legs by the owner's own eyes.
+- §5 Q2 (fractional offset) moot for acceptance — nearest-vs-linear visually near-tied
+  on a flat panel; placeholder stands until a scale-calibration need appears.
+
+R-d4 typing duty (conflict flagged, NOT resolved here): §3 G3 threshold ≥0.90 ramp
+softness fails by construction under nearest ("nearest-1:1 emits ~0", G3 row) — either
+keep G3 as a LINEAR-regime capability leg (measured under GX_DL_FILTER=linear, decoupled
+from the acceptance regime; RECOMMENDED) or re-anchor it to nearest-plate metrics.
+G4/G5/G6 legs pass on the nearest fixed-decode plate (delta 100.4 / zero-frac 0.000 /
+U1 caps — datum §8); G1/G2 dispositions ride §8 + this line for R-d4.
+
+Zero builds; this file only; disc paths never printed; own-path add; no -A/amend/push.
+
 ## Deviations introduced
 
 None — zero builds, zero launches, one doc (own-path add). Owner reference scanned as the
