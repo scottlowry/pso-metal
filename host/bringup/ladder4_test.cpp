@@ -37,7 +37,7 @@
  */
 #include "pso_bringup.h"
 #include "ladder3_harness.h"              /* GslArchiveEntry, AdxfHandle     */
-#include "pso/unk/text_803DA798.h"        /* REAL GvrTextureDesc declaration  */
+#include "pso/render/TextureState.h"        /* REAL GvrTextureDesc declaration  */
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>

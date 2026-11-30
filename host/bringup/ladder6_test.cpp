@@ -63,15 +63,15 @@ s32 texture_surface_count;
 /* ---- DEVIATION LB-1: TQuestVmDownLoadServer::alloc -> AU-4 cache heap.
  * Era class (d) home (ChallengeRecord/NJS LOCKED, rung4 §1 rows 5-8); the
  * alloc SITE stays in the verbatim slice, storage is the locked-cache heap. */
-void *TQuestVmDownLoadServer::alloc(u32 size) {
+void *alloc(u32 size) {
     return OSAllocFromHeap((int)locked_cache_heap_handle, size);
 }
 
 /* ---- DEVIATION LB-2: frame-pump seams (failure legs only) ---- */
 static int g_pump_calls, g_lobby_rframe_calls, g_debug_prints;
 void pump_frames(void) { g_pump_calls++; }
-void TLobby::debug_print(const char *, ...) { g_debug_prints++; }
-void TLobby::run_frame() { g_lobby_rframe_calls++; }
+void file_debug_printf(const char *, ...) { g_debug_prints++; }
+void run_frame() { g_lobby_rframe_calls++; }
 
 /* ---- DEVIATION LB-3: fail-loud stand-ins for the three loaders the sinbd
  * attr can never select (dispatch itself is the era table + era switch). ---- */

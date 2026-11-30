@@ -172,15 +172,15 @@ int main() {
 
     /* P4 is_ready: all three era return legs + pump always entered */
     quest_download_server_ready = 1;
-    CHECK(TQuestVmDownLoadServer::is_ready() == 1 && g_ready_pump_calls == 4,
+    CHECK(is_ready() == 1 && g_ready_pump_calls == 4,
           "L7-P4a ERA ready leg: server_ready==1 -> returns 1 (pump entered 4th time — first statement of the era body)");
     quest_download_in_progress = 1;
-    CHECK(TQuestVmDownLoadServer::is_ready() == 0, "L7-P4b ERA in-progress gate: returns 0 despite ready==1");
+    CHECK(is_ready() == 0, "L7-P4b ERA in-progress gate: returns 0 despite ready==1");
     quest_download_in_progress = 0; quest_download_server_ready = 0;
     memcard_access_active = 1; quest_download_server_ready = 1;
-    CHECK(TQuestVmDownLoadServer::is_ready() == 0, "L7-P4c ERA memcard gate first: memcard busy masks ready==1");
+    CHECK(is_ready() == 0, "L7-P4c ERA memcard gate first: memcard busy masks ready==1");
     memcard_access_active = 0; quest_download_server_ready = 0;
-    CHECK(TQuestVmDownLoadServer::is_ready() == 0, "L7-P4d era-zero restored -> never-ready (INVARIANT leg)");
+    CHECK(is_ready() == 0, "L7-P4d era-zero restored -> never-ready (INVARIANT leg)");
 
     /* ============ I2f/I2g: post-probe frames — restoration is era-clean ============
      * (PLAY-1 receipts spelled these L7-I2a/L7-I2b; relabeled to hand the

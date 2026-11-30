@@ -16,7 +16,7 @@ PRS_SRC     := $(DECOMP_ROOT)/src/pso/system/prs.cpp
 # P2-Y targets (docs/p2-bringup-2.md §1 inventory):
 FADE_SRC    := $(DECOMP_ROOT)/src/pso/system/TScreenFadeController.cpp
 MEMORY_SRC  := $(DECOMP_ROOT)/src/pso/system/memory.cpp
-LOBBY_SRC   := $(DECOMP_ROOT)/src/pso/unk/TLobby_803DE778.cpp
+LOBBY_SRC   := $(DECOMP_ROOT)/src/pso/system/MemoryMove.cpp
 
 # LINK_TARGET = the actual execution triple (build/Makefile's convention).
 LINK_TARGET ?= arm64-apple-macos12.0
@@ -243,13 +243,13 @@ all: $(BIN)/ladder3_test
 # ladder3_gsl_glue.o (find_gsl_entry + era GSL globals) and Y's
 # move_data_glue.o, so the chain disc-table -> entry -> GVR walk -> era
 # byte-mover is era code end to end.
-GVR_SRC := $(DECOMP_ROOT)/src/pso/unk/text_803D96A8.cpp
+GVR_SRC := $(DECOMP_ROOT)/src/pso/system/MatrixStack.cpp
 
 $(GEN)/ladder4_gvr_glue.cpp: $(GVR_SRC) $(BRINGUP)/include/ladder4_gvr_prelude.h | $(GEN) $(OUT)/waiver.stamp
 	@{ printf '#include "ladder4_gvr_prelude.h"\n'; \
-	   awk '/^u32 \*find_gvrt_texture_chunk\(TLobby \*lobby, u32 \*out_id, u32 \*data\) \{/{f=1} f{print} f&&/^\}$$/{exit}' $(GVR_SRC); \
+	   awk '/^u32 \*find_gvrt_texture_chunk\(GvrTextureDesc \*desc, u32 \*out_id, u32 \*data\) \{/{f=1} f{print} f&&/^\}$$/{exit}' $(GVR_SRC); \
 	 } > $@.body
-	@grep -qF 'move_data(lobby, p + 2, 8);' $@.body && \
+	@grep -qF 'move_data(desc, p + 2, 8);' $@.body && \
 	 grep -qF 'case 0x58494247:' $@.body && grep -qF 'swap_gvrt_word(&len);' $@.body && \
 	 grep -qF 'texture_error.code = 4;' $@.body || \
 	 { echo "GUARD: ladder4 gvr slice body drifted — stop"; rm -f $@.body; exit 1; }
@@ -351,14 +351,14 @@ all: $(BIN)/ladder5_test
 # ever receives this flag set (AR §5). The build/Makefile parse-side request
 # (docs/p2-gx-tex-consumer.md §4) is integrator-owned and NOT applied here.
 NJS6_CXXFLAGS := -I$(REPO)/compat/njs -I$(DECOMP_ROOT)/libs/dolphin/include $(CXXFLAGS)
-L6_DEPS := $(DECOMP_ROOT)/src/pso/unk/text_803DD5E0.cpp \
-           $(DECOMP_ROOT)/src/pso/unk/text_803DA798.cpp \
-           $(DECOMP_ROOT)/src/pso/unk/text_803D96A8.cpp \
+L6_DEPS := $(DECOMP_ROOT)/src/pso/render/TextureLoad.cpp \
+           $(DECOMP_ROOT)/src/pso/render/TextureState.cpp \
+           $(DECOMP_ROOT)/src/pso/system/MatrixStack.cpp \
            $(DECOMP_ROOT)/src/pso/render/GinjaTextureTable.cpp \
            $(DECOMP_ROOT)/src/pso/render/psoLoadTexture.cpp \
            $(DECOMP_ROOT)/src/pso/render/GinjaModelQueue.cpp \
-           $(DECOMP_ROOT)/src/pso/ui/frontend/TAdSinglePlyChrSelectGC_803DA038.cpp \
-           $(DECOMP_ROOT)/src/pso/player/TObjPlayer_8023E480.cpp \
+           $(DECOMP_ROOT)/src/pso/ui/frontend/TextureNameExtension.cpp \
+           $(DECOMP_ROOT)/src/pso/player/PrsTextureLoad.cpp \
            $(DECOMP_ROOT)/src/pso/object/TObjSinBoard.cpp \
            $(DECOMP_ROOT)/src/pso/render/GinjaTextureHeader.cpp
 
@@ -399,7 +399,7 @@ L7RF_SRC := $(TLOGO_SRC) $(SBI_SRC) $(DECOMP_ROOT)/src/pso/system/task/TObject.c
             $(DECOMP_ROOT)/src/pso/system/ControllerInput.cpp \
             $(DECOMP_ROOT)/src/pso/system/AsyncFileRead.cpp \
             $(DECOMP_ROOT)/src/pso/audio/SoundRequests.cpp \
-            $(DECOMP_ROOT)/src/pso/unk/TLobby_800F8AA8.cpp $(TGS_SRC)
+            $(DECOMP_ROOT)/src/pso/system/MallocLoadFilePrc.cpp $(TGS_SRC)
 
 $(GEN)/ladder7_runframe_glue.cpp: $(BRINGUP)/gen_ladder7_runframe.py \
         $(L7RF_SRC) $(BRINGUP)/include/ladder7_run_prelude.h | $(GEN) $(OUT)/waiver.stamp
@@ -506,7 +506,7 @@ $(GEN)/ladder8_walk_glue.o $(GEN)/ladder8_s18_glue.o: $(GEN)/%.o: $(GEN)/%.cpp |
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
 $(OUT)/f7_language.o: $(BRINGUP)/f7_language.cpp $(BRINGUP)/include/f7_seat.h \
-        $(DECOMP_ROOT)/include/pso/unk/text_803DAFA8.h $(DECOMP_ROOT)/include/pso/system/memory.h | $(OUT) $(OUT)/waiver.stamp
+        $(DECOMP_ROOT)/include/pso/render/GinjaTextureHeader.h $(DECOMP_ROOT)/include/pso/system/memory.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
 $(OUT)/hg3_walk_seam.o: $(BRINGUP)/hg3_walk_seam.cpp $(BRINGUP)/include/ladder7_run_prelude.h | $(OUT) $(OUT)/waiver.stamp
@@ -538,13 +538,13 @@ all: $(BIN)/hg3_walk_test
 # — rung-6 §2 verdict holds: ZERO new anchor rows). Links the BRINGUP-4 walk
 # machine (ladder8 glues + hg3_walk_seam) — dispatcher/table/S18 machinery
 # reused, never re-minted.
-M9_SRC := $(DECOMP_ROOT)/src/pso/ui/frontend/TAdMultiChgGameModeGC_8023E7A8.cpp \
+M9_SRC := $(DECOMP_ROOT)/src/pso/ui/frontend/TAdMultiChgGameModeGC_Scenes.cpp \
           $(DECOMP_ROOT)/src/pso/ui/frontend/TAdMultiChgGameModeGC.cpp \
           $(DECOMP_ROOT)/src/pso/ui/frontend/TAdTrialAgreementGC.cpp \
           $(DECOMP_ROOT)/src/pso/ui/frontend/TAdTimeSetGC.cpp \
-          $(DECOMP_ROOT)/src/pso/ui/frontend/TAdPlayerLoadGC_80076BBC.cpp \
-          $(DECOMP_ROOT)/src/pso/ui/frontend/TAdSinglePlyChrSelectGC_801FBF54.cpp \
-          $(DECOMP_ROOT)/src/pso/ui/frontend/TAdSinglePlyChrSelectGC_8001ED80.cpp
+          $(DECOMP_ROOT)/src/pso/ui/frontend/CardLoadSequenceState.cpp \
+          $(DECOMP_ROOT)/src/pso/ui/frontend/TAdSinglePlyChrSelectGC_CardSequence.cpp \
+          $(DECOMP_ROOT)/src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp
 M9_PRELUDES := $(BRINGUP)/include/ladder9_trial_prelude.h $(BRINGUP)/include/ladder7_run_prelude.h
 
 $(GEN)/ladder9_trial_glue.cpp: $(BRINGUP)/gen_ladder9_trial.py $(M9_SRC) \

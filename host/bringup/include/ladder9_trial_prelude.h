@@ -104,8 +104,7 @@ struct TWindowCtrlMain {                          /* HG3-284 flipped (was COUNTE
 };
 struct TAdSinglePlyChrSelectGC {
     static void run_save_load_sequence();        /* S12 :519 — COUNTED (memcard save/load chain, boot-spine §4 skipped) */
-    static void noop();                          /* S12 :520 — COUNTED (era name verbatim; roster deny-roots family, row 10 watch) */
-    static u8 *get_global_state();               /* REAL slice _8001ED80.cpp:5-7 (returns system_save_payload verbatim — MEMSCAN §1) */
+    static SystemSaveData *get_global_state();   /* tip _GlobalState.cpp:5 — REAL slice (returns system_save_payload — MEMSCAN §1; return type follows v3 §1g sig retype) */
 };
 struct TAdPlayerLoadGC {
     static int load_state;                        /* era data def, verbatim line :95 of the GMS unit */

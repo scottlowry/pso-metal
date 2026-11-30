@@ -34,14 +34,14 @@ def main():
     checks = [
         r"set_render_rect\(NULL, 0x208, 0x100, 0x100\)",      # page geometry
         r"set_texture_name\(menu_font_texnames \+ i, menu_font_render_rects \+ i, i \+ 0xDCF28, 0x08800000\)",
-        r"clear_words_80145804\(\*\(menu_font_glyph_pixel_buffers \+ m\), 0x2000\)",  # 256x256 CI4 page
-        r"menu_font_palette = \(s16 \*\)mem_alloc\(0x100\)",
-        r"clear_words_80145804\(\(u32 \*\)menu_font_palette, 0x40\)",
+        r"clear_words\(menu_font_glyph_pixel_buffers\[m\], 0x2000\);",  # 256x256 CI4 page
+        r"menu_font_palette = new s16\[128\];",
+        r"clear_words\(\(u32 \*\)menu_font_palette, 0x40\);",
         r"menu_font_palette\[0\] = 0xFFF;",
         r"menu_font_palette\[1\] = 0x3FFF;",
         r"menu_font_palette\[2\] = 0x5FFF;",
         r"menu_font_palette\[3\] = 0x7FFF;",
-        r"g = \(MenuGlyphEntry \*\)mem_alloc\(0xB40\)",        # 288 x 0xA
+        r"g = new MenuGlyphEntry\[288\];",        # 288 x 0xA
         r"g->code = 0x2EF;", r"g->width = 9;", r"g->epoch = 0xF0;",
         r"for \(j = 0; j < 12; j\+\+\)", r"for \(k = 0; k < 12; k\+\+\)",
         r"u \+= 20;", r"v \+= 20;",                            # cell step

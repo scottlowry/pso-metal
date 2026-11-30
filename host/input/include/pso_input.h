@@ -12,9 +12,9 @@
 #include "types.h"
 #include <dolphin/pad.h>                        /* seat shim (field order = era SDK) */
 #include "pso/system/ControllerInputState.h"    /* era 0x1B0 layout + LAYOUT_ASSERTs  */
-#include "pso/ui/keyboard/TKeyBoardControl_803DE9C4.h"  /* PadSlot era shape           */
+#include "pso/render/ChunkMaterialState.h"  /* PadSlot era shape           */
 #include "pso/ui/keyboard/KeyboardKeyState.h"   /* KeyboardKeyState era shape          */
-#include "pso/system/ControllerInputTypes.h"   /* ControllerHoldFrameBlock era shape  */
+#include "pso/system/ControllerInput.h"   /* ControllerHoldFrameBlock era shape  */
 /* Deviation IN0-3 (disclosed): the era TCameraCtrl.h needs dolphin/mtx/*,
  * which the D4 exec-side include policy keeps OFF executing TUs (same reason
  * the bringup prelude ships its own counted shell). controller_stuff reads

@@ -88,7 +88,7 @@ def keep(name, body, ln, src):
 # ---------------- HG3-271 S2: the dispatcher body (renamed, harness lines) ----
 disp, disp_ln = slice_fn("sbi", "void main(void) {", [
     "init_game_systems();",
-    "while (main_phase_state.cur != 0) {",
+    "while (main_phase_state.cur != MAIN_PHASE_RESET) {",
     "main_phase_state.result = 0;",
     "fn = main_phase_table[main_phase_state.cur].init;",
     "update = main_phase_table[main_phase_state.cur].update;",
@@ -103,8 +103,8 @@ disp, disp_ln = slice_fn("sbi", "void main(void) {", [
 ])
 disp = replace_once(disp, "sbi", "void main(void) {", "void pso_main_dispatcher(void) {", "L8-1 sig rename")
 disp = replace_once(disp, "sbi",
-    "    while (main_phase_state.cur != 0) {",
-    "    while (main_phase_state.cur != 0 && !pso_walk_stop_requested()) {", "L8-2 loop-top AND")
+    "    while (main_phase_state.cur != MAIN_PHASE_RESET) {",
+    "    while (main_phase_state.cur != MAIN_PHASE_RESET && !pso_walk_stop_requested()) {", "L8-2 loop-top AND")
 # emitted (non-era) harness lines, anchored on exact-unique era text:
 def insert_after(body, src, anchor, add, label):
     if body.count(anchor) != 1:
@@ -133,12 +133,12 @@ keeph("request_queued_main_phase",
      *slice_fn("sbi", "s32 request_queued_main_phase(void) {",
                ["main_phase_state.result = 2;", "return main_phase_state.next = main_phase_state.queued_main_phase;"]), "sbi")
 keeph("reset_main_phase_state",  *slice_fn("sbi", "void reset_main_phase_state(void) {",
-               ["main_phase_state.cur = 1;", "main_phase_state.queued_main_phase = 1;",
-                "main_phase_state.fallback = 1;", "main_phase_state.prev = 1;"]), "sbi")
+               ["main_phase_state.cur = MAIN_PHASE_LOGO;", "main_phase_state.queued_main_phase = MAIN_PHASE_LOGO;",
+                "main_phase_state.fallback = MAIN_PHASE_LOGO;", "main_phase_state.prev = MAIN_PHASE_LOGO;"]), "sbi")
 
 # ---------------- HG3-273 S6: call_funcs_reverse (11-line release-half walker)
-keep("TLobby::call_funcs_reverse",
-     *slice_fn("fst", "void TLobby::call_funcs_reverse(void *table, unsigned int size) {",
+keep("call_funcs_reverse",
+     *slice_fn("fst", "void call_funcs_reverse(void *table, unsigned int size) {",
                ["s32 n = size / sizeof(LobbyFrameEntry);",
                 "LobbyFrameEntry *p = (LobbyFrameEntry *)table + n;",
                 "while (n > 0) {", "p--;", "if (p->fn != NULL) {", "p->fn();"]), "fst")
@@ -147,7 +147,7 @@ keep("TLobby::call_funcs_reverse",
 keep("TLogo::exit_logo_scene",
      *slice_fn("tlogo", "void TLogo::exit_logo_scene() {",
                ["main_task.delete_layer_children();",
-                "TLobby::call_funcs_reverse(logo_load_callback_table, sizeof(logo_load_callback_table));",
+                "call_funcs_reverse(logo_load_callback_table, sizeof(logo_load_callback_table));",
                 "render_tick();"]), "tlogo")
 
 # ---------------- HG3-274 S5: delete_layer_children (19-root roster) ---------
@@ -163,23 +163,23 @@ keep("TMainTask::delete_layer_children [19 tl_* roots]", dlc, dlc_ln, "tobj")
 ER_ROWS = [
     "    { NULL, NULL, NULL },",
     "    { TLogo::init_logo_scene, TLogo::run_frame, TLogo::exit_logo_scene },",
-    "    { TAdMultiChgGameModeGC::init_title_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { TKeyBoardControl::update_menu_scene, update_movie_phase, exit_movie_phase },",
-    "    { TAdMultiChgGameModeGC::init_dialing_select_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { TKeyBoardControl::update_main_menu_scene, run_main_frame, exit_main_menu_scene },",
-    "    { TAdMultiChgGameModeGC::init_story_select_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { TAdMultiChgGameModeGC::init_multi_save_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { start_ending_sequence, TKeyBoardControl::run_main_frame, TAdEndText::cleanup },",
-    "    { TAdMultiChgGameModeGC::init_time_set_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { TAdMultiChgGameModeGC::init_trial_agreement_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { TAdMultiChgGameModeGC::init_enter_password_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { TEnding::set_flag_and_advance, run_game_frame, release_ending_scene },",
-    "    { TAdMultiChgGameModeGC::init_level_select_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
-    "    { init_offline_game_scene, dispatch_offline_main_frame, TLobby::teardown_scene },",
+    "    { TAdMultiChgGameModeGC::init_title_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { init_movie_phase, update_movie_phase, exit_movie_phase },",
+    "    { TAdMultiChgGameModeGC::init_dialing_select_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { init_char_create_scene, run_main_frame, exit_char_create_scene },",
+    "    { TAdMultiChgGameModeGC::init_story_select_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { TAdMultiChgGameModeGC::init_multi_save_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { start_ending_sequence, update_ending_sequence, exit_ending_sequence },",
+    "    { TAdMultiChgGameModeGC::init_time_set_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { TAdMultiChgGameModeGC::init_trial_agreement_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { TAdMultiChgGameModeGC::init_enter_password_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { TEnding::start_secret_ending_scene, run_game_frame, release_ending_scene },",
+    "    { TAdMultiChgGameModeGC::init_level_select_phase, run_game_mode_select_frame, release_scene_resources },",
+    "    { init_offline_game_scene, dispatch_offline_main_frame, teardown_scene },",
     "    { run_online_lobby_scene, update_camera_state, cleanup_online_lobby_scene },",
     "    { TEnding::start_ending_scene, run_game_frame, release_ending_scene },",
     "    { NULL, NULL, NULL },",
-    "    { init_single_player_char_select_scene, TAdSinglePlyChrSelectGC::run_frame, release_single_ply_chr_select_scene },",
+    "    { init_single_player_char_select_scene, run_single_player_char_select_frame, release_single_ply_chr_select_scene },",
     "    { TAdTrialModemChkGC::init_modem_check_phase, TAdTrialModemChkGC::check_modem_result, TAdTrialModemChkGC::exit_modem_check_phase },",
     "    { NULL, NULL, NULL },",
     "    { TItemReverseTech::init_scene, TItemReverseTech::run_frame, TItemReverseTech::run_cleanup_callbacks },",
@@ -218,10 +218,10 @@ def slots(row):
 LOGO_ROSTER = [
     "TCameraCtrl::reset_view_state", "TCameraCtrl::reset",
     "TCameraCtrl::init_default_view", "TCameraCtrl::reset_default_view",
-    "TLobby::update_keyboard_menu", "TLobby::free_keyboard_soft_resources",
-    "register_texture_f256_ad_pic_2", "TAdSinglePlyChrSelectGC::free_global",
-    "register_texture_f256_backtext", "TAdSinglePlyChrSelectGC::free_singleton_805D65C0",
-    "register_texture_logo_e", "TLogo::free_held_object",
+    "update_keyboard_menu", "free_keyboard_soft_resources",
+    "register_texture_f256_ad_pic_2", "free_global",
+    "register_texture_f256_backtext", "free_texture_f256_backtext",
+    "register_texture_logo_e", "free_held_object",
     "load_sonic_logo_texture", "free_sonic_logo_texture",
     "TWindowCtrlMain::reset_windows", "TWindowCtrlMain::free_all_windows",
     "load_adx_logo_texture", "free_adx_logo_texture",
@@ -247,14 +247,14 @@ LOGO_BACK = {
     "TCameraCtrl::reset":                       R + "cam_reset",                   # (d) lane-J counted — RELEASE half (fires)
     "TCameraCtrl::init_default_view":           R + "cam_init_default_view",       # (d) lane-J counted
     "TCameraCtrl::reset_default_view":          R + "cam_reset_default_view",      # (d) lane-J counted — RELEASE half (fires)
-    "TLobby::update_keyboard_menu":             R + "lobby_update_keyboard_menu",  # (d) — REAL in the TRIAL seat (F7 flip: hg3_trial_seam pair-2 ld half -> f7_lobby_update_keyboard_menu); the walk binary never dispatches load halves (LOAD_HALVES assert)
-    "TLobby::free_keyboard_soft_resources":     R + "lobby_free_keyboard_soft",    # P2-FONT-F7 flip (f7-1 §3 row 3): (d) counted -> REAL free pair (hg3_walk_seam.cpp:102 -> f7_language.cpp; era TLobby_80132ED0.cpp:25-28 ∘ TLanguage.cpp:47-62) — RELEASE half (fires)
+    "update_keyboard_menu":             R + "lobby_update_keyboard_menu",  # (d) — REAL in the TRIAL seat (F7 flip: hg3_trial_seam pair-2 ld half -> f7_lobby_update_keyboard_menu); the walk binary never dispatches load halves (LOAD_HALVES assert)
+    "free_keyboard_soft_resources":     R + "lobby_free_keyboard_soft",    # P2-FONT-F7 flip (f7-1 §3 row 3): (d) counted -> REAL free pair (hg3_walk_seam.cpp:102 -> f7_language.cpp; era TLobby_80132ED0.cpp:25-28 ∘ TLanguage.cpp:47-62) — RELEASE half (fires)
     "register_texture_f256_ad_pic_2":           R + "tex_register_f256_ad_pic_2",  # ID-slot (load half) — never called by the reverse walk
-    "TAdSinglePlyChrSelectGC::free_global":     R + "chrsel_free_global",          # RELEASE half (fires) — (d) counted
+    "free_global":     R + "chrsel_free_global",          # RELEASE half (fires) — (d) counted
     "register_texture_f256_backtext":           R + "tex_register_f256_backtext",
-    "TAdSinglePlyChrSelectGC::free_singleton_805D65C0": R + "chrsel_free_singleton",
+    "free_texture_f256_backtext": R + "chrsel_free_singleton",
     "register_texture_logo_e":                  R + "tex_register_logo_e",         # REAL gx seat: gx_logo_driver.cpp:238-:867
-    "TLogo::free_held_object":                  R + "tex_free_held_object",        # REAL gx seat: gx_logo_driver.cpp:877 leg — bringup counter (L8-5)
+    "free_held_object":                  R + "tex_free_held_object",        # REAL gx seat: gx_logo_driver.cpp:877 leg — bringup counter (L8-5)
     "load_sonic_logo_texture":                  R + "tex_load_sonic",              # REAL gx seat: gx_logo_driver.cpp:236
     "free_sonic_logo_texture":                  R + "tex_free_sonic",              # gx :233 era-EMPTY — bringup counter
     "TWindowCtrlMain::reset_windows":           R + "win_reset_windows",

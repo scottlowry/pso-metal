@@ -40,7 +40,7 @@ req, l1 = slice_fn(f"{ROOT}/src/pso/ui/keyboard/SystemBootInit.cpp",
 runf, l2 = slice_fn(f"{ROOT}/src/pso/ui/TLogo.cpp",
                     "void TLogo::run_frame() {",
                     ["begin_gx_frame();", "activate_camera_mode(9)", "main_task.render_screen_overlay()",
-                     "poll_reset_request()", "TQuestVmDownLoadServer::is_ready()", "render_tick();"])
+                     "poll_reset_request()", "is_ready()", "render_tick();"])
 beg, l3 = slice_fn(f"{ROOT}/src/pso/render/gjSystem.c",
                    "void begin_gx_frame(void) {",
                    ["GXSetViewport(0.0f, 0.0f, rmode->fbWidth, rmode->efbHeight, 0.0f, 1.0f);",

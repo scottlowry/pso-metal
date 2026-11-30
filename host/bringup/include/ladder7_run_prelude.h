@@ -59,9 +59,10 @@ struct Vec { f32 x, y, z; };
  * the official post-apply-7 PASS set; the AsyncFileReadRequest* LAYOUT_ASSERT
  * names carry waiver flags in the force-included generated list. ---- */
 #include "pso/system/AsyncFileRead.h"   /* request struct + 8 externs + ADXF-adjacent decls */
-#include "pso/system/Adxf.h"            /* ADXF_Open/ReadNw/GetStat (extern "C")             */
+#include "pso/audio/Adxf.h"            /* ADXF_Open/ReadNw/GetStat (extern "C")             */
 #include "pso/audio/SoundRequests.h"    /* SetSoundPitchRequestSndEnt + stop_sound_request   */
 #include "pso/network/client_id.h"      /* local_client_id (era s32)                          */
+#include "pso/system/MainPhase.h"         /* #426: MAIN_PHASE_* enum — emitted S18/dispatcher bodies */
 
 /* async_file_read_texture_buffer has no extern in the era header (def site
  * AsyncFileRead.cpp:197) — declared here so the header stays untouched. */
@@ -74,7 +75,7 @@ extern "C" BOOL DVDCheckDisk(void);
 
 /* ---- externs the sliced bodies reference with no safe era header home ---- */
 extern SetSoundPitchRequestSndEnt sound_pitch_requests[];  /* era def SoundRequests.cpp:200 [40] */
-extern s8 lbl_805D6279;                                     /* SoundRequests.cpp:82               */
+extern s8 sound_request_expiry_suspended;  /* def-site SoundRequests.cpp:36; NO era-header decl — prelude-local extern, C++ linkage (era src-def sits outside any extern "C" block; host def ladder7_seam.cpp same TU set, linkage self-consistent) */
 extern f32 sound_listener_position[4];                      /* SoundRequests.cpp:202              */
 /* PLAY-3: carrier gains the render_tick leg-4 static (TObjPlayer/TKeyBoardControl/
  * TParticleCtrl static members verified against era headers this lane:
@@ -90,7 +91,8 @@ extern TCameraCtrl *camera_ctrl_instance;                   /* era decl TCameraC
 s32 get_sound_voice_state(s32 voice);                       /* SoundControlState.h:86             */
 s32 check_sound_pitch_request_range(s32 slot, s32);         /* SoundRequests.cpp:185              */
 void update_music_fade(void);                               /* MusicControl.h:22                  */
-struct TObjPlayer { static void clear_shadow_pass_request(); };  /* TObjPlayer.h:1105 static — COUNTED (leg 1 first-inner, era body CameraCapture.cpp:384 static store, do NOT drag the graph) */
+struct TObjPlayer { Vec position; };  /* complete-type need: snd slice SoundRequests.cpp:348 &p->position (era member TObjBase.h:60 Vec position;) */
+void clear_shadow_pass_request();  void run_tasks();  /* tip bare calls: SystemBootInit.cpp:103 body :104, ScreenSpriteDraw.cpp:489 */
 TObjPlayer *get_player_by_client_id(s32 client);            /* PlayerSlots.h:12                   */
 Vec *VecCopy(Vec *dst, const Vec *src);                     /* system/vector.h:7                  */
 void move_words(void *destination, const void *source, s32 count);  /* system/memory.h:14         */
@@ -120,7 +122,7 @@ extern s32 quest_download_server_ready;   /* TLobby_800F8AA8.cpp:91          */
 extern u8 lobby_wait_ready_flag;          /* TLobby_800F8AA8.cpp:93          */
 
 /* ---- carriers for the sliced members (L7-1) ---- */
-struct TQuestVmDownLoadServer { static s32 is_ready(); };
+s32 is_ready(void);
 s32 get_previous_main_phase(void);          /* SystemBootInit.cpp:157 (S18, REAL slice HG3-271) */
 s32 get_main_phase(void);                   /* :161 */
 void set_fallback_main_phase(s32 phase);    /* :165 */
@@ -140,17 +142,10 @@ extern const s32 PSO_MAIN_PHASE_TABLE_ROWS; /* = 22, guard-verified vs era block
 /* S7 host copy (GENERATED data; 18 pointers = 9 pairs, era TLogo.cpp:39-49) */
 extern void (*logo_load_callback_table[18])(void);
 /* S4/S5/S6 walk-side decls (bodies: walk glue REAL slices / seam counted) */
-struct TLobby { static void wait_ready_loop();                      /* LB-2 pump-count seam (R8) */
-                static void call_funcs_reverse(void *table, unsigned int size);  /* S6 REAL slice, TFontSmallTask.cpp:251 */
-                /* HG3-276/281 (BRINGUP-5) statics the verbatim bodies touch —
-                 * counted shells (defs hg3_trial_seam.cpp): era homes
-                 * TLobby_800F8AA8.cpp:819 (reset_keyboard_state), network/
-                 * TLobby.h:326-327 (clear_callback_and_reset_keyboard,
-                 * invoke_callback), TLobby.h:214 (init_sound_mode, S15 tail). */
-                static void reset_keyboard_state();
-                static void clear_callback_and_reset_keyboard();
-                static void invoke_callback();
-                static int init_sound_mode(); };
+struct TLobby { static void clear_callback_and_reset_keyboard(); };  /* ONLY member still era-qualified at tip (_Scenes.cpp:461/:468/:472) */
+void wait_ready_loop(void);  void call_funcs_reverse(void *table, unsigned int size);  /* LB-2 seam / S6 REAL slice @TFontSmallTask.cpp:251 */
+void reset_keyboard_state(void);  void invoke_callback(void);  void noop(void);  /* era empty def TCharSaveSequence.cpp:78 */
+/* init_sound_mode DROPPED from carrier: era free decl int init_sound_mode(); @tip SoundRequests.h:36, visible via prelude :63 include */
 
 /* ---- PLAY-2 (spec docs/p2-ladder7-play23.md §1.2): TMainTask.h:17–38 verbatim
  * macro trio + macros.h:89–90 iterator. NOT `#include "pso/system/task/TMainTask.h"`
@@ -300,7 +295,7 @@ void p8_tex_load_adx(void);              void p8_tex_free_adx(void);
 
 /* ---- PLAY-3 (spec docs/p2-ladder7-play23.md §2.3): render_tick decomposition
  * zero-defs, GX capture seams, counted legs. ---- */
-extern s32 lbl_805D3584;              /* .data INIT 1 — TLobby_801E2F94.cpp:108 (spec §3 D7: debug text era-ENABLED; host def must == 1, P11 asserts the captured arg == 1) */
+extern s32 debug_text_render_enabled;  /* def-site ScreenSpriteDraw.cpp:107 = 1 (.data INIT; era extern "C" block on the src side — host prelude extern + seam def + glue ref all C++ in one TU set: linkage self-consistent, era linkage irrelevant to host; P11 asserts captured arg == 1) */
 extern s8  scene_fog_enable_flag;     /* .bss zero — SceneFog.cpp:13 (era s8, verified this lane) */
 extern void *video_current_framebuffer; /* .bss zero — gjSystem.c:23 */
 /* Era GXCompare/GXCullMode values from libs/dolphin/include/dolphin/gx/GXEnum.h:28–37/:499–504
@@ -326,7 +321,6 @@ void apply_scene_fog(void);                     /* SceneFog.cpp:53 — (d) pixel
 void update_global_sound_frame(void);           /* SoundPlayback.h:27 / .cpp:232 — COUNTED (musyx chain) */
 void update_music_sequencer(void);              /* MusicControl.cpp — LB-3 fail-loud (era-unreachable: sound_requests_enabled==0, guard :103 REAL) */
 void render_debug_text(u32 enabled);            /* DebugFont.cpp:140 — COUNTED, arg-captured (leg 6) */
-struct TKeyBoardControl { static void run_tasks(); };   /* TKeyBoardControl.h:36 static — body VERBATIM slice SystemBootInit.cpp:100 */
 struct TParticleCtrl { static void begin_effect_render(); static void end_effect_render();
                        /* HG3-276 (BRINGUP-5): init_heap/create_quad_sprites counted
                         * (allocator/particle-heap seam class (c); era decls

@@ -44,9 +44,9 @@
 #include "pso/render/GinjaTextureInput.h"     /* GinjaTextureInput class          */
 #include "pso/render/RenderSbssGlobals.h"     /* current_render_context etc.      */
 #include "pso/render/GinjaModelQueue.h"       /* texture_transfer_pending (ext C) */
-#include "pso/unk/text_803DA798.h"            /* GvrTextureDesc + consumer decls  */
-#include "pso/unk/text_803DD5E0.h"            /* load_texture_* decls             */
-#include "pso/player/TObjPlayer_8023E480.h"   /* load_texture_if_valid            */
+#include "pso/render/TextureState.h"            /* GvrTextureDesc + consumer decls  */
+#include "pso/render/TextureLoad.h"            /* load_texture_* decls             */
+#include "pso/player/PrsTextureLoad.h"   /* load_texture_if_valid            */
 
 /* ---- DEVIATION LB-1 (TQuestVmDownLoadServer::alloc seam) --------------
  * Home class (d) layout-assert-LOCKED (docs/p2-rung4-contract.md rows 5-8:
@@ -54,10 +54,7 @@
  * SITE (TObjSinBoard.cpp:112 `TQuestVmDownLoadServer::alloc(size)`) is kept
  * structurally present in the slice; the allocator is backed by the AU-4
  * locked-cache heap (OSAllocFromHeap) — test TU owns the definition.        */
-struct TQuestVmDownLoadServer {
-    static void *alloc(u32 size);
-    static s32 is_ready();      /* V4 rung4 §5 never-ready invariant owner */
-};
+void *alloc(u32 size);  s32 is_ready();      /* LB-1: alloc(size) @tip TObjSinBoard.cpp; V4 rung4 §5 never-ready invariant owner */
 
 /* ---- DEVIATION LB-2 (frame-pump seams) ---------------------------------
  * psoLoadTexture / LoadPvmFileTls pump frames while the GVM stream fills.
@@ -67,10 +64,7 @@ struct TQuestVmDownLoadServer {
  * call-order/inputs, never pixels). Only the FAILURE legs of psoLoadTexture
  * reach them; the sinbd success walk never calls them.                      */
 void pump_frames(void);
-struct TLobby {
-    static void debug_print(const char *fmt, ...);
-    static void run_frame();
-};
+void run_frame(void);  void file_debug_printf(const char *format, ...);  /* era decl FileExtension.h:7 — not on the D4 include graph, declared locally */
 
 /* ---- era bindings the slices call whose homes sit in OTHER ladders ------
  * find_gvrt_texture_chunk: text_803D96A8.cpp:160 (0x803D9C98) — linked from

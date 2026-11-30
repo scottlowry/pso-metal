@@ -46,13 +46,13 @@ GinjaTextureState *texture_states;
 s32 texture_state_count;
 GinjaSurfaceState *texture_surfaces;
 s32 texture_surface_count;
-void *TQuestVmDownLoadServer::alloc(u32 size) {
+void *alloc(u32 size) {
     return OSAllocFromHeap((int)locked_cache_heap_handle, size);
 }
 static int g_pump_calls, g_lobby_rframe_calls, g_debug_prints;
 void pump_frames(void) { g_pump_calls++; }
-void TLobby::debug_print(const char *, ...) { g_debug_prints++; }
-void TLobby::run_frame() { g_lobby_rframe_calls++; }
+void file_debug_printf(const char *, ...) { g_debug_prints++; }
+void run_frame() { g_lobby_rframe_calls++; }
 extern "C" s32 read_gvrt_file_header(NJS_TEXLIST *, s32) { exit(9); }
 extern "C" s32 create_texture_from_input(NJS_TEXLIST *, s32) { exit(9); }
 extern "C" s32 reference_texture_by_global_index(NJS_TEXLIST *, s32) { exit(9); }
@@ -95,7 +95,7 @@ s32 poll_reset_request(void) { l6_note(LC_POLL); return 0; }   /* ledger U6 */
 void switch_to_fallback_main_phase(void) {
     fprintf(stderr, "LOGO FATAL: fallback phase switch fired — poll_reset_request invariant broken\n"); exit(9);
 }
-s32 TQuestVmDownLoadServer::is_ready() { l6_note(LC_READY); return 0; }  /* trap guard row 8/35 */
+s32 is_ready() { l6_note(LC_READY); return 0; }  /* trap guard row 8/35 */
 void TMainTaskStub::begin_frame() { l6_note(LC_MT_BEGIN); }
 void TMainTaskStub::run_task() { l6_note(LC_MT_RUN); }
 void TMainTaskStub::render() { l6_note(LC_MT_RENDER); }

@@ -157,10 +157,10 @@ void apply_phase_keyboard_mode(void) { g9_init_leg_calls[5]++; g9_note("i:kbd-mo
 s32 is_area_transfer_pending(void) { return g9_area_pending; }   /* era-zero default host state (rung-5 pending==0 guard precedent) */
 void play_area_music(char *name) { (void)name; g9_bgm_calls++; } /* audio-dark counted (never selected in-span — asserted) */
 
-void TLobby::reset_keyboard_state() { g9_init_leg_calls[4]++; g9_note("i:kbd-reset"); }
+void reset_keyboard_state() { g9_init_leg_calls[4]++; g9_note("i:kbd-reset"); }
 void TLobby::clear_callback_and_reset_keyboard() { g9_init_leg_calls[6]++; g9_note("i:kbd-clear"); }
-void TLobby::invoke_callback() { g9_note("i:kbd-invoke"); }      /* S10 abort branch only (pending!=0 canary) */
-int TLobby::init_sound_mode() { g9_tail_calls[3]++; g9_note("t:sound-mode"); return 0; }  /* S15 tail — O1: must stay 0 */
+void invoke_callback() { g9_note("i:kbd-invoke"); }      /* S10 abort branch only (pending!=0 canary) */
+int init_sound_mode() { g9_tail_calls[3]++; g9_note("t:sound-mode"); return 0; }  /* S15 tail — O1: must stay 0 */
 
 void init_menu_scene_lights(LightEntry *cfg, s32 n) { (void)cfg; g9_light_n = n; g9_note("i:lights"); }
 f32 sin_table_lookup(s32 angle) { g9_sin_arg = angle; g9_note("i:sin"); return 0.25f; }   /* table DATA = math lane; ARG is the era truth checked by the test */
@@ -181,7 +181,7 @@ void TAdTimeSetGC::load_scene_resources() { g9_note("x:timeset-load-w"); }
 void TAdTimeSetGC::free_scene_resources() { g9_note("x:timeset-free-w"); }
 TTitleScene::TTitleScene(TObject *parent) { g9_title_ctor++; g9_title_parent_is_tl_01 = (parent == tl_01); g9_note("x:title-ctor"); }  /* (d) S16 shell — O1 path never reaches title */
 void TAdSinglePlyChrSelectGC::run_save_load_sequence() { g9_runsls_calls++; }
-void TAdSinglePlyChrSelectGC::noop() { g9_noop_calls++; }
+void noop() { g9_noop_calls++; }  /* S13: era free noop (TCharSaveSequence.cpp:78); S14 member decl dropped — def converts in place beside the chrsel stub block */
 void TAdMultiChgGameModeGC::apply_bgm_col_ctrl(const char *name) { (void)name; g9_bgm_calls++; g9_note("x:bgm"); }
 s32 TLanguage::set_language(s8 lang) { g9_tail_calls[0]++; g9_note("t:language"); return f7_tl_set_language(lang); }   /* P2-FONT-F7 flip (prelude :118 row): stub -> REAL TLanguage.cpp:170-190 chain (idempotence early-return law live; the 281c canary arms language==current => era-true 0; O1 NULL-payload boot never reaches the tail) */
 void update_music_stream_gain(s32 user) { g9_tail_calls[1]++; g9_note("t:gain"); }

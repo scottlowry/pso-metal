@@ -9,8 +9,8 @@
 # scaffold backings + MSL table shim are admitted. Measured 2026-11-26:
 #   IN : system/memory                  (heap trio -> osalloc_era.o; move_data -> slice)
 #        system/MiddlewareInterruptLock (interrupt pair -> host_backings.c)
-#        unk/text_803DEE48              (DVDChangeDir -> host_backings.c)
-#        unk/text_803D9FF0              (___upper_map -> gen/msl_maps.c)
+#        system/DiscDirectory            (DVDChangeDir -> host_backings.c)
+#        system/StringCharTable          (___upper_map -> gen/msl_maps.c)
 #   OUT: boss/derolle/ProjectedColorDraw (+4 ScreenPrimitiveDraw internals),
 #        system/TLanguageFontPalette (+init_and_load_tlut, load_gvpl_palette_file),
 #        system/Lzss (+calc_delta/debug_print/get_coarse_time/bswap_32) —
@@ -64,7 +64,7 @@ $(GEN)/prs_fade_glue.cpp: $(D)/src/pso/system/TScreenFadeController.cpp | $(GEN)
 	 [ -n "$$n1" ] && [ -n "$$n2" ] && [ "$$n2" -gt "$$n1" ] || { echo GUARD: anchors; exit 1; }; \
 	 end=$$(awk -v n=$$n2 'NR>n && /^}$$/ {print NR; exit}' $<); \
 	 { printf '#include "types.h"\n#include "pso/system/prs.h"\n/* verbatim slice lines %s..%s */\n' $$n1 $$end; sed -n "$${n1},$${end}p" $<; } > $@
-$(GEN)/move_data_glue.cpp: $(D)/src/pso/unk/TLobby_803DE778.cpp | $(GEN)
+$(GEN)/move_data_glue.cpp: $(D)/src/pso/system/MemoryMove.cpp | $(GEN)
 	@m=$$(grep -n '^void move_data(void \*dst, const void \*src, s32 n) {' $< | cut -d: -f1); \
 	 [ -n "$$m" ] || { echo GUARD: move_data anchor; exit 1; }; \
 	 sed -n "$${m},$$((m+2))p" $< | sed -n '2p' | grep -qx '    memmove(dst, src, n);' || { echo GUARD: move_data body; exit 1; }; \
@@ -76,7 +76,7 @@ $(GEN)/msl_maps.c: $(MSL) | $(GEN)
 	@{ printf '/* P2-AG: verbatim __upper_map/__lower_map extraction from\
  * %s (era MSL). Whole-file adoption is impossible on a hosted\
  * link unit (isalpha etc. would collide with host libc); these two 256-byte\
- * tables are the only symbols the era TU text_803D9FF0.cpp references. */\n' $(MSL); \
+ * tables are the only symbols the era TU StringCharTable.cpp references. */\n' $(MSL); \
 	   for t in upper lower; do \
 	     awk -v t=$$t '$$0=="unsigned char __"t"_map[256] = {"{f=1} f{print} f&&/^};/{exit}' $<; \
 	   done; \
@@ -103,7 +103,7 @@ define ERA_RULE
 $(OBJ)/era_$(subst /,_,$(1)).o: $(D)/src/pso/$(1).cpp | $(OBJ) $(OBJ)/waiver.stamp
 	@clang++ -std=c++17 $(UC) -target arm64-apple-macos11 -c -o $$@ $$<
 endef
-$(foreach t,system/MiddlewareInterruptLock unk/text_803DEE48 unk/text_803D9FF0,$(eval $(call ERA_RULE,$(t))))
+$(foreach t,system/MiddlewareInterruptLock system/DiscDirectory system/StringCharTable,$(eval $(call ERA_RULE,$(t))))
 
 # --- host/link backings + boot slice ---
 $(OBJ)/host_backings.o: $(L)/host_backings.c | $(OBJ)
@@ -116,8 +116,8 @@ $(OBJ)/boot_slice.o: $(L)/boot_slice.cpp | $(OBJ) $(OBJ)/waiver.stamp
 OBJS = $(OBJ)/boot_slice.o $(OBJ)/crt0_nomain.o $(OBJ)/osinit.o $(OBJ)/osalloc_era.o \
        $(OBJ)/dvd_shim.o $(OBJ)/prs_glue.o $(OBJ)/prs_support.o $(OBJ)/prs_fade_glue.o \
        $(OBJ)/move_data_glue.o $(OBJ)/memory.o \
-       $(OBJ)/era_system_MiddlewareInterruptLock.o $(OBJ)/era_unk_text_803DEE48.o \
-       $(OBJ)/era_unk_text_803D9FF0.o \
+       $(OBJ)/era_system_MiddlewareInterruptLock.o $(OBJ)/era_system_DiscDirectory.o \\
+       $(OBJ)/era_system_StringCharTable.o \\
        $(OBJ)/host_backings.o $(OBJ)/msl_maps.o
 
 # --- gate: ZERO non-system undefined. System set = explicit whitelist of

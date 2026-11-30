@@ -16,7 +16,7 @@
 
 /* ---- era .sbss globals (zero-def; homes cited per prelude) ---- */
 s32 sound_requests_enabled;              /* SoundRequests.cpp:51 (audio-dark per boot-spine §4 + ledger row 35) */
-s8  lbl_805D6279;                        /* SoundRequests.cpp:82 */
+s8  sound_request_expiry_suspended;                        /* SoundRequests.cpp:82 */
 f32 sound_listener_position[4];          /* SoundRequests.cpp:202 */
 SetSoundPitchRequestSndEnt sound_pitch_requests[40]; /* SoundRequests.cpp:200 */
 s32 local_client_id;                     /* client_id.h (era net off on host) */
@@ -98,7 +98,7 @@ u32 g_flags_at_subpass;
 
 /* ---- PLAY-3 era zero-defs (spec §2.3; homes verified against the pinned tree
  * this lane) + seam state (probes P10-P12 + invariants I3a..d REAL-read) ---- */
-s32 lbl_805D3584 = 1;            /* .data INIT 1 — TLobby_801E2F94.cpp:108 (spec §3 D7) */
+s32 debug_text_render_enabled = 1;            /* .data INIT 1 — TLobby_801E2F94.cpp:108 (spec §3 D7) */
 s8  scene_fog_enable_flag;       /* .bss zero — SceneFog.cpp:13 */
 void *video_current_framebuffer; /* .bss zero — gjSystem.c:23 */
 int g_fog_reads, g_clearshadow_calls, g_soundframe_calls, g_rfs_calls;
@@ -227,7 +227,7 @@ void present_frame_and_wait_vsync(void) { l7_note(LC7_RT12); g_present_calls++; 
  * (a verbatim slice cannot be logged from inside); their execution is proven
  * by the flip-probe real reads below (flags 0x100 stamp, listener zeroing,
  * poll ternary, empty begin_frame slot bracketed at text position). */
-void TLobby::wait_ready_loop() { l7_note(LC7_READY); g_ready_pump_calls++; }
+void wait_ready_loop() { l7_note(LC7_READY); g_ready_pump_calls++; }
 
 /* ---- counted stand-ins (L7-3 first half; RS: "counters for pump/ADXF/
  * voice-state stay 0") — era-default returns, args captured for probes ---- */

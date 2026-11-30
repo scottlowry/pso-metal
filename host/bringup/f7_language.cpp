@@ -67,7 +67,7 @@
  * Seat primitives (alloc/free/io/tick/loud/state) bind per binary below.
  */
 #include "types.h"                                    /* era (facade -I first) */
-#include "pso/unk/text_803DAFA8.h"                    /* GvplChunk/GvplPalette  */
+#include "pso/render/GinjaTextureHeader.h"                    /* GvplChunk/GvplPalette  */
 #include "pso/system/memory.h"                        /* xmalloc/xfree/xcalloc  */
 #include "f7_seat.h"                                  /* seat API (hg3 seams + tests) */
 #include <stdio.h>

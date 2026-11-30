@@ -31,10 +31,10 @@ SRC = {
     "ctrl":   F("src/pso/system/ControllerInput.cpp"),
     "afr":    F("src/pso/system/AsyncFileRead.cpp"),
     "snd":    F("src/pso/audio/SoundRequests.cpp"),
-    "lobby":  F("src/pso/unk/TLobby_800F8AA8.cpp"),
+    "lobby":  F("src/pso/system/MallocLoadFilePrc.cpp"),
     "tgs":    F("src/pso/system/TGStream.cpp"),
     # ---- PLAY-3 (spec §2.1): render_tick home + its sub-leg era homes ----
-    "rt":     F("src/pso/unk/TLobby_801E2F94.cpp"),   # sha bf97a50e79cb
+    "rt":     F("src/pso/render/ScreenSpriteDraw.cpp"),   # sha bf97a50e79cb
     "er":     F("src/pso/effect/particle/EffectRender.cpp"),  # sha da8c01180088 (§3 D4)
     "sf":     F("src/pso/render/SceneFog.cpp"),
     "ru":     F("src/pso/render/render_util.cpp"),
@@ -98,8 +98,8 @@ keep("update_sound_request_slots",
                ["if (sound_requests_enabled != 0) {", "get_sound_voice_state(i);",
                 "r == -1 || r == 1", "update_music_fade();"]), "snd")                             # RS R6 (b) guard leg
 keep("TQuestVmDownLoadServer::is_ready",
-     *slice_fn("lobby", "s32 TQuestVmDownLoadServer::is_ready() {",
-               ["TLobby::wait_ready_loop();", "memcard_access_active != 0",
+     *slice_fn("lobby", "s32 is_ready() {",
+               ["wait_ready_loop();", "memcard_access_active != 0",
                 "quest_download_in_progress != 0", "quest_download_server_ready ? 1 : 0;"]), "lobby")  # RS R8 (c) via LB-2 seam
 # era tail callee of the async leg (empty one-line body, TGStream.cpp:203):
 keep("async_file_read_stub",
@@ -112,7 +112,7 @@ keep("TLogo::run_frame",
      *slice_fn("tlogo", "void TLogo::run_frame() {",
                ["begin_gx_frame();", "activate_camera_mode(9)", "main_task.begin_frame();",
                 "main_task.render_screen_overlay()", "poll_reset_request()",
-                "TQuestVmDownLoadServer::is_ready()", "render_tick();"]), "tlogo")
+                "is_ready()", "render_tick();"]), "tlogo")
 
 # ---- PLAY-2 (RS L2/R3/R4, class-(c)-as-(b), spec docs/p2-ladder7-play23.md §1.1):
 # the main_task flag spine verbatim. All anchors re-opened from the pinned decomp
@@ -145,27 +145,27 @@ keep("TObject::debug_render",           *slice_empty("tobj", "void TObject::debu
 # render_tick closure :505 — §3 D2; copy_efb body :52-57, present :59-61). ----
 keep("render_tick",
      *slice_fn("rt", "void render_tick(void) {",
-               ["TKeyBoardControl::run_tasks();", "TParticleCtrl::begin_effect_render();",
+               ["run_tasks();", "begin_effect_render();",
                 "GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);",
                 "TCameraCtrl::restore_full_screen_view();", "set_cull_none();",
-                "render_debug_text(lbl_805D3584);",
+                "render_debug_text(debug_text_render_enabled);",
                 "GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);",
                 "GXSetViewport((0.0f), (0.0f), (6.4e+02f), (4.8e+02f), (0.0f), (1.0f));",
-                "set_cull_none();", "TParticleCtrl::end_effect_render();",
+                "set_cull_none();", "end_effect_render();",
                 "copy_efb_to_framebuffer();", "present_frame();",
                 "run_end_of_render_tasks();"]), "rt")                                # :491-505
 keep("TKeyBoardControl::run_tasks",
-     *slice_fn("sbi", "void TKeyBoardControl::run_tasks() {",
-               ["TObjPlayer::clear_shadow_pass_request();", "update_global_sound_frame();",
+     *slice_fn("sbi", "void run_tasks() {",
+               ["clear_shadow_pass_request();", "update_global_sound_frame();",
                 "if (sound_requests_enabled != 0) {", "update_music_sequencer();",
                 "keyboard_task_object.run_tasks();"]), "sbi")                        # SystemBootInit.cpp:100-107 (§3 D5 — RS home wrong)
 keep("run_end_of_render_tasks",
      *slice_fn("sbi", "void run_end_of_render_tasks(void) {",
                ["end_of_render_root.run_tasks();"]), "sbi")                          # :113-115
 keep("TParticleCtrl::begin_effect_render",
-     *slice_line("er", "void TParticleCtrl::begin_effect_render() { disable_scene_fog(); apply_scene_fog(); }"), "er")   # EffectRender.cpp:10 (§3 D4)
+     *slice_line("er", "void begin_effect_render() { disable_scene_fog(); apply_scene_fog(); }"), "er")   # EffectRender.cpp:10 (§3 D4)
 keep("TParticleCtrl::end_effect_render",
-     *slice_line("er", "void TParticleCtrl::end_effect_render() { enable_scene_fog(); apply_scene_fog(); }"), "er")       # :12
+     *slice_line("er", "void end_effect_render() { enable_scene_fog(); apply_scene_fog(); }"), "er")       # :12
 keep("set_cull_none",
      *slice_line("ru", "void set_cull_none() { GXSetCullMode(GX_CULL_NONE); }"), "ru")                                # render_util.cpp:39
 keep("enable_scene_fog",  *slice_fn("sf", "void enable_scene_fog() {",  ["scene_fog_enable_flag = 1;"]), "sf")          # SceneFog.cpp:26-28
@@ -191,10 +191,10 @@ def anchor_line(src, exact, note):
 
 anchor_line("sbi", "    { TLogo::init_logo_scene, TLogo::run_frame, TLogo::exit_logo_scene },",
             "main_phase_table[1] logo row — exit TLogo::exit_logo_scene (spec §4 :342)")
-anchor_line("sbi", "    { TAdMultiChgGameModeGC::init_title_phase, run_game_mode_select_frame, TLobby::release_scene_resources },",
+anchor_line("sbi", "    { TAdMultiChgGameModeGC::init_title_phase, run_game_mode_select_frame, release_scene_resources },",
             "main_phase_table[2] title row (spec §4 :343)")
-anchor_line("sbi", "    { TKeyBoardControl::update_main_menu_scene, run_main_frame, exit_main_menu_scene },",
-            "main_phase_table[5] file-select row (spec §4 :346)")
+anchor_line("sbi", "    { init_char_create_scene, run_main_frame, exit_char_create_scene },",
+            "main_phase_table[5] file-select row (spec §4 :349)")
 anchor_line("sbi", "            main_phase_state.prev = main_phase_state.cur;",
             "dispatcher walk prev=cur (spec §4 :389)")
 anchor_line("sbi", "            main_phase_state.cur = main_phase_state.next;",

@@ -52,13 +52,13 @@ def F(p): return f"{ROOT}/{p}"
 
 SRC = {
     "fst":   F("src/pso/ui/font/TFontSmallTask.cpp"),
-    "mfcg":  F("src/pso/ui/frontend/TAdMultiChgGameModeGC_8023E7A8.cpp"),
+    "mfcg":  F("src/pso/ui/frontend/TAdMultiChgGameModeGC_Scenes.cpp"),
     "mcc":   F("src/pso/ui/frontend/TAdMultiChgGameModeGC.cpp"),
     "trial": F("src/pso/ui/frontend/TAdTrialAgreementGC.cpp"),
     "times": F("src/pso/ui/frontend/TAdTimeSetGC.cpp"),
-    "plr":   F("src/pso/ui/frontend/TAdPlayerLoadGC_80076BBC.cpp"),
-    "chs":   F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_801FBF54.cpp"),
-    "chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_8001ED80.cpp"),
+    "plr":   F("src/pso/ui/frontend/CardLoadSequenceState.cpp"),
+    "chs":   F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_CardSequence.cpp"),
+    "chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp"),
 }
 
 def lines(path):
@@ -123,7 +123,7 @@ DATA_BLOCKS = [("mfcg", "era globals :86-95 shape (mode defaults 29/29 — WHAT-
 keep("run_load_callback_table  [S8]",
      *slice_fn("fst", "s32 run_load_callback_table(void *table, u32 size) {",
                ["s32 n = size / sizeof(LoadFrameEntry);",
-                "if (is_area_transfer_pending() != 0) {",
+                "if (is_area_transfer_pending()) {",
                 "return 0;", "return 1;"]), "fst")
 
 # ---------------- HG3-277 S11: 3-store opens + sync ---------------------------
@@ -144,7 +144,7 @@ keep("init_game_mode_select_scene  [S10]",
                ["set_screen_size(1.0f, 1.0f);",
                 "set_copy_clear_color_argb(0, 0, 0);",
                 "reset_controller_input_state();", "clear_resource_load_tasks();",
-                "TLobby::reset_keyboard_state();", "apply_phase_keyboard_mode();",
+                "reset_keyboard_state();", "apply_phase_keyboard_mode();",
                 "run_load_callback_table(game_mode_select_scene_callbacks, sizeof(game_mode_select_scene_callbacks));",
                 "run_load_callback_table(lobby_scene_release_callback_table, sizeof(lobby_scene_release_callback_table));",
                 "TParticleCtrl::init_heap(0x100000);",
@@ -153,7 +153,7 @@ keep("init_game_mode_select_scene  [S10]",
                 "c = cos_table_lookup(0x1555);",
                 "new TCameraCtrl(tl_camera);",
                 "TCameraCtrl::select_active_controller(9);",
-                "TParticleCtrl::create_quad_sprites();",
+                "create_quad_sprites();",
                 "p = (void *)new TWindowCtrlMain();",
                 "game_mode_scene_instance = 0;",
                 "load_floor_sound_bank(0);"]), "mfcg")
@@ -171,7 +171,7 @@ keep("TAdMultiChgGameModeGC::load_scene_resources  [(a) era-empty]",
 # ---------------- lobby load/unload free fns (walker riders, REAL) ------------
 keep("unload_lobby_scene_resources  [S15 tail rider]",
      *slice_fn("mfcg", "void unload_lobby_scene_resources(void) {",
-               ["TLobby::call_funcs_reverse(lobby_scene_release_callback_table, sizeof(lobby_scene_release_callback_table));"]), "mfcg")
+               ["call_funcs_reverse(lobby_scene_release_callback_table, sizeof(lobby_scene_release_callback_table));"]), "mfcg")
 keep("load_lobby_scene_resources  [S15 tail rider]",
      *slice_fn("mfcg", "void load_lobby_scene_resources(void) {",
                ["run_load_callback_table(lobby_scene_release_callback_table, sizeof(lobby_scene_release_callback_table));"]), "mfcg")
@@ -183,14 +183,14 @@ keep("run_game_mode_select_frame  [S12]",
                 "game_mode_scene_change_state = 2;", "game_mode_scene_change_state = 0;",
                 "TAdMultiChgGameModeGC::create_mode_scene();",
                 "TAdSinglePlyChrSelectGC::run_save_load_sequence();",
-                "TAdSinglePlyChrSelectGC::noop();",
-                "if (TAdPlayerLoadGC::get_instance() == 0) {",
-                "switch_to_fallback_main_phase();", "request_main_phase(0);",
+                "noop();",
+                "if (get_card_load_sequence_state() == 0) {",
+                "switch_to_fallback_main_phase();", "request_main_phase(MAIN_PHASE_RESET);",
                 "render_tick();"]), "mfcg")
 # R-C: get_instance REAL slice (gate global's era default pinned AFTER same-turn
 # verification: card_load_sequence_state is an uninitialized .bss s32 @:66 => 0).
 keep("TAdPlayerLoadGC::get_instance  [R-C REAL slice :5-7]",
-     *slice_fn("plr", "s32 TAdPlayerLoadGC::get_instance() {",
+     *slice_fn("plr", "s32 get_card_load_sequence_state() {",
                ["return card_load_sequence_state;"]), "plr")
 
 # ---------------- HG3-279 S13: create_mode_scene (BGM switch verbatim, scene
@@ -255,7 +255,7 @@ keep("create_mode_scene  [S13; L9-1 unlanded arms = loud canaries]", kept_body, 
 keep("TAdTrialAgreementGC::name  [era data :52]",
      *slice_line("trial", 'const char *TAdTrialAgreementGC::name = "TAdTrialAgreementGC";'), "trial")
 keep("TAdTrialAgreementGC::on_decline  [S14 :39]",
-     *slice_line("trial", "void TAdTrialAgreementGC::on_decline() { request_main_phase((saddr)((void*)0)); }"), "trial")
+     *slice_line("trial", "void TAdTrialAgreementGC::on_decline() { request_main_phase(MAIN_PHASE_RESET); }"), "trial")
 keep("TAdTrialAgreementGC::on_agree  [S14 :40 -> mode-8 store]",
      *slice_line("trial", "void TAdTrialAgreementGC::on_agree() { TAdMultiChgGameModeGC::open_time_set_scene(); }"), "trial")
 keep("TAdTrialAgreementGC::wait_for_load  [probe chain]",
@@ -274,56 +274,56 @@ keep("TAdTrialAgreementGC::TAdTrialAgreementGC  [S13/S14 ctor VERBATIM :84-93]",
 
 # ---------------- HG3-281 S15: time-set NULL-branch legs ----------------------
 keep("TAdSinglePlyChrSelectGC::get_global_state  [REAL accessor :5-7]",
-     *slice_fn("chs2", "u8 *TAdSinglePlyChrSelectGC::get_global_state() {",
-               ["return (u8 *)system_save_payload;"]), "chs2")
+     *slice_fn("chs2", "SystemSaveData *TAdSinglePlyChrSelectGC::get_global_state() {",
+               ["return system_save_payload;"]), "chs2")
 keep("TAdTimeSetGC::apply_settings  [S15 :885-899 — O1: NULL branch is the landing branch]",
      *slice_fn("times", "void TAdTimeSetGC::apply_settings() {",
-               ["SystemSaveData *state = (SystemSaveData *)TAdSinglePlyChrSelectGC::get_global_state();",
+               ["SystemSaveData *state = TAdSinglePlyChrSelectGC::get_global_state();",
                 "if (state == NULL) {", "change_state(1);", "return;",
                 "TLanguage::set_language(state->language);",
                 "update_music_stream_gain(state->music_stream_gain);",
                 "set_cue_stream_user_gain(state->cue_stream_gain);",
-                "TLobby::init_sound_mode();",
+                "init_sound_mode();",
                 "unload_lobby_scene_resources();", "load_lobby_scene_resources();",
                 "TAdMultiChgGameModeGC::open_title_scene();"]), "times")
 keep("TAdTimeSetGC::restart_main_phase  [S15 :901-903]",
      *slice_fn("times", "void TAdTimeSetGC::restart_main_phase() {",
-               ["request_main_phase(0);"]), "times")
+               ["request_main_phase(MAIN_PHASE_RESET);"]), "times")
 
 # ---------------- GENERATED callback tables (two-source, R-B census) ---------
-GMS_ROSTER = [  # 23 pairs, era rows :106-128 VERBATIM names (ROSTER doc §2)
+GMS_ROSTER = [  # 23 pairs, era rows @tip :104-126 VERBATIM names (ROSTER doc §2)
     ("TCameraCtrl::reset_view_state", "TCameraCtrl::reset"),
     ("TCameraCtrl::init_default_view", "TCameraCtrl::reset_default_view"),
-    ("TLobby::update_keyboard_menu", "TLobby::free_keyboard_soft_resources"),
-    ("register_texture_f256_ad_pic_2", "TAdSinglePlyChrSelectGC::free_global"),
-    ("register_texture_f256_backtext", "TAdSinglePlyChrSelectGC::free_singleton_805D65C0"),
+    ("update_keyboard_menu", "free_keyboard_soft_resources"),
+    ("register_texture_f256_ad_pic_2", "free_global"),
+    ("register_texture_f256_backtext", "free_texture_f256_backtext"),
     ("register_texture_f128_ray", "TAdRayGC::destroy_instance"),
     ("load_multi_ply_chr_select_resources", "free_multi_ply_chr_select_resources"),
     ("TAdTimeSetGC::load_scene_resources", "TAdTimeSetGC::free_scene_resources"),
-    ("register_texture_f512_multiplay", "TAdGameStartSubGC::destroy_instance"),
+    ("register_texture_f512_multiplay", "release_texture_f512_multiplay"),
     ("TAdSinglePlyChrSelectGC::alloc_char_buffers", "TAdSinglePlyChrSelectGC::free_callbacks"),
     ("TAdMultiChgGameModeGC::load_scene_resources", "TAdMultiChgGameModeGC::free_scene_resources"),
     ("load_multi_confirm_textures", "free_multi_confirm_textures"),
-    ("register_texture_logo_e", "TLogo::free_held_object"),
+    ("register_texture_logo_e", "free_held_object"),
     ("load_sonic_logo_texture", "free_sonic_logo_texture"),
     ("init_chat_log_heap", "free_chat_log_lines"),
     ("register_player_prate", "free_player_prate"),
     ("load_data_buffers", "TObjBoss2Tunnel::free_buffers"),
     ("KeyboardKeyState::reset_global_keys_b", "KeyboardKeyState::reset_global_keys_a"),
     ("TWindowCtrlMain::reset_windows", "TWindowCtrlMain::free_all_windows"),
-    ("TLobby::set_ending_callback", "TLobby::free_ending_callback"),
+    ("set_ending_callback", "free_ending_callback"),
     ("load_keyboard_resources", "free_keyboard_resources"),
-    ("alloc_quest_download_buffer", "TLobby::free_chr_select_singleton"),
+    ("alloc_quest_download_buffer", "free_chr_select_singleton"),
     ("load_draw_line_task_resource", "free_draw_line_task_resource"),
 ]
-LOBBY_ROSTER = [  # 7 pairs, era rows :133-139
-    ("initialize_lobby_title_scene", "TLobby::destroy_global_object"),
+LOBBY_ROSTER = [  # 7 pairs, era rows @tip :131-137
+    ("initialize_lobby_title_scene", "destroy_global_object"),
     ("load_title_midashi_texture", "free_title_midashi_texture"),
     ("load_player_tex_texture", "free_player_tex_texture"),
     ("load_select_gamen_texture", "free_select_gamen_texture"),
     ("load_select_cursor_texture", "free_select_cursor_texture"),
     ("load_chr_sel_slot_texture", "free_chr_sel_slot_texture"),
-    ("TLobby::update_menu_cursor_selection", "TLobby::free_global_object"),
+    ("update_menu_cursor_selection", "free_global_object"),
 ]
 def parse_table(sig):
     ti = [i for i, l in enumerate(ML) if l.startswith(sig)]
@@ -353,10 +353,10 @@ if len(distinct) + len(LOGO_ONLY) != 62:
 # §4 row 9); everything else counted (d)/(c) per ROSTER grades.
 REAL = {("TAdMultiChgGameModeGC::load_scene_resources", "m"), ("TAdMultiChgGameModeGC::free_scene_resources", "m")}
 GX_CITE = {
-    "register_texture_logo_e": "gx_logo_driver.cpp:236,865",
-    "TLogo::free_held_object": "gx_logo_driver.cpp:875",
-    "load_sonic_logo_texture": "gx_logo_driver.cpp:234",
-    "free_sonic_logo_texture": "gx_logo_driver.cpp:231",
+    "register_texture_logo_e": "gx_logo_driver.cpp:240,1133",
+    "free_held_object": "gx_logo_driver.cpp:1143",
+    "load_sonic_logo_texture": "gx_logo_driver.cpp:238",
+    "free_sonic_logo_texture": "gx_logo_driver.cpp:235",
 }
 def back(side, i, name):
     if name == "TAdMultiChgGameModeGC::load_scene_resources" or name == "TAdMultiChgGameModeGC::free_scene_resources":

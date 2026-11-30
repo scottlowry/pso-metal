@@ -20,13 +20,13 @@ ROOT, OUT = sys.argv[1], sys.argv[2]
 def F(p): return f"{ROOT}/{p}"
 
 SRC = {
-    "dd5e0": F("src/pso/unk/text_803DD5E0.cpp"),
-    "da798": F("src/pso/unk/text_803DA798.cpp"),
-    "d96a8": F("src/pso/unk/text_803D96A8.cpp"),
+    "dd5e0": F("src/pso/render/TextureLoad.cpp"),
+    "da798": F("src/pso/render/TextureState.cpp"),
+    "d96a8": F("src/pso/system/MatrixStack.cpp"),
     "gtt":   F("src/pso/render/GinjaTextureTable.cpp"),
     "plt":   F("src/pso/render/psoLoadTexture.cpp"),
-    "aps":   F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_803DA038.cpp"),
-    "top":   F("src/pso/player/TObjPlayer_8023E480.cpp"),
+    "aps":   F("src/pso/ui/frontend/TextureNameExtension.cpp"),
+    "top":   F("src/pso/player/PrsTextureLoad.cpp"),
     "tsb":   F("src/pso/object/TObjSinBoard.cpp"),
     "gmq":   F("src/pso/render/GinjaModelQueue.cpp"),
     "gth":   F("src/pso/render/GinjaTextureHeader.cpp"),
@@ -73,8 +73,8 @@ EDITS = {
     ],
     # site #2 — psoLoadTexture.cpp:89 TEXNAME-table double deref
     "plt/psoLoadTexture": [
-        ('            TLobby::debug_print("psoLoadTexture:%s load error.", texlist->textures->filename);',
-         '            TLobby::debug_print("psoLoadTexture:%s load error.", (const char *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, texlist->textures)->filename)); /* BA-V1 §3#2 */', 1),
+        ('            file_debug_printf("psoLoadTexture:%s load error.", texlist->textures->filename);',
+         '            file_debug_printf("psoLoadTexture:%s load error.", (const char *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, texlist->textures)->filename)); /* BA-V1 §3#2 */', 1),
     ],
     # texlist walk derefs — attr dispatch + the memory-input leg (:134-:143)
     "dd5e0/load_texture_entry": [
@@ -82,15 +82,15 @@ EDITS = {
          "    switch (NJS_HANDLE(NJS_TEXNAME, list->textures)[index].attr & 0x5C000000) { /* BA-V1 §3#2 table handle */", 1),
     ],
     "dd5e0/load_texture_from_memory": [
-        ("    chunk = (uaddr)find_gvrt_texture_chunk((TLobby *)&desc, (u32 *)&global_index, (u32 *)list->textures[index].filename);",
-         "    chunk = pso_njs_h2g(find_gvrt_texture_chunk((TLobby *)&desc, (u32 *)&global_index, (u32 *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))); /* BA-V1 §3#2 table handle + g2h + S4 guest-stamp */", 1),
-        ("        chunk = (uaddr)find_gvrt_texture_chunk((TLobby *)&desc, (u32 *)&global_index,",
-         "        chunk = pso_njs_h2g(find_gvrt_texture_chunk((TLobby *)&desc, (u32 *)&global_index,", 1),
+        ("    chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index, (u32 *)list->textures[index].filename);",
+         "    chunk = pso_njs_h2g(find_gvrt_texture_chunk(&desc, (u32 *)&global_index, (u32 *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))); /* BA-V1 §3#2 table handle + g2h + S4 guest-stamp */", 1),
+        ("        chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index,",
+         "        chunk = pso_njs_h2g(find_gvrt_texture_chunk(&desc, (u32 *)&global_index,", 1),
         ("                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(list->textures[index].filename)->data);",
          "                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))->data));", 1),
         ("            input = reinterpret_cast<GinjaTextureInput *>(list->textures[index].filename);",
          "            input = reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename)); /* BA-V1 §3#2 */", 1),
-        ("            chunk = (uaddr)input->data;",
+        ("            chunk = input->data;",
          "            chunk = pso_njs_h2g(input->data); /* BA-V1 S4: src travels as u32 guest handle */", 1),
         # BA LB-9 (D1 "port must ADD swap" side, README-byteswap §2.4 working-
         # (README §2.4 working-value rule + AV §0 R3). Contract-scope note:
@@ -127,7 +127,7 @@ EDITS = {
     ],
     # runtime-src guest regime (AV §1.4 S4: src slots travel u32 handles)
     "da798/copy_texture_data_and_flush": [
-        ("    move_data(buf, (const void *)src, size);",
+        ("    move_data(buf, src, size);",
          "    move_data(buf, pso_njs_g2h((u32)(uintptr_t)src), size); /* BA-V1 S4 g2h at the sole deref */", 1),
     ],
     # sinboard texlist head write (TObjSinBoard.cpp:116)
@@ -142,7 +142,7 @@ EDITS = {
     ],
 }
 # init_texture_from_gvr_desc lives in d96a8, so the LB-7 edit belongs there:
-EDITS["d96a8/init_texture_from_gvr_desc"] = EDITS["tsb/load_sin_board_image"][1:]
+EDITS["d96a8/init_texture_from_gvr_desc"] = []  # v2 §4.1: LB-7 widening retires (A/B pun de-anonymized @tip)
 EDITS["tsb/load_sin_board_image"] = EDITS["tsb/load_sin_board_image"][:1]
 
 # ---- slice manifest: (out-name, src, kind, anchor) ----
@@ -162,11 +162,11 @@ MANIFEST = [
     ("reset_texture_error",      "da798", "fn",
      "void reset_texture_error(void) {"),
     ("copy_texture_data_and_flush", "da798", "fn",
-     "void copy_texture_data_and_flush(void *buf, saddr src, u32 size) {"),
+     "void copy_texture_data_and_flush(void *buf, const void *src, u32 size) {"),
     ("copy_texture_pixel_range", "da798", "fn",
-     "s32 copy_texture_pixel_range(GinjaTextureHeader *header, s32 src, s32 offsetRaw, s32 lengthRaw) {"),
+     "s32 copy_texture_pixel_range(GinjaTextureHeader *header, const void *src, s32 offsetRaw, s32 lengthRaw) {"),
     ("copy_texture_pixels",      "da798", "fn",
-     "s32 copy_texture_pixels(GinjaTextureHeader *header, s32 src) {"),
+     "s32 copy_texture_pixels(GinjaTextureHeader *header, const void *src) {"),
     ("reference_loaded_texture", "da798", "fn",
      "s32 reference_loaded_texture(u32 id, u32 tlut_name, s32 format, s32 *slot_out) {"),
     ("create_texture_state",     "da798", "fn",
@@ -174,7 +174,7 @@ MANIFEST = [
     ("set_texlist_texture",      "da798", "fn",
      "void set_texlist_texture(NJS_TEXLIST *list, s32 index, s32 slot) {"),
     ("reload_texture_slot_pixels", "da798", "fn",
-     "s32 reload_texture_slot_pixels(s32 slot, s32 src) {"),
+     "s32 reload_texture_slot_pixels(s32 slot, const void *src) {"),
     ("release_texture_slot",     "da798", "fn",
      "void release_texture_slot(s32 slot) {"),
     ("bind_texlist_texture",     "da798", "fn",
@@ -186,11 +186,11 @@ MANIFEST = [
     ("release_texture_state",    "da798", "fn",
      "s32 release_texture_state(GinjaTextureState *texture) {"),
     ("init_texture_from_gvr_desc", "d96a8", "fn",
-     "s32 init_texture_from_gvr_desc(InitTextureFromGvrDescA *texture, InitTextureFromGvrDescB *desc) {"),
+     "s32 init_texture_from_gvr_desc(GinjaTextureState *texture, GvrTextureDesc *desc) {"),
     ("is_gvm_load_ok",           "d96a8", "fn",
      "s32 is_gvm_load_ok() {"),
     ("resolve_texlist_entry",    "d96a8", "fn",
-     "s32 resolve_texlist_entry(s32 *texlist_arg, u32 idx, s32 *out_surface, u32 *out_tlut) {"),
+     "s32 resolve_texlist_entry(NJS_TEXLIST *texlist, u32 idx, s32 *out_surface, u32 *out_tlut) {"),
     ("GinjaTextureInput::set_render_rect", "gtt", "fn",
      "void GinjaTextureInput::set_render_rect(void *pixels, s32 input_format, s32 input_width, s32 input_height) {"),
     ("set_texture_name",         "gtt", "fn",
@@ -212,7 +212,7 @@ MANIFEST = [
     ("psoLoadTexture",           "plt", "fn",
      "s32 psoLoadTexture(NJS_TEXLIST *texlist) {"),
     ("is_palette_texture_format", "aps", "fn",
-     "s32 is_palette_texture_format(u8 format) {"),
+     "s32 is_palette_texture_format(s32 format) {"),
     ("load_texture_if_valid",    "top", "fn",
      "s32 load_texture_if_valid(NJS_TEXLIST *texlist) {"),
     ("load_sin_board_image",     "tsb", "fn",

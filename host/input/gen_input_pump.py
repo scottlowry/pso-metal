@@ -111,10 +111,10 @@ add(CIS, cis, "s32 cstick_direction_mask(ControllerInputContext *pad, s32 mask) 
 add(CIS, cis, "s32 pack_button_mask(ControllerInputContext *pad, s32 mask) {", ["0xFF0FFFFF"])
 add(CIS, cis, "s32 test_flags_04_packed(ControllerInputContext *pad, s32 mask) {", ["not_held &"])
 add(CIS, cis, "s32 test_controller_flag_4c_color(ControllerInputContext *pad, s32 mask) {", ["all_direction_mask"])
-add(CIS, cis, "s32 test_pressed_buttons_packed(void *pad, s32 mask) {", ["pressed_with_sticks & pack_button_mask"])
+add(CIS, cis, "s32 test_pressed_buttons_packed(ControllerInputContext *pad, s32 mask) {", ["pressed_with_sticks & pack_button_mask"])
 add(CIS, cis, "s32 test_previous_buttons_color(ControllerInputContext *pad, s32 mask) {", ["held_with_sticks &"])
 add(CIS, cis, "s32 test_previous_buttons_remapped(ControllerInputContext *pad, s32 mask) {", ["cstick_direction_mask"])
-add(CIS, cis, "s32 test_previous_buttons_packed(void *pad, s32 mask) {", ["held_with_sticks & pack_button_mask"])
+add(CIS, cis, "s32 test_previous_buttons_packed(ControllerInputContext *pad, s32 mask) {", ["held_with_sticks & pack_button_mask"])
 add(CIS, cis, "s32 check_packed_flag_match(ControllerInputContext *pad, u32 mask, s32 delay, s32 period) {", ["input_button_mask_table[i]"])
 add(CIS, cis, "s32 input_press_or_repeat(ControllerInputContext *pad, u32 mask, s32 delay, s32 period) {", ["pressed_with_sticks & mask"])
 add(CIS, cis, "s32 test_buttons_press_or_repeat_color(ControllerInputContext *input, s32 buttons, s32 delay, s32 period) {", ["input_press_or_repeat"])
@@ -123,7 +123,7 @@ add(CIS, cis, "s32 test_buttons_press_or_repeat(ControllerInputContext *pad, s32
 add(CIS, cis, "s32 check_reset_button() {", ["OSGetResetButtonState"])
 add(CIS, cis, "void update_pad_recalibration(void) {", ["PADRecalibrate(channels[j]);", "0x40A", "9.0e1f"])
 add(CIS, cis, "void copy_controller_input(ControllerInputContext *destination, ControllerInputContext *source) {", ["ControllerHoldFrameBlock", "*d = *s;"])
-add(CIS, cis, "void bind_controller_devices(void) {", ["*slot->conn & 1", "is_split_screen() != 0", "controller_default_pad_state;"])
+add(CIS, cis, "void bind_controller_devices(void) {", ["*slot->conn & 1", "is_split_screen()", "controller_default_pad_state;"])
 add(CIS, cis, "void controller_stuff(void) {",
     ["cstick_y = -slot->substickY;", "pad->held_with_sticks = pad->buttons &= 0xC30FFFFF;",
      "newton_sqrtf(stick_x * stick_x + stick_y * stick_y)", "atan2_float(cstick_x, cstick_y)",
@@ -218,7 +218,7 @@ if MANIFEST:
     h = hashlib.sha256
     era_shas = {p: h(open(p, "rb").read()).hexdigest() for p in (CIS, CMS, KBS, MTH)}
     with open(MANIFEST, "w", encoding="utf-8") as f:
-        f.write("# P2-RDPREP input slice manifest — pin 6b38b53837 (era shas + slice shas)\n")
+        f.write("# P3-REPIN input slice manifest — tip 8369a016f (era shas + slice shas)\n")
         for p, s in era_shas.items():
             rel = p[len(DECOMP) + 1:]
             f.write("ERA %s  %s\n" % (s, rel))
