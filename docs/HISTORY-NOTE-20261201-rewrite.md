@@ -23,3 +23,5 @@ hit a stale cite outside this repo).
 
 **Lane rule going forward:** commit with `user.email Scott@ScottLowry.net` only; placeholder
 identity emails contaminate the public contributor graph permanently (mailmap cannot fix it).
+
+**Post-rewrite verification (same day):** server-side main = 379 commits, all authored Scott@ScottLowry.net (gh api commits --paginate). Insights contributors-data recompute confirmed clean (scottlowry only). Repo-sidebar/REST /contributors cache lags independently — no user-side purge exists; clears on GitHub async TTL.
