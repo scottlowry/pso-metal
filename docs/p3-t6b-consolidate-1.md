@@ -146,3 +146,6 @@ authoring (`7329b6c` `4d1be61` `2230ba3` `6e4163c` `1cb9743` `85f0124` `5f75f60`
 disclosed as waiver-LAW value (landed state; @`1cb9743` still `d4382fcd` pre-v8); no -A, no amend, no push
 (this doc), no kanban; Scott Lowry identity; disc paths never printed; local_assets path-class only.
 Claims==stat: docs/p3-t6b-consolidate-1.md
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L133. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
