@@ -92,3 +92,16 @@ Discipline: zero builds, zero launches, zero era reads, zero gens; host reads `g
 checkout + gitlink untouched; disc paths never printed; local_assets path-class only; own-path add
 exactly `docs/p3-t78-intake-1.md`; no -A, no amend, no push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t78-intake-1.md*
+
+## 8. ERRATA — P3-BACKHALF-RECONCILE-1 fold (append-only; needles "70 + n286"/"88 + n286" re-verified count==1 @HEAD `31c7042` this turn)
+
+- **E5 (§2 absolutes restatement pointer):** "ledger card `70 + n286`" and terminal "`88 + n286`"
+  embed pre-ERRATA-3 (66-baseline) grammar. The current illustrative serial is p3-t9a-intake-1 §1
+  (re-verified @`718b545`): T7 landing **95**, T8a/b/c terminal **103 truth / 104 label** (n286=8
+  folded in), T9a landing 108/109 — corroborated independently by t9b §3. Deltas UNCHANGED and
+  cross-card consistent: this card's +10/+3/+3/+2 ≡ t9a "T7 +10 / T8 +8". Per §2's own law
+  "deltas authoritative, absolutes illustrative — receipt states grep figure" — no seat re-grep
+  owed beyond intake. Real chain blocker rows unchanged: T6b card still UNLANDED at `31c7042`
+  (sibling owns `docs/p3-t6b-intake-1.md`), 286-flip CODE still ungated-in-code (pump_live=0,
+  zero flip-assign sites — re-verified this turn).
+Claims==stat (this fold): docs/p3-t78-intake-1.md (append-only, zero builds, gitlink untouched @`8369a016f`).
