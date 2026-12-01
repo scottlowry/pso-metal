@@ -65,7 +65,7 @@ typedef __SIZE_TYPE__ size_t;
 #endif
 #endif
 
-#define AT_ADDRESS(addr) : (addr)
+#define AT_ADDRESS(addr) __attribute__((weak))   /* D3-ext #424: era prs.h:24 now DEFINES the window; ': (addr)' is CodeWarrior placement syntax, inparseable on host. Weak keeps one merged instance; the fixed-address law stays rebased by prs_glue sed @prs.cpp:49. */
 #define ATTRIBUTE_ALIGN(num) __attribute__((aligned(num)))
 #define ATTRIBUTE_ALIGN_PARAM(num) __attribute__((aligned(num)))
 #define DECL_WEAK __declspec(weak)

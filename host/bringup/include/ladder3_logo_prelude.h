@@ -12,6 +12,7 @@
 #include "types.h"
 #include "ladder3_harness.h"
 #include "pso/system/MainPhaseState.h"   /* era struct + extern main_phase_state */
+#include "pso/system/MainPhase.h"       /* era enum main_phase_id: #426 slice names MAIN_PHASE_TRIAL_AGREEMENT (=10, 0xA value-preserved) */
 
 /* TLogo.cpp:37 `const char *logo_class_name = "TLogo";` — era ctor loads and
  * stores to +0: TLogo.s 0x8013F578 lwz logo_class_name@sda21 / :F57C

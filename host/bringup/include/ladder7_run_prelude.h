@@ -50,9 +50,10 @@
 
 /* Vec: era dolphin/mtx/GeoTypes.h math type; same guard shape as the gx logo
  * prelude (3xf32; the run_frame body only builds {0,0,0}/{0,0,-100}). */
-#ifndef DOLPHIN_MTX_GEOTYPES_H
-struct Vec { f32 x, y, z; };
-#endif
+/* S3 (v7): local struct Vec retired — the D4 shim host/bringup/include/
+ * dolphin/mtx/GeoTypes.h (S1) supplies the era-verbatim Vec typedef and
+ * occupies the era guard, so the SoundRequests.h:5 edge below composes. */
+#include "dolphin/mtx/GeoTypes.h"
 
 /* ---- era headers: narrow, assert-safe graphs (RS R5: homes of the
  * promoted legs are host-definable). AsyncFileRead.cpp + its header are in
@@ -321,12 +322,14 @@ void apply_scene_fog(void);                     /* SceneFog.cpp:53 — (d) pixel
 void update_global_sound_frame(void);           /* SoundPlayback.h:27 / .cpp:232 — COUNTED (musyx chain) */
 void update_music_sequencer(void);              /* MusicControl.cpp — LB-3 fail-loud (era-unreachable: sound_requests_enabled==0, guard :103 REAL) */
 void render_debug_text(u32 enabled);            /* DebugFont.cpp:140 — COUNTED, arg-captured (leg 6) */
-struct TParticleCtrl { static void begin_effect_render(); static void end_effect_render();
-                       /* HG3-276 (BRINGUP-5): init_heap/create_quad_sprites counted
-                        * (allocator/particle-heap seam class (c); era decls
-                        * TParticleCtrl.h:48-49/:59, called verbatim from S10) */
-                       static void init_heap(u32 size);
-                       static void create_quad_sprites(); };
+struct TParticleCtrl { static void init_heap(u32 size); };
+/* W1 (v7b): begin/end_effect_render + create_quad_sprites moved to
+ * namespace scope @8369a016f — era TParticleCtrl.h:86/:87/:89 free decls,
+ * defs EffectRender.cpp:10/:12 verbatim; init_heap stays a static member
+ * (era :45). Static-member decls retired with the move. */
+void begin_effect_render();
+void end_effect_render();
+void create_quad_sprites();
 
 /* ---- counted legs around the promoted five (LOGO-2 shape; the L7-R3 order
  * invariant compares this sequence against TLogo.cpp:95-114 text order).

@@ -45,8 +45,8 @@
 #define AOFF offsetof
 
 /* ---- era slice (generated glue TU) ---- */
-struct TLobby;
-extern u32 *find_gvrt_texture_chunk(TLobby *lobby, u32 *out_id, u32 *data);
+struct GvrTextureDesc;   /* era param type renamed from opaque TLobby @#42x era cleanup */
+extern u32 *find_gvrt_texture_chunk(GvrTextureDesc *desc, u32 *out_id, u32 *data);
 extern GslArchiveEntry *find_gsl_entry(const char *name, s32 unused);
 extern AdxfHandle *gsl_adxf_handle; extern GslArchiveEntry gsl_archive_entries[256];
 extern s32 gsl_entry_count;
@@ -157,7 +157,7 @@ int main() {
     /* ============ C: REAL era walk (verbatim slice) over the decoded bytes ============ */
     GvrTextureDesc desc_raw; memset(&desc_raw, 0xCC, sizeof desc_raw);
     u32 id_raw = 0;
-    u8 *pixels = (u8 *)find_gvrt_texture_chunk((TLobby *)&desc_raw, &id_raw, (u32 *)raw);
+    u8 *pixels = (u8 *)find_gvrt_texture_chunk((GvrTextureDesc *)&desc_raw, &id_raw, (u32 *)raw);
     CHECK(pixels == raw + 0x1C,
           "C1 era find_gvrt_texture_chunk(&desc,&id,img) -> img+0x1C : loop crossed GBIX then hit GVRT, texel return `addi r3,r29,0x10` (:9D1C)");
     CHECK(id_raw == 0x99090000u && p2an_be32(id_raw) == 0x00000999u,
@@ -173,7 +173,7 @@ int main() {
     /* sentinel leg: walk starting AT the GVRT chunk never touches out_id */
     u32 id2 = 0xFFFFFFFFu;
     GvrTextureDesc d2;
-    u8 *px2 = (u8 *)find_gvrt_texture_chunk((TLobby *)&d2, &id2, (u32 *)(raw + 0x0C));
+    u8 *px2 = (u8 *)find_gvrt_texture_chunk((GvrTextureDesc *)&d2, &id2, (u32 *)(raw + 0x0C));
     CHECK(px2 == raw + 0x1C && id2 == 0xFFFFFFFFu,
           "C5 no-GBIX leg: sentinel li r0,-0x1/stw (:9CC8-:9CCC) survives — 0xFFFFFFFF is endian-neutral; caller keeps global_index on the sentinel (`(u32)id != 0xFFFFFFFF`, text_803DD5E0.cpp:146-148)");
 
@@ -184,10 +184,10 @@ int main() {
     memcpy(bad_hi, "ZZZZ", 4);
     u32 id3; GvrTextureDesc d3;
     texture_error.code = 0;
-    u32 *r1 = find_gvrt_texture_chunk((TLobby *)&d3, &id3, (u32 *)bad_lo);
+    u32 *r1 = find_gvrt_texture_chunk((GvrTextureDesc *)&d3, &id3, (u32 *)bad_lo);
     CHECK(r1 == 0 && texture_error.code == 4,
           "C6 unknown tag 0x44434241 (<GBIX, cmpw :9CEC / :9CF8-:9D08 b): NULL + texture_error.code=4 store `stw r0,0x8(r3)` (:9D68)");
-    u32 *r2 = find_gvrt_texture_chunk((TLobby *)&d3, &id3, (u32 *)bad_hi);
+    u32 *r2 = find_gvrt_texture_chunk((GvrTextureDesc *)&d3, &id3, (u32 *)bad_hi);
     CHECK(r2 == 0 && texture_error.code == 4,
           "C7 unknown tag 0x5A5A5A5A (>GBIX, bge :9CF4 edge): same err4 exit — walk is total, no unbounded scan");
 

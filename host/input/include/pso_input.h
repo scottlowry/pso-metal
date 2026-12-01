@@ -66,8 +66,8 @@ void  pso_era_update_keyboard_input_frame(void);
 void  pso_era_reset_controller_input_state(void);
 void  pso_era_init_pad_state(void);
 s32   pso_era_any_pad_input_active(void);
-s32   pso_era_test_pressed_buttons_packed(void *pad, s32 mask);
-s32   pso_era_test_previous_buttons_packed(void *pad, s32 mask);
+s32   pso_era_test_pressed_buttons_packed(ControllerInputContext *pad, s32 mask);  /* H4 (v8): era @8369a016f ControllerInput.h:49 — @old void* tightened; pump def ControllerInput.cpp:680 */
+s32   pso_era_test_previous_buttons_packed(ControllerInputContext *pad, s32 mask); /* H4 (v8): same class — era @new ControllerInput.h:52 / ControllerInput.cpp:691 (unreferenced today, typed to drift) */
 s32   pso_era_test_controller_flag_4c_color(ControllerInputContext *pad, s32 mask);
 
 extern "C" {

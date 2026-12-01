@@ -114,7 +114,7 @@ void fade_in_done(TObject *) {}           /* Sonic pass request_destroy,     */
 
 /* Sliced era functions (defined in generated glue TUs, same headers): */
 int  is_logo_clear_flag_set(void);
-s32  is_vi_config_answered(void *p);
+/* #412: era free accessor became TAdVIConfigGC::is_answered() — decl in harness; def rides logo slice */
 int  is_sega_logo_done(TAdSEGAlogo *logo);
 int  is_logo_exit_requested(TAdSoniclogo *logo);
 int  is_adx_logo_done(TAdADXlogo *logo);
@@ -142,8 +142,8 @@ s32 TLogo::check_progressive_ready() {
  * instruction, deviation DA-2; era PPC int==pointer returns as void* here):
  *   lwz r4,qst_function_table | clrlslwi r0,r3,16,2 -> (u16)label (elem idx)
  *   lwz r3,qst_code           | lwzx r0,r4,r0      | add r3,r3,r0 | blr   */
-void *qst_label_address(void *label_as_ptr) {
-    u32 label = (u32)(uintptr_t)label_as_ptr & 0xFFFFu;   /* clrlwi @:EB5CC  */
+void *qst_label_address(int label_as_int) {
+    u32 label = (u32)label_as_int & 0xFFFFu;              /* clrlwi @:EB5CC  */
     return qst_code + qst_function_table[label];          /* add r3,r3,r0    */
 }
 
@@ -256,7 +256,7 @@ int main() {
     ftable[8] = 0x200;
     qst_code = code; qst_function_table = ftable;
     memcpy(code + 0x200, s_g3, sizeof s_g3);
-    void *sd = qst_label_address((void *)(uintptr_t)8);
+    void *sd = qst_label_address(8);
     CHECK(sd == code + 0x200,
           "A1 qst_label_address((u16)8): code+table[8]=arena+0x80200 (lwz r4,qst_function_table :C1C / clrlslwi<<2 :C20 / add r3,r3,r0 :C2C)");
 
@@ -355,7 +355,7 @@ int main() {
           "C8 0->1: prog==1 & logo_clear_flag set -> li r3,0x4c new TAdVIConfigGC (:F2E4-:F2C8), stw 0x24 li 1 (:F300-:F308)");
     logo2->vi_config->answered = 1;
     logo2->run_task();
-    CHECK(logo2->state == 4 && logo2->sega_logo != 0 && is_vi_config_answered(logo2->vi_config) == 1,
+    CHECK(logo2->state == 4 && logo2->sega_logo != 0 && logo2->vi_config->is_answered() == 1,
           "C9 1->4: case1 lwz 0x24 (:F368) + is_vi_config_answered (:F374, deref +0x48) -> SEGA new (:F380 li 0x20) stw 0x2c li 4 (:F39C-:F3A4)");
 
     /* modem legs (state 2 entry is DEAD in this unit: run_task stores only

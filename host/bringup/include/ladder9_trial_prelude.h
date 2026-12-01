@@ -102,6 +102,9 @@ struct TTitleScene : TObject {
 struct TWindowCtrlMain {                          /* HG3-284 flipped (was COUNTED shell): ctor mints the era root chain (TWindowCtrlMain.cpp:429/:432/:437 law, obj_heap regime TObject.cpp:221-223) — controllers :440-446 stay (c) COUNTED (p9_winctrl_stamp) */
     TWindowCtrlMain();
 };
+struct SystemSaveData; /* W2 (v7b): era struct TAdSinglePlyChrSelectGC.h:36 — fwd decl
+                        * so the get_global_state return type below parses before the
+                        * carrier def (:127+); @8369a016f move/rename class. */
 struct TAdSinglePlyChrSelectGC {
     static void run_save_load_sequence();        /* S12 :519 — COUNTED (memcard save/load chain, boot-spine §4 skipped) */
     static SystemSaveData *get_global_state();   /* tip _GlobalState.cpp:5 — REAL slice (returns system_save_payload — MEMSCAN §1; return type follows v3 §1g sig retype) */
@@ -127,6 +130,8 @@ extern s32 quest_download_in_progress_now_unused;             /* marker (unused)
 struct SystemSaveData { u32 checksum; s16 music_stream_gain; s8 cue_stream_gain; s8 language; };
 extern SystemSaveData *system_save_payload;      /* era data def VERBATIM (_801FBF54.cpp:63) — NULL ⇔ boot-init not run (MEMSCAN §1); O1 never supplies */
 extern s32 card_load_sequence_state;             /* era data def VERBATIM (:66) — R-C era default 0, verified at pin */
+s32 get_card_load_sequence_state(void);          /* W4 (v7b): era CardLoadSequenceState.h:6 — free accessor decl;
+                                                 * REAL def sliced verbatim into the glue (CardLoadSequenceState.cpp:5-7) */
 extern char pso_system_card_filename[0x20];      /* era data def VERBATIM (:85) */
 
 /* ---- generated-table slot counters (defs hg3_trial_seam.cpp; pair indices

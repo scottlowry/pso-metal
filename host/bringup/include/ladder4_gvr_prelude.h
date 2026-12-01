@@ -27,7 +27,7 @@
 #include "types.h"
 #include <stddef.h>
 
-struct TLobby;   /* opaque: the slice only treats it as the 8-byte desc dst */
+struct GvrTextureDesc;   /* opaque: the slice only treats it as the 8-byte desc dst */
 
 /* The image description at the start of a GVRT chunk — declaring header
  * include/pso/unk/text_803DA798.h:11-15 (u32 format; u16 width; u16 height;

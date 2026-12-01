@@ -181,7 +181,7 @@ void render_info_icon_overlay(void)      { l7_subpass(LC7_INFO, &g_info); }
  * begin/end_effect_render EffectRender.cpp:10/:12, set_cull_none :39,
  * copy_efb :52-57, present_frame :59-61). ---- */
 /* leg 1 (:492) — first-inner counted extern; ALSO opens the tick capture epoch. */
-void TObjPlayer::clear_shadow_pass_request() {
+void clear_shadow_pass_request() { /* W5 (v7b): free @8369a016f — era CameraCapture.h:74/.cpp:385, bare caller SystemBootInit.cpp:104 */
     l7_note(LC7_RT1); g_clearshadow_calls++; g_render_tick_calls++;   /* :492 is render_tick's first statement — tick count rides the epoch (receipt note) */
     g_tick_zmode = g_tick_cull = g_tick_fog = 0;
 }

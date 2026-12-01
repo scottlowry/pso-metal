@@ -69,18 +69,19 @@ void run_frame(void);  void file_debug_printf(const char *format, ...);  /* era 
 /* ---- era bindings the slices call whose homes sit in OTHER ladders ------
  * find_gvrt_texture_chunk: text_803D96A8.cpp:160 (0x803D9C98) — linked from
  *   the AE/AN rung's ladder4_gvr_glue.o (decl copied from era header
- *   text_803D96A8.h:18, minus its <dolphin/mtx.h> include, D4).
+ *   era @new decl MatrixStack.h:37 (v7 G1 retype: TLobby -> GvrTextureDesc,
+ *   v6 dev-4 precedent — era param type named at pin 8369a016f).
  * init_texture_header_and_alloc: AU-1 seam (0x803DA12C composition), era
  *   caller decl text_803D96A8.cpp:21 `extern "C" s32 init_texture_header_and_alloc(u8*, s32, s32, s32)`.
  * move_data: P2-Y TLobby_803DE778 slice. DCFlushRange: era PPC cache op,
  *   no-op seam on host coherence regime (deviation LB-5: arm64 coherence
  *   point; era call site copy_texture_data_and_flush :57 stays present).   */
-u32 *find_gvrt_texture_chunk(TLobby *lobby, u32 *out_id, u32 *data);
-s32 resolve_texlist_entry(s32 *texlist, u32 idx, s32 *out_surface, u32 *out_tlut);
+u32 *find_gvrt_texture_chunk(GvrTextureDesc *desc, u32 *out_id, u32 *data);   /* era @new MatrixStack.h:37 (G1) */
+s32 resolve_texlist_entry(NJS_TEXLIST *texlist, u32 idx, s32 *out_surface, u32 *out_tlut); /* era @new MatrixStack.h:32 (G2) */
 s32 is_gvm_load_ok(void);
 /* AU-1 seam — the ladder5 TU defines it with PLAIN C++ linkage (its prelude
  * declares it non-extern-C); match that linkage exactly at this call site. */
-s32 init_texture_header_and_alloc(u8 *p, s32 width, s32 height, s32 format);
+s32 init_texture_header_and_alloc(GinjaTextureHeader *header, u32 width, u32 height, u32 format); /* era @new GinjaTextureAlloc.h:10 (G3) */
 void move_data(void *dst, const void *src, s32 n);
 
 /* ---- copied era structs (text_803D96A8.h:34-45 verbatim lines; the era
@@ -88,31 +89,26 @@ void move_data(void *dst, const void *src, s32 n);
  * The A/B puns describe the SAME memory as GinjaTextureState / GvrTextureDesc
  * (surface ptr at 0xC; format/width/height) — the era cross-file call is a
  * type pun; on this unified tree it is spelled as an explicit overload. */
-struct InitTextureFromGvrDescA { u8 pad[0xC]; u8 *p; };
-
-struct InitTextureFromGvrDescB { s32 a; u16 b; u16 c; };
+/* G5 (v7): A/B pun structs + LB-8 inline forwarder RETIRED — era @new
+ * MatrixStack.cpp:190 defines init_texture_from_gvr_desc on the REAL types
+ * (de-anonymized; same finding already logged at gen_ladder6_slices.py:145);
+ * the inline was a second definition of the sliced function
+ * (consumer.cpp:386 redefinition). Plain decl, era-verbatim @ MatrixStack.h:50: */
+s32 init_texture_from_gvr_desc(struct GinjaTextureState *texture, struct GvrTextureDesc *desc);
 
 struct Ent_803D9E38 { u8 *p; s32 a; s32 b; };
 
 struct ResolveTexlistEntryTable { u8 pad[8]; Ent_803D9E38 arr[1]; };
 
-s32 init_texture_from_gvr_desc(InitTextureFromGvrDescA *texture, InitTextureFromGvrDescB *desc);
-/* DEVIATION LB-8: era linkage pun expressed as a typed forwarder — under the
- * era MWCC regime the call site (text_803DA798.cpp:11) bound the extern-C
- * name directly; the pun structs have byte-identical layout at LP64
- * (GinjaTextureState.surface is the u8* p; GvrTextureDesc a/b/c are
- * format/width/height — era text_803D96A8.h shapes kept verbatim above). */
-inline s32 init_texture_from_gvr_desc(GinjaTextureState *t, GvrTextureDesc *d) {
-    return init_texture_from_gvr_desc((InitTextureFromGvrDescA *)t, (InitTextureFromGvrDescB *)d);
-}
+/* (LB-8 block removed — see G5 note above) */
 static inline void DCFlushRange(void *p, u32 n) { (void)p; (void)n; }
 
-/* is_palette_texture_format: TAdSinglePlyChrSelectGC_803DA038.cpp:26-34
- * (cases 8/9/10). Era homes declare it BOTH as extern "C" s32(int)
- * (text_803DA798.cpp:11-13) and define s32(u8) — MWCC tolerated the drift.
- * The unified slice TU carries ONE regime: C++ decl matching the definition
- * (deviation LB-6, documented in the V1 receipt; call sites pass desc->format). */
-s32 is_palette_texture_format(u8 format);
+/* R0 (v8): is_palette_texture_format — era @8369a016f home
+ * src/pso/ui/frontend/TextureNameExtension.cpp:26 s32(s32), header :7
+ * s32(s32); the @old u8-def/int-decl MWCC drift is GONE (old homes cited
+ * @6b38b53837 only). LB-6 law: C++ decl matching the definition;
+ * gen_ladder6_slices.py:215 carries the s32 def verbatim @new. */
+s32 is_palette_texture_format(s32 format);
 
 /* psoBe/psoProt accessors (clause R3): bound in the C11 ladder4_supply TU —
  * compat/pso_byteswap.h refuses C++ TUs, the supply TU is the single binder

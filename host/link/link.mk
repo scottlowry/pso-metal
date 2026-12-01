@@ -54,10 +54,11 @@ $(OBJ)/waiver.stamp: $(WAIV) | $(OBJ)
 	@touch $@
 
 # --- generated era copies (same guards as bringup.mk D3; waiver header consumed AS-IS, never gen_waivers) ---
-$(GEN)/prs_glue.cpp: $(D)/src/pso/system/prs.cpp | $(GEN)
-	@n=$$(grep -c '0x80001800' $<); [ "$$n" = 1 ] || { echo "GUARD: $$n window literals"; exit 1; }
-	@sed 's/0x80001800/pso_prs_window_base/' $< > $@
-	@sed 's/pso_prs_window_base/0x80001800/' $@ > $@.rt; diff -q $@.rt $< >/dev/null || { echo GUARD: drift; exit 1; }; rm -f $@.rt
+$(GEN)/prs_glue.cpp: $(D)/src/pso/system/prs.cpp $(D)/include/pso/system/prs.h | $(GEN)
+	@n=$$(grep -c 'window = prs_output_window;' $<); [ "$$n" = 1 ] || { echo "GUARD: $$n window assignment sites"; exit 1; }
+	@m=$$(grep -c 'u8 prs_output_window\[0x17FF\] AT_ADDRESS(0x80001800);' $(D)/include/pso/system/prs.h); [ "$$m" = 1 ] || { echo "GUARD: $$m window defs in prs.h"; exit 1; }
+	@sed 's/window = prs_output_window;/window = pso_prs_window_base;/' $< > $@
+	@sed 's/window = pso_prs_window_base;/window = prs_output_window;/' $@ > $@.rt; diff -q $@.rt $< >/dev/null || { echo GUARD: drift; exit 1; }; rm -f $@.rt
 $(GEN)/prs_fade_glue.cpp: $(D)/src/pso/system/TScreenFadeController.cpp | $(GEN)
 	@n1=$$(grep -n '^u32 prs_decompress_buffer(const void \*src, void \*dst) {' $< | cut -d: -f1); \
 	 n2=$$(grep -n '^s32 prs_decompress_alloc(const void \*src, void \*dst, s32 size_limit) {' $< | cut -d: -f1); \
@@ -116,8 +117,8 @@ $(OBJ)/boot_slice.o: $(L)/boot_slice.cpp | $(OBJ) $(OBJ)/waiver.stamp
 OBJS = $(OBJ)/boot_slice.o $(OBJ)/crt0_nomain.o $(OBJ)/osinit.o $(OBJ)/osalloc_era.o \
        $(OBJ)/dvd_shim.o $(OBJ)/prs_glue.o $(OBJ)/prs_support.o $(OBJ)/prs_fade_glue.o \
        $(OBJ)/move_data_glue.o $(OBJ)/memory.o \
-       $(OBJ)/era_system_MiddlewareInterruptLock.o $(OBJ)/era_system_DiscDirectory.o \\
-       $(OBJ)/era_system_StringCharTable.o \\
+       $(OBJ)/era_system_MiddlewareInterruptLock.o $(OBJ)/era_system_DiscDirectory.o \
+       $(OBJ)/era_system_StringCharTable.o \
        $(OBJ)/host_backings.o $(OBJ)/msl_maps.o
 
 # --- gate: ZERO non-system undefined. System set = explicit whitelist of

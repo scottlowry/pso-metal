@@ -25,12 +25,13 @@ s32 *qst_function_table;
  * (args[0]) off one qst_args base. Era def lives in a different unit. */
 QuestValue qst_args[8];
 
-/* Forward-decl the harness resolver BEFORE the slice: the slice's
- * `((void *(*)(void *))qst_label_address)` reinterpretation (vs the stale
- * `int qst_label_address(int);` at QuestOpcodeHandlers.cpp:166) is exactly
- * what 0x801EB5D0 `bl qst_label_address__Fi` + the caller-side cast encode
- * on PPC; on the LP64 host the real def returns void* (deviation DA-2). */
-void *qst_label_address(void *label_ptr);
+/* Forward-decl the harness resolver BEFORE the slice. Era shape @8369a016f:
+ * QuestOpcodeHandlers.cpp:955 `u8 *qst_label_address(int label);` and the
+ * slice calls it directly `qst_label_address((u16)qst_args[1].i)` (:2283) —
+ * matching 0x801EB5D0 `bl qst_label_address__Fi`; the int label arg is the
+ * era PPC int==pointer word (old-pin caller-side reinterpretation gone).
+ * On the LP64 host the def returns void* (deviation DA-2 unchanged). */
+void *qst_label_address(int label);
 
 /* TObjSinBoard.cpp:111-121 continues into TQuestVmDownLoadServer::alloc ->
  * GinjaTextureInput::set_render_rect/set_texture_name/load_texture_if_valid

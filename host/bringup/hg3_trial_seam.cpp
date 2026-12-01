@@ -50,7 +50,7 @@ int g9_area_pending;                        /* is_area_transfer_pending backing 
  * the loose disc-FS branch maps era-verbatim lowercase names onto the
  * gitignored local_assets mount at PSO_F7_DIR (F4 FONT_FON law, f7supply
  * note: era FS case-agnostic, loader strings NEVER normalized). */
-extern "C" void *mem_alloc(u32);   /* era linker name (memory.h:6 extern "C") */
+extern "C" void *mem_alloc(u32);   /* H3 (v8): era deleted @8369a016f — carrier: hg3_heap_supply.cpp H1 extern "C" block (port-local) */
 extern void f7_safe_free(void*);   /* port-local C++ */
 static void *f7t_alloc(u32 n) { return mem_alloc(n); }
 static void  f7t_free(void *p) { f7_safe_free(p); }
@@ -62,7 +62,7 @@ static s32 f7t_readfile(const char *name, void *dst, s32 n) {
     size_t got = fread(dst, 1, (size_t)n, f); fclose(f);
     if (got < (size_t)n) memset((char*)dst + got, 0, (size_t)n - got);   /* sector tail = present-on-disc padding (load_file law) */
     return n; }
-static u8 *f7t_state(void) { return TAdSinglePlyChrSelectGC::get_global_state(); }  /* REAL accessor (HG3.281a, generated glue) */
+static u8 *f7t_state(void) { return reinterpret_cast<u8 *>(TAdSinglePlyChrSelectGC::get_global_state()); }  /* W7 (v7b): era decl TAdSinglePlyChrSelectGC.h:73 returns SystemSaveData * @8369a016f; * F7Seat.state is the port u8 * byte-view contract (f7_seat.h:17) — pointer->pointer * byte-view cast at the port boundary, no copy, no truncation, layout untouched. */
 static void l9_fatal(const char *what);
 static void f7t_loud(const char *why) { l9_fatal(why); }
 static struct F7TInstall { F7TInstall() {
@@ -166,7 +166,7 @@ void init_menu_scene_lights(LightEntry *cfg, s32 n) { (void)cfg; g9_light_n = n;
 f32 sin_table_lookup(s32 angle) { g9_sin_arg = angle; g9_note("i:sin"); return 0.25f; }   /* table DATA = math lane; ARG is the era truth checked by the test */
 f32 cos_table_lookup(s32 angle) { g9_cos_arg = angle; g9_note("i:cos"); return 0.75f; }
 void TParticleCtrl::init_heap(u32 size) { g9_particle_heap = (int)size; g9_init_leg_calls[7]++; g9_note("i:part-heap"); }
-void TParticleCtrl::create_quad_sprites(void) { g9_quad_sprites++; g9_init_leg_calls[8]++; g9_note("i:quad"); }
+void create_quad_sprites(void) { /* W3 (v7b): free @8369a016f — era TParticleCtrl.h:89 */ g9_quad_sprites++; g9_init_leg_calls[8]++; g9_note("i:quad"); }
 TCameraCtrl::TCameraCtrl(TObject *parent) { g9_cam_ctor++; g9_cam_parent_is_tl_camera = (parent == tl_camera); g9_note("i:cam-ctor"); }  /* (d) lane-J counted; parent arg is era truth */
 void TCameraCtrl::select_active_controller(s32 mode) { g9_cam_mode = mode; g9_note("i:cam-mode"); }  /* distinct from rung-5 activate_camera_mode (era names differ) — mode 9 pin */
 TWindowCtrlMain::TWindowCtrlMain() { g9_winmain_ctor++; p9_winctrl_stamp(); g9_note("i:winmain"); }  /* HG3-284 flip: era ctor root-chain law TWindowCtrlMain.cpp:424-448 (obj_heap mints :429/:432/:437); no extra notes — the HG3.276a order vector is strict */
