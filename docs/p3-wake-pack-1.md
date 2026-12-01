@@ -378,3 +378,11 @@ verbatim, §5 leg table as acceptance checklist, §6 frame set for the eyeball, 
 discovery owed at seat time.
 
 ---
+
+## ERRATA-WAKE-PACK-1a (append-only, integrator, authored @HEAD `a54e79c`, ZERO-BUILD)
+
+- **Seat-4 row (Seat 1, dispatch label "seat-4") Key-gate line: probe v3 (v10 §probe, §3 block above) SUPERSEDED** by `docs/p3-probe3-audit-1.md` §4 (`a54e79c`) as-printed corrected probe — v3-as-printed **INSUFFICIENT** (S1 era byte-parity/alias set, stop-31 guard counts, 8(3) twin absence all silent), v3 **+ leg 0b** **SUFFICIENT** for the seat-4 gate; leg 0b runs after leg 0, before legs 1–6, parse-only; twin counter MUST use bash-3.2-guarded `{ grep -v -x "$G" || true; }` (naive form silent-aborts on green path).
+- **Downstream rows re-resolved as ancestors of `a54e79c` same-turn — all YES, zero sha drift:** a3-fix `fe104dc`/`c620ec4`, R-c `6c4dbda`, T2 `49c7d30`, T3 `abb0be2`/`9e69f49`, BK `731c463`/`2897ed4`, T6a `9d68c8e`/`fe104dc`, T4 `2d1398b`, T5 `9e937b8`.
+- **a3-fix (Seat 2) arm condition: text stands** (still gated on seat-1 batch landing receipt); wake now led by `docs/p3-a3fix-consolidate-1.md` (`5721795`+`5913b8b`), baseline re-resolved @`9d9901e`/`3ab54b7` — driver 42/1780/md5 `c91647d2…`, menu :57=7, gitlink `8369a016f` held.
+- **Seat 1/seat-4 wake now additionally led by** `docs/p3-seat4-consolidate-1.md` (`3ab54b7`); v10 closure **CONFIRM / GO for seat-4** per `docs/p3-closure-recheck-1.md` (`c2aa2eb`) — supersedes nothing in `d97ccb5`, confirms it.
+- **R-c, T2, T3, BK, T6a, T4, T5: NO CHANGE** since authoring — no post-pack doc amends their cites; R-c arm row re-cited VERBATIM by a3fix-consolidate §4.
