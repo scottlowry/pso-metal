@@ -207,6 +207,19 @@ law-constant by construction.
 - a3-fix §4 row cites "0.0804/0.1599-class" for L7-P4 — those are L8-P4 values
   (p2-oracle errata §); row re-measure call still discharged here.
 
+## 9. ADDENDUM (commit-step drift, honest correction — append-only touch, precedent cb2e3de)
+
+- Receipt said "HEAD a4f4591 same-turn both ends"; commit step found HEAD `9d42b01`
+  (P3-ERRATA-RBTEXT-CHROME-1, docs-only on `rb-text`/`chrome-colors` — cited files
+  UNTOUCHED: `gx_logo_driver.cpp` md5 `c91647d2…` identical, all five §3/§4 needles
+  re-counted ==1 at `9d42b01`, gitlink still `8369a016f`). Drift disclosed, every
+  cite holds.
+- `docs/p3-footage-reverify-1.md` LANDED mid-lane (`2b1d93a`) — consumed as landed
+  authority. Machine-grepped for coherence/L7-P4/proxy rows: zero data contradicting
+  §2 ⇒ **stop-6 does not fire**, no re-derivation owed.
+- Receipt-message transcription slips (amend forbidden): "a4f591" = `a4f4591`;
+  "836916f..." = `8369a016f`.
+
 Discipline: zero builds/launches; stdlib python on untouched `local_assets` bytes,
 path-class + hashes only, bytes never committed; owner image bytes NOT read this lane
 (BB anchors consumed from docs/p3-bb-anchor-1.md recorded stats); disc paths never
