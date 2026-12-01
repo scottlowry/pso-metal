@@ -155,3 +155,7 @@ Claims==stat: docs/p3-meter-ledger-1.md
 
 - Rows §1/11 + §5 card "285 Δ0" WRONG: 285flip machine-counts its own landing at grep 70 = meter 69/69 (docs/p3-285flip-1.md :194-197, :228 — six typed CHECKs in H1-H5). Truth: 285 = +6 (66 -> 72 label 73), and 286 adds its own n286 on top. Affected absolutes from row 11 onward: T6b intake 72+n286, T7 82+n286, T8 90+n286, T9a 95+n286 (label +1 each; deltas hold — intake-greps-govern unchanged). n286 pinning duty unchanged (286flip lane carries it in its brief).
 - Corroborated independently by docs/p3-rd-seq-1.md §2 trajectory (63->66->72->72+n286->76+n286->86+n286). Integrator append, zero builds. Claims==stat: docs/p3-meter-ledger-1.md
+
+## ERRATA-2 (2026-11-30 19:55, 286flip landing a8496e7 + integrator recompute)
+
+- 286flip PINS n286 = 8 (6 goldens + 2 canaries, machine-count in its §3) — C1 CLOSED. ERRATA-1 above left T7/T8/T9a absolutes omitting T6b own +4; corrected trajectory truth: 285 lands 72, 286 lands 80 (label 81), T6b +4 -> 84, T7 +10 -> 94, T8 +8 -> 102, T9a +5 -> 107 (labels +1 throughout). Deltas all unchanged; intake-greps-govern unchanged.
