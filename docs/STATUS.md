@@ -29,6 +29,7 @@ audit: `docs/p2-public-audit-1.md`.
 | frame-loop test binary | **43/43 PASS** (28 PLAY-1 + 15 PLAY-2) | `docs/p2-ladder7-play2.md:29` |
 | display-list replay | **210/210** samples, verify_failures=0 | `docs/p2-stitch-apply7.md:56` |
 | logo window gates | genuine **13/13** + fixture **13/13** + AV-1 10/10 + frames+exit **37/37** + settled pair nearest **25/25** / linear **25/25** (`ae03529`, pre-v5 — stale-due-to-red); **NEAREST settled-plate owner-accepted** | `ae03529` receipt, `docs/p3-seq9-drawgap-1.md` §7, `docs/p2-oracle-1.md` §5 |
+| RGB5A3 polarity | **OWNER-CONVICTED 2026-11-30** (witness pair-renders + BB screenshot): landed `gxh_rgb5a3_rgba8` polarity wrong; V-bitrep = gate-truth; a3-fix seats ahead of R-c (`docs/p3-rc-retype-1.md` §8) — audit-4 adds: `docs/p3-rb-text-1.md` §4 + `p3-chrome-colors-1.md` (0xFFF→**24**) need stamp on next touch | `docs/p3-rgb5a3-witness-1.md`, `docs/p3-a3-fix-1.md`, `docs/p3-anchor-audit-4.md` |
 | first-link boot slice | **8/8 receipts** (Mach-O) | `docs/p2-stitch-apply7.md:60` |
 | waiver machine | **2,946 / 3,333** asserts over **1,549** types (pre-v5 pin; at-pin regen **2,924 / 3,468 / 1,549** ruled CORRECT-BY-LAW v6 §5 — carries with the v6 seat commit) | `docs/p2-stitch-apply7.md:51`; `docs/p3-repin-426-3.md` §5 |
 | big-endian hazard index | 629 files carry ≥1 hazard (of 3,814 scanned) | `docs/be-index-summary.md` §intro |
