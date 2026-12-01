@@ -204,3 +204,18 @@ No gate threshold was invented, moved, or re-anchored by this event: every lande
 CHECK passed unchanged on the fixed decode (37/37, 24/24, 13/13, 10/10, rc=0
 everywhere), and G2's ref-scale misses are decode-invariant placeholder-offset
 artifacts reserved to R-d4 (drawgap §6: gates ride after owner eyeball).
+
+## ERRATA (2026-11-30, instrument) — append-only tail
+
+SEQ8 census restamp (broken-Paeth attribution, docs/p3-footage-reverify-1.md
+§5 + docs/p3-instrument-audit-1.md §1–2) landed in docs/p2-seq8-1.md §ERRATA
+(2026-11-30, instrument). Machine check of this doc's SEQ8 inheritance: zero
+rows restate the broken-reader census numbers (grep `699`/`271`/`141`/
+`19/68`/`0.28`/`78%`/`11 corrupt` → 0 numeric hits at HEAD). Restating
+inheritance rows are all ref-side/already-discredited: :53 (SEQ8 witness
+values discredited — montage), :56–58 (LEG A/B tolerance authorization —
+ref-side legs UNEXPOSED, 0 Paeth rows per audit §2; ours-side numerics
+restamped in p2-seq8-1), :97 (SEQ8 §1 scale ratio ~2.6–2.8 px/texel —
+owner-ref side). Rows already carrying their own errata from `17ef3e4`:
+§6–§8 (+94 lines: correction-to-correction, pin receipts, G1–G6 re-measures;
+§7 :183–185 tail-errata disclosure). No numeric edits needed or made.

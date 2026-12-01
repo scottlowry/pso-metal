@@ -121,3 +121,48 @@ native era-true max 0.545, gate uses 0.40 inline / 0.50 white-core witness,
 re-derivation disclosed). §4 re-anchor outcome: NO receipts moved — composite
 sha, canvas/capture, L9-C2/L8-P3/L8-P4 fnvs all byte-identical (gate-only;
 expand path untouched).
+
+## ERRATA (2026-11-30, instrument) — append-only, line refs = current HEAD
+
+Root cause of the standing "does not reproduce" flags (p2-seq8fix-1 §1;
+p3-seq9-errata-map-1 rows #50/#57) is now PINNED: this doc's OURS/§3 numbers
+were produced through the BROKEN Paeth predictor (`2*prev[x]-c` vs `a+b-c`)
+in the shared scratch PNG reader (inline copies `seq8_probe/ref/final/
+refascii` — docs/p3-instrument-audit-1.md §1); the 18419 B native composite
+carries 46–51 Paeth rows of 480 = EXPOSED input (audit §2). Proven-by-
+reproduction on the broken reader (docs/p3-footage-reverify-1.md §5:94–97).
+Old → fixed (fixed reader):
+
+- §1 :19–20 exact-value census (8 comb rows): (255,255,255) **699 → 572**;
+  (8,28,123) **271 → 630**; (246,255,255) **141 → 110** (reverify §5:95,101;
+  seq8fix §1 "actual 572/630/58" now has its provenance).
+- §1 :16–18 per-row comb census (192/72, 173/67+166/70, 144/79+145/79,
+  143/71+146/72, 135/70+126/71) + interleaved baseline pale 173–160/blue
+  69–75: broken-reader artifact per reverify §5:101; fixed per-row counts
+  were NOT re-measured by either authority — treat these as untrusted
+  pending a fixed-reader re-run (no invented numbers here).
+- §3 :69/:74 "2444/3136 (78%) non-comb mismatch / white/salt smear":
+  reproduces EXACTLY on the broken reader (reverify §5; context §3);
+  already REFUTED by seq8fix (independent stdlib decode 0 mismatches /
+  307200 whole-frame; witnesses = montage mosquito noise) — attribution
+  note only, verdict unchanged.
+- §3 LEG A :88 "ours: 11 corrupt rows/cycle → trips": ours-side violation
+  numeric is broken-reader. §3 LEG C :92 "ours row 216 19/68=0.28": fixed
+  **58/68** blue-class (exact-blue 53/68 per seq8fix §1) — 19/68 =
+  broken-class (reverify §5:95–96).
+- Owner-REF-side legs UNEXPOSED — dashboard ref PNG has **0 Paeth rows**
+  (audit §2:29), byte-identical decode old-vs-new (audit §3b): §1 OWNER REF
+  table, LEG A ref ≤2 (y222,227), LEG B ref 32/45=0.71, LEG C ref 14/14 —
+  gate prescription STANDS (LEG B already re-pinned 0.40/0.50 owner-side by
+  seq8fix). :31–32 OWNER FOOTAGE band claim CONFIRMED-STILL-TRUE
+  (matches fixed decode only — self-proving, audit §3c).
+- U2/U3 canary numerics (p2-seq-1 :59,106,118–121,211: 2895/351 · 2888) are
+  in-gate C++ readback, PNG-reader-INDEPENDENT — no action (reverify
+  §2:57–58, §5:107). Caps RDOM_CAP=16/BDOM_MIN=150 still bracket fixed truth
+  (reverify §2) — no re-anchor owed.
+- Artifact note: the 18419 B (03993efc-family) composite above was later
+  regenerated post-decodfix (c5dbc75d… / 18011 B — p2-seq9-datum-1 §7), so
+  the fixed-reader numbers here pertain to the pre-bit-order-fix artifact.
+
+No history deleted (append-only). Zero builds; owner image bytes not read;
+disc/footage paths never printed; Scott Lowry identity.
