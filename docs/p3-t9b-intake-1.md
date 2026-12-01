@@ -167,3 +167,14 @@ Discipline: zero builds, zero launches, zero disc reads; era reads object-level 
 disc paths never printed; local_assets path-class names only; own-path add exactly
 docs/p3-t9b-intake-1.md; no -A, no amend, no push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t9b-intake-1.md*
+
+## 6. ERRATA — P3-BACKHALF-RECONCILE-1 fold (append-only; verdict needles re-verified count==1 @HEAD `31c7042` this turn)
+
+- **E7 (§2 code-gate re-verification stamp):** at `31c7042` — `pso_input_pump_live = 0`
+  (`input_state.cpp:41`), repo-wide `= 1` flip-assign sites **0**, hg3 truth still 63/label 64 ⇒
+  **PAPER-UNGATED / CODE-STILL-GATED + seat_ready HOLD UNCHANGED**; blockers remain
+  queue-line-only (286-flip CODE seat + T8→T9a line under it; T6b card unlanded upstream of both).
+  108/109 full-queue intake corroborates t9a §1 (fold E6). §7.2 row-11 meter-collision citation
+  stands as written — cite-not-re-arbitrated law unchanged; morning-pack §7.2 row pointers are
+  superseded by §8 governance (RECOMMENDED-R2 on t6a; no t9b text change).
+Claims==stat (this fold): docs/p3-t9b-intake-1.md (append-only, zero builds, gitlink untouched @`8369a016f`).
