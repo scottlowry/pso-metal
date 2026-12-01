@@ -3,7 +3,7 @@
 Current truth era: parse battery **apply-8** (`docs/p2-stitch-apply8.md`,
 measured at the pre-v5 pin `6b38b53837`), decomp input pinned at
 **`8369a016f`** — the #426–#429 band (v5 seam set `581c3ea` + gitlink detach
-`240d895`; read-only, bring-your-own). Waiver header `d4382fcd0659357f…`
+`240d895`; read-only, bring-your-own). Waiver header `93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0`
 verified equal to its pin `host/bringup/waiver-header.sha256` by same-turn
 read (the at-pin regen `93f0e5fa…` ruled CORRECT-BY-LAW per v6 §5; carries in the v6 seat commit).
 **Current HEAD is red at make, pending the v6 fix-forward batch:** upstream
