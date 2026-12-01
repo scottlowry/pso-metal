@@ -204,3 +204,50 @@ Expected meters **UNCHANGED Δ0** vs v7b §5 / 426-6 §7 (carried VERBATIM — "
 - **FLAG FOR INTEGRATOR (facts + flag; NOT adjudicated here)**: C6 rules current waiver pin = `93f0e5fa` per "v6 (LANDED ruling)", but `01508f3` §1 observes the committed header **@HEAD = `d4382fcd…`** — re-verified this turn: `git show HEAD:host/bringup/waiver-header.sha256` = `d4382fcd0659357f283e675726c1076338e909550c067513459280025e9f0eee`. `93f0e5fa` exists ONLY as dirty-v6 working-tree content + the stop-3 B4 byte-exact regen receipt (`e367f59` §1); it becomes HEAD content when v8's one disclosed commit lands the 13. Operating rule both sheets already apply: pre-seat HEAD governs (`d4382fcd`), post-v8 seats grep `93f0e5fa`; t45b stop-7/§4 treat BOTH shas as MUST-NOT-move at their moment. The §4 waiver row's "LANDED" wording is landing-state-relative in the §E sense — integrator to confirm whether it should read "ruled; lands with v8".
 
 Discipline: zero builds; submodule checkout+gitlink untouched @`8369a016f`; working tree never read; no kanban; Scott Lowry identity; no -A/amend/push; own-path append-only exactly docs/p3-meter-ledger-1.md; disc paths never printed; local_assets path-class only. Claims==stat: docs/p3-meter-ledger-1.md
+
+## ERRATA-5 (2026-12-01, seat-4 v7–v10 batch confirmation + brief-set index. ZERO-BUILD append at HEAD `9e937b8` verified same-turn; submodule gitlink `8369a016f` ls-tree same-turn, checkout untouched; working tree never read (sibling dirt as found); all counts `git show HEAD:<path> | grep`; 14 cited shas ancestor-verified same-turn.)
+
+### A. Seat-4 (v7–v10 batch) meter expectations: UNCHANGED vs v7b §5 / v8 §5
+
+- **Machine proof, batch-level:** the 12 relevant commits (`1190de7` v10, `d97ccb5` closure-verify, and all 10 brief commits in §C) carry **zero non-docs files** (`git show --name-only` × 12, docs-filtered — empty set) ⇒ no CHECK-count move exists anywhere in the v10/v10b/brief paper surface.
+- **What v10/v10b add (spot-checked on disk read-only; worktree blob == HEAD blob, zero diff):** single commit `1190de7`, 2 files, Claims==stat — `docs/p3-repin-426-8.md` + `docs/p3-repin-426-8-closure.sh`; **0** `CHECK(` tokens in either blob @HEAD. Sole code-face hunk = **T1**: new shim header `host/bringup/include/dolphin/mtx/GeoTypes.h` (era-verbatim typedefs `GeoTypes.h:11-23`, pure type decls — same 0-CHECK header class as ERRATA-4 §A H4/R0 rows). **No mk flag changes:** v10 §5 :140 "Everything else (S3–S5, G, W, R0/H, VH/VP, regen, linked probe) rides v7–v9 as printed" — S5 stays its already-typed row.
+- **Probe v3 adds NO new CHECKs to any suite:** leg-0 (closure gate) + per-mk-line gx_dl legs are bash compile/link run legs, not test-suite `CHECK(` call-sites.
+- **Baseline re-verified @`9e937b8` this turn:** hg3 grep **64** (truth 63), driver **42**, `gx_menu_driver.cpp` file-grep **8** (menu meter stays run.sh printf 13/13 — §0 law). All §2 constants and every ERRATA-4 Δ0 row stand verbatim. Landing-state-relativity (§E) unchanged: these remain expectations, not receipts.
+
+### B. Gate-grammar delta: seat-4 gate = probe v3 REPLACES probe v2 (pointer rows only, no restatement)
+
+| pointer | content |
+|---|---|
+| `docs/p3-repin-426-8.md` §3 | probe v3 = v9 §4 text VERBATIM + leg-0 closure gate + per-mk-line gx_dl legs; §6 stop **#37** (leg-0 RED = #37 by construction) |
+| `docs/p3-repin-426-8-closure.sh` | leg-0 script: `bash -n` rc=0; RED teeth pre-land, GREEN 0/78 at v10-state (§4 receipts) |
+| `docs/p3-repin-426-7-seat-stop-1.md` | probe v2 STOP datum (`807c1c5`): legs 1–5 GREEN incl vi, leg 6 gxdl GC_Mtx RED; **typed set STANDS** |
+| `docs/p3-closure-verify-1.md` (`d97ccb5`) | CONVICT vs HEAD shim surface (v10 absent at lane time); G1+G2 classes BOTH appear in v10 §1 as v7-shim-provided ⇒ §4 re-check duty satisfied: verdict reads CONFIRM-with-convictions-on-prior-sheets; non-dolphin sweep CLEAN |
+
+Every prior gate cite reading "426-6 §5 linked probe" / probe v2 (incl. ERRATA-4 §A GATE line, §D stop-2, and §5 T3/T4 cards) now resolves through this row to **probe v3**; nothing else in those rows changes.
+
+### C. Brief-set index — seat rungs banked behind the v7–v10 batch (all shas `merge-base --is-ancestor` = YES @`9e937b8`, same-turn)
+
+| seat rung | brief doc | commit(s) | status |
+|---|---|---|---|
+| a3fix | `docs/p3-a3fix-seat-brief-1.md` | `fe104dc` + `c620ec4` | landed; **`fe104dc` is the race-swept 2-file commit** → `docs/p3-race-errata-1.md` (`9b7a105`); 1b = own-path drift append |
+| rc | `docs/p3-rc-seat-brief-1.md` | `6c4dbda` | landed |
+| t2 | `docs/p3-t2-seat-brief-1.md` | `49c7d30` | landed |
+| t3 | `docs/p3-t3-seat-brief-1.md` | `abb0be2` + `9e69f49` | landed; **T-d HOLD** stands (1b re-affirms; §6 precheck grammar) |
+| bk | `docs/p3-bk-seat-brief-1.md` | `731c463` | landed |
+| t6a | `docs/p3-t6a-seat-brief-1.md` | `fe104dc` (content pre-staged via race) + `9d68c8e` | landed; same `fe104dc` race pointer as a3fix row |
+| t4 | `docs/p3-t4-seat-brief-1.md` | `2d1398b` | landed; dispatch gated on v8-land + probe-v3-green preconditions (§8 row 8) |
+| t5 | `docs/p3-t5-seat-brief-1.md` | `9e937b8` | landed (= ledger-write HEAD); CONDITIONAL dispatch only after T4 lands |
+
+All brief commits are docs-only (per §A machine check) ⇒ none moves any meter in this ledger; intake cards §5 stand unmodified.
+
+### D. Rows requiring NO adjudication (explicit)
+
+- **k4**: ERRATA-4 §D stands verbatim — 0 @HEAD, T4 receipt pins 11-or-12, T5 receipt terminal. v10/v10b and all briefs add zero title-suite CHECKs.
+- **T-d**: HOLD unchanged (`abb0be2` §6 + `9e69f49`); the v7–v10 batch types nothing touching SystemSaveData shape.
+- **T6b**: intake re-grep law + own +4 delta unchanged; v10 adds zero hg3 CHECKs ⇒ no new baseline shift for T6b.
+
+### E. Stamp
+
+HEAD `9e937b8` (same-turn; commit-step HEAD disclosed in commit message if drifted by sibling lanes).
+
+Discipline: zero builds; submodule checkout+gitlink untouched @`8369a016f`; working tree never read; sibling-owned docs (p3-repin-426-8, p3-wake-pack-1, STATUS, p3-era-color-bytework-1) read-only, stayed out; no kanban; Scott Lowry identity; no -A/amend/push; own-path append-only exactly docs/p3-meter-ledger-1.md; disc paths never printed; local_assets path-class only. Claims==stat: docs/p3-meter-ledger-1.md
