@@ -12,14 +12,16 @@ Native recompiler port of **Phantasy Star Online Episode I & II Plus** (GameCube
 from — [`zeroz41/pso-decomp`](https://github.com/zeroz41/pso-decomp), consumed as a
 pinned read-only input.
 
-Status: **Phase 3 — SEGA-logo CLOSED: CMPR decode fixed twice (BE-u16 RGB565 endpoints, card t_41325af7; MSB-first index bits, `3d1bf05`) and the owner accepted the NEAREST settled-plate regime (`docs/p3-seq9-drawgap-1.md` §7); R-d4 band-character gates with STRIP/SMEAR canaries landed (`ae03529`); LINEAR filter + era deflicker ship as env-gated capability (defaults nearest/off). Title chain: census landed, T1 payload-arm landed (`c7f1ecf`) — the walk now mints `TTitleScene`; T2–T5 sheets typed. Input: trial-live (`08b0c15`); title START-press mapped per T5 census. Era pin `8369a016f` (#426–#429 band); current HEAD **red at make** pending the v6 fix-forward batch — upstream #429 moved the sole `0x80001800` window literal `prs.cpp`→`prs.h` and the D3 `prs_glue` guard fails loud (STATUS header, `docs/p3-repin-426-2-seat-stop-1.md`).**
+Status: **Phase 3 — SEGA-logo CLOSED: CMPR decode fixed twice (BE-u16 RGB565 endpoints, card t_41325af7; MSB-first index bits, `3d1bf05`) and the owner accepted the NEAREST settled-plate regime (`docs/p3-seq9-drawgap-1.md` §7); R-d4 band-character gates with STRIP/SMEAR canaries landed (`ae03529`); LINEAR filter + era deflicker ship as env-gated capability (defaults nearest/off). Title chain: census landed, T1 payload-arm landed (`c7f1ecf`) — the walk now mints `TTitleScene`; T2–T5 sheets typed. Input: trial-live (`08b0c15`); title START-press mapped per T5 census. Era pin `8369a016f` (#426–#429 band); current HEAD **red at make** pending the v6 fix-forward batch — upstream #424 (v6 §2 correction) moved the sole `0x80001800` window literal `prs.cpp`→`prs.h` and the D3 `prs_glue` guard fails loud (STATUS header, `docs/p3-repin-426-2-seat-stop-1.md`).**
 Era texture-supply code (`init_and_load_tlut` → GVRT/GVPL chain → CLUT expand) executes
 natively end-to-end in real era call order into a Metal drawable. The genuine
 disc signboard plate renders correctly: the two-era defect (flat-vs-**TI 8×4**
 texel addressing + RGB5A3 bit-widths, root-caused via the era `GXGetTexBufferSize`
 disassembly) is fixed, the fix byte-matches the candidate the owner identified on
 the decode board, and a new coherence gate ships with a wrong-decode canary that
-fails by design (`docs/p2-oracle-1.md` §5; issue #8 closed).
+fails by design (`docs/p2-oracle-1.md` §5; issue #8 closed). **[2026-11-30: that
+plate's COLOR pass ran through the now owner-convicted RGB5A3 polarity — structure
+stands, palette re-verify rides the a3-fix seat.]**
 The first linked LP64 Mach-O boots the era logic with 8/8 receipts.
 
 ## What this is / isn't
