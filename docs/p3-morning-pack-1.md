@@ -278,3 +278,41 @@ Remaining [pending] after this pass: **repin-426-5 (v7b), 286flip-1, a3-rb-integ
 three, not four. Zero builds; own-path append-only 1 file; no -A/amend/push; no kanban;
 Scott Lowry identity; disc paths never printed.
 Claims==stat: docs/p3-morning-pack-1.md
+
+## 8. FINAL QUEUE (post-stop-3, 2026-12-01)
+
+ Append-only; §0–§7 stand verbatim; this section GOVERNS the seat queue. **§7.3 SEAT 1 row is
+SUPERSEDED by row 1 here** (its read line "landed 426-4 + pending 426-5" and "caps per v7b sheet
+[pending]" are dead paper — 426-5 landed `3f86abb`, the seat ran and stopped at battery `e367f59`).
+HEAD `e367f59` verified same-turn at write AND commit step; submodule detached clean
+@`8369a016f5f2ca900945c77e2c43a31989e13975` per `git submodule status` same-turn, checkout+gitlink
+untouched; 13 dirty v6-baseline files untouched. Every sha/path below re-resolved at `e367f59`
+this turn (docs moved since §1–§7: history rewrite `54b974f`+`eee2bcf`..`e367f59` — no stale §7
+shas copied). Meter expectations per ledger §5 cards (`31e274d`) as corrected by ERRATA-1 `e332cfe`
+/ ERRATA-2 `aec770a` / ERRATA-3 `b591551`; intake greps govern every seat.
+
+| # | seat | sheets (landed, verified) | events typ/cap | gate / order | meter expectation (§5 card + ERRATA) |
+|---|---|---|---|---|---|
+| 1 | **v8 seat batch** | `docs/p3-repin-426-4.md` `af7e609` + `docs/p3-repin-426-5.md` `3f86abb` + stop-3 datum `docs/p3-repin-426-5-seat-stop-3.md` `e367f59` — ONE merged batch (task-sheet "426-6" = this datum leg; no `docs/p3-repin-426-6.md` exists at HEAD) | 1 / 3 (HALT-memo `eee2bcf` combined-batch target) | **typed set STANDS per stop-3 §3** ("all hunks verified clean… needs NO change") — seat re-applies it **plus v8 link retypes** (stop-3 §3 (i) `mem_alloc`/`mem_free` C-linkage contract, (ii) `pso_era_test_pressed_buttons_packed` harness contract) **plus R0**; **GATE: linked-probe instrument (LINKED-binary sweep replaces `-fsyntax-only`, stop-3 §3 (iii)) BEFORE battery**; one disclosed commit incl. waiver `93f0e5fa` (stop-3 §1 B4 byte-exact, C6) | hg3 63 (grep 64) · menu 13/13 · driver 42 — all Δ0; regen/glue fnv MOVE |
+| 2 | **a3-fix** | `docs/p3-a3-fix-1.md` (+`9da9c24` errata) + intake card `docs/p3-a3fix-intake-1.md` `dd560ff` — **GO** | 1 / 3 | GO **only after baseline links**: card §3 shows v7+v7b collision ∅, but stop-3 proved untyped link classes → **if v8 rules baseline red-at-link, a3-fix rides AFTER v8 lands**; order lock `docs/p3-rc-retype-1.md` §8.5 (`093289a`): **a3-before-Rc** (decoder code before anchor tables) | Δ0 intake→landing (menu 13/13 leg-count, driver naive 42 CA-A3-1, E2 TI 0.2625/CANARY 0.6851); RB_CANARY_MAX 7→8 at E1 (card §2 / `3ba229c` §4 — supersedes ledger §5 R-c card's stale "11→12" framing; final max 12 lands at R-c); MUST-NOT c5dbc75d trio |
+| 3 | **R-c reseat** | `docs/p3-rc-retype-1.md` **§8 sole authority** + `docs/p3-rc-intake-1.md` `022845b` | 3 / 3 | only after a3-fix lands (§8.5); §8.1 tables PASTED verbatim | menu **13→14** (+1 chrome-page fnv CHECK); hg3 Δ0; RB_CANARY_MAX→12 |
+| 4 | **T2** | t2 presheet + `docs/p3-t23-intake-1.md` `8fd4047` | 2 / 3 | law-free; T2/T3 intake card governs (4 seat-time re-anchors) | hg3 Δ0; menu 14/14 post-R-c (C3); zero canary ids consumed |
+| 5 | **T3** | t3 presheet + `8fd4047` | 1 / 2 | after T2 (shared needles, first-lander law) | **+4 CHECKs per ERRATA-3 `b591551`** — land grep==68 / truth 67; g9_log 256→512 |
+| 6 | **brand-knob** | `docs/p3-brand-knob-1.md` + card `docs/p3-brandknob-intake-1.md` `2897ed4` — **GO** | 1 / 2 | **stop-9: rides AFTER combined v8 batch**; driver CHECK re-grep ==42 (stop-7) | all Δ0, zero-pin-move promise |
+| 7 | **T6a** | t6 presheet + card `docs/p3-t6a-intake-1.md` `69aa327` — **GO** | 1 / 2 | ungated by flips; stop-3 re-check vs landed v8 diff at seat | hg3 67/68 queue-expected (ERRATA-3 T3+4), Δ0 at landing; driver 42 Δ0 |
+| 8 | **T4-synth-subset** | t4 presheet + `docs/p3-t45-intake-1.md` `bfa03cd` §2 | 3 / 4 | landable = SG-1/2/3/5 + T4b R1/2/3/5 + HOLD-a3 loud-SKIP + E1 build; era-pixel/footage legs stay owner-supply gated | intake hg3 re-grep governs (C4); k4 TBC — pin at landing receipt |
+| 9 | **T5 capture** | t5 + `bfa03cd` §4 | 1–2 / 2 | after T4 (driver binary); title-synth N=121 protocol | title +1–2 |
+| 10 | **owner eyeball** | — | 0 | post-queue review | — |
+| B | **pin bump** | recipe `docs/p3-repin-430-1.md` `c7a16ba` + census `docs/p3-repin-431-1.md` `0e04f03` | 1 / 2 (`c7a16ba` target) | **HELD at `8369a016f` until upstream #432 land-or-die** (`0e04f03` §5 HOLD: #432 OPEN/MERGEABLE base==candidate tip, touches TObject/TMainTask/render_util anchor homes); then bump **once, straight to then-current tip**, full run.sh at seat-clear; census's **15-refix-cite list** (`0e04f03` §3) rides that batch | all suite meters Δ0 per `c7a16ba`; g8/g6s/waivers UNMOVED |
+
+**Dead-lane facts superseded by landed cards:** `docs/HALT-20261130.md` (`eee2bcf`) resume-authority
+line "t6a/brandknob/v8-freshness cards died unlanded — re-dispatch on resume" is discharged for the
+two named card-lanes — **t6a** landed `69aa327` and **brandknob** landed `2897ed4` (plus a3-fix
+intake `dd560ff`) — rows 2/6/7 cite the landed cards, not the dead lanes; §7.1's NO-pending rows for
+repin-426-5 (`3f86abb`), 286flip-1 (`056129a`, n286=8 pinned, C1 CLOSED) and a3-rb-integration-1
+(`3ba229c`) are likewise consumed.
+
+Stamp: authored 2026-12-01 at HEAD `e367f59` (public==local per HALT-era law restated; push not
+this lane's duty). Zero builds; disc paths never printed; local_assets path-class only; own-path
+add exactly 1 file; no -A, no amend, no push; no kanban; Scott Lowry identity.
+Claims==stat: docs/p3-morning-pack-1.md
