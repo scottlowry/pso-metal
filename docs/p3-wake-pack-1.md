@@ -1,0 +1,380 @@
+# P3-WAKE-PACK-1 — integrator dispatch pack: next wakes, seat by seat (docs only, ZERO-BUILD, authored 2026-12-01)
+
+**Dispatch-order law.** One build seat at a time — repo-wide, no parallel seats. Each seat row
+below dispatches **verbatim from its governing brief** (zero typing by the integrator at wake;
+precondition commands below are copied from the briefs' §preconditions, not retyped). **Stop
+grammar:** any precondition mismatch ⇒ no typing, ONE stop-datum commit citing the failing grep
+verbatim, revert per stop-1/stop-3 grammar — landing commit or stop-datum, no third outcome.
+Commit law (`docs/p3-race-errata-1.md`, `9b7a105`): explicit pathspec commits, never leave
+staged content, Claims==stat.
+
+**Authored at HEAD `9e937b8`; commit-step HEAD disclosed in the commit message** (moved
+mid-lane to `3305902` by doc-only sibling lanes `1420448` meter-ledger ERRATA-5 + `3305902`
+v10b — zero code delta). Verified same-turn: submodule gitlink **HELD @`8369a016f`**
+(`git ls-tree HEAD -- external/pso-decomp`), upstream **#432 OPEN**
+(`gh pr view 432 --repo zeroz41/pso-decomp --json state,mergeable,headRefOid` →
+OPEN / MERGEABLE / head `908a104e50` — read-only, zero upstream writes). Chain facts: v9 seat
+STOPPED at probe leg 6 (`807c1c5`, GC_Mtx class; datum `docs/p3-repin-426-7-seat-stop-1.md`);
+v10 sheet landed `1190de7` then **adopted+corrected by v10b lane `3305902`** —
+**SEAT-READY YES** (v10 §5 PARTIAL superseded; probe v3 is a seat-side step, leg-0 gate +
+stop #37 guard); independent closure-verify **CONVICT 2 gaps** (`d97ccb5`,
+`docs/p3-closure-verify-1.md` — both now typed per v10b gap ledger: v10 G1=T1, cv G1=S2 row 35,
+cv G2=§8(3)). Brief set COMPLETE (T-d HOLD): a3-fix `fe104dc`/`c620ec4`, R-c `6c4dbda`, T2
+`49c7d30`, T3 `abb0be2`/`9e69f49`, BK `731c463`, T6a `9d68c8e`/`fe104dc`, T4 `2d1398b`, T5
+`9e937b8`; reconcile `3370734` + folds `5c2e44e`, race errata `9b7a105`, era-color census
+`819fd2f`, meter-ledger ERRATA-5 `1420448` (seat-4 gate = probe v3 REPLACES probe v2).
+
+---
+
+## Seat 1 — v7–v10 combined batch (queue row 1; dispatch label "seat-4"; wake FIRST — unblocks every row below)
+
+- **Goal:** land the full v7+v7b+v8+v9+v10 typed set as one disclosed batch — T1 final-form
+  era-verbatim `host/bringup/include/dolphin/mtx/GeoTypes.h` closes the dolphin-include class;
+  linked probe v3 GREEN before battery.
+- **Governing:** `docs/p3-repin-426-8.md` + `docs/p3-repin-426-8-closure.sh` (landed `1190de7`,
+  corrected by v10b `3305902`: **SEAT-READY YES**), rides v7–v9 sheets as printed (`807c1c5`
+  stop datum is the input).
+- **Arm condition:** ARMED NOW — sheet committed + v10b correction landed `3305902`; nothing
+  else gates it.
+- **Hard cap:** sheet prints no seat wall-clock cap; events per v8 §7 battery carried VERBATIM
+  + leg-0 gate line (§5); stops 30–37 bind, NEW stop-37: any dolphin edge outside the §1 census
+  table = class NOT closed ⇒ STOP with datum, revert.
+- **Key gate:** probe v3 — leg 0 closure gate BEFORE any make (RED pre-land teeth: missing=11;
+  with T1 state: GREEN 0/78), then legs 1–5 + per-mk-line gx_dl legs 6.
+
+Preconditions (verbatim, `docs/p3-repin-426-8.md` §3):
+
+
+## 3. Probe v3 = v9 §4 linked probe + leg 0 (all-lane parse gate) + explicit gx_dl per-TU legs
+
+Seat materializes `docs/p3-repin-426-8-linked-probe.sh` = v9 §4 text VERBATIM plus:
+
+```bash
+# leg 0 (NEW, before any make): closure gate — parse-only, ZERO-BUILD.
+bash docs/p3-repin-426-8-closure.sh   # rc!=0 = uncensused dolphin edge = STOP #37
+# leg 6 (per stop-1 §3: per-mk-line legs for every gx_dl TU, real -I order):
+run gxdl-logo   -f host/gx/dl/gx_dl.mk "$REPO/build/gxdl/bin/gx_logo"
+run gxdl-logoav -f host/gx/dl/gx_dl.mk "$REPO/build/gxdl/bin/gx_logo_av1"
+run gxdl-menu   -f host/gx/dl/gx_dl.mk "$REPO/build/gxdl/bin/gx_menu"
+run gxdl-drv    -f host/gx/dl/gx_dl.mk all
+```
+
+Leg 0 semantics: re-derives plans via `make -n`, re-runs the §1 sweep against the APPLIED tree
+(shim overlay read from the landing files themselves), exits 1 on ANY missing symbol — so a
+header edge outside this sheet's table fails BEFORE make, at the gate. `bash -n` rc=0
+(same-turn). Offline dry-logic run @pre-land tree: RED (teeth — G1 missing without T1);
+with T1 state: GREEN 0/78 (§1, same-turn).
+
+
+---
+
+
+## Seat 2 — a3-fix
+
+- **Goal:** flip `gxh_rgb5a3_rgba8` to V-bitrep gate truth + menu E1 pack values + `RB_CANARY_MAX` 7→8 (CA-A3-2 id 8) + E2 deviation canaries.
+- **Governing:** `docs/p3-a3fix-seat-brief-1.md` (`fe104dc`/`c620ec4`) over `docs/p3-a3-fix-1.md` + intake.
+- **Arm condition:** seat-1 batch LANDING receipt present (`git log | grep -i REPIN` latest = landing, NOT `807c1c5`-style STOP datum) and a3-fix surface disjoint from batch diff.
+- **Hard cap:** 45 min seat wall-clock → PARTIAL with stop datum; 1 event typ / cap 3.
+- **Key gate:** E2 deviation legs — TI 0.2625 / CANARY 0.6851 (4dp, >0.005 ⇒ stop-1 fallback leg), STOP-3 leg `c_flat<0.500 | c_ti>=0.500` (floor 0.500 = owner tile-pair midpoint 0.4964, STABLE/NO-FIRE); NEW stop-12: v10 batch moving CMPR trio ⇒ STOP-escalate, never retype.
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 1. Preconditions — exact commands at seat HEAD (all committed reads via `git show`; disc never read)
+
+```bash
+cd ~/Hermes/pso-metal
+git rev-parse --short HEAD                                        # record in receipt
+git ls-tree HEAD external/pso-decomp                              # expect 8369a016f5f2ca900945c77e2c43a31989e13975
+# (1) v7-v10 batch landed?
+git log --oneline | grep -i REPIN | head -3                       # expect LATEST = batch LANDING receipt.
+#   If latest is a "STOP DATUM" row (write-time state: 807c1c5) => batch UNLANDED => seat HOLD, do NOT dispatch.
+git status --porcelain -- host/gx/dl/                             # expect EMPTY (a3-fix surface clean)
+#   LAND = batch landing sha; check disjointness (card §3 proved intersection empty):
+git diff --name-only "${LAND}~1..${LAND}" | grep -E 'gx_logo_clut\.h|gx_menu_driver\.cpp|gx_logo_driver\.cpp' || echo DISJOINT   # expect DISJOINT
+# (2) driver meter + surface
+git show HEAD:host/gx/dl/gx_logo_driver.cpp | grep -c 'CHECK('    # expect 42 (intake §2 / CA-A3-1; !=42 => stop-5)
+git show HEAD:host/gx/dl/gx_logo_driver.cpp | wc -l               # expect 1780 pre-E1
+git show HEAD:host/gx/dl/gx_logo_driver.cpp | md5                 # expect c91647d2a435c2e7e5f7f9d2dcfefd07 pre-E1
+# (3) menu state — 13/13 or 14/14
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '57p'        # expect `#define RB_CANARY_MAX 7 ...` => menu 13/13 pre-E1
+#   8 => E1 already landed (mis-dispatch) => STOP; 11/12 => R-c landed FIRST => a3-fix §7-5 order break => STOP
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | wc -l               # expect 453
+# (4) E1-inventory anchors (intake §1; menu :57/:215/:221/:222/:233/:234/:235/:436 + clut)
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'PACK(246,238,222,255)'   # expect 4 (:215/:221/:222/:233)
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'PACK(0,0,0,255)'         # expect 2 — :234 edit is LINE-CITE-driven, string NOT unique
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'PACK(164,0,0,255)'       # expect 1 (:235)
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '215p;221p;222p;233p;234p;235p;436p'   # eyeball vs rb-integration §1 table
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '51,64p'         # rgb5a3 body (:51 def; OLD polarity while pre-E1)
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '116p'           # expect gxh_rgb5a3_rgba8(v, rgba);  (fmt-2 callsite)
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '134,143p'       # ti8x4 law block
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '193,194p'       # expect gxh_rgb565_rgba8 pair (CMPR rgb565-only)
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '249,250p'       # expect gxh_rgb5a3_rgba8(c0/c1, pal[..]) le5a3 callsites
+# (5) oldpol 0-hits (E1 unlanded)
+git grep -c rgb5a3_rgba8_oldpol HEAD -- host/ || echo 0           # expect 0 (docs-only until E1)
+# (6) typed needles in driver — every count must be 1
+for n in 'must land >=0.5.' '* Gate can fail both ways' 'static unsigned canary_flat' \
+         'double c_ti = coh(got' 'double c_flat = coh(canary_flat' 'threshold 0.500; noise ~1.0' \
+         'CHECK(c_ti < 0.5 && c_flat >= 0.5,' 'L7-P4 coherence gate SKIPPED'; do
+  printf '%-42s %s\n' "$n" "$(git show HEAD:host/gx/dl/gx_logo_driver.cpp | grep -cF -- "$n")"
+done
+git show HEAD:host/gx/dl/gx_logo_driver.cpp | sed -n '915,983p' | grep -c 'CHECK('   # expect 2 (:978 + :982)
+# (7) CMPR trio landed pins + v10-batch pin-change watch (NEW stop-12)
+git show HEAD:docs/p2-seq9-datum-1.md | grep -cE 'c5dbc75d|d5ede9bb|0da56e92'   # expect >=3 (§7 landed rows)
+git show HEAD:docs/p3-repin-426-8.md | grep -iE 'composite|capture|canvas|c5dbc75d|d5ede9bb|0da56e92' \
+  || echo "(receipt absent — use actual v10 landing doc name)"
+#   If the batch landing receipt RECORDS MOVED trio values => STOP-12: escalate to Scott, do NOT retype, do NOT absorb.
+# (8) waiver pin state (frozen this seat; C6 law)
+git show HEAD:host/bringup/waiver-header.sha256                   # write-time landed blob = d4382fcd0659357f... (v9 93f0e5fa
+                                                                  #  move NOT landed, trio stays dirty-in-tree). Governing law =
+                                                                  #  93f0e5fa-era. Seat greps, touches NEITHER direction.
+```
+
+Any precondition mismatch above ⇒ the matching §6 stop fires before any edit.
+
+---
+
+
+## Seat 3 — R-c reseat
+
+- **Goal:** reseat chrome anchor tables — RC-L7P4 ids 9–12, `RB_CANARY_MAX` 8→12, menu 13→14 (A88C5A36 chrome-page CHECK).
+- **Governing:** `docs/p3-rc-seat-brief-1.md` (`6c4dbda`) over `docs/p3-rc-retype-1.md` §8 (SOLE authority; ca63288 CLEAR — type as authored).
+- **Arm condition:** a3-fix E1+E2 landed: menu `:57` = `RB_CANARY_MAX 8`, `oldpol` ≥1, `0.4964` ≥1. STOP-branch (any fail) = stop-datum only.
+- **Hard cap:** 25 min seat wall-clock → PARTIAL; 1 event typ / cap 2.
+- **Key gate:** menu 14/14 post-landing; driver CHECK 42 MUST-NOT; spawn +4 after :397 post-E1 re-anchor (needle-not-line).
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3. Preconditions — verify FIRST at seat HEAD, in order (all `git show HEAD:`; working tree never read)
+
+| # | check | exact command | PASS at seat-3 wake | FAIL branch |
+|---|---|---|---|---|
+| P1 | v8 batch landed (H4 retype) | `git show HEAD:host/input/include/pso_input.h \| sed -n '69,70p'` | both lines carry `ControllerInputContext *pad` | `void *pad` → v8 unlanded → STOP (queue order) |
+| P2 | v9 batch landed (VP1 re-pin) | `git show HEAD:host/gx/vi_branch.mk \| grep -n 'DECOMP_SHA :='` | `25:\tDECOMP_SHA := 8369a016f` | `6b38b5383` → v9 unlanded → STOP |
+| P3 | waiver header landed-state | `git show HEAD:host/bringup/waiver-header.sha256` | `93f0e5fa…` (v8 one-disclosed-commit state, ledger §F) | `d4382fcd…` = pre-v8 → STOP (pairs with P1/P2) |
+| P4 ⚠CONDITIONAL | **a3-fix E1 landed** (hard order, rc-retype §8.5) | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| sed -n '57p'` | **GO-branch:** `#define RB_CANARY_MAX 8` → continue P5–P9; **STOP-branch:** `… 7` → a3-fix not landed → seat does NOT type; emit stop-datum only | — |
+| P5 ⚠CONDITIONAL | a3-fix E1 confirmed (belt: oldpol present) | `git show HEAD:host/gx/dl/gx_logo_clut.h \| grep -c 'oldpol'` | ≥1 (GO-branch) / 0 (STOP-branch) | — |
+| P6 ⚠CONDITIONAL | a3-fix E1 menu values landed | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'PACK(246,238,222,255)'` | 0 (all 4 moved to `PACK(187,187,187,255)` by E1; GO-branch) / 4 (landed-era → STOP-branch) | — |
+| P7 ⚠CONDITIONAL | a3-fix E2 landed (L7-P4 band re-derived; §8.4 gate reads post-E2 band) | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c '0.4964'` | ≥1 (GO-branch; keep-0.500 midpoint cite) / 0 (E2 pending → STOP-branch: §8.5 wants describe COMMITTED code) | — |
+| P8 | menu leg state @intake (13, not 14) | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'spawn_canary('` ; `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'A88C5A36FCE92E31'` | 9 (8 calls+sig post-E1; ⚠CONDITIONAL: 8 ⇒ STOP-branch) AND 0 (chrome-page CHECK absent = menu 13; R-c adds it = 14) | 1 on second grep ⇒ R-c already landed → stop, escalate |
+| P9 | driver CHECK 42 (MUST-NOT) | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'CHECK('` | 42 (naive label, CA-A3-1; unchanged whether E2 landed — comment-only diff) | ≠42 ⇒ witness-stack break ⇒ STOP-with-datum to ledger, never type around |
+| P10 | g9_log marker state | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -n 'g9_log\[' \| head -1` | cap **256** (T3-unlanded at seat-3 slot; `:28`-era line) | 512 ⇒ T3 landed out of order ⇒ drift, re-anchor all cites |
+| P11 | hg3 meter Δ0 baseline | `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep -c 'CHECK('` | 64 label (63 truth) | ≠64 ⇒ queue drift ⇒ STOP-with-datum |
+| P12 | submodule pin | `git ls-tree HEAD external/pso-decomp` | `8369a016f5f2ca900945c77e2c43a31989e13975` | any other ⇒ era-pin move by another lane ⇒ STOP |
+| P13 | needle inventory before typing | rc-intake §1 five-file needles re-grepped via `git show HEAD:` — every typed-old-side count==1 at cited line (audit-3 law: never type blind) | all count==1 | any ≠1 ⇒ re-anchor; unresolvable ⇒ stop |
+
+**CONDITIONAL summary (P4–P8):** GO-branch = a3-fix E1+E2 landed ⇒ R-c types CA-R1..4 as
+**ids 9–12**, `RB_CANARY_MAX` **8→12**, spawn **+4 after :397 (post-E1 re-anchor — E1 inserts
+≈+10 lines below :57, so :387-397/:417-446 cites shift; re-grep, needle-not-line)**. STOP-branch
+= any of P4–P7 fails ⇒ no typing, one stop-datum commit citing the failing grep verbatim.
+
+---
+
+
+## Seat 4 — T2 FULL (synth title receipts)
+
+- **Goal:** T2 seat — EV-4 `title_scene_instance` def-add + synth title receipts (GX_TITLE_SYNTHETIC banner legs, fnv two-source `0xFC1F1EB79CB71A66` repo-prime).
+- **Governing:** `docs/p3-t2-seat-brief-1.md` (`49c7d30`) over `docs/p3-t2-presheet-1.md` §9+§10 (SOLE T2 authority).
+- **Arm condition:** R-c landed (`RB_CANARY_MAX 12` ==1, A88C5A36 paste proxy ≥1) + synth pair present on disk (ABSENT ⇒ STOP, never fabricate).
+- **Hard cap:** 50 min seat wall-clock → PARTIAL with NOT-seat-ready rows; typ 2 / cap 4 (t2 §9.7 supersedes §8 row-4 2/3).
+- **Key gate:** banner/S1/S2/bound-1/walk-end receipt legs + two-source fnv; g9_log[256]==1 T3-unlanded marker; NEW stop: era-pin move at seat = STOP.
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3 — Preconditions (exact commands, ALL at seat HEAD same-turn; any fail ⇒ STOP §6)
+
+```bash
+git rev-parse HEAD                                                   # P0: record; all brief cites re-anchor to THIS sha
+git ls-tree HEAD external/pso-decomp                                 # P1: must show 8369a016f… — see stop-PIN below
+git show HEAD:host/input/include/pso_input.h | grep -cF 'ControllerInputContext *pad'   # P2 v8-H4 landed: == 3 (1 today = pre-H4 :71 only ⇒ v8 unlanded ⇒ STOP)
+git show HEAD:host/gx/vi_branch.mk | grep -cF 'DECOMP_SHA := 8369a016f'                 # P3 v9-VP1 landed: == 1
+git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8          # P4: == 93f0e5fa (v8 landed the 13). d4382fcd ⇒ v8 NOT landed ⇒ STOP
+git log --oneline -30 | grep -m1 -iE 'P3-RC-SEAT|R-C.*SEAT'          # P5: R-c landed (content gate P6 is authoritative if subject drifts)
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF '#define RB_CANARY_MAX 12'       # P6: == 1 (a3-fix alone = 8 ⇒ row-3 unlanded ⇒ STOP)
+git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'A88C5A36'    # P7 R-c §8.1 page-anchor paste proxy: >= 1; TRUE menu 14/14 only from run.sh printf at E1 (ledger §0: file grep ≠ menu meter)
+git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -cF 'g9_log[256]'                   # P8: == 1 — T3-unlanded marker. 512 ⇒ T3 landed first = queue violation ⇒ STOP
+git show HEAD:docs/p3-t2-presheet-1.md | grep -cF '## 10 — SHIFT-ERRATA'                 # P9: == 1 (SHIFT errata applied)
+git show HEAD:host/bringup/include/ladder9_trial_prelude.h | grep -nF 'extern char pso_system_card_filename[0x20];'   # P10: count==1, cite :135 post-v7b (:130 pre-batch — text-authoritative, needle-not-line)
+ls host/bringup/local_assets/title_synth.gvm host/bringup/local_assets/title_synth.slices.json   # P11: both present. ABSENT ⇒ STOP, NEVER fabricate (path-class only; bytes never committed/printed)
+git show HEAD:host/bringup/gen_ladder9_trial.py | grep -cF '"chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp"),'   # P12 H1a [post-v5]: == 1 (old _8001ED80 text == 0)
+git show HEAD:host/bringup/gen_ladder9_trial.py | grep -cF '"tts"'   # P13: == 0 (append-safe)
+git show HEAD:host/bringup/gen_ladder9_trial.py | grep -cF '# ---------------- HG3-275 S8: run_load_callback_table (forward walker) -------'  # P14: == 1
+git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -cF 'int g9_tail_calls[6];'         # P15 H3a: == 1
+git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -cF 'P9_LD(23, "ld:lobby.init_title_scene")   P9_RL(23, "rl:lobby.destroy_global")'     # P16 H3b: == 1
+git show HEAD:host/bringup/bringup.mk | grep -cF '$(GEN)/ladder9_trial_glue.o $(OUT)/hg3_trial_seam.o $(OUT)/hg3_trial_test.o'               # P17 §9.6: == 1 (line :585 clean-HEAD vs :588 post-v8 — CONDITIONAL §8)
+git grep -c 'title_scene_instance' HEAD -- host/ | wc -l             # P18: == 0 — EV-4 link gap still live ⇒ T2 owns the def (first-lander)
+git show HEAD:host/bringup/hg3_trial_test.cpp | grep -c 'CHECK('     # P19: == 64 (label) = truth 63 — intake baseline
+```
+
+---
+
+
+## Seat 5 — T3
+
+- **Goal:** T3 seat — regen slice_fn legs + title-scene hunks; hg3 64→68 label (63→67 truth, ERRATA-3/4 +4); g9_log cap 256→512 flip belongs HERE.
+- **Governing:** `docs/p3-t3-seat-brief-1.md` (`abb0be2` + `9e69f49` drift/P2 fix) over t3 presheet §7 (E2/E3/E4 needles SOLE authority) + §8 SHIFT rows.
+- **Arm condition:** v8+v9+v10 batch landed (P2: count 3 / `93f0e5fa` / batch-land commit) AND T2 landed (P3: `"tts"`==1, `g9_t2_`≥1 ⇒ delete T3's own def row, EV-4 dedup).
+- **Hard cap:** 50 min seat wall-clock → PARTIAL; 1 event typ / cap 2.
+- **Key gate:** t23 §2 intake/landing +4 CHECKs; regen GUARD-miss = STOP-never-retype-blind; **T-d sub-leg HOLD** (§6: v7b-green-gate UNSATISFIED at authoring ⇒ HOLD, severable, seat re-greps SystemSaveData shape).
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3. Preconditions — verify FIRST at seat HEAD, in order (all `git show HEAD:`; working tree never read)
+
+| # | check | exact command | PASS at seat-5 wake | observed @`c620ec4` | FAIL branch |
+|---|---|---|---|---|---|
+| P1 | submodule pin | `git ls-tree HEAD external/pso-decomp` | `8369a016f5f2ca…975` | ✅ same | any other ⇒ era-pin moved ⇒ §7 E1–E6 byte-verification re-run at new tip before ANY typing (E8 gitlink-scoped note), else STOP |
+| P2 ⚠CONDITIONAL | **v8+v9+v10 batch landed** (regen slice_fn + baseline link depend on it — §E baseline red-at-link) | `git show HEAD:host/input/include/pso_input.h \| grep -c 'ControllerInputContext \*pad'` ; `git show HEAD:host/bringup/waiver-header.sha256` ; `git log --oneline \| grep -iE 'REPIN-426-(6\|7\|8) SEAT'` | 3 / `93f0e5fa…` / batch-land commit present (probe-green receipt in its message) | **1 (pre-v8 residue elsewhere; :69-70 still `void *pad`) / `d4382fcd…` / STOP datums only** (`9c2bf21` leg-5, `807c1c5` leg-6 RED; v10 sheet live w/ sibling) | unlanded ⇒ **queue STOP — do not type**; wait for rows 1–4 |
+| P3 ⚠CONDITIONAL | **T2 landed** (T3 after T2 per §8 row order + shared needles `chs2`/S8, first-lander law) | `git show HEAD:host/bringup/gen_ladder9_trial.py \| grep -c '"tts"'` ; `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -c 'g9_t2_'` | 1 / ≥1 | **0 / 0** ⇒ T2 seat unrun | 0 ⇒ STOP (queue order); if landed ⇒ EV-4: `title_scene_instance` def present ⇒ **delete T3's own def row** (t23 §3; double-def = link error, stop-(c) grammar) |
+| P4 | g9_log 256 marker (T3-unlanded state) | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -c 'g9_log\[256\]'` | 1 (@:28) — intake state; landing flips to 512 (H6) | ✅ 1 | 512 ⇒ T3 already landed ⇒ stop, escalate |
+| P5 | hg3 meter intake | `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep -c 'CHECK('` ; `… \| grep 'CHECK(' \| grep -vc '^[[:space:]]*#'` | **64 label / 63 truth** → expect **68 / 67** at landing (+4, ERRATA-3/4 §B) | ✅ 64/63 | ≠64 ⇒ queue drift ⇒ STOP-with-datum to ledger, never type around |
+| P6 | EV-3 retype-to-successor adoption | `git show HEAD:docs/p3-t3-presheet-1.md \| grep -c 'TTitleLogo::TTitleLogo'` ; `git grep -c 'TUnk_804EE470' 8369a016f` | ≥1 (§7 E2 landed) AND 0 hits tree-wide (dead-confirmed) | ✅ / ✅ | ⇒ E2/E3/E4 needles are SOLE era-needle authority; no TUnk_ text may appear in typed hunks |
+| P7 | driver/menu witnesses (MUST-NOT / Δ0) | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'CHECK('` ; `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| sed -n '57p'` | 42; `RB_CANARY_MAX` per row-2/3 state (7 pre-a3/E1 8 post; never a T3 edit) | ✅ 42 / 7 | ≠42 ⇒ STOP-with-datum |
+| P8 | T3 base needles inventory | every §1 typed-old-side `grep -cF` via `git show HEAD:` at seat HEAD: gen `chs2` (@:61 [post-v5] form, §8 row 1), S8 comment (@:122), H4 `struct TTitleScene : TObject {`+ctor (:99–100), H5 extern (:162→:167 post-batch), H3 member pair (:195→:196), E5(b) extern (:265→:266), seam :44/:182/:185/:186, T-a/b/c (:220/:416/:437), T-d (:443), mk needle (:585→:588 post-batch) | all count==1 at cited-or-shifted line | base cites verified unshifted @`c620ec4` this turn | any ≠1 ⇒ re-anchor via §4; unresolvable ⇒ stop |
+
+---
+
+
+## Seat 6 — brand-knob
+
+- **Goal:** `GX_LOGO_BRAND=sega|st|adx` knob (sega 8 / st 16 / adx 0) — unset = sega byte-identical, zero-pin.
+- **Governing:** `docs/p3-bk-seat-brief-1.md` (`731c463`) over `docs/p3-brand-knob-1.md` (f3fc36a + ADDENDUM 5825c2b, SOLE hunk authority) + intake `2897ed4` (GO).
+- **Arm condition:** rows 1–5 landed — v10 GeoTypes `GC_Mtx`≥1 + probe green (P4), a3-fix E1/E2 (P5/P6: RB_CANARY_MAX ≥8, `0.4964`≥1), R-c (P7: A88C5A36FCE92E31==1), T3 (P8: cap 512 + hg3 68 label).
+- **Hard cap:** 40 min seat wall-clock → PARTIAL; 1 event typ / cap 2.
+- **Key gate:** fixture/genuine 13/13 + frames 24/24 + exit 37/37 w/ 7 SKIPPED non-sega + settled 25/25 all brands; driver CHECK 42 UNMOVED; P12 preview.sh :54-55 first-lander branch (vs T4 zone, needle-not-line); P13 stop-8 :919 re-grep duty.
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3. Preconditions — verify FIRST at seat HEAD, in order (all `git show HEAD:`; working tree never read)
+
+| # | check | exact command | PASS at seat-6 wake | FAIL branch |
+|---|---|---|---|---|
+| P1 | v8 batch landed (H4) | `git show HEAD:host/input/include/pso_input.h \| sed -n '69,70p'` | both lines carry `ControllerInputContext *pad` | `void *pad` → row 1 unlanded → STOP (queue order; stop-9) |
+| P2 | v9 pin (VP1) | `git show HEAD:host/gx/vi_branch.mk \| grep -n 'DECOMP_SHA :='` | `25:\tDECOMP_SHA := 8369a016f` | `6b38b5383` → STOP |
+| P3 | waiver header landed state | `git show HEAD:host/bringup/waiver-header.sha256` | `93f0e5fa…` (v8 one-disclosed-commit, ledger §F) | `d4382fcd…` = pre-v8 → STOP (pairs P1/P2) |
+| P4 ⚠CONDITIONAL | v10 successor landed (v9 STOP datum `807c1c5` discharged) | `git ls-tree HEAD host/bringup/include/dolphin/mtx/ ; git show HEAD:host/bringup/include/dolphin/mtx/GeoTypes.h \| grep -c 'GC_Mtx'` | v10 sheet landed (resolve sha via `git log --oneline -- docs/p3-repin-426-8.md`) + `GC_Mtx` count ≥1 AND v8 linked-probe GREEN + battery = precondition (t45b stop-2) → GO; **if v10 not yet landed but v8/v9 rows pass: STOP — row 1 incomplete, probe leg 6 (gxdl) red-at-link class untyped** | — |
+| P5 ⚠CONDITIONAL | a3-fix E1 landed | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| sed -n '57p'` | GO-branch: `#define RB_CANARY_MAX 8` or higher (R-c landed ⇒ 12) → continue; STOP-branch: `… 7` → a3-fix unlanded → seat does NOT type; emit stop-datum only | — |
+| P6 | a3-fix E2 landed (baseline print values) | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c '0.4964'` | ≥1 — TI 0.2625 / CANARY 0.6851 band is BASELINE at this seat (0 → STOP-branch: row 2 unlanded) | 0 ⇒ STOP-datum |
+| P7 | R-c landed (row 3 before row 6) | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'A88C5A36FCE92E31'` | 1 (chrome-page CHECK present = menu 14 era) | 0 ⇒ rows 3–5 unlanded ⇒ STOP (queue order) |
+| P8 | T3 landed (row 5 before row 6) | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -n 'g9_log\[' \| head -1` | cap **512** + `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep -c 'CHECK('` → 68 label (67 truth) | 256/64 ⇒ T3 unlanded ⇒ out-of-order ⇒ STOP-with-datum; other ⇒ record drift, intake greps govern (brand-knob opens no bringup file — witness only) |
+| P9 | **driver CHECK == 42 (stop-7)** | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'CHECK('` | **42** (naive label, CA-A3-1; comment-only E2 diff cannot move it) | ≠42 ⇒ witness-stack break (C5) ⇒ STOP-with-datum to ledger, never type around |
+| P10 | RB_CANARY home = menu driver only | `git grep -l 'RB_CANARY' HEAD -- 'host/gx'` | sole hit `host/gx/dl/gx_menu_driver.cpp` | any hit in `gx_logo_driver.cpp`/other ⇒ id-space collision ⇒ STOP, escalate (intake §3: logo SKIPs assign zero ids) |
+| P11 | submodule pin | `git ls-tree HEAD external/pso-decomp` | `8369a016f5f2ca900945c77e2c43a31989e13975` | any other ⇒ era-pin move by another lane ⇒ STOP |
+| P12 ⚠CONDITIONAL | preview.sh :54-55 first-lander state vs T4 zone | `git show HEAD:host/gx/preview/preview.sh \| sed -n '54,55p'` | **first-lander branch:** alternation `window\|dl\|menu\|logo\|logo-genuine\|frames-genuine` (no `title-*`) → type sheet §3 splice after :55 as authored; **T4-first branch:** line already carries `title-synth\|title-genuine` (out-of-order row 8) → re-anchor by needle quote, splice BRAND validation after the LIVE case line, never by line number (t45 §1 / t45b stop-5 / presheet-2 collision law) | neither grammar ⇒ third-party edit ⇒ STOP |
+| P13 | **stop-8 re-grep duty (a3-fix E2 :919 cite shift)** | all H2–H7 needles are BELOW `gx_logo_driver.cpp:919` ⇒ re-grep every intake-§1 needle string verbatim at seat HEAD, use printed lines (needle-not-line; strings stay unique ⇒ cite-shift only, mechanical) | every count==1 at re-printed line | any ≠1 ⇒ re-anchor from sheet §2 quotes; ambiguous ⇒ STOP (sheet stop-1) |
+
+**CONDITIONAL summary (P4–P6, P12):** GO-branch = rows 1–5 landed (v8+v9+v10 batch linked,
+a3-fix E1+E2, R-c, T2, T3) ⇒ brand-knob types H1–H7 + preview hunks as authored, cites
+re-printed per P13. STOP-branch = any P1–P7/P9–P11 fail ⇒ no typing, one stop-datum commit
+citing the failing grep verbatim.
+
+---
+
+
+## Seat 7 — T6a pump-link (LEG A only)
+
+- **Goal:** pump-link LEG A — `gx_dl.mk` link rows A1–A5 + driver :90 stub A6; T6b is a SEPARATE gated rung, NOT this seat.
+- **Governing:** `docs/p3-t6a-seat-brief-1.md` (`fe104dc` pre-staged content + `9d68c8e` disclosure) over t6 presheet §2a + intake `69aa327` (+§ERRATA-R2).
+- **Arm condition:** rows 1–6 landed — v10 probe green (P3), a3-fix+R-c (P4), T3 hg3 68 label + g9_log 512 (P5/P6), brand-knob `GX_LOGO_BRAND` ≥1 (P8).
+- **Hard cap:** 40 min seat wall-clock → PARTIAL; 1 event typ / cap 2.
+- **Key gate:** Δ0 on hg3 (adds ZERO CHECKs); P12 pump-flip sites under host/gx == 0 at intake; P10 stop-3 duty — verify vs ACTUAL landed diff (sheets lie, diffs don't); P11 mirror trio text-verbatim (line numbers STALE-BY-QUEUE).
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3. Preconditions — verify FIRST at seat HEAD, in order (all `git show HEAD:`; working tree never read)
+
+| # | check | exact command | PASS at seat-7 wake | FAIL branch |
+|---|---|---|---|---|
+| P1 | v8 batch landed (H4) | `git show HEAD:host/input/include/pso_input.h \| sed -n '69,70p'` | both lines carry `ControllerInputContext *pad` | `void *pad` → row 1 unlanded → STOP |
+| P2 | waiver header landed state | `git show HEAD:host/bringup/waiver-header.sha256` | `93f0e5fa…` (v8 one-disclosed-commit; ledger C6/§F) | `d4382fcd…` = pre-v8 → STOP; other hash ⇒ waiver-law breach ⇒ STOP, escalate (only-`93f0e5fa`-else-Scott-OK) |
+| P3 ⚠CONDITIONAL | v10 successor landed (v9 STOP datum `807c1c5` discharged) | `git show HEAD:host/bringup/include/dolphin/mtx/GeoTypes.h \| grep -c 'GC_Mtx'` + v8 linked-probe GREEN + battery = precondition (t45b stop-2) | ≥1 + probe green → GO; absent/unlanded ⇒ row 1 incomplete (gxdl probe red-at-link) ⇒ STOP | — |
+| P4 | a3-fix + R-c landed (rows 2–3) | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'A88C5A36FCE92E31'` | 1 (menu-14 era post-R-c) | 0 ⇒ rows 3–5 unlanded ⇒ STOP (queue order) |
+| P5 ⚠CONDITIONAL | **T3 landed — hg3 intake state 67/68** | `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep -c 'CHECK('` | **GO-branch: 68 label (67 truth, ERRATA-3 +4)** → continue; **STOP-branch: 64** ⇒ T3 absent ⇒ per intake §5 stop-1 STOP, re-anchor, report — check `git log` for T3 landing before seating | other figure ⇒ 285/286 landed OUT-OF-ORDER (stop-8): intake expectation shifts +6/+8, Δ0 claim unaffected, absolutes re-grep — intake greps govern, proceed only with receipt-documented re-baseline |
+| P6 | T3 seam witness | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -n 'g9_log\[' \| head -1` | cap **512** | 256 ⇒ contradicts P5 ⇒ queue drift ⇒ STOP-with-datum |
+| P7 | driver CHECK 42 (MUST-NOT) | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'CHECK('` | 42 (naive label; verified @2897ed4) | ≠42 ⇒ STOP-with-datum to ledger, never type around |
+| P8 | brand-knob landed (row 6 before row 7) | `git show HEAD:host/gx/preview/preview.sh \| grep -c 'GX_LOGO_BRAND'` | ≥1 (row 6 landed) | 0 ⇒ row 6 unlanded ⇒ STOP (queue order); note: T6a cite set is brand-knob-independent per read-6, but serialization law binds |
+| P9 | **A1–A6 needles re-grep on LANDED text** (6 verified @2897ed4; sheets lie, diffs don't) | per intake §4 table: `git show HEAD:host/gx/dl/gx_dl.mk \| grep -cF '<needle>'` for A1 (`BRINGUP   := $(REPO)/host/bringup`) A2 (`$(OUT)/gen: \| $(OUT)`) A3 (`\tclang -target $(LINK_TARGET) -o $@ $(LOGOBJS) $(BRINGOBJS) $(FRAMEWORKS)`) A4 (`\tclang -target $(LINK_TARGET) -o $@ $(OUT)/gx_logo_driver_av1.o`) A5 (`L6CXXFLAGS := …`) + `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -cF 'void controller_stuff(void) { l6_note(LC_CTRL_STUFF); }'` | all count==1 (line numbers re-printed at seat HEAD; A6 must land at printed line ABOVE :663 — brand-knob zone no contact) | any ≠1 ⇒ STOP-hunk, re-anchor vs landed file (presheet §2a law, intake stop-2) |
+| P10 | **stop-3 duty — actual landed diff, not sheet rows** | `git log --name-only <v8-batch-start>..HEAD -- host/gx/dl/gx_dl.mk host/gx/dl/gx_logo_driver.cpp` (resolve batch range at seat via `git log --oneline`) | diff names NEITHER file in an edit commit (v8/v9/v10 sheets touch `gx_dl.mk` ONLY in `make -n` plan-check rows — verify vs ACTUAL landed diff, intake §5 stop-3 "verify vs actual diff at seat intake, sheets lie, diffs don't") | any v7–v10 commit EDITS either file ⇒ STOP-hunk A1–A6, re-anchor at post-v10 HEAD, disclose |
+| P11 | **mirror trio @bringup.mk verbatim + [post-v7] re-anchor duty** | `git show HEAD:host/bringup/bringup.mk \| grep -n 'INPUT       := \$(REPO)/host/input'` ; same for `INPUT_OUT   := \$(BUILD_DIR)/input` ; `grep -n 'INPUT_OBJS'` ; `grep -n 'no-print-directory -C'` (sub-make rule) | all three trio lines + sub-make rule present VERBATIM (tabs preserved); **line numbers :29-31/:414-415 are STALE-BY-QUEUE — v7 batch edits `bringup.mk`; grep the TEXT, never trust the numbers** | text differs ⇒ stop-7: adopt LANDED text (mirror source governs), disclose |
+| P12 | **zero pump-flip sites under host/gx/** (gate law, intake §2 row) | `git grep -n 'pso_input_pump_live' HEAD -- host/gx` | count **0** at intake (today: only decl `pso_input.h:52`, seam gate `ladder7_seam.cpp:136`, def `input_state.cpp:41`) | any hit ⇒ pre-existing gx-lane pump ⇒ census stop-5 violation ⇒ STOP, do NOT seat A6 |
+| P13 | link-scope pre-state | `git show HEAD:host/gx/dl/gx_dl.mk \| grep -c 'INPUT'` (0 today) ; `git show HEAD:host/gx/dl/gx_dl.mk \| grep -c 'title:'` (0 — T4's E1 line, never pre-edited) ; `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'pso_input'` (0 — A6 include is NEW) | 0 / 0 / 0 | ≠0 ⇒ another lane moved ⇒ re-anchor, STOP if unexplained |
+| P14 | submodule pin | `git ls-tree HEAD external/pso-decomp` | `8369a016f5f2ca900945c77e2c43a31989e13975` | any other ⇒ era-pin move ⇒ STOP |
+
+**CONDITIONAL summary (P3, P5):** GO-branch = v10 landed + probe green + T3 landed (hg3
+68 label) ⇒ T6a types A1–A6 as authored with **Δ0 on hg3 (adds ZERO CHECKs)**. STOP-branch =
+any P1–P4/P6–P14 fail ⇒ no typing, one stop-datum commit citing the failing grep verbatim.
+285/286 out-of-order (P5 third branch) ⇒ re-baseline absolutes per stop-8, Δ0 law unchanged.
+
+---
+
+
+## Seat 8 — T4-synth-subset
+
+- **Goal:** synth-only title subset — new `gx_title_dl.h`/`gx_title_driver.cpp`, preview title subjects; k4 0→11/12 pinned at THIS receipt + E4 SG-3 wire-stream golden.
+- **Governing:** `docs/p3-t4-seat-brief-1.md` (`2d1398b`) over ps2 `718b545` (SEAT-READY YES; E4 fold `c797bc0`) + `bfa03cd` §2; blockers queue-only per reconcile `3370734`.
+- **Arm condition:** P1–P7 flip GO — v8/v9+v10 batch landed probe-green, T2+T3 landed (512 / 67 truth), R-c 12, brand-knob/T6a landed (preview + gx_dl.mk zones re-anchored), pin HELD.
+- **Hard cap:** 45 min seat wall-clock → PARTIAL with NOT-seat-ready rows; events per §8 row 8 (3/4 morning-pack, brief governs).
+- **Key gate:** SG-1 era re-extract vs ps2 §1.1 byte-for-byte; synth pair fnv pre-launch gate `0xFC1F1EB79CB71A66`; `Title_eng` 0 (synth-subset ONLY, stop-9); genuine exit-3 until Title_eng; synth never substitutes owner pixels.
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3. Preconditions — verify FIRST at seat HEAD, in order (all `git show HEAD:`; working tree never read)
+
+Live state @`9b7a105` this turn in the PASS column: every unlanded row is **⚠CONDITIONAL — false
+at write-turn**; this brief dispatches only when P1–P4 flip GO.
+
+| # | check | exact command | GO | FAIL branch (live @`9b7a105`) |
+|---|---|---|---|---|
+| P1 ⚠COND | v8 batch landed (B1, stop-2): H4 retype | `git show HEAD:host/input/include/pso_input.h \| sed -n '69,70p'` | both lines `ControllerInputContext *pad` | `void *pad` → v8 unlanded → **seat does not start** (LIVE: void* ⇒ FAIL) |
+| P2 ⚠COND | v9 landed + probe GREEN (B1): the v9 STOP datum `807c1c5` (probe leg 6 gxdl4 RED, GC_Mtx class) must be superseded by a landed v10 batch | `git show HEAD:host/gx/vi_branch.mk \| grep -n 'DECOMP_SHA :='` ; `git log --oneline -10 \| grep -iE 'REPIN-426-8\|v10'` | `DECOMP_SHA := 8369a016f` line present AND v10 landing commit with probe-green receipt | line absent / only STOP datum → baseline red-at-link (ledger §E) → **seat does not start** (LIVE: absent ⇒ FAIL) |
+| P3 ⚠COND | waiver header landed-state (grep, never own — C6/§F) | `git show HEAD:host/bringup/waiver-header.sha256` | `93f0e5fa…` (post-v8 one-disclosed-commit) | `d4382fcd…` = pre-v8 → pairs with P1/P2 STOP (LIVE: d4382fcd ⇒ FAIL); any OTHER sha ⇒ STOP+escalate |
+| P4 ⚠COND | T2+T3 seats landed per §8 order rows 4-5 (stop-1 / B2) | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -n 'g9_log\[' \| head -1` ; `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep 'CHECK(' \| grep -vc '^\s*#'` | g9_log cap **512** (T3's flip) AND hg3 truth **67** (label 68) | cap 256 / truth 63 = T3-unlanded marker ⇒ **seat does not start** (LIVE: 256 / 63 ⇒ FAIL). Any other pair ⇒ queue drift ⇒ STOP-with-datum |
+| P5 | R-c/menu state upstream (row 3) | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -n 'define RB_CANARY_MAX'` | `12` (R-c landed) | `7`/`8` ⇒ rows 2-3 unlanded ⇒ STOP (LIVE: 7 ⇒ FAIL) |
+| P6 ⚠COND | preview.sh first-lander zone (stop-5 / B3): brand-knob row 6 and T6a row 7 precede | `git show HEAD:host/gx/preview/preview.sh \| sed -n '54p'` | whatever alternation is LIVE (6-8 subjects — needle quote governs, never line number) | `title-synth` already present ⇒ T4 already landed → stop, escalate (LIVE: original six subjects ⇒ brand-knob NOT first-lander yet; at seat splice titles into the live alternation) |
+| P7 ⚠COND | T6a state for H-C needles (ps2 §2(c): same file, different zone) | `git show HEAD:host/gx/dl/gx_dl.mk \| grep -n 'menu:'` | menu row(s) present post-T6a link-row move ⇒ re-grep H-C needles against landed text | zero hits ⇒ unexpected ⇒ STOP-re-anchor (LIVE: `:33 menu:` + `:104` link row intact ⇒ T6a unlanded) |
+| P8 | era-pin HELD (stop-4 discharged; MUST-NOT) | `git ls-tree HEAD external/pso-decomp` | `8369a016f5f2ca900945c77e2c43a31989e13975` | any other sha ⇒ pin bump by another lane (row B, #432-held) ⇒ STOP, never chase (LIVE: holds ✓) |
+| P9 | SG-1 era re-extract at seat (ps2 B4 duty — type, don't trust paper) | `git show 8369a016f:src/pso/ui/frontend/TTitleScene.cpp \| sed -n '56,78p;102,149p;152,199p;203,205p'` vs ps2 §1.1 tip ranges | payloads match ps2 §1.1 table byte-for-byte (tables VERBATIM; lobby_record_table NORM-IDENTICAL w/ `&title_texture_list` spell-out) | any §1.1 range ≠ table ⇒ STOP that slice, pin-flag receipt (stop-11) |
+| P10 | k4 zero at intake | `git ls-tree HEAD host/gx/dl/ \| grep -c title` ; `git show HEAD:host/gx/dl/gx_dl.mk \| grep -c 'title:'` ; `git show HEAD:host/gx/preview/preview.sh \| grep -c title` | `0` / `0` / `0` (LIVE: all 0 ✓) | nonzero ⇒ T4 already landed → stop, escalate |
+| P11 | synth supply pair staged (never fabricate) | `ls host/bringup/local_assets \| grep -c title_synth` (path-class listing only) | 2 (`title_synth.gvm` + `.slices.json`; fnv pre-gate `0xFC1F1EB79CB71A66`, 65606 B) | absent ⇒ STOP — supply §5 ask, never generate at seat (LIVE: 2 ✓) |
+| P12 | era-art gate state | `ls host/bringup/local_assets \| grep -ci Title_eng` | 0 = expected (synth-subset ONLY, stop-9; `title-genuine` = exit-3) | nonzero ⇒ real bytes landed ⇒ STOP: this brief covers synth subset only; full-T4 = separate re-typed lane (LIVE: 0 ✓) |
+| P13 | driver/menu/frames baseline (stop-6 anchors) | `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'CHECK('` | driver naive 42 (LIVE: 42 ✓); menu 14/14 printf + frames 24/24·37/37·25/25 = run.sh receipts, Δ0 | ≠42 ⇒ witness-stack break ⇒ STOP-with-datum to ledger |
+| P14 | needle inventory before typing | ps2 §2 H-A..H-E old-side needles each `grep -cF` == 1 at seat HEAD (re-verified count==1 this turn @`9b7a105` for H-C `menu: $(BIN)/gx_menu` :33 + link row :104, H-D `:54` case + `:6`/`:55` usage sites — note :55 carries echo-quoting, grep each site's own line) | all count==1 | any ≠1 ⇒ re-anchor by needle quote; unresolvable ⇒ STOP (no -w/-i/-E slack — a broadened hit is not a hit) |
+
+**CONDITIONAL summary:** at write-turn every queue blocker (B1 v8/v9 probe-green, B2 T2/T3,
+B3 first-lander state, P5 R-c) is CONFIRMED-UNSATISFIED — dispatch this brief only at a seat HEAD
+where P1–P7 flip GO. B4 (k4 11-vs-12) is not a blocker — it is pinned by THIS seat's receipt.
+
+---
+
+
+## Seat 9 — T5-capture N=121
+
+- **Goal:** N=121 capture (LEG1 synth anchors 0→127/30→255/60→127/90→0/119→120 + wrap; LEG2 title-genuine exit-3 ONLY) + row-10 owner-eyeball artifacts (frames 0/30/60/90/119/120, 640×480).
+- **Governing:** `docs/p3-t5-seat-brief-1.md` (`9e937b8`) over presheet `9e752df` (PREREQ-T4) + E3 fold `de04cca` + t45b Card 2.
+- **Arm condition:** T4 landing commit present AND its receipt carries **k4 11/12 AND the E4 SG-3 wire-stream golden** (golden absent ⇒ STOP-escalate, never invent baseline). Fully pre-typed once flipped — no discovery owed.
+- **Hard cap:** 35 min seat wall-clock → PARTIAL; 1–2 events typ / cap 2.
+- **Key gate:** determinism double-run FIRST; wire-stream gate greps Q2 receipt same-turn; OUTDIR-outside-repo hard stop (:59-60 exit-2, zero capture bytes committed); waiver law 93f0e5fa-only else Scott explicit OK.
+
+Preconditions (verbatim from the governing brief's §preconditions):
+
+## 3. PREREQ list — verification commands FIRST at seat HEAD (working tree never read)
+
+Live @`9b7a105` this turn: every Q1–Q4 row FAILS ⇒ **⚠CONDITIONAL — this brief dispatches only
+after T4-synth-subset lands**; Q rows carry GO/STOP branches.
+
+| # | check | exact command | GO | FAIL branch (live) |
+|---|---|---|---|---|
+| Q1 ⚠COND | T4-synth-subset landed (t5 §6 item 1 / §5 stop-2): **every §1 PREREQ-T4 row flipped PRESENT** | `git ls-tree HEAD host/gx/dl/ \| grep -c title` ; `git show HEAD:host/gx/preview/preview.sh \| grep -c 'title-synth\|title-genuine'` ; `git show HEAD:host/gx/dl/gx_dl.mk \| grep -c 'title:'` ; `git show HEAD:host/gx/dl/gx_title_driver.cpp \| grep -c 'GX_TITLE_'` | all ≥1 (binary sources + subjects + target + getenv present) | ANY 0 ⇒ seat does not start (LIVE: 0/0/0, file absent ⇒ FAIL) |
+| Q2 ⚠COND | T4 landing receipt figures (t5 §5 stop-5: k4 from receipt, never from paper) | `git log --oneline \| grep -i 'P3-T4-SYNTH-1'` then `git show HEAD:docs/p3-t4-synth-1.md \| grep -E 'k4\|SG-3\|golden'` | receipt present with **k4 = 11 or 12** (grep figure) AND **SG-3 wire-stream golden: fnv1a64 color0-stream f=0..120 + per-anchor emission-list fnvs f=0/30/60/90/119/120** (ps2 §6 E4 makes both mandatory) | k4 figure absent ⇒ STOP; **golden absent ⇒ STOP — receipt broke the E4 two-sided promise, escalate to T4 lane, NEVER invent baseline numbers here** (LIVE: no receipt ⇒ FAIL) |
+| Q3 ⚠COND | v8+v9 landed, probe green (stop-4; t45b Card 2 via Card 1 stop-2) | `git show HEAD:host/bringup/waiver-header.sha256` | `93f0e5fa…` present-tense check (v8 one-disclosed-commit state) | `d4382fcd…` ⇒ v8 unlanded ⇒ does not start (LIVE: d4382fcd ⇒ FAIL; v9 probe leg 6 RED datum `807c1c5` supersession required, same as T4 brief P2) |
+| Q4 | T2/T3 landed (row order; meter preconditions) | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -n 'g9_log\[' \| head -1` ; `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep 'CHECK(' \| grep -vc '^\s*#'` | cap 512 AND truth 67 (label 68) | 256/63 ⇒ rows 4-5 unlanded ⇒ STOP (LIVE: 256/63 ⇒ FAIL) |
+| Q5 | supply pre-launch gate (stop-8) | `ls host/bringup/local_assets \| grep -c title_synth` + repo-prime fnv1a64 (prime `0x100000001B3`, offset `0xCBF29CE484222325` — NOT std FNV-1a) of `title_synth.gvm` | pair present AND fnv == `0xFC1F1EB79CB71A66` (65606 B) | fnv mismatch ⇒ capture input drifted ⇒ **STOP before launching** (LIVE: pair present, 2/2) |
+| Q6 | era-art gate state | `ls host/bringup/local_assets \| grep -ci Title_eng` | 0 = expected (synth-only tonight) | nonzero ⇒ STOP — re-plan with real bytes, this brief is synth-subset grammar (LIVE: 0 ✓) |
+| Q7 | landed shared laws this seat relies on (verified LANDED @`9bb3ee6`, t5 §1; re-grep) | `git show HEAD:host/gx/preview/preview.sh \| grep -n 'never committable'` ; `grep -n 'subject unavailable'` on same | OUTDIR refusal `:60`-era + exit-3 channel `:40`-era both present | absent ⇒ runner changed under us ⇒ re-anchor line cites, STOP if law gone (LIVE: present ✓) |
+| Q8 | meter baseline re-grep (intake greps govern) | driver `grep -c 'CHECK('` on `gx_logo_driver.cpp` | 42 (LIVE ✓); menu 14/14 printf, frames 24/24·37/37·25/25, k4 intake == Q2 receipt figure | any drift ⇒ stop-5/stop-6 discipline, STOP-with-datum |
+
+**CONDITIONAL summary:** Q1/Q2 flip together at the T4 landing commit; until then this seat is
+PREREQ-blocked on paper AND in fact. Once flipped, the seat is fully pre-typed: §4 commands
+verbatim, §5 leg table as acceptance checklist, §6 frame set for the eyeball, §7 deltas — no
+discovery owed at seat time.
+
+---
