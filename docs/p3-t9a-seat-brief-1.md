@@ -37,3 +37,6 @@ Own-path exactly: `host/bringup/gen_ladder9_trial.py` · `host/bringup/include/l
 
 **HARD CAP 25 min seat wall-clock.** At cap: commit PARTIAL — typed hunks plus this brief's unfinished grep rows explicitly flagged (command + expected vs observed), stop-datum citing the blocker; never push, never exceed event cap, never type blind past cap.
 *Claims==stat: docs/p3-t9a-seat-brief-1.md*
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L3. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
