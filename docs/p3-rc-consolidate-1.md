@@ -114,3 +114,5 @@ git status --porcelain | grep '^??'                              # untracked bui
 
 Discipline (this lane): zero builds; committed reads via `git show HEAD:` only; working tree never read as source; submodule untouched @`8369a016f`; live sibling docs (`p3-wake-pack-1` — ERRATA already landed as `e460b59`, `p3-seat4-consolidate-1`, `p3-a3fix-consolidate-1`, `p3-probe3-audit-1`, `p3-closure-recheck-1`) stayed out (cited read-only); own-path add exactly 1 file; no -A, no amend, no push, no kanban; Scott Lowry identity; disc paths never printed; local_assets path-class only.
 *Claims==stat: docs/p3-rc-consolidate-1.md*
+
+**1b drift disclosure (append-only, own-path):** content commit `a875759` message claimed HEAD `e460b59` at commit step; HEAD had moved mid-lane to `c4024e3` (sibling docs-only P3-T2-CONSOLIDATE-1, single-file docs diff, zero code delta). Re-verified at `a875759` same-turn: driver CHECK 42 / md5 c91647d2a435c2e7e5f7f9d2dcfefd07 / 1780 L, menu `:57` RB_CANARY_MAX 7, waiver landed blob d4382fcd, gitlink 8369a016f — every expectation in this doc stands unchanged; no push, no amend; Scott Lowry identity.
