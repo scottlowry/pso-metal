@@ -251,3 +251,6 @@ All brief commits are docs-only (per §A machine check) ⇒ none moves any meter
 HEAD `9e937b8` (same-turn; commit-step HEAD disclosed in commit message if drifted by sibling lanes).
 
 Discipline: zero builds; submodule checkout+gitlink untouched @`8369a016f`; working tree never read; sibling-owned docs (p3-repin-426-8, p3-wake-pack-1, STATUS, p3-era-color-bytework-1) read-only, stayed out; no kanban; Scott Lowry identity; no -A/amend/push; own-path append-only exactly docs/p3-meter-ledger-1.md; disc paths never printed; local_assets path-class only. Claims==stat: docs/p3-meter-ledger-1.md
+
+## ERRATA-5-ADD (2026-12-01, one-line fold, ZERO-BUILD)
+- **T-d**: HOLD → **PRE-TYPED** — `docs/p3-td-presheet-1.md` (`b6bc58c`+`c1cfd28`) §5 verdict: single HG3.282 golden+canary insertion block, 4 CHECK call-sites = T3's entire +4 delta (hg3 64/63→68/67), byte-exact 65-line block in presheet §3 (sheet §2.5 lines 248–312 verbatim + E5(b)'s two unk_1C→owner swaps), anchor after 281f close `:441`, needle==1 @`:443`, re-grep-at-seat duty stands; the `abb0be2`/`9e69f49` HOLD rows, `429503c` §6 re-state and `ca63288` "v7b-green-gated" grammar above are retained-but-stale (index row `| t3 | … **T-d HOLD** stands` likewise). Seat verify, exactly ONE command: `git show HEAD:docs/p3-td-presheet-1.md | grep -c 'PRE-TYPED'` (==1). Claims==stat: docs/p3-meter-ledger-1.md
