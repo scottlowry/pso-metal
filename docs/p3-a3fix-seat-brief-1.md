@@ -190,3 +190,6 @@ Discipline (this brief lane): zero builds; pre-check greps via `git show HEAD:` 
 never read; own-path add exactly 1 file; no -A/amend/push; no kanban; Scott Lowry identity;
 submodule untouched @`8369a016f`; disc paths never printed.
 *Claims==stat: docs/p3-a3fix-seat-brief-1.md*
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L90, L171. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
