@@ -399,3 +399,59 @@ discovery owed at seat time.
 - **Next wake after GREEN:** a3-fix via `docs/p3-a3fix-arm-1.md` (`9f67daf` + ARM-2 append when present — `git log --oneline -1 -- docs/p3-a3fix-arm-1.md`).
 
 > Drift disclosure (row `6e4163c`): write-step HEAD `3818bf5` moved mid-lane to `4d1be61` (sibling docs-only `4917411`/`362bb37`/`4d1be61`, zero code delta) before commit step; all cites re-verified ancestor-of-`4d1be61` same-turn YES, 426-9 still ABSENT (TBD stands), ARM-2 append present = `4917411`, 13-dirty + gitlink `8369a016f` as-found.
+
+---
+
+## §9 POST-SEAT5 RE-WAKE (append-only, integrator, authored @HEAD `b14dbad`, ZERO-BUILD; submodule gitlink `8369a016f` held — `git ls-tree HEAD -- external/pso-decomp` → `160000 commit 8369a016f…975` same-turn; working tree never read as source; live sibling docs p3-t2-arm-1/p3-bk-arm-1/p3-t6a-arm-1/p3-meter-ledger-1 (ERRATA-6 in flight) stayed out — cited read-only; all cited shas merge-base --is-ancestor YES same-turn; no -A/amend/push/kanban/builds; Scott Lowry identity; disc paths never printed)
+
+### 9.1 What landed since this pack was written (seat-5 / 19 dirt-stamps / arm cards)
+
+- **REPIN-V11-SEAT landed `f82e564`** (merged v7→v11 batch: S/G/W + R0/H + VH/VP + T1/M1 @pin `8369a016f`) — integrator-verified **run.sh rc=0** (740-line log, 15 EXIT=0 greps = 14 suite legs + 1 pre-existing run_input.sh dup echo, menu 13/13 pre-R-c, driver CHECK 42, trio c5dbc75d/18011 B + d5ede9bb/29799 B + 0da56e92/12082 B byte-exact); receipt **`c639659`** (`docs/p3-seat5-receipt-1.md`). The pack Seat 1 dispatch row (`2230ba3`) and SEAT-5 row (`6e4163c` + `4a607b8`) are **superseded as dispatch rows** — seat-5 is DONE, not dispatched.
+- **19 dirt-stamps landed (b14dbad1 chain, all docs-only, intake HEAD `2c22284` re-resolved same-turn, from `f82e564`)** — 11 briefs: `499ece6`(a3-fix) `935b38a`(R-c) `e8a591a`(T3) `6e2c02d`(BK) `d2d7d36`(T6a) `765c2b6`(T4) `73a430e`(T5) `e13b9ca`(T7) `5916d96`(T8) `b14dbad`(T9a) `1fe277b`(T6b); 8 consolidates: `acaa1ca`(T2) `7280ea9`(RC) `cca138c`(BK) `1553b51`(T6a) `1b2d13b`(T6B) `ee0a191`(T9) `83c2d61`(T78) `548f189`(seat4). All stamp "expect 0 M + untracked build/" (13 baseline files landed in f82e564).
+- **rc-arm card `10ee3ac`** (`docs/p3-rc-arm-1.md`) — pre-inked R-c arm card, fires at a3-fix landing (~13:55-14:30); §2 stale-row flag: seat4/seat5-era "expect 13 M" rows incl rc-seat-brief `6c4dbda` preamble stale by one event, cite `f82e564`.
+- **T9b brief `2c22284`** (`docs/p3-t9b-seat-brief-1.md`, PARTIAL@cap; §12 drift: f82e564 CODE landed mid-lane ⇒ waiver datum now `93f0e5fa…`, v8 [post-v8] re-anchor seat-time-due, v9 leg PARTIAL).
+- **T7/T8 briefs `e5adf7e`/`4067bca`** (+ dirt-errata `e13b9ca`/`5916d96`); **T9a/T6b briefs `76ec006`/`5c9f4db`** (+ dirt-errata `b14dbad`/`1fe277b`; T6b brief errata `fd16fac` + `88e4c48`).
+- **ERRATA-6 in flight** — working-tree edit to `docs/p3-meter-ledger-1.md` (§ERRATA-6 at :258, uncommitted, intake HEAD `b14dbad`); live sibling doc — NOT touched, NOT committed here. TBD-verify: `git log --oneline -1 -- docs/p3-meter-ledger-1.md` → `eaa5d5d` (last committed tip).
+- **T2/BK/T6a arm cards in flight** — `docs/p3-t2-arm-1.md`, `docs/p3-bk-arm-1.md`, `docs/p3-t6a-arm-1.md` — no committed sha; TBD-verify: `git log --oneline -1 -- docs/p3-t2-arm-1.md` / `docs/p3-bk-arm-1.md` / `docs/p3-t6a-arm-1.md` (all ABSENT at write-turn).
+
+### 9.2 Per-row dispatch table — pack rows 2–9 (pack rows; morning-pack §8 queue rows 2–8 + pack row 9; morning-pack §8 row 9 = T4b NOT carried, see 9.4)
+
+| pack row | seat | governing brief sha | checklist sha | arm card sha | cap | gate |
+|---|---|---|---|---|---|---|
+| 2 | a3-fix | `docs/p3-a3fix-seat-brief-1.md` @ `499ece6` (over `fe104dc`/`c620ec4`) | `docs/p3-a3fix-consolidate-1.md` @ `5913b8b` (over `5721795`) | `docs/p3-a3fix-arm-1.md` @ `4917411` (ARM-2 over `9f67daf`) — FILLED | 45 min → PARTIAL; 1 ev / cap 3 | E2 deviation legs TI 0.2625/CANARY 0.6851 (>0.005 ⇒ stop-1 fallback leg); STOP-3 leg floor 0.500 = midpoint 0.4964; RB_CANARY_MAX 7→8; menu 13/13 leg-count |
+| 3 | R-c | `docs/p3-rc-seat-brief-1.md` @ `935b38a` (over `6c4dbda`) | `docs/p3-rc-consolidate-1.md` @ `7280ea9` (over `a28f2e1`/`a875759`) | `docs/p3-rc-arm-1.md` @ `10ee3ac` — FILLED | 25 min → PARTIAL; 1 ev / cap 2 | menu 14/14 post-landing; driver CHECK 42 MUST-NOT; spawn +4 after :397 (post-E1 re-anchor, needle-not-line) |
+| 4 | T2 | `docs/p3-t2-seat-brief-1.md` @ `49c7d30` | `docs/p3-t2-consolidate-1.md` @ `acaa1ca` (over `c4024e3`) | `docs/p3-t2-arm-1.md` — TBD-verify (`git log --oneline -1 -- docs/p3-t2-arm-1.md`; ABSENT at write-turn) | 50 min → PARTIAL; typ 2 / cap 4 | banner/S1/S2/bound-1/walk-end receipt legs + two-source fnv `0xFC1F1EB79CB71A66`; g9_log[256]==1 T3-unlanded marker; era-pin move = STOP |
+| 5 | T3 | `docs/p3-t3-seat-brief-1.md` @ `e8a591a` (over `abb0be2`/`9e69f49`) | `docs/p3-t3-consolidate-1.md` @ `ee048ac` (over `429503c`) | none — TBD (no arm-card doc; next-wake = BK via checklist) | 50 min → PARTIAL; 1 ev / cap 2 | t23 §2 +4 CHECKs (68 label/67 truth); regen GUARD-miss = STOP; **T-d PRE-TYPED** (SUPERSEDED HOLD — see 9.4); cap 256→512 flip |
+| 6 | brand-knob | `docs/p3-bk-seat-brief-1.md` @ `6e2c02d` (over `731c463`) | `docs/p3-bk-consolidate-1.md` @ `cca138c` (over `362bb37`) | `docs/p3-bk-arm-1.md` — TBD-verify (`git log --oneline -1 -- docs/p3-bk-arm-1.md`; ABSENT at write-turn) | 40 min → PARTIAL; 1 ev / cap 2 | fixture/genuine 13/13 + frames 24/24 + exit 37/37 (7 SKIPPED non-sega) + settled 25/25; driver CHECK 42 UNMOVED; preview.sh first-lander branch |
+| 7 | T6a | `docs/p3-t6a-seat-brief-1.md` @ `d2d7d36` (over `9d68c8e`/`fe104dc`) | `docs/p3-t6a-consolidate-1.md` @ `1553b51` (over `4d1be61`) | `docs/p3-t6a-arm-1.md` — TBD-verify (`git log --oneline -1 -- docs/p3-t6a-arm-1.md`; ABSENT at write-turn) | 40 min → PARTIAL; 1 ev / cap 2 | Δ0 on hg3 (zero CHECKs); P12 pump-flip sites host/gx == 0; P10 stop-3 duty vs ACTUAL landed diff; P11 mirror trio verbatim |
+| 8 | T4-synth-subset | `docs/p3-t4-seat-brief-1.md` @ `765c2b6` (over `2d1398b`) | `docs/p3-t45-consolidate-1.md` @ `3818bf5` | none — TBD (no arm-card doc) | 45 min → PARTIAL; 3/4 events (§8 row 8) | SG-1 era re-extract vs ps2 §1.1 byte-for-byte; synth pair fnv pre-launch `0xFC1F1EB79CB71A66`; Title_eng 0 (synth-subset ONLY, stop-9); k4 0→11/12 at THIS receipt |
+| 9 | T5-capture N=121 | `docs/p3-t5-seat-brief-1.md` @ `73a430e` (over `9e937b8`) | `docs/p3-t45-consolidate-1.md` @ `3818bf5` (shared with row 8) | none — TBD (no arm-card doc) | 35 min → PARTIAL; 1–2 ev / cap 2 | determinism double-run FIRST; wire-stream gate greps Q2 receipt same-turn; OUTDIR-outside-repo hard stop; waiver `93f0e5fa`-only |
+
+### 9.3 Chain-state block — what f82e564 changed (intake absolutes re-resolved @`b14dbad` same-turn)
+
+- **0-dirt**: 13 baseline dirties COMMITTED in f82e564 (34 files) → authoritative expectation = `git status --porcelain | grep -c '^ M' == 0` + untracked build/ dirs (build/bringup, build/gxdl, build/gxwindow, build/input, build/vi_branch — never committed, never read as source). All 19 dirt-stamps cite this. Seat4/seat5-era "expect 13 M" rows are stale — re-read as 0-M; re-typing absolutes needs Scott (STATUS.md:194 flag in receipt c639659).
+- **Live working-tree state @write-turn**: 1 M = ERRATA-6 in flight (docs/p3-meter-ledger-1.md, uncommitted) — stale-by-one-event vs the 0-M authoritative command; cite, do not repair.
+- **Waiver**: `93f0e5fa…` in tree (was `d4382fcd` pre-v8; sha256 re-verified same-turn). Waiver-law rows re-read as 93f0e5fa-only-else-Scott-OK.
+- **RB_CANARY_MAX**: still `7` @`b14dbad` (gx_menu_driver.cpp :57) — a3-fix (row 2) has NOT landed; no pack row may bump it; row-2/3 P4 rows stay conditional GO-branch at 8.
+- **R-c**: A88C5A36FCE92E31 == 0 — row 3 unlanded; menu still 13-era; spawn_canary == 9 post-E1 (row 3 P8).
+- **E2**: 0.4964 == 0 — row 2 E2 unlanded; TI 0.2625/CANARY 0.6851 bands still pending (row 2 gate).
+- **hg3**: 64 label / 63 truth (T3 unlanded); g9_log cap 256 (@:28); driver CHECK 42 (UNMOVED); A88C5A36FCE92E31 == 0; gitlink `8369a016f` HELD (ls-tree same-turn); upstream #432 OPEN; submodule read-only detached.
+- **Banked post-§8 rows** (no pack rows; serial cite-only per 334e77e §4): T6b `5c9f4db`(+`fd16fac`+`88e4c48`+`1fe277b`) / checklist `1b2d13b`; T7 `e5adf7e`(+`e13b9ca`) / checklist `83c2d61`; T8 `4067bca`(+`5916d96`) / checklist `83c2d61`; T9a `76ec006`(+`b14dbad`) / checklist `ee0a191`; T9b `2c22284` PARTIAL@cap / checklist `ee0a191`. No arm cards for any banked row — TBD-verify `git log --oneline -1 -- docs/p3-t7-arm-1.md` / `docs/p3-t8-arm-1.md` / `docs/p3-t9a-arm-1.md` / `docs/p3-t6b-arm-1.md` / `docs/p3-t9b-arm-1.md` (all ABSENT at write-turn).
+
+### 9.4 §8 rows SUPERSEDED (pack-side marks; morning-pack §8 rows named)
+
+- **§8 row 1 (v7 seat)** → SUPERSEDED: landed as v11 merged batch `f82e564` (REPIN-V11-SEAT, receipt c639659); pack Seat 1 dispatch row (`2230ba3`) and SEAT-5 row (`6e4163c`, `4a607b8`) are DONE records, not dispatch rows.
+- **§8 row 9 (T4b)** → SUPERSEDED/no-dispatch: pack carries no T4b seat (Seat 8 = T4-synth-subset, Seat 9 = T5-capture); T4b "T4 unlanded → NO" stands — do not dispatch.
+- **Pack Seat 5 (T3) T-d HOLD** → SUPERSEDED: PRE-TYPED per `eaa5d5d` (ERRATA-5-ADD, T-d HOLD→PRE-TYPED) + `ee048ac` (TD-FOLD-2 §6-note): single HG3.282 golden+canary block (4 CHECKs = T3's whole +4, 64/63→68/67), anchor :441, needle==1 @:443, seat verify ONE command `git show HEAD:docs/p3-td-presheet-1.md | grep -c 'PRE-TYPED' ==1` (ca63288 gate grammar stale).
+- **All briefs/consolidates' "expect 13 M" preamble rows** → SUPERSEDED: expect 0 M + untracked build/ (19 dirt-stamps).
+- **All briefs/consolidates' waiver "d4382fcd" preamble rows** → SUPERSEDED: `93f0e5fa` in tree (f82e564; re-verified same-turn).
+- **Seat-5-era preconditions** (v7-v10 batch landed / 13-dirty / d4382fcd) → SUPERSEDED: f82e564 landed; waiver 93f0e5fa; 0-dirt (see 9.3).
+- Pack Seat 4 T2 P4 row (waiver 93f0e5fa-only, d4382fcd⇒STOP) — text stands (GO-branch now satisfied), not superseded.
+
+### 9.5 Stale rows / TBD-verify (explicit — do not dispatch past)
+
+- **ERRATA-6** — uncommitted working-tree edit (docs/p3-meter-ledger-1.md §ERRATA-6 at :258, intake HEAD `b14dbad`) — TBD-verify `git log --oneline -1 -- docs/p3-meter-ledger-1.md` → `eaa5d5d` (last committed tip); do NOT edit or commit.
+- **T2/BK/T6a arm cards** — TBD-verify `git log --oneline -1 -- docs/p3-t2-arm-1.md` / `docs/p3-bk-arm-1.md` / `docs/p3-t6a-arm-1.md` (ABSENT at write-turn; in flight).
+- **T9b brief `2c22284`** PARTIAL@cap §12 drift — v8 [post-v8] re-anchor seat-time-due; do not dispatch past that row without re-verify.
+- **Banked rows (T6b/T7/T8/T9a/T9b)** — briefs `5c9f4db`/`e5adf7e`/`4067bca`/`76ec006`/`2c22284`, checklists `1b2d13b`/`83c2d61`/`ee0a191`; no arm cards — TBD-verify arm-card paths per 9.3; serial cite-only per 334e77e §4.
+- **Next wake after GREEN** (chain state): a3-fix (row 2) is next — `9f67daf` + `4917411` ARM-2, rc-arm card `10ee3ac` fires at a3-fix landing; R-c (row 3) armed on that landing.
