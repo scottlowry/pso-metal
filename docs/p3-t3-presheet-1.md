@@ -411,3 +411,110 @@ working tree (T1 seat file read-only here); disc paths never printed; local_asse
 path-class only; own-path add exactly docs/p3-t3-presheet-1.md; no -A, no amend, no push;
 no kanban.
 *Claims==stat: docs/p3-t3-presheet-1.md*
+
+## 7 — ERRATA E1–E8 (appended; pre-errata body above untouched) — tip-side needle adoption @`8369a016f`
+
+Source finding: `docs/p3-link-surface-audit-1.md` §3 item 1 (this sheet is the only queued sheet typing
+needles on a renamed era symbol). Submodule READ-ONLY detached @`8369a016f5f2ca900945c77e2c43a31989e13975`
+(verified same-turn, `git rev-parse` in `external/pso-decomp`). Every line cite below is BYTE-VERIFIED
+this turn by `git show 8369a016f:<path>` + `grep -cF`/exact-line match on the shown text (not name-level
+trust). ZERO-BUILD: no gen run, no make, no seat; era reads object-only; host reads `git show HEAD:` /
+working tree read-only. Discipline of §§0–6 unchanged; this section supersedes only the rows named in E1.
+
+**E1 — SUPERSEDED (explicit).** The pre-errata rows at this file's `:152`
+(`slice_fn("ttex", "TUnk_804EE470::TUnk_804EE470(TObject *parent) : TObject(parent) {", ["parent;"])`)
+and `:158` (must_contain `"new TUnk_804EE470(tl_clipout);"`) are **DEAD at @8369a016f and are superseded
+by E2/E3**: `TUnk_804EE470` = **0 hits tree-wide** at pin (`git grep -l 'TUnk_804EE470' 8369a016f` → 0
+files), 0 in `src/pso/ui/TitleTextures.cpp`, 0 in `src/pso/ui/frontend/TTitleScene.cpp`. `slice_fn`
+matches the FULL line (`gen_ladder9_trial.py:70` `l == sig + "\n"`, `:71-72` `sys.exit` unless count==1),
+so E1's needle aborts regen with `GUARD: ... signature count 0 (want 1)` — T3 dies at **regen-before-link**
+(gen never emits glue; the seat's build event is spent on a guard, not a compile). §0's immunity claim
+(:88-89, "needles are era file TEXT, line-independent… immune to tip line moves") holds for LINE MOVES
+only; era TEXT renames break needles — E4 shows the same class outside the renamed symbol.
+
+**E2 — replacement needle #1 (ttex ctor slice; era successor VERBATIM).** Verified sites:
+`src/pso/ui/TitleTextures.cpp:51` `TTitleLogo::TTitleLogo(TObject *parent) : TObject(parent) {`
+(count **1** in file, **1** tree-wide), `:52` `    owner = parent;` (count **1**), `:53` `}` (slice end);
+decl `include/pso/ui/TTitleLogo.h:8` `    TTitleLogo(TObject *parent);`, member `:12` `    TObject *owner;`,
+`LAYOUT_ASSERT(TTitleLogo_size, sizeof(TTitleLogo) == 0x20)` `:14`. Replace `:151-153` with:
+```python
+keep("TTitleLogo ctor  [S16 VERBATIM TitleTextures.cpp:51-53 @8369a016f — successor of PIN-ONLY TUnk_804EE470]",
+     *slice_fn("ttex", "TTitleLogo::TTitleLogo(TObject *parent) : TObject(parent) {",
+               ["owner = parent;"]), "ttex")
+```
+(must_contain tightened `parent;`→`owner = parent;`; both are count-1 substrings of the slice body, the
+tighter one pins the single store.)
+
+**E3 — replacement needle #2 (tts ctor must_contain).** Verified site:
+`src/pso/ui/frontend/TTitleScene.cpp:340` `    overlay_layer = new TTitleLogo(tl_clipout);` — full-line
+count **1** in file; `new TTitleLogo(tl_clipout);` count **1**; `new TTitleLogo(` tree-wide count **1**
+(that line only). Replace `:158` needle string with `"new TTitleLogo(tl_clipout);";` (same list slot).
+
+**E4 — third dead must_contain in the SAME slice, found by byte-content verification this turn (same
+class, now superseded too).** Pre-errata `:160` `"new TScreenFadeIn(tl_fade, TLobby::destroy_download_server);"`
+= count **0** at @8369a016f (`TLobby::destroy_download_server` 0 hits in `TTitleScene.cpp`) — era text is
+now the FREE function: `src/pso/ui/frontend/TTitleScene.cpp:365` `    new TScreenFadeIn(tl_fade, destroy_download_server);`
+(count **1**), def `:222` `void destroy_download_server(TObject *fade) {` (count **1**). This is the §0
+[tip] flag at `:85` acting on a needle, not just prose. Replace `:160` with
+`"new TScreenFadeIn(tl_fade, destroy_download_server);",`.
+
+**E5 — carrier/witness consequences of E2–E4 (name-level; seat types these instead of the pin-era forms).**
+(a) §2.3 `struct TUnk_804EE470` + forward decl + `overlay_layer` member adopt `TTitleLogo`; the member
+slot is era-real `TObject *owner;` (`TTitleLogo.h:12`), NOT `void *unk_1C;` — era VERBATIM body emits
+`owner = parent;`, which compiles only against a member named `owner`; the LP64-widening disclosure at
+`:73`/`:167-169` is obsolete for this child at tip (no cast-punned slot). (b) §2.5 witnesses
+`ts->overlay_layer->unk_1C == (void *)tl_clipout` (282a) and the 282c canary leg become
+`ts->overlay_layer->owner == tl_clipout` — host `tl_clipout` is `TObject *`
+(extern-`TObject *` block line `*tl_clipout, *tl_fade, *tl_fadeafter;` in
+`ladder7_run_prelude.h` — needle-not-line, the file is under concurrent v8 edits; def
+`hg3_walk_seam.cpp:51` `*tl_clipout = &tl_obj_clipout`; read-only same-turn).
+(c) §3.2 stub def
+`void TLobby::destroy_download_server(TObject *fade) { (void)fade; }` becomes free-fn
+`void destroy_download_server(TObject *fade) { (void)fade; }` (matches E4's era text; TScreenFadeIn
+carrier §2.3 already takes a plain `void (*)(TObject *)`). (d) §0 table rows `:336-382` stay pin-marked
+per sheet law; tip ctor span = `:321-367`.
+
+**E6 — updated regen expectations (slice_fn counts @`8369a016f`, all verified same-turn).**
+
+| slice (key) | sig / must_contain | era cite | count |
+|---|---|---|---|
+| `ttex` ctor sig | `TTitleLogo::TTitleLogo(TObject *parent) : TObject(parent) {` | `TitleTextures.cpp:51` | 1 (body :51-53) |
+| `ttex` must_contain | `owner = parent;` | `TitleTextures.cpp:52` | 1 |
+| `tts` ctor sig | `TTitleScene::TTitleScene(TObject *parent) : TObject(parent) {` | `frontend/TTitleScene.cpp:321` | 1 (body :321-367) |
+| `tts` must_contain | `new TTitleLogo(tl_clipout);` | `:340` | 1 |
+| `tts` must_contain | `new TScreenFadeIn(tl_fade, destroy_download_server);` | `:365` | 1 |
+| `tts` must_contain (7 others, unchanged) | `title_scene_instance = this;` `:323` / `attract_timeout = 0x4B0;` `:334` / `new TTitleBackground(this);` `:338` / `new TTitleMenu(this);` `:339` / `apply_bgm_col_ctrl("title.adx");` `:345` / `create_particle_controller(&v, 0x1E3, 1);` `:361` / `TItemReverseTechCtrl::create(this);` `:366` | as listed | 1 each |
+| `tmenu` ctor sig | `TTitleMenu::TTitleMenu(TObject *parent) : TObject(parent) {` | `src/pso/ui/TTitleMenu.cpp:144` | 1 (4 must_contain 1 each) |
+| `tbg` ctor sig | `TTitleBackground::TTitleBackground(TTitleScene *scene) : TObject((TObject *)scene) {` | `frontend/TTitleBackground.cpp:147` | 1 (`this->scene = scene;` 1) |
+| `sbi` sig | `int get_video_standard() {` | `keyboard/SystemBootInit.cpp:123` | 1 (`return 0;` in body) |
+| `tts` slice_line | `void clear_multi_chr_select_slot_chosen() { multi_chr_select_slot_chosen = 0; }` | `frontend/TTitleScene.cpp:388` | 1 |
+| `tts` emit_data | `int lobby_game_mode_state;` | `:209` | 1 |
+| `tts` emit_data | `TTitleScene *title_scene_instance;` | `:208` | 1 — **dropped per t23 §3 EV-4** (T2 first-lander) |
+| `mply` emit_data | `s32 multi_chr_select_slot_chosen;` | `frontend/TAdMultiPlyChrSelectGC.cpp:110` | 1 |
+
+All six §2.1 SRC dict paths present at @`8369a016f` (same-turn `git show` rc=0). Net: with E2/E3/E4 typed,
+every §2.1 guard passes at the pin; without them, gen exits at the first `TUnk_804EE470` needle (E1).
+
+**E7 — reconciliation with `docs/p3-t23-intake-1.md` (mandate cited, not duplicated).** t23 already rules
+this class: §1 row-1 "T3-as-written H1 needle STALE, must adopt §9.3 form" (the `chs2` path anchor — that
+row stays t23-owned; this errata does not retype it), §4 T3 card preconditions incl. "EV-3
+`TUnk_804EE470` tip-rename decision taken at intake — pin-flag … vs retype to successor family", and §6
+lists EV-3 as NOT typable blind. **This errata takes EV-3 = RETYPE to successor family** (E2–E5): the
+gitlink IS `8369a016f`, so pin-flagging the deleted name is not an available option. t23 §2 meter truth
+(+4 CHECKs; land `grep == 68`, truth 67 — NOT this sheet's `:343` "67/67" claim) and §5 stop-1 (v7b-green
+before typing) remain governing and are unchanged here.
+
+**E8 — seat-ready: HOLD (unchanged).** E1–E6 clear the sheet's ONLY link-surface exposure (audit §2 row
+`p3-t3-presheet-1` EXPOSED → cleared); typing is still gated by t23 §4/§5 preconditions (T2 landed,
+v7b/wave-2 green, bringup.mk re-anchor) and t23 §2 meter figure. Not GO from this section alone; not
+PARTIAL — the needle correction itself is complete and byte-verified. All E1–E6 cites are
+GITLINK-scoped to @`8369a016f`; `docs/p3-pinbump-1.md` (landed `2a1b37d`) proposes a re-pin to
+`4792e06d5a` (#432-open at its authoring) — if that gitlink move lands, these era-text needles re-anchor
+at the new tip like every other gen needle does: re-run this section's byte-verification, never carry it
+forward blind.
+
+Claims==stat: this append touches docs/p3-t3-presheet-1.md only (1 file, append-only; diff vs HEAD =
+107+/0−). Own-path add; no -A, no amend, no push; submodule checkout+gitlink untouched @8369a016f; no
+sibling-owned code/build file touched or read-write by this lane (concurrent v8 seat dirt left as found);
+disc paths never printed; local_assets path-class only. ZERO-BUILD: no gen/make/ninja/test executed —
+era needles verified by `git show 8369a016f:<path>` text matching in scratch, glue never written.
