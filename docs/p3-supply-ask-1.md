@@ -231,3 +231,51 @@ bytes (path-class names + hashes only); submodule object-level @`6b38b53837`, ch
 untouched; disc paths never printed; asset bytes never committed; no kanban; own-path add exactly
 this one file; no -A, no amend, no push.
 *Claims==stat: docs/p3-supply-ask-1.md*
+
+## §SUPPLY-CURRENT (2026-12-01) — consolidated refresh, plain language
+
+Fresh one-pass owner sheet. Sections §1–§5 above stand verbatim; this is what to act on tonight.
+All cites machine-re-verified same-turn at repo HEAD `ef9e6d8` (each doc's last-touch commit, all
+ancestors of HEAD — tips moved since §1 was written, no stale shas copied). Staging folder still
+holds 29 entries = landed/synth fixtures only: **0 of 12 era staging names, 0 of 8 mode-select
+names, no `Title_eng` arrival** (re-listed same-turn).
+
+### A. Only real pixels come from you (era-pixel-gated — stand-ins walk, but never look era)
+
+| # | Want (stage lowercase into the staging folder) | What your file turns on | Authority (doc § + commit at HEAD) |
+|---|---|---|---|
+| 1 | Chrome trio: `f256_hyouji.prs` + `f256_hyouji_b.gvp` + `b256_mainmenu.gvp` | Menu chrome becomes real era artwork (frame + interior colors; today = stand-in gray/synthetic) | p3-supply-gap-1 §2 `e3dbc2f`; p3-morning-pack-1 §7.4① `34a0c8c` |
+| 2 | `Title_eng.prs` (or `Title_eng.gvm`, ≤1 MiB) | The whole title screen's art (banner, rings, PRESS-START sprite) | p3-title-supply-1 §3 `54b974f`; morning-pack §7.4② `34a0c8c` |
+| 3 | Footage: one title/post-PRESS-START frame, or mode-select screen at rest | Pixel anchors we can check against — **zero such anchors exist today**; no disc work, just a grab | this doc §1b `54b974f`; p3-t9-census-1 §5 `54b974f` |
+| 4 | Mode/episode-select set, +8 files: NEW `f256_player_tex_eng.prs` `f256_selectgamen_a_eng.prs` `f256_ad_eng.prs` `AdDrawLineTask.prs` + promoted `f512_midashi_eng.prs` `f256_ad_pic_2.prs` `f256_backtext.prs` `f128_ray.prs` | That screen with genuine pixels. `AdDrawLineTask.prs` is a different class (relocated data blob): receipt = size+hash only, never run through the archive walker | p3-t9-census-1 §2 `54b974f`; morning-pack §7.4④ `34a0c8c` |
+
+### B. Your pending decisions
+
+| # | Decision | Current state | Authority |
+|---|---|---|---|
+| 5 | AA smoothing option — era deflicker/softening toggle: keep offering it for comparison renders, or retire? | Accepted look = sharp (nearest); smoothing rejected "blurry", default-off, code kept | p3-seq9-drawgap-1 §6–§7 `54b974f` |
+| 6 | Full 12-asset staging pass — optional. Nothing blocks without it; only real-pixel legs need it | Minimum-viable trio = row 1; rows 4–10 only deepen menus | p3-supply-gap-1 §2 `e3dbc2f`; morning-pack §7.4 `34a0c8c` |
+| 7 | Waiver law (standing): the waiver-table hash is pinned at `93f0e5fa…`; **any move beyond it needs your explicit OK** | Regen must reproduce `93f0e5fa` byte-exactly or stop; your sign-off = the commit itself | p3-repin-426-3 §4 `54b974f`; p3-meter-ledger-1 §3 C6 `54b974f` |
+
+### C. No owner supply needed — walks now
+
+| # | What | Authority |
+|---|---|---|
+| 8 | Title structural walk, full pass (synthetic title bytes) | morning-pack §7.4 `34a0c8c` |
+| 9 | Mode-select structural walk (synthetic pair) | morning-pack §7.4 `34a0c8c`; p3-synth-epi-1 `54b974f` |
+| 10 | Menu chrome pass on stand-ins | morning-pack §7.4 `34a0c8c` |
+| 11 | All law-free work (color-law fix, text pass, brand knob, input states) | morning-pack §7.4 + §8 queue `34a0c8c` |
+
+### D. 30-second arrival check after any staging
+
+| # | Test | Authority |
+|---|---|---|
+| 12 | `cd host/bringup/local_assets && python3 /tmp/verify_supply.py *` (script in §3 above) — every era arrival must print a NEW-arrival receipt line (no golden yet); that printout flips the 0/12 census, still 0/12 tonight | this doc §3/§5 `54b974f`; p3-rc-prep-1 §3 `54b974f`; morning-pack §7.4 item 5 `34a0c8c` |
+
+Discipline: zero builds; local_assets path-class inventory only (bytes untouched, never committed);
+submodule detached @`8369a016f` untouched (`git submodule status` same-turn); 13 dirty v6 baseline
+files untouched; disc paths never printed; own-path append-only exactly this file; no -A, no amend,
+no push; no kanban; Scott Lowry identity. HEAD drift note: brief said `2bc5e06`; `06caa1e` at
+write step, `ef9e6d8` re-verified at commit step (both docs-only lanes landed between) — every
+cited last-touch sha unchanged and still an ancestor.
+Claims==stat: docs/p3-supply-ask-1.md
