@@ -319,6 +319,201 @@ zero); both note vectors :118/:395 byte-identical; every other suite meter (ladd
 pin + local_assets goldens (rc-prep §3); all §4 zero-pin-move items; submodule gitlink
 @6b38b53837 untouched.
 
+## 9 — ERRATA ADDENDUM (P3-LANDPLAN-1 fold; this section GOVERNS §1-§7 on conflict — sole T2 authority)
+
+Authored at pso-metal HEAD `d72747a` (`git rev-parse` same-turn; task floor `96b777f+` verified
+descendant via merge-base — wave moved `96b777f` landplan-addendum → `d72747a` a3-fix sheet, both
+docs-only since v5 step-2 `9153ebc`). Submodule READ-ONLY detached `8369a016f` (gitlink
+post-v5-step-2; §1/§7 pin-cites to `6b38b53837` remain valid as era-citation pins). Authority:
+`docs/p3-landplan-1.md` §2 merged truth table FIX rows 3/5/7/8/9, §1.2 EV-2/EV-4, §2 "Stop-1
+re-anchor" refinement; supply law `docs/p3-title-supply-1.md` §4/§5. This lane wrote ZERO code,
+ZERO builds, ZERO seat; file set unchanged (this doc only). [post-v5] flags = recipe renames
+landed at HEAD; every count below machine-grepped `git show HEAD:<path> | grep -cF` THIS turn.
+
+### 9.1 §3.2 H3b — CORRECTED full hunk body (replaces §3.2 as-typed verbatim; FIX rows 3/5/7/8/9)
+
+```cpp
+P9_RL(23, "rl:lobby.destroy_global")   /* release half STAYS counted (census T2 = load leg) */
+void p9_slot_ld_23(void) { g9_ld[23]++; g9_slot_calls[23]++; g9_note("ld:lobby.init_title_scene");
+                           initialize_lobby_title_scene(); }
+extern "C" s32 pso_bringup_run_prs(u8 *out, u8 *in, s32 cap); /* landed host prs decoder —
+    host/bringup/prs_support.cpp:7 (needle `s32 pso_bringup_run_prs`, count 1 @HEAD); rc = output
+    byte count, -1 = era error (prs.cpp tail `return size;` / `return -1;` @pin) */
+/* era :91-94 inner-table carriers (silent) — unchanged from §3.2 as-typed */
+static void t2_row0(void){ g9_t2_row_fire[0]++; } static void t2_rel0(void){}
+static void t2_row1(void){ g9_t2_row_fire[1]++; } static void t2_rel1(void){}
+static void t2_row3(void){ g9_t2_row_fire[3]++; } static void t2_rel3(void){}
+
+s32 load_streamed_prs_texture(const char *name, NJS_TEXLIST *texlist) {
+    g9_t2_inner[4]++;
+    const char *env = getenv("GX_TITLE_GVM");
+    if (!env) { g9_t2_prs_rc = 0; return 0; }                 /* row 1 AGREE — era :42-44 absent */
+    FILE *f = fopen(env, "rb");
+    if (!f) { fprintf(stderr, "trial: GX_TITLE_GVM set but unreadable\n"); exit(2); }  /* row 2 */
+    fseek(f, 0, SEEK_END); unsigned long n = (unsigned long)ftell(f); fseek(f, 0, SEEK_SET);
+    if (n < 0x3C || n > 0x100000) {                           /* §9-F3 row 3 FIX: cap 0x200000→0x100000
+        * (era budget — supply §1: "Decompressed size budget: 0x100000 (TObjPlayer_8023E480.cpp:46 …
+        * a staged Title_eng.gvm bigger than 1 MiB contradicts era law and must be flagged, not
+        * absorbed"; pin :46 read this turn `buf = TQuestVmDownLoadServer::alloc(0x100000);`, tip
+        * successor src/pso/player/PrsTextureLoad.cpp:46 `buf = alloc(0x100000);`). n<0x3C floor KEPT
+        * (landplan row 3: "keep T2's n < 0x3C floor = header+1 record"). */
+        fprintf(stderr, "trial: GX_TITLE_GVM bad size\n"); fclose(f); exit(2); }
+    u8 *b = (u8 *)malloc(n);
+    if (!b || fread(b, 1, n, f) != n) { fprintf(stderr, "trial: GX_TITLE_GVM short read\n"); free(b); fclose(f); exit(2); }  /* row 4 */
+    fclose(f);
+    if (memcmp(b, "GVMH", 4)) {                               /* §9-F5 row 5 FIX: PRS magic-sniff branch —
+        * supply §5: "magic sniff: GVMH at 0 → parse directly; else PRS stream → decompress via
+        * landed host prs decoder first (era-wrapper equivalence §1)"; landplan: "rc=2 only if PRS
+        * decode also fails" */
+        u8 *d = (u8 *)malloc(0x100000);                       /* era budget; wrapper `(void)cap` = era
+            * trust regime (prs_support.cpp:8-9) — host flags, never absorbs */
+        s32 dn = d ? pso_bringup_run_prs(d, b, 0x100000) : -1;
+        free(b);
+        if (dn <= 0 || (unsigned long)dn > 0x100000 || memcmp(d, "GVMH", 4)) {
+            fprintf(stderr, "trial: GX_TITLE_GVM neither GVMH nor PRS-decodable to GVMH\n"); free(d); exit(2); }
+        b = d; n = (unsigned long)dn;
+    }
+    const char *bn = strrchr(env, '/'); bn = bn ? bn + 1 : env;   /* path never printed */
+    const int synth = (strncmp(bn, "Title_eng.", 10) != 0);       /* §9-F8 row 8 FIX: era-named basename =
+        * genuine; else explicit opt-in REQUIRED — supply §5: "absent ⇒ synthetic path refuses (no
+        * silent fallback); present ⇒ prints the NOT era art receipt line (§4b)" */
+    if (synth && !getenv("GX_TITLE_SYNTHETIC")) {
+        fprintf(stderr, "trial: non-era-named supply and GX_TITLE_SYNTHETIC unset — refuse\n"); free(b); exit(2); }
+    unsigned long hdr = b[4] | (b[5] << 8) | (b[6] << 16) | ((unsigned long)b[7] << 24);
+    unsigned flags = (b[8] << 8) | b[9], count = (b[10] << 8) | b[11];
+    unsigned long off = hdr + 8; unsigned bound = 0;
+    for (unsigned k = 0; k < count; k++) {                    /* row 6 AGREE — landed walk clone (frames_walk_gvm :257) */
+        const u8 *de = b + 0xC + (size_t)0x26 * k;
+        char nm[0x1D]; memcpy(nm, de + 2, 0x1C); nm[0x1C] = 0;
+        unsigned fmt = (de[0x1E] << 8) | de[0x1F];
+        for (unsigned t = 0; t < texlist->nbTexture; t++)
+            if (!strcmp(texlist->textures[t].filename, nm)) { g9_title_fmt[t] = fmt; bound++; }
+        off += (unsigned long)(b[off] | (b[off+1] << 8) | (b[off+2] << 16) | ((unsigned long)b[off+3] << 24)) + 8;
+    }
+    const unsigned expected = count < 21u ? count : 21u;      /* §9-F7 row 7 FIX — see §9.4 restatement */
+    if (bound != expected || (!synth && bound != 21u)) {      /* real→21 else stop-6 loud; synth→1 + banner */
+        fprintf(stderr, "trial: G4 fail — bound %u expected %u\n", bound, expected); free(b); exit(2); }
+    uint64_t hf = t2_fnv1a64(b, n);
+    if (synth) printf("  SYNTHETIC title supply — NOT era art\n");   /* §9-F9 row 9: supply §4 VERBATIM string */
+    printf("  T2-S1 supply receipt:%s archive %lu bytes fnv1a64 = 0x%016llX (path withheld; bytes never committed)\n",
+           synth ? " [SYNTHETIC]" : "", n, (unsigned long long)hf);
+    printf("  T2-S2 walk receipt:%s hdr 0x%lX flags 0x%04X count %u, bound-by-name %u/%u (expected %u), walk end 0x%lX%s\n",
+           synth ? " [SYNTHETIC]" : "", hdr, flags, count, bound, (unsigned)texlist->nbTexture, expected, off,
+           off == n ? " == file end" : " != FILE END");
+    g9_title_bound = bound; g9_t2_prs_rc = 1; free(b); return 1;
+}
+```
+
+§3.2's pre-amble comment block is amended: fail-loud outcomes are `exit(2)` per seat TU grammar
+(landplan rows phrase "rc=2" = process rc; the seam TU has no return-to-caller path — same as
+§3.2 as-typed). Silent riders, G1/row-10 role split, counted-stub ledger: UNCHANGED.
+
+### 9.2 §2.1 H1b — CORRECTED rows (EV-4 def ownership + EV-2 retype; other §2.1 rows stand)
+
+```python
+keep("initialize_lobby_title_scene  [T2]",
+     *slice_fn("tts", "void initialize_lobby_title_scene(void) {",
+               ["    title_scene_instance = NULL;",
+                "    update_menu_cursor();",   # [post-v5] EV-2 RETYPE: tip TTitleScene.cpp:379 (pin :395
+                                               #  "TLobby::update_menu_cursor();" DEAD at tip — diff this
+                                               #  turn; body at tip :377-385, 7/8 lines byte-identical)
+                "    TitleTextureFilenameTable names = title_texture_filename_table;",
+                "    lobby_title_texture_list = &title_texture_list;",
+                "    load_streamed_prs_texture(names.archive[current_language], &title_texture_list);",
+                "    run_load_callback_table(lobby_load_callback_table, sizeof(lobby_load_callback_table));",
+                "    TLobby::reset_counter();",
+                "    set_current_floor_area(0);"]))
+keep(*emit_data("tts", ["TTitleScene *title_scene_instance;"]))  # EV-4 FIX — T2 ADDS the def (landplan
+    # §1.2 verbatim: "T2 intake adds keep(*emit_data(\"tts\", [\"TTitleScene *title_scene_instance;\"]))
+    # row; T3 intake then DROPS its own def row (dedup)". Era def @pin TTitleScene.cpp:219 [tip :208],
+    # byte-identical pin↔tip (diff this turn). Machine-proof the gap was real: `git grep
+    # title_scene_instance HEAD -- host/**` = 0 refs → §2.1 as-typed E1 link gap. Dedup law =
+    # first-lander wins; T2 lands before T3 (landplan §1.1) → T2 owns, T3's §-row dropped at ITS intake.
+```
+
+`DATA_T2_TEX/NAMES/LOBBY` guards [post-v5]: slice bodies byte-identical pin↔tip — machine-diffed
+this turn: texlist pin `:57-79`↔tip `:56-78`, lobby table pin `:90-95`↔tip `:83-88`, filename
+table pin `:213-215`↔tip `:203-205`, defs pin `:219/:221`↔tip `:208/:210` — all zero-diff.
+
+### 9.3 §2 needle table — H1a CORRECTED [post-v5] + full intake re-count @`d72747a`
+
+v5 step-1 recipe rename LANDED: `TAdSinglePlyChrSelectGC_8001ED80.cpp` → `…_GlobalState.cpp`
+(gen `:61` this turn). Corrected H1a row:
+
+| # | file | old-side needle | count | action |
+|---|---|---|---|---|
+| H1a **[post-v5]** | `host/bringup/gen_ladder9_trial.py` | `    "chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp"),` | **1** (old text 0) | append SRC entry `    "tts":   F("src/pso/ui/frontend/TTitleScene.cpp"),` (tip path exists — verified) |
+
+Re-count (all `grep -cF` at HEAD this turn): H1b S8-comment **1** ✓ · H2 `pso_system_card_filename`
+**1** ✓ · H3a `int g9_tail_calls[6];` **1** ✓ · H3b `P9_LD(23, "ld:lobby.init_title_scene")   P9_RL(23, …)`
+**1** ✓ · seam `ld:lobby.init_title_scene` **1** ✓ (`"tts"` key absent — append safe) ·
+mk needle `$(GEN)/ladder9_trial_glue.o $(OUT)/hg3_trial_seam.o $(OUT)/hg3_trial_test.o` **1** ✓ (§9.6) ·
+hg3_trial_test.cpp `grep -c 'CHECK('` = **64** → meter **63** (audit-3 grep−1 law; landplan baseline;
+test file untouched by v5 — vectors `:118`/`:395` byte-present, count of `ld:lobby.init_title_scene`
+= 2 vectors as promised). Host grammar cites re-anchored (audit-3): `frames_walk_gvm` **:257** ✓
+unchanged; fail-closed block is **:708-717** (needle `logo: GX_LOGO_GVR set but unreadable` :715) —
+§1's ":713-717" cite reads to the :708-717 block. Era override cite line-offset disclosed:
+supply/landplan cite `text_803DD5E0.cpp:417`; @pin the statement sits at **:419** (`    list->nbTexture
+= header->texture_count;`), and **:417** is exact at tip successor `src/pso/render/TextureLoad.cpp`
+(both read this turn — same line text; the `:417` number rides tip, code fact unchanged).
+
+### 9.4 §4 G4 — restated leg (row 7 FIX; synthetic 1-record supply PASSES)
+
+Landplan row 7 merged law, verbatim: "**FIX: expected = min(21, matches)**: real→21 (mismatch =
+stop-6 fail-loud), synth→1 with banner" — typed in §9.1 as `expected = min(21, count)` (dir record
+count; `bound` already counts only matches, so >21 archives keep the original tolerance). G4 now
+reads: **`bound == min(21, archive count)` AND (synth ⇒ 1 + banner, real ⇒ exactly 21)**. Both
+required cites:
+- Era count-override law — supply §2: "`list->nbTexture = header->texture_count` — **the archive
+  count overrides 21** (`:417`)" (line-offset note §9.3).
+- Supply §4 gate-compatibility, verbatim: "era law overwrites `nbTexture→1` and binds entry 0 with
+  the byte-identical era name, so the T2 compile-time 21-name texlist gate (byte-identity vs
+  `git show 6b38b53837:src/pso/ui/frontend/TTitleScene.cpp:57-79`) stays independent of which
+  supply is loaded."
+
+Consequently G2 (21-name `emit_data` GUARD) is UNTOUCHED and supply-INDEPENDENT: compile-time vs
+era source, decoupled from runtime record count — a 1-record synth archive passes G4 and never
+touches G2. Loader records only; it does NOT mutate `texlist->nbTexture` (era override is the era
+loader's job; host regime = fmt-recorded-never-decoded).
+
+### 9.5 §5/§6 — superseded stops + synth-fixture correction
+
+- **Stop-1 (old) DISCHARGED by this section**: supply landed (e702409 §5); §9 IS the re-anchor —
+  env names `GX_TITLE_GVM`/`GX_TITLE_SLICES` confirmed, `GX_TITLE_SYNTHETIC`/`GX_TITLE_EXIT` added
+  to the namespace contract (§6 Q5 closed; landplan §4 ledger: unique, no collision).
+- **Stop-2 (old) SUPERSEDED** (landplan §2 refined stop-1, verbatim): "T2's compile-time G2
+  texlist gate (21 names vs era source) is supply-INDEPENDENT, so **T2 lands fully on synth
+  (E1 + E2-synth, labeled, per rows 7-9)**; T4's owner-eyeball full look still requires real
+  `Title_eng` — stop-1 survives for T4 unchanged." → **only T4 STOPs on bytes**; T2 never lands
+  parse-only. §5's fixture spec also corrected [post-v5→supply §4]: synth = `title_synth.gvm`,
+  **ONE record** (`f256_ad`, fmt 0x0009, 256×256, record-0xA silhouette), NEVER 21 GVRT chunks,
+  NEVER the era name; §5's "21 GVRT chunks named byte-exact" phrasing VOID — supply §4 governs.
+- Stops 3-7 UNCHANGED (stop-6 now consumes §9.4's expected-bound gate). Receipt wording row 9
+  merged: supply's exact string `SYNTHETIC title supply — NOT era art` banner + `[SYNTHETIC]`
+  prefixes on T2-S1/S2 (typed §9.1); §5's `NON-ERA (synthetic fixture)` phrasing VOID.
+
+### 9.6 §2 "No other file touched" — AMENDED: one compile-visible leg (machine-count = 1)
+
+`bringup.mk` hg3_trial_test link rule (`:585`, needle §9.3) gains ONE prereq pair:
+`$(GEN)/prs_glue.o $(OUT)/prs_support.o \` — required by §9.1's `pso_bringup_run_prs` call
+(neither object is on the current rule — verified `sed -n '577,588p'` this turn). No new source
+TU authored; no other mk rule moves. All other §2 "no other file" items (run.sh, waivers,
+`host/gx/dl/**`, preview.sh, hg3_trial_test.cpp ZERO-edit) STAND.
+
+### 9.7 EVENTS (corrected) + SEAT-READY flag
+
+Machine count of §9-added compile-visible legs = **1** (§9.6 mk link line; §9.1/§9.2 code rides
+existing E1 regen/compile). Corrected estimate: **2 typical / cap 4** (was 2/3 — +1 fix-retry
+headroom for the PRS-link leg). Gate truth unchanged: E1 CI-default green (meter stays 63/63,
+zero CHECKs added) + E2 receipts + fnv two-source. **T2: SEAT-READY** at `d72747a` with §9 folded —
+a3-free (landplan §3: "ALL of T2 … law-free"), bytes-free (E2-synth legit, §9.5), seats immediately
+after v5's in-seat steps per landplan §1.1 order; intake duty = re-grep §9.3 needles at seat-time
+HEAD (any drift → retype, T2 stop-5 law).
+
+§9 discipline: zero builds/launches/disc reads; all counts machine-grepped same-turn at `d72747a`
+(era/tip reads object-level via `git show` on the detached submodule, untouched); host cites
+needle-anchored; disc paths never printed, local_assets path-class names only; own-path add
+exactly this doc; no -A, no amend, no push; no kanban.
 Discipline: zero builds, zero launches; era reads object-level @`6b38b53837`, tip reads
 object-level only for [tip] deltas; host reads `git show HEAD:<path>` at `0fb3f45`
 same-turn; disc paths never printed, local_assets path-class names only; own-path add
