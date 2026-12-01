@@ -32,3 +32,23 @@ Single bump of pso-metal gitlink `8369a016f` → TARGET, where TARGET is decided
 HOLD continues — trigger not fired (OPEN as of observation). Cheap re-check cadence: state + master tip only; §2 overlap list (2 blobs) is the only re-anchor delta the merged branch imposes beyond p3-pinbump-1.md as-authored.
 
 Claims==stat: this file alone (docs/p3-pr432-track-1.md, 1 file); Scott Lowry identity; no -A, no amend, no push; submodule checkout+gitlink untouched; sibling-owned dirty files untouched.
+
+---
+
+## §TRACK-2 — refresh at `2026-12-01T20:21:49Z` UTC (append-only, same file; same protocol: gh api + read-only `git ls-remote`, zero writes upstream, HEAD a28f2e1 verified same-turn at write AND commit step)
+
+### 1. PR #432 current state (verbatim, `gh pr view 432 --json state,mergedAt,mergeCommit,headRefOid,mergeable`)
+- **state OPEN** · mergedAt `null` · mergeCommit `null` · headRefOid `908a104e50a75e5ff15307d2b176ebece8407d53` (**unchanged** since TRACK-1) · mergeable `MERGEABLE`. updatedAt `2026-12-01T13:53:26Z` — no upstream activity on the PR since the TRACK-1 window.
+- Issue comments (`gh api repos/zeroz41/pso-decomp/issues/432/comments | jq length`): **1** — same single `github-actions` CI-pass bot comment; review comments unchanged (0). Maintainer (zeroz41) signal: still **none** — no review, no comment, no approval. #432 has now sat OPEN ~6h33m at observation with unchanged head.
+
+### 2. New upstream PRs since 4792e06d5a + tip movement
+- `gh pr list --repo zeroz41/pso-decomp --state all --limit 10`: #432 remains highest/newest number; **no PR opened after #432**; #431 (MERGED 05:13:33Z, base da80bba993)/#430/#429…/#424 all at-or-before the 4792e06d5a era (already consumed), #423 CLOSED. **New PRs since base 4792e06d5a: still exactly #432 itself.**
+- `git ls-remote origin refs/heads/master` (read-only, allowed): `4792e06d5a2878e41f5b0eb36f13f3dbf20128c5` — **tip has NOT moved** since TRACK-1; zero merges moving tip. pso-metal gitlink `8369a016f` untouched.
+
+### 3. Bump-condition state line (vs §3 rules of this sheet)
+- (a) merged → bump to then-tip: **NOT FIRED** (OPEN). (b) closed unmerged → bump `4792e06d5a`: **NOT FIRED**. (c) fold new merged PRs into same bump: **nothing to fold** (no new merges, tip stationary). → **HELD**.
+
+### 4. Verdict
+- **HELD — #432 OPEN at unchanged head `908a104e50`, master tip stationary at `4792e06d5a`, maintainer signal zero; tip NOT moved, so no LOUD flag: seat-4 pin expectations at `8369a016f` stand, and any bump still rides post-seat per morning-pack §8 row B.** Cheap re-check cadence unchanged: `pr view 432 --json state` + `ls-remote refs/heads/master` only.
+
+Claims==stat: this file alone (docs/p3-pr432-track-1.md, append-only, 1 file); Scott Lowry identity; no -A, no amend, no push; submodule checkout+gitlink untouched; live sibling docs/p3-rc-consolidate-1.md stayed out.
