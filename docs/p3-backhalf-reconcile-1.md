@@ -96,3 +96,22 @@ t2/t3 presheets not edited — their SHIFT-fold appends, if any land, sit under 
 which were taken from HEAD blobs at `31c7042`); folded cards edited append-only via their own
 paths, one commit per file; no -A, no amend, no push, no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-backhalf-reconcile-1.md*
+
+
+## 5. COMMIT-STEP DRIFT DISCLOSURE + TRUTH-TABLE DELTA (fleet law; first commit `8b3753c` authored
+at `31c7042` — its message header carries an unresolved %s placeholder from a tool quoting glitch;
+file content unaffected. HEAD moved mid-lane via two sibling doc-only commits, re-verified same-turn)
+
+- **T6b card LANDED mid-lane** `7329b6c` (sibling; read from HEAD blob this turn): §7 verdict **HOLD**
+  — paper-complete, era-correct; blockers = v8+v9 code unlanded (probe-red baseline §E), T3 code
+  unlanded (cap 256), 285/286 flip code unlanded (zero flip-assign sites, hg3 63). Intake **81/82**,
+  land **+4 ⇒ 85/86** — EXACTLY matches t9a §1 serial used in E5/E6 ⇒ truth-table T6b row supersedes
+  to: rung T6b | HOLD (card landed `7329b6c`) | blockers v8/v9+T3+286-code, all queue-line | authority
+  t6b §2/§6/§7 × t6 §7.4. All "T6b card unlanded" phrases in §1/E5/E6/E7 were true at cited
+  `31c7042`; this line governs at `807c1c5`+.
+- **v9 seat STOP datum `807c1c5`**: linked probe leg 6 gxdl4 RED (GC_Mtx class, #34/#35) ⇒ every
+  "v8/v9+probe GREEN" precondition row in this table (T4 B1, T5 stop-2/4, T6b/T7/T8/T9a/T9b chain
+  heads) is now CONFIRMED-UNSATISFIED, not merely pending — verdicts unchanged (all already HOLD /
+  queue-blocked); v7-v9 typed set STANDS per that datum.
+- Untracked `docs/p3-era-color-census-1.md` appeared mid-lane (sibling in flight) — never opened.
+Claims==stat (this drift append): docs/p3-backhalf-reconcile-1.md (1 file, append-only)
