@@ -1,0 +1,187 @@
+# P3-MORNING-PACK-1 — tomorrow-morning dispatch pack: seat queue, top-6 brief skeletons, owner asks, risks, overnight bounds (2026-11-30 evening, for 2026-12-01 AM)
+
+Card morning1 (ZERO-BUILD). HEAD `2d844a9` verified same-turn at write; submodule pin
+`8369a016f` per `git submodule status` same-turn, checkout+gitlink untouched. Sources read: `docs/p3-anchor-audit-4.md` (§3
+lands-queue meter), `docs/p3-landplan-1.md` (§5/§6 verdicts, §2 merged law), `docs/STATUS.md`
+(meters + a3 ruling row), `docs/p3-repin-426-3-seat-stop-2.md` (v6 STOP datum = v7 input),
+`docs/p3-rc-retype-1.md` §8 (R-c sole authority, §8.5 ordering law), `docs/p3-supply-ask-1.md`
+§5 (priority list), per-doc heads (a3-fix/t2/t3/brand-knob/t6 §7 errata). Zero builds; no repo
+write except this doc; own-path add exactly 1 file; no -A/amend/push; no kanban; Scott Lowry
+identity; disc paths never printed.
+
+## 0. Live-paper index (by path; [pending] = absent at this intake → intake-fill duty)
+
+| paper | path | status at intake |
+|---|---|---|
+| v7 re-pin sheet | `docs/p3-repin-426-4.md` | **[pending]** — absent (T9A-PRESHEET-1 receipt confirms absent) |
+| v8-band paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
+| footage-reverify paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
+| 285flip paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
+| RC-L7P4 paper (flat-canary owner-image band re-derivation, landplan §3 XC-0.4821<0.500 leg) | `docs/p3-*` (path TBD) | **[pending]** — absent |
+
+**Intake-fill duty (first morning action, zero-build):** `git log --oneline -25 | grep -iE
+'REPIN-426-4|V8|FOOTAGE-REVERIFY|285FLIP|L7P4'` → fill paths + HEAD hashes above, then re-verify
+every [post-v7] re-anchor obligation below against the actual landed sheets. Meter grep + needles
+re-count at morning HEAD governs (landplan E-lines: intake grep governs).
+
+## 1. Ordered seat queue (audit-4 §3 meter + landplan §5/§6; v7 inserted per task law)
+
+Meter baseline @`2d844a9`: hg3_trial grep 64 → **63/63**; driver CHECK 42; run.sh 14×EXIT=0
+target; composite `c5dbc75d`. One seat = strict serialization; concurrency is paper-only.
+
+| # | seat | blueprint doc(s) | events typ/cap | gates summary | HOLD (a3 / bytes / 286 / v7) |
+|---|---|---|---|---|---|
+| 1 | **v7 seat** | `docs/p3-repin-426-4.md` [pending]; input datum `p3-repin-426-3-seat-stop-2.md` | per sheet [pending] | D4 include-policy ruling (era dolphin-include wave kills executing-TU premise) + ladder6 consumer-shape named evidence; full battery THEN single disclosed batch commit | / / / v7=GO itself (Scott GO per card law) |
+| 2 | **a3-fix** | `docs/p3-a3-fix-1.md` (+witness-1, a3-impact-1) | 1 / 3 | owner conviction FIRED (STATUS row: V-bitrep=gate-truth); E1 clut.h §1 + menu §2c + §5 canaries, E2 §8.4 rung; edits `gx_logo_clut.h`,`gx_menu_driver.cpp` (+`gx_menu_dl.h` RO) | fired / free / free / after v7 |
+| 3 | **R-c reseat** | `docs/p3-rc-retype-1.md` **§8 = sole authority** + rc-slice structure + rc-prep §1 + datum §4 | 3 / 3 | §8.1 PASTED-VERBATIM from a3-fix §2 (paste-not-retype); **§8.5 ordering law: decoder code (a3-fix) before anchor tables (R-c)**; RB_CANARY_MAX 11→12 (GO-4); menu 13→14 | a3-fix-seat-landed / stand-ins OK / free / after v7 |
+| 4 | **T2** | `docs/p3-t2-presheet-1.md` + landplan §2 merged law + title-supply §5 | 2 / 3 | **apply FIX rows 3/5/7/8/9 + EV-4 `title_scene_instance` def-add BEFORE E1**; re-anchor needles post-v7 (EV-1/2); E2-synth legit (no bytes needed); meter stays 63 | law-free / free / free / v7 re-anchor |
+| 5 | **T3** | `docs/p3-t3-presheet-1.md` | 1 / 2 | after T2 lands (shared needles, "first-lander wins", EV-5 stacks below T2 counters); EV-3 TUnk_804EE470 tip decision at intake; drops own def row (EV-4 dedup); meter 63→66 | law-free / free / free / v7+T2 |
+| 6 | **brand-knob** | `docs/p3-brand-knob-1.md` | 1 / 2 | `GX_LOGO_BRAND=sega|st|adx`, unset=sega byte-identical zero-pin; driver CHECK stays 42; idle window slot OK | free / free / free / v7 (needle re-count) |
+| 7 | **T6a** | `docs/p3-t6-presheet-1.md` (+§7 errata) | 1 / 2 | ungated by flip; stop-3 v6-file-list duty intact; idle window slot OK | free / free / free / v7 |
+| 8 | **T4** | `docs/p3-t4-presheet-1.md` | 3 / 4 | H-2 **real `Title_eng` bytes** + owner-image/footage anchors (none exist yet; SG-1..5 structural only); a3 conditional H-1 (fires only if real GVRT fmt==2-CLUT); new `gx_title_dl.h`/`gx_title_driver.cpp` per EV-7 | a3-cond / **bytes HOLD** / free / v7+T2+T3-paper-satisfied |
+| 9 | **T4b** | `docs/p3-t4b-presheet-1.md` | 1 / ? | stop-1: T4 unlanded → NO | free / bytes (via T4) / free / v7+T4 |
+| 10 | **T5** | `docs/p3-t5-census-1.md` | 1-2 / 2 | after T4 (needs driver binary); synth blink leg pre-authorized; `GX_TITLE_EXIT` only | free / via T4 / free / v7+T4 |
+| — | **285flip insertion point** | 285flip paper [pending] + carrier sheet | — | **when 285 carrier lands**: 285+286 are separate bringup seats (t6 §133-136: "286 waits on 285's carrier"); lands as a bringup seat slot HERE, before T6b | — |
+| 11 | **T6b** | `docs/p3-t6-presheet-1.md` (corrected per §7: kbd 97↔0x4, pack(8)=0x8, G-3 {97}) | 1 / 2 | **HOLD 285/286 flip unlanded**; goldens press post-w33 (reachability law) | free / free / **286 HOLD** / v7 |
+| 12 | **T7** | `docs/p3-t7-presheet-1.md` | 1 / 2 | stacked after T6b; ctor-suspend law: presses pre-w33 inert; meter 70→80/80 label 81 (seat re-count) | free / free / via T6b / v7+T6b |
+| 13 | **T8** | `docs/p3-t8-presheet-1.md` | 3 / 4 | after T7; split T8a/b/c independently seatable; pmf real table w/ disclose-or-desugar seat call; meter +3/+3/+2 | free / free / via chain / T7 |
+| 14 | **T9a** | `docs/p3-t9a-presheet-1.md` | 2 / 3 | [post-v7][after-T8] quote-anchors re-anchor ALL hunks at intake; g9_reg_seq count-9 golden; meter 63→+5 over post-T8; **286-flip stays T9b precondition, never armed here** | a3 V-bitrep row only / zero color wants / T9b-not-T9a / v7+T8 |
+
+Stale rows in `docs/p3-landplan-1.md` (§0.1/§0.2/§3/§5/§6) are marked superseded by audit-4 §1 —
+queue above already reflects that (v6→v7 seat, R-c flips on a3-fix seat landing not owner word).
+
+## 2. Brief skeletons — top 6 (paste-ready for delegate_task)
+
+Common hard-rules block (embed in all six): `ZERO-BUILD unless card names a seat event; verify
+HEAD same-turn at intake AND at commit step, disclose drift; submodule external/pso-decomp
+READ-ONLY @pin (git submodule status same-turn; checkout+gitlink untouched); needle re-count
+grep==1 before typing any anchor; meter = grep-count − 1; own-path add exactly your one doc;
+no -A, no amend, no push; no kanban; Scott Lowry identity; disc paths never printed;
+local_assets path-class + hashes only, bytes never committed; receipt ends
+'Claims==stat: <your doc path>'.`
+Model line pinned for every seat: `model: ThinkingCap-Qwen3.8-Flash-Next-oQ4e-mtp:think-1m`
+(`provider: ripple`).
+
+**SEAT 1 — v7 re-pin** [pending sheet; skeleton from v6 STOP datum]
+- Goal: land v6's proven-fix set + era dolphin-include wave resolution + ladder6 consumer-shape
+  fixes; run FULL battery (incl. unreached: hg3 63/63, input 17/17, menu/frames/composite/
+  run_window/run_dl); single disclosed batch commit.
+- Read: `docs/p3-repin-426-4.md` [pending] + `docs/p3-repin-426-3-seat-stop-2.md` §STOP-classes +
+  `docs/STATUS.md` head + AGENTS §3 (D4 include policy — SoundRequests.h:5/NinjaTypes.h:7/
+  ChunkMaterialState.h:4 now include dolphin/mtx*).
+- Extra rules: 13 dirty v6 files = old-side datum, never read as stale; waiver sha256 `93f0e5fa…`
+  repro stop#25; u32→pointer assigns need named evidence (no -w laundering); tree ends green or
+  STOP with datum.
+- Caps: per sheet [pending]; seat GO from Scott required.
+
+**SEAT 2 — a3-fix**
+- Goal: one seat event types the pre-typed V-bitrep correction branch — corrected `gxh_rgb5a3_rgba8`
+  polarity + all 34 rc-retype anchors recomputed per §2 tables (owner conviction FIRED; doc says
+  "APPLY ONLY ON OWNER CONVICTION" — satisfied, STATUS row OWNER-CONVICTED).
+- Read: `docs/p3-a3-fix-1.md` (§2a/§2b/§2c tables, §5 canaries, §8 R-c handoff) +
+  `docs/p3-rc-retype-1.md` §8.5 + `docs/p3-rgb5a3-witness-1.md` §5/§6.
+- Extra rules: edits ONLY {`gx_logo_clut.h`, `gx_menu_driver.cpp`} (+`gx_menu_dl.h` read-only);
+  RB_CANARY_MAX 11→12 per GO-4; §2c wording erratum (bitrep==floor for entry15) already known —
+  fold stamp; zero cites into v6/v7 seat files, T7/T8, prs/bringup/link/waivers.
+- Caps: 1 event typ / 3 ceiling.
+
+**SEAT 3 — R-c reseat**
+- Goal: reseat R-c decode anchors to adopted V-bitrep law — §8.1 tables PASTED verbatim (never
+  recomputed), LIST-C/D words + chrome page/bank wants + 13 G-cells + PACK flips; menu 13→14
+  (+1 two-source chrome-page fnv CHECK); preview.sh ONE hunk :185-193.
+- Read: `docs/p3-rc-retype-1.md` **§8 ONLY** (§1-§7 superseded numerics) + `docs/p3-a3-fix-1.md` §2
+  (paste source) + `docs/p3-rc-slice-1.md` structure/grammar + `docs/p3-rc-prep-1.md` §1 +
+  `docs/p3-rc-seat-datum-1.md` §4.
+- Extra rules: **runs ONLY after a3-fix lands** (§8.5 decoder-before-anchors law); zone-disjoint
+  from bringup rungs — any idle window post-v7; stand-ins swap in when real bytes arrive (no block).
+- Caps: 3 / 3.
+
+**SEAT 4 — T2**
+- Goal: rung T2 title supply leg at phase-10 INIT — `initialize_lobby_title_scene` real +
+  fail-closed GVM supply; E1 CI-default green + E2 synth receipts (labeled `SYNTHETIC title supply
+  — NOT era art`, fourfold law).
+- Read: `docs/p3-t2-presheet-1.md` + `docs/p3-landplan-1.md` §2 (merged law table) +
+  `docs/p3-title-supply-1.md` §4/§5 + `docs/p3-synth-title-1.md` (fixture pair, byte-exact).
+- Extra rules: BEFORE E1 apply FIX rows 3/5/7/8/9 (0x100000 cap; PRS-branch sniff; expected=
+  min(21,matches); SYNTHETIC opt-in refuse; supply receipt wording) + EV-4 def-add
+  (`TTitleScene *title_scene_instance;` keep-row); re-anchor all needles at post-v7 HEAD;
+  hg3_trial_test.cpp ZERO-edit promise; meter stays 63 (zero CHECKs added).
+- Caps: 2 / 3.
+
+**SEAT 5 — T3**
+- Goal: TTitleScene ctor shells → era-body VERBATIM slices, counted stubs where supply-blocked;
+  9-note ctor vector; meter 63→66 (label 67; 3 new CHECKs).
+- Read: `docs/p3-t3-presheet-1.md` + `docs/p3-t2-presheet-1.md` (needle overlap) +
+  `docs/p3-title-census-1.md` §5 + `docs/p3-rc-prep-1.md` §4 (frozen canary grammar).
+- Extra rules: after T2 lands (shared needles: `chs2` line + S8 comment; stack below T2 counters
+  EV-5); DROP own `title_scene_instance` def row (EV-4 dedup, first-lander won); EV-3 TUnk→
+  TTitleLogo tip-rename decision at intake (pin-flag child slice or retype); T4 needs T3's
+  carriers — run_task/render defs declared-no-def = link-error-by-design.
+- Caps: 1 / 2.
+
+**SEAT 6 — brand-knob**
+- Goal: `GX_LOGO_BRAND=sega|st|adx` env plumbing + fail-closed validation + loud-skip for
+  SEGA-calibrated legs; unset/empty = sega = byte-identical today, zero pin moves.
+- Read: `docs/p3-brand-knob-1.md` (§1 law, §5 ST/ADX mirror numerics receipts-only, §6 pin family).
+- Extra rules: driver CHECK stays 42; idle-window seat (fits any gap post-v7); era cites
+  re-verify at tip [post-v5 duty rides]; new vars ONLY in existing `GX_LOGO_*` namespace
+  (landplan §4 ledger law — outside-prefix var = STOP).
+- Caps: 1 / 2.
+
+## 3. Owner-asks summary (what Scott staging/footage unlocks — one line each)
+
+1. **Chrome trio `f256_hyouji.prs` + `f256_hyouji_b.gvp` + `b256_mainmenu.gvp`** — R-c swap-in
+   converts stand-ins to visible era menu chrome on next seat run (supply-ask §5 items 1-3, no
+   other lane has a ready consumer).
+2. **`Title_eng.prs` (or .gvm)** — T4 full-look gate (H-2); highest raw visual delta but only
+   unblocks tomorrow's title lane, not tonight.
+3. **Title/attract footage (EP1 US or post-PRESS-START frame)** — T4/T5 owner-image ±0 anchors:
+   no such anchors exist yet; structural SG-1..5 only until footage lands.
+4. **GC gray-text frame for a3 numbers** — ruling ALREADY MADE (owner-convicted 2026-11-30,
+   V-bitrep = gate-truth) — **corroboration-only now**, zero decision power.
+5. 30-second post-staging check: `cd host/bringup/local_assets && python3 /tmp/verify_supply.py *`
+   — arrivals print NEW-arrival receipts that become the new goldens (0/12 census flip).
+
+## 4. Risk register
+
+- **v7 dry-run outcomes pending** — sheet [pending]; unreached battery classes (hg3 63, input 17,
+  menu/frames/composite/run_window/run_dl) + D4 include ruling unknown. Any morning seat typing
+  against [pending] v7 shape = STOP until sheet lands and re-anchors.
+- **/tmp artifact volatility** — OS wipe class. Verified present at intake: `a3_pair`, `a3_scenes`,
+  `cla`, `rd4_check`, `tdf_pair3` (fnv spots pinned in a3-pair/a3-scenes/rd4 docs; cla trio
+  sha256 byte-matches rd4 pins). All re-derivable via doc-fenced awk-extract scripts (dayclose §6);
+  pre-today p2 cites = re-derivation recipes present. If wiped: re-run doc-embedded generators,
+  compare fnvs — do not re-anchor cards.
+- **Watcher daemon health check line:** `ps aux | grep -v grep | grep fleet/pr-watch.py` — LIVE at
+  intake (PID 26027). Re-run at morning intake; dead = restart per fleet card before relying on
+  flip notifications.
+- **Cron cleanup state:** `crontab -l` → **no crontab for scott** (clean, verified same-turn; no
+  pso launchd entries — only Hermes app + gateway). Nothing to clean.
+- **Doc wave drift** — 5 live papers landed since intake HEAD `2d844a9` (their HEAD+receipt lines
+  govern); meter/needle counts above re-govern at morning HEAD.
+
+## 5. Overnight autonomy (conservative — seat work waits for Scott GO per card law)
+
+**CAN run tonight, zero-build, delegated paper lanes:**
+- §0 intake-fill (index the 5 [pending] papers once they land; no re-audit of their content).
+- Stamp pass audit-4 §2: `docs/p3-rb-text-1.md` §4 convicted-law one-liner +
+  `docs/p3-chrome-colors-1.md` :143 25→24 erratum (both explicitly flagged stamp-on-next-touch).
+- Post-arrival paper: supply receipts if Scott stages bytes (verify_supply.py pass = stdlib hash
+  read, no build); footage-reverify + 285flip papers indexable when landed.
+- Morning re-anchor preps: `git show HEAD:` grep counts (meter 63, driver 42, needles ==1) — read
+  only.
+
+**CANNOT run tonight (strictly needs seat = build events, Scott GO):** v7, a3-fix, R-c, T2, T3,
+brand-knob, T6a, T4, T4b, T5, T6b, T7, T8, T9a — every queue row is a seat event; zero-build
+discipline holds until then. T4 additionally bytes+footage gated; T6b→T7→T8→T9a flip-gated;
+a3-fix/R-c ordered pair (§8.5).
+
+## 6. Commit stamp
+
+Authored 2026-11-30 (PST) for 2026-12-01 AM dispatch. Repo HEAD at commit step:
+see `git log -1 --format=%h` — this doc's own commit parent = `2d844a9`-or-later (wave drift
+disclosed in §4). Submodule untouched @`8369a016f` per STATUS/audit-4 same-turn reads.
+
+Discipline: zero builds/launches; own-path add exactly docs/p3-morning-pack-1.md; no -A, no
+amend, no push; no kanban; Scott Lowry identity; disc paths never printed.
+Claims==stat: docs/p3-morning-pack-1.md
