@@ -254,3 +254,17 @@ Discipline: zero builds; submodule checkout+gitlink untouched @`8369a016f`; work
 
 ## ERRATA-5-ADD (2026-12-01, one-line fold, ZERO-BUILD)
 - **T-d**: HOLD → **PRE-TYPED** — `docs/p3-td-presheet-1.md` (`b6bc58c`+`c1cfd28`) §5 verdict: single HG3.282 golden+canary insertion block, 4 CHECK call-sites = T3's entire +4 delta (hg3 64/63→68/67), byte-exact 65-line block in presheet §3 (sheet §2.5 lines 248–312 verbatim + E5(b)'s two unk_1C→owner swaps), anchor after 281f close `:441`, needle==1 @`:443`, re-grep-at-seat duty stands; the `abb0be2`/`9e69f49` HOLD rows, `429503c` §6 re-state and `ca63288` "v7b-green-gated" grammar above are retained-but-stale (index row `| t3 | … **T-d HOLD** stands` likewise). Seat verify, exactly ONE command: `git show HEAD:docs/p3-td-presheet-1.md | grep -c 'PRE-TYPED'` (==1). Claims==stat: docs/p3-meter-ledger-1.md
+
+## ERRATA-6 (2026-12-01, ERRATA-5 §A re-grep loop CLOSED with landed receipts. ZERO-BUILD append; intake HEAD `b14dbad` verified same-turn; submodule gitlink `8369a016f` ls-tree same-turn, checkout untouched; all counts `git show HEAD:<path> | grep` — call-site-anchored (`grep "CHECK(" | grep -v '^\s*#'`) alongside naive; working tree never read.)
+
+| item | governing grep @`b14dbad` | ERRATA-5 §A expectation | verdict |
+|---|---|---|---|
+| driver `host/gx/dl/gx_logo_driver.cpp` | naive 42 / call-site 41 | 42 (naive law §0) | CONFIRMED |
+| menu legs pre-R-C | `gx_menu_driver.cpp` naive 8 / call-site 7 (run.sh printf 13/13 not runnable zero-build; §0 law — proxy = file-grep 8 + canary row) | 13/13 | CONFIRMED |
+| hg3 `host/bringup/hg3_trial_test.cpp` | truth 63 / label 64 | 63/64 — T-d/T3 unlanded | CONFIRMED |
+| g9_log cap `hg3_trial_seam.cpp:28-29` | 256 | 256 — T3 unlanded | CONFIRMED |
+| RB_CANARY_MAX `gx_menu_driver.cpp:57` | 7 | a3-fix in flight | pre-a3-fix snapshot at `b14dbad`; CONFIRMED |
+| waiver `host/bringup/waiver-header.sha256` | `93f0e5fa…` (full sha in blob) | 93f0e5fa landed (C6/v6 §5) | CONFIRMED — d4382fcd→93f0e5fa landed with v8 batch |
+| pump manifest `host/input/input_slices.sha256` | present @HEAD; path-tip = `f82e564` | regen committed in `f82e564` | CONFIRMED |
+
+**Verdict: ERRATA-5 §A Δ0 predictions 7/7 CONFIRMED at landed state `b14dbad`; zero deviations.** Unlanded-at-HEAD evidence: canary 7 ⇒ pre-a3-fix AND pre-R-c (R-c lands final 12); hg3 63/64 ⇒ pre-T3/pre-T-d; g9_log 256 ⇒ pre-T3. Claims==stat: docs/p3-meter-ledger-1.md
