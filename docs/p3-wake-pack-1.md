@@ -455,3 +455,9 @@ discovery owed at seat time.
 - **T9b brief `2c22284`** PARTIAL@cap §12 drift — v8 [post-v8] re-anchor seat-time-due; do not dispatch past that row without re-verify.
 - **Banked rows (T6b/T7/T8/T9a/T9b)** — briefs `5c9f4db`/`e5adf7e`/`4067bca`/`76ec006`/`2c22284`, checklists `1b2d13b`/`83c2d61`/`ee0a191`; no arm cards — TBD-verify arm-card paths per 9.3; serial cite-only per 334e77e §4.
 - **Next wake after GREEN** (chain state): a3-fix (row 2) is next — `9f67daf` + `4917411` ARM-2, rc-arm card `10ee3ac` fires at a3-fix landing; R-c (row 3) armed on that landing.
+
+### 9.6 ERRATA (append-only, integrator, authored @HEAD `ee519dd`, ZERO-BUILD; all cited shas merge-base --is-ancestor YES same-turn)
+
+- **ERRATA-6 landed `00d449e`** (P3-METER-LEDGER-1-ERRATA-6, own-path, intake HEAD `b14dbad` re-resolved same-turn, commit-step HEAD `abe861c`; ERRATA-5 §A re-grep loop CLOSED with landed receipts: driver naive 42/call-site 41, menu file-grep naive 8/call-site 7 (run.sh printf 13/13 proxy), hg3 truth 63/label 64 (T-d/T3 unlanded), g9_log cap 256 (T3 unlanded), RB_CANARY_MAX 7 = pre-a3-fix snapshot at b14dbad, waiver 93f0e5fa landed, 7/7 Δ0 CONFIRMED, zero deviations) — during this lane. The §9.1/§9.5 "ERRATA-6 in flight, uncommitted, eaa5d5d last committed tip" claims are **SUPERSEDED** by this landing: meter-ledger tip is now `00d449e` (ancestor of this commit); T-d PRE-TYPED verdict (eaa5d5d/ee048ac) stands independently. Do NOT re-read 9.5's ERRATA-6 row as authoritative for tip state.
+- **T2 arm card `docs/p3-t2-arm-1.md` appeared as untracked mid-lane** — ABSENT at write-turn stands; TBD-verify command in 9.2/9.5 remains authoritative (`git log --oneline -1 -- docs/p3-t2-arm-1.md`; in flight, live sibling — NOT touched here).
+- **0-dirt re-verified same-turn at this commit**: `git status --porcelain | grep -c '^ M'` == 0 (working tree clean for tracked docs; untracked build/ dirs + docs/p3-t2-arm-1.md only).
