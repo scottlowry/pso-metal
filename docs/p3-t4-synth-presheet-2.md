@@ -213,3 +213,14 @@ Discipline: zero builds, zero launches, zero capture runs; era reads object-leve
 `9e752df`; disc paths never printed; local_assets path-class names only; no -A, no amend, no
 push, no kanban; Scott Lowry identity; 13 dirty files + untracked build/ dirs untouched.
 *Claims==stat: docs/p3-t4-synth-presheet-2.md*
+
+## 6. ERRATA — P3-BACKHALF-RECONCILE-1 fold (append-only; needles re-verified count==1 @HEAD `31c7042` this turn)
+
+- **E4 (landing-receipt contents addendum):** the T4-synth-subset landing receipt MUST print,
+  beside the k4 11/12 grep figure (B4), the **SG-3 wire-stream golden**: `fnv1a64` of the
+  concatenated color0 byte stream f=0..120 plus per-anchor-frame emission-list fnvs (f=0/30/60/90/
+  119/120) — this is the sole baseline the T5 seat's §2 wire-stream gate greps (p3-t5-presheet-1
+  §2/§6 assumed this promise; previously one-sided). Zero meter/hunk change: k4 stays 11/12,
+  terminal 12–14 at T5 receipt; synth-artifact honesty law (stop-10) unchanged — golden is a
+  wire-stream figure, never an era-pixel claim.
+Claims==stat (this fold): docs/p3-t4-synth-presheet-2.md (append-only, zero builds, gitlink untouched @`8369a016f`).
