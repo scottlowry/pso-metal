@@ -187,3 +187,80 @@ consumed above, drift disclosed per law. Submodule untouched @`8369a016f` per
 Discipline: zero builds/launches; own-path add exactly docs/p3-morning-pack-1.md; no -A, no
 amend, no push; no kanban; Scott Lowry identity; disc paths never printed.
 Claims==stat: docs/p3-morning-pack-1.md
+
+## 7. INTAKE-FILL (2026-11-30 ~18:45 PST, HEAD `df86b6b` verified same-turn; append-only, §1–§6
+above untouched — this section GOVERNS where it contradicts them; submodule `8369a016f` per
+`git submodule status` same-turn, checkout+gitlink untouched)
+
+### 7.1 [pending] resolution table
+
+| paper | landed? | one-liner + intake consequence |
+|---|---|---|
+| v7 sheet `docs/p3-repin-426-4.md` | **YES `a4f4591`** | D4 ruling = guard-occupied minimal `dolphin/mtx{.h,/GeoTypes.h}` shim + ladder6 G1–G8 retypes; probes 17/22 GREEN, **RED = 6-unit wave-2 (7 sites: free→member render/quad renames, SystemSaveData rename, clear_shadow_pass_request seam) → VERDICT NOT seat-ready** → row 1 revised §7.2 |
+| v8-band `docs/p3-repin-430-1.md` | **YES `5761e9c`** (already §0-resolved) | chains after v7; 0 re-anchor owed any §1 row; its "post-v7-green" condition now **rides v7b** (7.2 row 1) |
+| footage-reverify `docs/p3-footage-reverify-1.md` | **YES `2b1d93a`** | fixed-reader tallies EXACT; no gate threshold pinned by broken reader → **zero re-anchor owed a3-fix/brand-knob** — rows 2/6, SEAT 2/6 skeletons: no revision |
+| 285flip `docs/p3-285flip-1.md` | **YES `199639f`** | typed seat-ready carrier flip, 1ev/cap2, meter 63→**70 (69/69 @landing)**, [post-v7][post-v8] re-anchor; lands as new row 10.5 §7.2 |
+| RC-L7P4 `docs/p3-l7p4-refix-1.md` (+addendum `dd0cf23`) | **YES `eb77375`** | instrument HOLDS; a3-fix §4 STOP-3 restated **STABLE / NO-FIRE**; E2 predicted print TI 0.2625 / CANARY 0.6851 → SEAT 2 delta §7.3 |
+| instrument-audit `docs/p3-instrument-audit-1.md` | **YES `2d844a9`** | broken-Paeth impact: 3 CONFIRMED / 6 UNEXPOSED / 1 RESTATE-minor, **ZERO re-anchor cards** — no row revisions |
+| t9a `docs/p3-t9a-presheet-1.md` | **YES `cd069cb`** | row 14 blueprint now landed; claims match sheet (2ev/cap3, +5 over post-T8, 286=T9b-only, [post-v7][after-T8] re-anchor) — **row 14 text stands**, status flip [pending]→landed only |
+| a3-rb-integration | **NO — still pending @`df86b6b`** | R-b integration checklist cite stays [pending] in SEAT 2 skeleton (§7.3); index on landing |
+| repin-426-5 (v7b) | **NO — still pending** | wave-2 retype lane; gates row-1 revision ("v7b first"); fill path/HEAD on landing |
+| 286flip | **NO — still pending** | pump_live sole flipper; row 10.6 placeholder §7.2; claimed meter 70→**?** until sheet lands |
+| meter-ledger | **NO — still pending** | **cross-reference, never duplicate**: on landing cite its table as meter-arbiter row-by-row; known collision flagged to it — 285flip claims 63→70(+6) AND t6 claims T6b intake 66→70(+4) via different routes; per-law intake grep governs each seat |
+| anchor-audit-4 `docs/p3-anchor-audit-4.md` | **YES `9b96188`** | §1/§2 already built on it; no further revision |
+| errata stamps | **YES `9d42b01` + `96cd924`** | rb-text/chrome-colors stamps DONE (§5 overnight item discharged); a3-impact/a3-fix L7-P4 errata landed → SEAT 2 skeleton updated §7.3 |
+| seq8-restamp | **YES `df86b6b` (HEAD)** | p2-seq8-1 broken-Paeth attribution pinned; restamp-pending list now ZERO — no §1/§2 consequence |
+
+### 7.2 §1 queue revisions (by number; everything not named stands verbatim)
+
+- **Row 1 v7 seat → REVISED**: blueprint `docs/p3-repin-426-4.md` + `docs/p3-repin-426-5.md`
+  [pending]; gates: **v7b first, combined v7+v7b batch** — wave-2 RED set (6 units/7 sites) must
+  go green before seat; one disclosed batch commit covers both sheets; events/caps per v7b sheet [pending].
+- **Row 10.5 NEW — 285flip seat** (fills §1 "—" slot after T5, before T6b): blueprint
+  `docs/p3-285flip-1.md`, 1ev/cap2, meter **63→70 (69/69 @landing)**, gates: ungated by v7/v8
+  landing order except [post-v7][post-v8] intake re-anchor on era cites; unarms 286 supply-gate
+  edge + reset-twin debt + @0x94 assertability; does NOT flip pump_live.
+- **Row 10.6 NEW — 286flip seat** (immediately after 10.5, before T6b): blueprint
+  `docs/p3-286flip-1.md` [pending], meter **70→? [pending sheet]**; sole pump_live flipper,
+  input-live event; T6b + T9b precondition — queue rows 11/14 HOLD-286 column unchanged.
+- **Row 11 T6b → note only**: its "intake 66→70 (+4)" meter route now collides with 10.5's
+  63→70; intake grep governs (meter-ledger [pending] to arbitrate — cite, don't duplicate).
+- **Row 12 T7 → note only**: "T6b 70 → T7 +10 = 80/80 label 81" baseline re-counts at landing
+  HEAD post-10.5/10.6 (285's +6 already inside 70).
+- Rows 2–9, 13, 14: **no revision** (audit/errata/footage/instrument docs land zero cite-drift
+  into them; v8-band owes them zero sheet re-anchor).
+
+### 7.3 §2 brief-skeleton deltas
+
+- **SEAT 1 (v7)**: Read line becomes `docs/p3-repin-426-4.md` (landed `a4f4591`, D4 shim ruling
+  + G1–G8 tables = input) + `docs/p3-repin-426-5.md` [pending] (wave-2 retypes); GO = combined
+  v7+v7b batch, full battery incl. wave-2's 6 RED units green before commit; caps per v7b sheet.
+- **SEAT 2 (a3-fix)**: + `docs/p3-l7p4-refix-1.md` (STOP-3 **STABLE/NO-FIRE**, floor 0.500 kept
+  as owner tile-pair midpoint 0.4964; E2 must print TI 0.2625 / CANARY 0.6851 4dp — deviation
+  >0.005 arms stop-1) and + R-b integration checklist cite `docs/p3-a3-rb-integration-1.md`
+  [pending — fill path on landing before dispatch]; caps unchanged 1/3.
+- SEATs 3–6: no delta (R-c §8.5 ordering untouched; T2/T3/brand-knob needles unaffected by
+  landed wave — footage-reverify + instrument-audit both conclude zero re-anchor).
+
+### 7.4 §3 owner-asks restated post-synth-supply (synth title `p3-synth-title-1` + epi `p3-synth-epi-1` landed)
+
+Priority list **stands unchanged** (supply-ask §5), but the split sharpens:
+- **Still era-pixel-gated (owner sitting required, synth never substitutes)**: ① chrome trio
+  (`f256_hyouji.prs`/`f256_hyouji_b.gvp`/`b256_mainmenu.gvp`) → R-c VISIBLE era chrome (stand-ins
+  walk meanwhile); ② `Title_eng.prs/.gvm` real bytes → T4 H-2 full-look; ③ title/attract footage
+  → T4/T5 owner-image ±0 anchors (still zero exist); ④ T9c real-supply ask rows (synth-epi
+  discharges SYNTH legs only); GC gray-text frame = corroboration-only, zero decision power.
+- **Now synth-walkable with NO new owner supply**: T2 FULL seat (GX_TITLE_SYNTHETIC receipts,
+  stop-1 discharged), T9a structural walk on synth-epi pair, R-c on stand-ins, plus all
+  law-free lanes (a3-fix, T3, brand-knob, T6a; T6b/T7/T8 ungated once 285/286 flip seats land).
+- Item 5 (30s `verify_supply.py` check) unchanged; 0/12 census flip still the arrival test.
+
+### 7.5 Stamp
+
+Intake-fill executed 2026-11-30 PST at HEAD `df86b6b` (rev-parse same-turn at write AND commit
+step; drift from `199639f` = seq8-restamp, docs-only, zero cites into this pack's queues —
+disclosed). Remaining [pending] after this pass: repin-426-5, 286flip-1, meter-ledger-1,
+a3-rb-integration-1 — morning dispatch must re-run this grep before seating row 1.
+Zero builds; submodule untouched; own-path append-only 1 file; no -A, no amend, no push; no
+kanban; Scott Lowry identity; disc paths never printed.
+Claims==stat: docs/p3-morning-pack-1.md
