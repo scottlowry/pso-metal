@@ -193,3 +193,12 @@ game content, no internal process vocabulary.*
   anchors, mode-select +8), pending AA/12-asset decisions, waiver law `93f0e5fa…`-only-else-
   explicit-Scott-OK. Tree state: 13 dirty v6 files + untracked `build/**` remain seat-lane
   property; untouched by doc lanes (§6 meter rows otherwise stand).
+
+## 8. Status refresh — 2026-12-01 evening (GOVERNS over §7 currency; all cites verified ancestors of `eaa5d5d` this turn)
+
+- **Chain position.** Seat-4's combined v7–v10b batch stopped cleanly at linked-probe leg 4b (`62ac249`); the typed set stands and the defect it exposed was closed by the v11 sheet, landed SEAT-READY YES (`6ede866`; v10b sheet at `3305902`). **Seat-5 is running now**: merged v7→v11 batch under the probe-v4 gate, dispatched from the arm card (`1cb9743`, errata `206801b`).
+- **Failure classes.** Every failure class found so far is closed by machine sweep and independently audited: closure re-check CONFIRM (`c2aa2eb`), instrument audit SOUND with 0 toothless legs (`8226626`).
+- **Title milestone band.** Honest estimate ~16:00–16:30 local (checked 13:42 PST) for a walkable title **if seat-5 goes green**; each further stop adds ≈ +55 min.
+- **Dispatch readiness.** Every remaining rung has brief + landing checklist + arm card banked today: T3 (brief `abb0be2`/`9e69f49`, T-d pre-typed `b6bc58c`/`c1cfd28`), T4/T5 (`3818bf5`), T6a (`4d1be61`), T6b (`6c16996`), T7/T8 (`0382da6`), T9a/T9b (`334e77e`), a3-fix arm + post-v11 re-arm (`9f67daf`/`4917411`), wake rows reconciled (`6e4163c`, `3370734`).
+- **Pin state.** Upstream #432 still OPEN, unchanged head, master tip `4792e06d5a` unmoved (TRACK-2, `402405e`); decomp pin HELD @`8369a016f` (gitlink re-verified this turn). On terminal state: bump once, straight to the then-current tip, post-seat per census law (§6).
+- **Owner asks UNCHANGED** — `docs/p3-supply-ask-1.md` §SUPPLY-CURRENT.
