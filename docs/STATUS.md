@@ -5,9 +5,10 @@ measured at the pre-v5 pin `6b38b53837`), decomp input pinned at
 **`8369a016f`** — the #426–#429 band (v5 seam set `38e8b9e` + gitlink detach
 `9153ebc`; read-only, bring-your-own). Waiver header `d4382fcd0659357f…`
 verified equal to its pin `host/bringup/waiver-header.sha256` by same-turn
-read (the at-pin regen `93f0e5fa…` is NOT approved; tree clean).
+read (the at-pin regen `93f0e5fa…` ruled CORRECT-BY-LAW per v6 §5; carries in the v6 seat commit).
 **Current HEAD is red at make, pending the v6 fix-forward batch:** upstream
-#429 moved the sole `0x80001800` window literal out of `prs.cpp` into
+#424 (`107f6233c`; v6 §2 root-cause correction — earlier notes blamed #429) moved
+the sole `0x80001800` window literal out of `prs.cpp` into
 `include/pso/system/prs.h`, so the D3 `prs_glue` guard
 (`host/bringup/bringup.mk:81`, "expected exactly 1") fails loud at make; a
 typed D3+body-sweep sheet lands at the next seat event with the full battery
@@ -29,7 +30,7 @@ audit: `docs/p2-public-audit-1.md`.
 | display-list replay | **210/210** samples, verify_failures=0 | `docs/p2-stitch-apply7.md:56` |
 | logo window gates | genuine **13/13** + fixture **13/13** + AV-1 10/10 + frames+exit **37/37** + settled pair nearest **25/25** / linear **25/25** (`ae03529`, pre-v5 — stale-due-to-red); **NEAREST settled-plate owner-accepted** | `ae03529` receipt, `docs/p3-seq9-drawgap-1.md` §7, `docs/p2-oracle-1.md` §5 |
 | first-link boot slice | **8/8 receipts** (Mach-O) | `docs/p2-stitch-apply7.md:60` |
-| waiver machine | **2,946 / 3,333** asserts over **1,549** types (pre-v5 pin; at-pin regen **2,924 / 3,468 / 1,549** NOT approved — lands with v6) | `docs/p2-stitch-apply7.md:51`; `docs/p3-repin-426-2-seat-stop-1.md` |
+| waiver machine | **2,946 / 3,333** asserts over **1,549** types (pre-v5 pin; at-pin regen **2,924 / 3,468 / 1,549** ruled CORRECT-BY-LAW v6 §5 — carries with the v6 seat commit) | `docs/p2-stitch-apply7.md:51`; `docs/p3-repin-426-3.md` §5 |
 | big-endian hazard index | 629 files carry ≥1 hazard (of 3,814 scanned) | `docs/be-index-summary.md` §intro |
 
 Honesty law (see `AGENTS.md` §3): parse-clean means *compilable*, never
