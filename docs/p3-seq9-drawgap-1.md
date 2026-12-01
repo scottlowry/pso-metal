@@ -212,7 +212,7 @@ REMAIN soft (era-true artwork, present in the owner reference at 13-texel pitch)
 
 Artifacts: settled plate re-rendered on the FIXED decode at HEAD `17ef3e4` (t_decodfix,
 CMPR row-byte index bits now MSB-first), `preview.sh frames-genuine 1`, OUTDIR outside
-repo, rc=0, logo suite 25/25 PASS. Three legs shown to owner: (1) linear+GX_DL_DEFLICKER,
+repo (`/tmp/tdf_pair3`, named per dayclose nit), rc=0, logo suite 25/25 PASS. Three legs shown to owner: (1) linear+GX_DL_DEFLICKER,
 (2) linear+0.3-texel offset, (3) nearest. Owner, verbatim: "none of them have the vertical
 banding now. 1 is blurry. 2 and 3 look almost the same. can't decide which of 2 and 3 is
 better looking. i think 3 is a little sharper and best."
