@@ -7,6 +7,7 @@ git log -1 --format=%s | grep -cE 'REPIN-426-9|REPIN-V11-SEAT'   # expect 1; 0 =
 git log --oneline -1 -- docs/p3-repin-426-9.md                   # TBD-verify: empty => sheet absent => do NOT dispatch; else record sheet sha
 git show HEAD:docs/p3-repin-426-9.md | grep -n 'SEAT-READY YES'  # expect ≥1; absent => not seat-ready => do NOT dispatch
 git show HEAD:docs/p3-repin-426-9.md | grep -c 'residual_unresolved==0'  # expect 1 (its verdict section); !=1 => PARTIAL/NO => re-author
+# ARM-ERRATA-1 (integrator, 13:02): row-4 pattern was a schema-echo, sheet wording differs. AUTHORITATIVE check: git show HEAD:docs/p3-repin-426-9.md | grep -cE 'Zero UNRESOLVED|residual_unresolved==0' == 1 (passes at 6ede866:114 "Zero UNRESOLVED remain across all 14 gen-emitted TUs"). Row-3 SEAT-READY YES also passes. 2-file commit 6ede866 claims==stat verified (sheet + probe.sh, both briefed paths).
 
 ## 2. Prior state (re-verify same-turn at wake)
 git merge-base --is-ancestor 62ac249 HEAD && echo OK             # stop-datum must be ancestor; NO => double-land => STOP-escalate
