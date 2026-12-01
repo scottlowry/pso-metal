@@ -150,3 +150,8 @@ Discipline: zero builds; submodule untouched @8369a016f; working tree never read
 files); all counts via `git show HEAD:<path> | grep`; no kanban; Scott Lowry identity; no
 -A/amend/push; own-path add exactly docs/p3-meter-ledger-1.md; disc paths never printed.
 Claims==stat: docs/p3-meter-ledger-1.md
+
+## ERRATA (2026-11-30 19:45, rd-seq flag + two-source verify)
+
+- Rows §1/11 + §5 card "285 Δ0" WRONG: 285flip machine-counts its own landing at grep 70 = meter 69/69 (docs/p3-285flip-1.md :194-197, :228 — six typed CHECKs in H1-H5). Truth: 285 = +6 (66 -> 72 label 73), and 286 adds its own n286 on top. Affected absolutes from row 11 onward: T6b intake 72+n286, T7 82+n286, T8 90+n286, T9a 95+n286 (label +1 each; deltas hold — intake-greps-govern unchanged). n286 pinning duty unchanged (286flip lane carries it in its brief).
+- Corroborated independently by docs/p3-rd-seq-1.md §2 trajectory (63->66->72->72+n286->76+n286->86+n286). Integrator append, zero builds. Claims==stat: docs/p3-meter-ledger-1.md
