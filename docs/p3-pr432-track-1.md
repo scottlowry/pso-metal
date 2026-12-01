@@ -52,3 +52,31 @@ Claims==stat: this file alone (docs/p3-pr432-track-1.md, 1 file); Scott Lowry id
 - **HELD — #432 OPEN at unchanged head `908a104e50`, master tip stationary at `4792e06d5a`, maintainer signal zero; tip NOT moved, so no LOUD flag: seat-4 pin expectations at `8369a016f` stand, and any bump still rides post-seat per morning-pack §8 row B.** Cheap re-check cadence unchanged: `pr view 432 --json state` + `ls-remote refs/heads/master` only.
 
 Claims==stat: this file alone (docs/p3-pr432-track-1.md, append-only, 1 file); Scott Lowry identity; no -A, no amend, no push; submodule checkout+gitlink untouched; live sibling docs/p3-rc-consolidate-1.md stayed out.
+
+---
+
+## §TRACK-3 — refresh at `2026-12-01T22:28:44Z` UTC (append-only, same file; same protocol: gh api + read-only `git ls-remote`, zero writes upstream)
+
+### 1. PR #432 current state (verbatim, `gh pr view 432 --json state,mergedAt,mergeCommit,mergeable,headRefOid`)
+- **state OPEN** · mergedAt `null` · mergeCommit `null` · headRefOid `908a104e50a75e5ff15307d2b176ebece8407d53` (**unchanged** since TRACK-1/2) · mergeable `MERGEABLE`.
+- Issue comments (`gh api repos/zeroz41/pso-decomp/issues/432/comments | jq length`): **1** — same single `github-actions` CI-pass bot comment; review comments (`gh api repos/zeroz41/pso-decomp/pulls/432/reviews | jq length`): **0**. Maintainer (zeroz41) signal: still **none** — no review, no comment, no approval.
+- Time since open: created `2026-12-01T13:48:50Z`; now `2026-12-01T22:28:44Z` → **~8h40m OPEN**, zero head movement, zero new comments/reviews since TRACK-2 (~2h07m ago).
+
+### 2. New upstream PRs since 4792e06d5a + tip movement
+- `gh pr list --repo zeroz41/pso-decomp --state all --limit 12`: #432 remains highest/newest number; **no PR opened after #432**; #431 MERGED 05:13:33Z, #430 MERGED 01:21:26Z, #429/#428/#427/#426/#425/#424 all MERGED, #423 CLOSED, #422 MERGED, #421 CLOSED — all at-or-before the 4792e06d5a era (already consumed). **New PRs since base 4792e06d5a: still exactly #432 itself.**
+- `git ls-remote origin refs/heads/master` (read-only): `4792e06d5a2878e41f5b0eb36f13f3dbf20128c5` — **tip has NOT moved** since TRACK-1/2; zero merges moving tip. pso-metal gitlink `8369a016f` untouched; zero upstream writes this turn.
+
+### 3. New-band seed census — NOT TRIGGERED (#432 not merged)
+- No merged band since 4792e06d5a (tip stationary, #432 open): no new-band seed census applies. #432's own overlap (2 files vs consumed era blob table — `src/pso/render/render_util.cpp` l7-ru, `src/pso/system/task/TObject.cpp` l7+tobj+l8-dlc) remains the only re-anchor delta IF #432 merges; bump-recipe impact (p3-pinbump-1.md §1/§2 rows re-anchor at then-tip; ERA sha256 manifest lines for ControllerInput/ChunkMaterialState/KeyboardKeyState/TObjChara re-run through generator) unchanged from TRACK-1/2.
+
+### 4. Velocity signal (open-path branch of the sheet)
+- #431: opened 05:05:19Z, merged 05:13:33Z → **~8min** (same-day pattern, zero maintainer signal). #430: 18:10:28Z→01:21:26Z (~7h11m). #432: opened 13:48:50Z, still OPEN at ~8h40m with **zero maintainer signal, zero head movement** — well past the #431 same-day merge pattern (8min) and past #430's ~7h11m too; it is outrunning the velocity pattern but remains CLEAN/MERGEABLE. No LOUD flag — seat-4 pin expectations at `8369a016f` stand.
+- **Next-check recommendation:** cheap cadence unchanged — `gh pr view 432 --json state,headRefOid` + `git ls-remote origin refs/heads/master` (both observed, both cheap, both read-only); re-run this §TRACK-3 in ~4h or on any upstream activity, whichever first. Do NOT fire bump while OPEN; do NOT bump `4792e06d5a` (that is only the closed-unmerged branch).
+
+### 5. Bump-condition state line (vs §3 rules of this sheet)
+- (a) merged → bump to then-tip: **NOT FIRED** (OPEN). (b) closed unmerged → bump `4792e06d5a`: **NOT FIRED**. (c) fold new merged PRs into same bump: **nothing to fold** (no new merges, tip stationary). → **HELD**.
+
+### Verdict
+- **HELD — #432 OPEN at unchanged head `908a104e50`, master tip stationary at `4792e06d5a`, maintainer signal zero, velocity pattern outrun (~8h40m vs #431's ~8min).** No new-band census applies; seat-4 pin expectations at `8369a016f` stand; any bump still rides post-seat per morning-pack §8 row B.
+
+Claims==stat: this file alone (docs/p3-pr432-track-1.md, append-only, 1 file); Scott Lowry identity; no -A, no amend, no push; submodule checkout+gitlink untouched; sibling docs stayed out.
