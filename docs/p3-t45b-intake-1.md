@@ -141,3 +141,17 @@ Discipline: zero builds, zero launches, zero capture runs; era reads object-leve
 path-class only; submodule checkout + gitlink @`8369a016f` untouched; 13 dirty v6 files untouched;
 own-path add exactly this one file; no -A, no amend, no push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t45b-intake-1.md*
+
+## 7. ERRATA — P3-BACKHALF-RECONCILE-1 fold (append-only; needles re-verified count==1 @HEAD `31c7042` this turn)
+
+- **E1 (stop-4 + header HOLD stale):** §2 stop-4 premise "old-pin `6b38b53837` cites are STALE-PIN
+  (link-surface T4 HOLD row)" is SUPERSEDED — p3-t4-synth-presheet-2 (`718b545`) §1 machine-cleared
+  the era re-anchor at `8369a016f` (zero unmapped needles; its §4 stop-4 self-states "DISCHARGED by
+  §1") — STOP-4 cannot fire on paper; seat same-turn re-extract duty (ps2 B4) carries. Header
+  "Link-surface HOLD honored" now binds ONLY the owner-supply half (pixel/footage/genuine legs stay
+  A-2 gated), never era-re-anchor. T4 seat sheet set = t4 presheet + `bfa03cd` §2 + `718b545`
+  (byte-typed hunks + SEAT-READY YES); morning-pack row-8 authority pointer omission = RECOMMENDED-R1.
+- **E2 (§3 exit row "post-queue"):** means post-§8-rows 1–9. T6b/T7/T8/T9a/T9b are banked AFTER row
+  10 with no §8 rows (t78 §7, t9a §7, ERRATA-4 §D) — the eyeball does not gate on, and is not gated
+  by, that chain. Era-pixel acceptance still STOPPED pending `Title_eng` bytes.
+Claims==stat (this fold): docs/p3-t45b-intake-1.md (append-only, zero builds, gitlink untouched @`8369a016f`).
