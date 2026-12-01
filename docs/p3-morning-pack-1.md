@@ -316,3 +316,9 @@ Stamp: authored 2026-12-01 at HEAD `e367f59` (public==local per HALT-era law res
 this lane's duty). Zero builds; disc paths never printed; local_assets path-class only; own-path
 add exactly 1 file; no -A, no amend, no push; no kanban; Scott Lowry identity.
 Claims==stat: docs/p3-morning-pack-1.md
+
+### 8-ERRATA (integrator fold 2026-12-01, from docs/p3-backhalf-reconcile-1.md R1)
+- Row-8 sheets cell gains authority `docs/p3-t4-synth-presheet-2.md` (718b545 — T4-synth SEAT-READY, HOLD CLEARED); bfa03cd §2 cite superseded for the synth subset.
+- §8 rows do not cover banked post-§8 cards: T6b (7329b6c HOLD), T7/T8 (5f75f60 HOLD), T9a (457a1a7 GO), T9b (85f0124 HOLD-ungated), 286-code — consume via reconcile truth table (3370734).
+- Row-10 wording "post-queue" reads "post-rows 1–9".
+Claims==stat: docs/p3-morning-pack-1.md (append-only, 1 file)
