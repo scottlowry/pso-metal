@@ -2,9 +2,12 @@
  *
  * S2 thin-wraps: the FOUR era-shape defs the era binds in un-compilable foreign
  * TUs, re-expressed VERBATIM in shape per docs/p2-hg3-284prep-1.md §9 S2:
- *   mem_free / mem_alloc  <- src/pso/boss/darkfalz/TOBoss4Rock.cpp:8-13
- *   ::operator new/delete <- src/pso/quest/TQuestListVM_8007EAF8.cpp:34-38
- * (new[] comes free via include/pso/system/memory.h:12 once mem_alloc exists).
+ *   mem_free / mem_alloc  <- @old src/pso/boss/darkfalz/TOBoss4Rock.cpp:8-13
+ *                            (@new 8369a016f: pair DELETED tree-wide, home absent)
+ *   ::operator new/delete <- @old src/pso/quest/TQuestListVM_8007EAF8.cpp:34-38
+ *                            (@new: zero era defs — port S2 defs are sole carriers)
+ * (new[]: @old inline memory.h:12; @new memory.h:8-9 decl-only, zero era defs —
+ *  no new[] ref in any TU of the linked sets; probe nm screen asserts closure).
  * Roster grade (c) — "crosses an allocator seam" (docs/p2-bringup5-roster-1.md:11-13).
  *
  * S3: obj_heap/alt_heap are DEFINED by the era THeap.cpp VERBATIM compile
@@ -37,12 +40,21 @@
 #include <string.h>
 
 /* ---- S2: the four era-shape thin defs (verbatim bodies at the cites) ---- */
+/* H1 (v8): PORT-LOCAL extern "C" linkage carrier — era @8369a016f deleted
+ * mem_alloc/mem_free tree-wide (0 hits include/+src/; @old carrier
+ * memory.h:6-9 extern "C" @6b38b53837 gone; @new memory.h:13-15 keeps only
+ * safe_free/xfree/xmalloc; body home TOBoss4Rock.cpp absent). Refs binding
+ * _mem_alloc: hg3_walk_seam.cpp:62 / hg3_trial_seam.cpp:53 (BUILD EVENT 3).
+ * Def bodies byte-unchanged; xmalloc/xfree defs era @new memory.cpp:34/:45
+ * via memory.o. operator new/delete below STAY C++ (never extern "C"). */
+extern "C" {
 void mem_free(void *allocation) {
     if (allocation != NULL) {
         xfree(allocation);
     }
-}                                                        /* TOBoss4Rock.cpp:8-11 */
-void *mem_alloc(u32 bytes) { return xmalloc(bytes); }    /* TOBoss4Rock.cpp:13 */
+}                                                        /* @old TOBoss4Rock.cpp:8-11 */
+void *mem_alloc(u32 bytes) { return xmalloc(bytes); }    /* @old TOBoss4Rock.cpp:13 */
+    }
 void operator delete(void *p) {                          /* TQuestListVM_8007EAF8.cpp:34-36 */
     xfree(p);
 }

@@ -22,7 +22,10 @@ BIN         := $(OUT)/bin
 COMMON := -w -fms-extensions -Wno-c++11-narrowing \
           -DPSO_PORT_LAYOUT_WAIVER -D_DARWIN_C_SOURCE \
           -include $(COMPAT) -include $(WAIVER_HDR)
-CXXFLAGS := -std=c++17 -g $(COMMON) \
+# v7 S5 (docs/p3-repin-426-4.md §1): era @8369a016f ChunkMaterialState.h:4 ->
+# NinjaTypes.h pulls the LP64-asserted NJS_* structs; this C++-only lane joins
+# the per-TU compat/njs allow-list (AGENTS §3, NJS6 precedent bringup.mk:356).
+CXXFLAGS := -std=c++17 -g $(COMMON) -I$(REPO)/compat/njs \
             -I$(INPUT)/include -I$(BRINGUP)/include \
             -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src \
             -target $(LINK_TARGET)

@@ -83,15 +83,16 @@ EDITS = {
     ],
     "dd5e0/load_texture_from_memory": [
         ("    chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index, (u32 *)list->textures[index].filename);",
-         "    chunk = pso_njs_h2g(find_gvrt_texture_chunk(&desc, (u32 *)&global_index, (u32 *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))); /* BA-V1 §3#2 table handle + g2h + S4 guest-stamp */", 1),
+         "    chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index, (u32 *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename)); /* BA-V1 §3#2 table handle + g2h; S4 h2g retired @8369a016f: chunk const void* (TextureLoad.cpp:126) */", 1),
         ("        chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index,",
-         "        chunk = pso_njs_h2g(find_gvrt_texture_chunk(&desc, (u32 *)&global_index,", 1),
+         "        chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index,", 1),
         ("                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(list->textures[index].filename)->data);",
-         "                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))->data));", 1),
+         "                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))->data);", 1),
         ("            input = reinterpret_cast<GinjaTextureInput *>(list->textures[index].filename);",
          "            input = reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename)); /* BA-V1 §3#2 */", 1),
-        ("            chunk = input->data;",
-         "            chunk = pso_njs_h2g(input->data); /* BA-V1 S4: src travels as u32 guest handle */", 1),
+        # S4 h2g adapter RETIRED @8369a016f: era GinjaTextureInput.data is now
+        # `void *` (GinjaTextureInput.h:9) and the local chunk is `const void *`
+        # (TextureLoad.cpp:126) — pointer-to-pointer, NO handle crossing.
         # BA LB-9 (D1 "port must ADD swap" side, README-byteswap §2.4 working-
         # (README §2.4 working-value rule + AV §0 R3). Contract-scope note:
         # this function's desc is BE-populated whenever the walk found the
@@ -126,10 +127,9 @@ EDITS = {
          "    GinjaTextureState *texture = NJS_HANDLE(GinjaTextureState,\n        NJS_HANDLE(NJS_TEXNAME, current_render_context->textures->textures)[i].texture); /* BA-V1 §3#3 */", 1),
     ],
     # runtime-src guest regime (AV §1.4 S4: src slots travel u32 handles)
-    "da798/copy_texture_data_and_flush": [
-        ("    move_data(buf, src, size);",
-         "    move_data(buf, pso_njs_g2h((u32)(uintptr_t)src), size); /* BA-V1 S4 g2h at the sole deref */", 1),
-    ],
+    # da798/copy_texture_data_and_flush adapter RETIRED @8369a016f: era src
+    # param is `const void *` (TextureState.h:21) — the (u32)(uintptr_t) g2h
+    # wrap would TRUNCATE an LP64 host pointer. Verbatim copy is correct.
     # sinboard texlist head write (TObjSinBoard.cpp:116)
     "tsb/load_sin_board_image": [
         ("        signboard_texture_list.textures = &sin_board_texture_name;",

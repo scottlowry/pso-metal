@@ -1,18 +1,19 @@
 /* pso-metal P2-AB — VI progressive-branch port-test driver (lane V spec, W1/W2).
  * COMPILED AS C++ (vi_branch.mk adds -x c++; filename kept per lane write-list).
  *
- * Drives the VERBATIM decomp slices (generated vi_era_slice.cpp @ 6b38b5383):
- *   TLogo::check_progressive_ready  (TAdVIConfigGC.cpp:226-236)  — the gate
- *   TAdVIConfigGC::disable_progressive_mode (:192)               — the action
- *   logo_clear_flag = 1 (TAdVIConfigGC.cpp:87)                   — shipped W1 fact
+ * Drives the VERBATIM decomp slices (generated vi_era_slice.cpp @ 8369a016f,
+ * v9 re-pin 426-7 VP1/VP2):
+ *   TLogo::check_progressive_ready  (TAdVIConfigGC.cpp:211-221)  — the gate
+ *   TAdVIConfigGC::disable_progressive_mode (:178)               — the action
+ *   logo_clear_flag = 1 (TAdVIConfigGC.cpp:88)                   — shipped W1 fact
  *   TLogo ctor (:123-131) + TLogo::run_task (:135-197)           — the frame-1 consumer
- *   is_logo_clear_flag_set (:56) + logo_class_name (:36)
+ *   is_logo_clear_flag_set (:56) + logo_class_name (:37)
  * and asserts BOTH DTV outcomes through gx_vi's + this file's counters:
  *   DTV=0           -> disable_progressive_mode fired (OSSetProgressiveMode(0)
  *                      write #1, value 0) + check returns 0 -> state 4, SEGA logo
  *   DTV=1 + prog=1  -> zero disable writes, returns 1 + logo_clear_flag==1
  *                      -> state 1: TAdVIConfigGC dialog (the A3 hazard, now proven)
- *   DTV=1 + prog=0  -> era second gate (:231) still returns 0 with zero pad
+ *   DTV=1 + prog=0  -> era second gate (:216 @new; :231 @old) still returns 0 with zero pad
  *                      input (test_previous_buttons_packed==0, A3 evidence)
  * Selection axes: gx_vi_boot()/argv (runtime) and -DGX_VI_DTV_OUTCOME (compile).
  * Usage: vi_branch            # all three scenarios (gate default)
@@ -38,7 +39,7 @@
  * is retail-dead (A4: no writer of TLogo.state=2). None of these stubs sits
  * on the asserted state-0 branch. */
 static u32 g_prev_test_calls;
-s32 test_previous_buttons_packed(void *pad, s32 mask) {
+s32 test_previous_buttons_packed(ControllerInputContext *pad, s32 mask) {  /* VH2 (v9, stop-1 §3): era @8369a016f ControllerInput.h:52 — :43 forwards typed pad to H4-typed pso_era_test_previous_buttons_packed (def ControllerInput.cpp:691 via pump), zero casts (stop #36 honored) */
     g_prev_test_calls++;
     return pso_era_test_previous_buttons_packed(pad, mask);
 }
@@ -51,6 +52,7 @@ TObject::TObject(TObject *parent) { (void)parent; m_name = nullptr; }
 
 static u32 g_ctor_viconfig, g_ctor_sega, g_ctor_sonic, g_ctor_adx, g_ctor_modem;
 TAdVIConfigGC::TAdVIConfigGC(TObject *parent) { (void)parent; g_ctor_viconfig++; m_48 = 0; }
+s32 TAdVIConfigGC::is_answered() { return 0; } /* VH3b (v9): era TAdVIConfigGC.h:18 member — stub posture "dialog stays open" = same truth as the @old free-stub it replaces at the call site (A3) */
 TAdSEGAlogo::TAdSEGAlogo(TObject *parent) { (void)parent; g_ctor_sega++; }
 TAdSoniclogo::TAdSoniclogo(TObject *parent) { (void)parent; g_ctor_sonic++; }
 TAdADXlogo::TAdADXlogo(TObject *parent) { (void)parent; g_ctor_adx++; }

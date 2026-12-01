@@ -22,7 +22,7 @@ BUILD_DIR := $(REPO)/build
 GXDIR     := $(REPO)/host/gx
 BRINGUP   := $(REPO)/host/bringup
 DECOMP_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../../external/pso-decomp)
-DECOMP_SHA  := 6b38b5383
+DECOMP_SHA  := 8369a016f
 
 LINK_TARGET ?= arm64-apple-macos12.0
 OUT := $(BUILD_DIR)/vi_branch
@@ -45,7 +45,7 @@ HOSTCFLAGS := -std=c11 -g -Wall -Wextra -DPSO_PORT_LAYOUT_WAIVER -D_DARWIN_C_SOU
 CXXFLAGS := -std=c++17 -g -Wall -Wextra -fms-extensions -Wno-c++11-narrowing \
             -DPSO_PORT_LAYOUT_WAIVER -D_DARWIN_C_SOURCE \
             -include $(COMPAT) -include $(WAIVER_HDR) \
-            -I$(INPUT)/include -I$(BRINGUP)/include -I$(GXDIR) \
+            -I$(REPO)/compat/njs -I$(INPUT)/include -I$(BRINGUP)/include -I$(GXDIR) \
             -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src -target $(LINK_TARGET)
 
 .PHONY: all clean

@@ -59,7 +59,7 @@ void TObject::delete_children() {
     if (g8_delkids_n < 32) g8_delkids_roots[g8_delkids_n++] = this;
 }
 
-extern "C" void *mem_alloc(u32);   /* era linker name: memory.h:6 extern "C" block — hg3_heap_supply.o exports _mem_alloc */
+extern "C" void *mem_alloc(u32);   /* H2 (v8): era deleted @8369a016f (0 hits) — C-linkage now carried by the PORT-LOCAL extern "C" block at hg3_heap_supply.cpp (H1), which exports _mem_alloc */
 extern void f7_safe_free(void*);   /* port-local C++ — matches f7_language.cpp def */
 
 /* ---- P2-FONT-F7 seat install (walk binary): the free pair runs at era-zero

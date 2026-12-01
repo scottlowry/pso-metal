@@ -31,9 +31,8 @@
 
 u32 locked_cache_heap_handle;
 
-s32 init_texture_header_and_alloc(u8 *p, s32 width, s32 height, s32 format) {
-    GinjaTextureHeader *header = (GinjaTextureHeader *)p;
-    s32 ret = init_ginja_texture_header(header, (u32)width, (u32)height, (u32)format);
+s32 init_texture_header_and_alloc(GinjaTextureHeader *header, u32 width, u32 height, u32 format) {
+    s32 ret = init_ginja_texture_header(header, width, height, format);
     switch (ret) {
     case 0:
         ret = alloc_buffer_from_heap(header);

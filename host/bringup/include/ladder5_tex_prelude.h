@@ -77,6 +77,6 @@ void move_data(void *dst, const void *src, s32 n);
 s32 init_ginja_texture_header(GinjaTextureHeader *header, u32 width, u32 height, u32 format);
 u32 get_texture_buffer_size(GinjaTextureHeader *header);
 s32 alloc_buffer_from_heap(GinjaTextureHeader *header);
-s32 init_texture_header_and_alloc(u8 *p, s32 width, s32 height, s32 format);
+s32 init_texture_header_and_alloc(GinjaTextureHeader *header, u32 width, u32 height, u32 format); /* era @new GinjaTextureAlloc.h:10 (v7 G6) */
 
 #endif /* LADDER5_TEX_PRELUDE_H */

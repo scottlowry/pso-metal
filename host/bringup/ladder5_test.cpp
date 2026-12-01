@@ -27,8 +27,8 @@
 #define AOFF offsetof
 
 /* ---- ladder4 rungs (era slices, same objects ladder4_test links) ---- */
-struct TLobby;
-extern u32 *find_gvrt_texture_chunk(TLobby *lobby, u32 *out_id, u32 *data);
+struct GvrTextureDesc;
+extern u32 *find_gvrt_texture_chunk(GvrTextureDesc *desc, u32 *out_id, u32 *data);
 extern GslArchiveEntry *find_gsl_entry(const char *name, s32 unused);
 extern AdxfHandle *gsl_adxf_handle; extern GslArchiveEntry gsl_archive_entries[256];
 extern s32 gsl_entry_count;
@@ -95,7 +95,7 @@ int main() {
           "S1 era find_gsl_entry hit + full 0x41C-byte fixture read off fake_disc (AN rung intact)");
     GvrTextureDesc desc_raw; memset(&desc_raw, 0xCC, sizeof desc_raw);
     u32 id_raw = 0;
-    u8 *texels = (u8 *)find_gvrt_texture_chunk((TLobby *)&desc_raw, &id_raw, (u32 *)raw);
+    u8 *texels = (u8 *)find_gvrt_texture_chunk((GvrTextureDesc *)&desc_raw, &id_raw, (u32 *)raw);
     u32 wformat = p2an_be32(desc_raw.format);
     u16 wwidth = p2an_be16(desc_raw.width), wheight = p2an_be16(desc_raw.height);
     CHECK(texels == raw + 0x1C && wformat == 9 && wwidth == 32 && wheight == 32
@@ -119,7 +119,7 @@ int main() {
 
     /* ============ E1: the seam runs the FULL era chain on the real pack ============ */
     GinjaTextureHeader hdr; memset(&hdr, 0xCC, sizeof hdr);   /* every field 0xCC sentinel */
-    s32 seam_ret = init_texture_header_and_alloc((u8 *)&hdr, (s32)wwidth, (s32)wheight, (s32)wformat);
+    s32 seam_ret = init_texture_header_and_alloc(&hdr, wwidth, wheight, wformat);
     CHECK(seam_ret == 0,
           "E1a seam init_texture_header_and_alloc(pack) ret==0 — era wrapper r3 flow "
           "0x803DA144 `cmpwi r3,0`/beq→alloc; alloc ret 0 == OSAllocFromHeap hit (:803DB1DC-:803DB1EC bne path)");
@@ -168,7 +168,7 @@ int main() {
 
     /* ============ E3: mipmap flags + loop (era .s mtctr/bdnz/break) ============ */
     GinjaTextureHeader hdr_mip; memset(&hdr_mip, 0xCC, sizeof hdr_mip);
-    s32 mip_ret = init_texture_header_and_alloc((u8 *)&hdr_mip, 32, 32, (s32)(0x100 | 9));
+    s32 mip_ret = init_texture_header_and_alloc(&hdr_mip, 32, 32, (u32)(0x100 | 9));
     CHECK(mip_ret == 0 && hdr_mip.format == 9 && hdr_mip.flags == 0x80000000u,
           "E3a fmt 0x109 (mip bit): header.format masked back to 9 (:803DB0CC clrlwi 24), flags |= 0x80000000 "
           "(:803DB104 `oris r7,r7,0x8000` == .s shift form of the bit-31 flag), mipmap picked by clrrwi bit test :803DB184");
@@ -195,13 +195,13 @@ int main() {
     GvrTextureDesc db; u32 idb = 0;
     GinjaTextureHeader h1; memset(&h1, 0xCC, sizeof h1);
     texture_error.code = 0;
-    u32 *r = find_gvrt_texture_chunk((TLobby *)&db, &idb, (u32 *)bad);
+    u32 *r = find_gvrt_texture_chunk((GvrTextureDesc *)&db, &idb, (u32 *)bad);
     CHECK(r == 0 && texture_error.code == 4 && IS_CC_PTR(h1.pixels),
           "F1 bad magic 0x44434241 (<GBIX, cmpw :9CEC/:9CF0, bge :9CF4 err leg): era walk NULL + texture_error.code=4 "
           "(:803D9D5C-:9D68 `stw r0,0x8(r3)`); the upload chain is never entered — wrapper pixels sentinel intact");
     /* F2 ret==4: mip bit + non-square — .s-defined skip-alloc path */
     GinjaTextureHeader h2; memset(&h2, 0xCC, sizeof h2);
-    s32 f2 = init_texture_header_and_alloc((u8 *)&h2, 32, 16, (s32)(0x100 | 9));
+    s32 f2 = init_texture_header_and_alloc(&h2, 32, 16, (u32)(0x100 | 9));
     CHECK(f2 == 4 && h2.size == 768 && IS_CC_PTR(h2.pixels) && h2.flags == 0x80000000u,
           "F2 era-defined: fmt 0x109 w32 h16 → init ret 4 (cmplw r4,r5 :803DB0E8-:803DB0F0 `li r31,0x4`) BUT size still computed "
           "(unconditional `stw r3,0x14` :803DB13C == 512+128+32+32+32+32 = 768 mip sum) and wrapper SKIPS alloc "
@@ -234,13 +234,13 @@ int main() {
           "no clamp, no panic (UNDEF-PORT on the C-assert side; port = no-op, era-true)", s6);
     /* F6 colour-indexed header flag: format-bit provenance (AN pack §6 note) */
     GinjaTextureHeader h7; memset(&h7, 0xCC, sizeof h7);
-    s32 f6 = init_texture_header_and_alloc((u8 *)&h7, 32, 32, (s32)(0x200 | 9));
+    s32 f6 = init_texture_header_and_alloc(&h7, 32, 32, (u32)(0x200 | 9));
     CHECK(f6 == 0 && h7.flags == 0x8000u && h7.format == 9 && h7.size == 1024,
           "F6 fmt 0x209 → flags==0x8000 (rlwinm bit-0x200 test :803DB108-:803DB114 `ori r7,r7,0x8000`), header.format still 9, "
           "size still 1024 — the AN pack's colour-indexed 0x8000 flag equals an era header flag iff the GVR format word carries bit 0x200");
     /* fmt 0x800 tail-flag (completes the three documented bits) */
     GinjaTextureHeader h8; memset(&h8, 0xCC, sizeof h8);
-    s32 f7 = init_texture_header_and_alloc((u8 *)&h8, 32, 32, (s32)(0x800 | 9));
+    s32 f7 = init_texture_header_and_alloc(&h8, 32, 32, (u32)(0x800 | 9));
     CHECK(f7 == 0 && h8.flags == 0x40000000u && h8.format == 9 && h8.size == 1024,
           "F6b fmt 0x809 → flags==0x40000000 (:803DB118-:803DB124 bit-0x800 test → `oris r7,r7,0x4000`), header.format == 0x809&0xFF == 9, "
           "bpp therefore still sees 9 → size 1024 (the 0x800 attr bit never reaches the sizer — clrlwi 24 at :803DB0CC)");

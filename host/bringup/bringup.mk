@@ -13,6 +13,7 @@ DECOMP_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../../external/pso-d
 COMPAT      := $(REPO)/compat/pso_metal_compat.h
 WAIVER_HDR  := $(BUILD_DIR)/waivers/pso_assert_waivers.h
 PRS_SRC     := $(DECOMP_ROOT)/src/pso/system/prs.cpp
+PRS_HDR     := $(DECOMP_ROOT)/include/pso/system/prs.h
 # P2-Y targets (docs/p2-bringup-2.md §1 inventory):
 FADE_SRC    := $(DECOMP_ROOT)/src/pso/system/TScreenFadeController.cpp
 MEMORY_SRC  := $(DECOMP_ROOT)/src/pso/system/memory.cpp
@@ -76,13 +77,15 @@ $(OUT)/waiver.stamp: $(REPO)/build/waivers/pso_assert_waivers.h | $(OUT)
 # window = (u8*)0x80001800 literal is rebased to the arena-window global in a
 # GENERATED copy. Guards prove the copy differs from the read-only decomp
 # source in that single literal and nothing else.
-$(GEN)/prs_glue.cpp: $(PRS_SRC) $(BRINGUP)/include/prs_window_glue.h | $(GEN) $(OUT)/waiver.stamp
-	@n=$$(grep -c '0x80001800' $(PRS_SRC)); \
-	 [ "$$n" = 1 ] || { echo "GUARD: $(PRS_SRC) has $$n window literals (expected exactly 1) — stop"; exit 1; }
-	@sed 's/0x80001800/pso_prs_window_base/' $(PRS_SRC) > $@
-	@sed 's/pso_prs_window_base/0x80001800/' $@ > $@.roundtrip
+$(GEN)/prs_glue.cpp: $(PRS_SRC) $(PRS_HDR) $(BRINGUP)/include/prs_window_glue.h | $(GEN) $(OUT)/waiver.stamp
+	@n=$$(grep -c 'window = prs_output_window;' $(PRS_SRC)); \
+	 [ "$$n" = 1 ] || { echo "GUARD: $(PRS_SRC) has $$n prs_output_window assignment sites (expected exactly 1) — stop"; exit 1; }
+	@m=$$(grep -c 'u8 prs_output_window\[0x17FF\] AT_ADDRESS(0x80001800);' $(PRS_HDR)); \
+	 [ "$$m" = 1 ] || { echo "GUARD: $(PRS_HDR) has $$m window definitions (expected exactly 1) — stop"; exit 1; }
+	@sed 's/window = prs_output_window;/window = pso_prs_window_base;/' $(PRS_SRC) > $@
+	@sed 's/window = pso_prs_window_base;/window = prs_output_window;/' $@ > $@.roundtrip
 	@diff -q $@.roundtrip $(PRS_SRC) >/dev/null || \
-	  { echo "GUARD: glue copy drifted beyond the single window literal"; rm -f $@; exit 1; }
+	  { echo "GUARD: glue copy drifted beyond the single window rebase"; rm -f $@; exit 1; }
 	@rm -f $@.roundtrip
 	@echo "gen: prs_glue.cpp (era prs.cpp + 1 window-literal rebase, guarded)"
 
@@ -195,8 +198,8 @@ $(GEN)/ladder3_logo_glue.cpp: $(TLOGO_SRC) $(SBI_SRC) $(BRINGUP)/include/ladder3
 	   awk '/^void request_main_phase\(s32 phase\) \{/{f=1} f{print} f&&/^\}$$/{exit}' $(SBI_SRC); \
 	   awk '/^void reset_main_phase_state\(void\) \{/{f=1} f{print} f&&/^\}$$/{exit}' $(SBI_SRC); \
 	 } > $@.body
-	@for s in 'is_vi_config_answered' 'is_sega_logo_done' 'is_logo_exit_requested' 'is_adx_logo_done' \
-	          'switch (state)' 'request_main_phase(0xA)' 'void TLogo::render() {}' \
+	@for s in 'vi_config->is_answered()' 'is_sega_logo_done' 'is_logo_exit_requested' 'is_adx_logo_done' \
+	          'switch (state)' 'request_main_phase(MAIN_PHASE_TRIAL_AGREEMENT)' 'void TLogo::render() {}' \
 	          'main_phase_state.next = phase'; do \
 	   grep -qF "$$s" $@.body || { echo "GUARD: ladder3 logo slice missing '$$s' — stop"; rm -f $@.body; exit 1; }; \
 	 done; \

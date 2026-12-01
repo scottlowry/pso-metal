@@ -142,6 +142,7 @@ public:
     s32 answered;             /* == 0x48, is_vi_config_answered deref
                                  (0x8013F800 `lwz r3,0x48(r3)`)               */
     TAdVIConfigGC(TObject *parent);
+    s32 is_answered();  /* #412: era TLogo.cpp:58 def rides the l3-logo slice VERBATIM */
     virtual void run_task();
     virtual void render();
     virtual ~TAdVIConfigGC();

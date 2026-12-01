@@ -282,10 +282,10 @@ int main() {
     /* ============ PLAY-3 render_tick probes (spec §2.4 P10-P12) ============ */
     /* P10 fog flag: the one-liner effect_render slices carry REAL fog stores */
     int fog_before = g_fog_reads;
-    TParticleCtrl::begin_effect_render();
+    begin_effect_render(); /* W6 (v7b): free @8369a016f — era TParticleCtrl.h:86 */
     CHECK(scene_fog_enable_flag == 0,
           "L7-P10a begin_effect_render (VERBATIM EffectRender.cpp:10) -> disable_scene_fog's REAL store scene_fog_enable_flag==0 (SceneFog.cpp:26-28 read-back)");
-    TParticleCtrl::end_effect_render();
+    end_effect_render();
     CHECK(scene_fog_enable_flag == 1 && g_fog_reads == fog_before + 2,
           "L7-P10b end_effect_render (:12) -> enable store ==1; counted apply_scene_fog saw the flag BOTH ways (+2 per call pair, spec P10)");
 
