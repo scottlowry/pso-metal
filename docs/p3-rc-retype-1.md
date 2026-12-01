@@ -131,3 +131,115 @@ hashes only, bytes never committed; disc paths never printed; `gx_logo_driver.cp
 (live R-d4 seat); submodule object-level @`6b38b53837`; no kanban; own-path add exactly this
 file; no -A/amend/push.
 *Claims==stat: docs/p3-rc-retype-1.md*
+
+## 8. ACCEPTED — V-bitrep adopted on owner conviction; this §8 is now the sole R-c authority (2026-11-30, HEAD `0e89227` verified same-turn)
+
+**Status flip:** The owner convicted landed RGB5A3 polarity 2026-11-30 ("ones on the right":
+bit15=1 ⇒ RGB555 opaque, bit15=0 ⇒ RGBA444, bit-rep scaling) — V-bitrep is now gate-truth
+(law: docs/p3-rgb5a3-witness-1.md; derivation: docs/p3-a3-fix-1.md §2). **§2/§3/§5's
+landed-law tables and §6's SEAT-READY flag are SUPERSEDED by this §8** — kept above as
+landed-era history, not seat input; §4's propagation table is superseded by a3-fix §4's
+gate-delta table (rd-tree 9 rows + rc-prep/seq9 cites re-pin THERE, not here). §1's
+sheet-port disproof and §5's era-text verification stand as record. Coverage count moves to
+a3-fix's machine count: **32 of 34 slots move under V-BITREP** (pal[0] + distinct hold).
+
+### 8.1 Adopted anchor tables — PASTED VERBATIM from a3-fix §2 (paste-not-retype law: derivation, method validation, and witness-consensus proofs live there; NOTHING recomputed here)
+
+§2a (8 slots):
+
+| anchor | landed (rc-retype, dies) | V-BITREP pinned | V-floor |
+|---|---|---|---|
+| bank RGBA8 fnv | `5430FC251C0E5F40` | **`40A37C89BD9DC619`** | `C9EA0308B3E522F4` |
+| 96×96 box fnv | `75E6E1F3C5B61E26` | **`8A580ADF570EF35B`** | `34A90D91CE9B171B` |
+| 256² page fnv | `3FEBC95CA3096AB4` | **`A88C5A36FCE92E31`** | `924D6BE10A84FFE4` |
+| pal[0] `0xFFFF` | (255,255,255,255) | UNCHANGED | UNCHANGED |
+| pal[255] `0x8000` | (0,0,0,0) | **(0,0,0,255)** | (0,0,0,255) |
+| opaque entries | 93 | **187** | 187 |
+| alpha<255 entries | 163 | **69** | 69 |
+| distinct RGBA | 245 | **245 UNCHANGED** | 244 |
+
+§2b (26 slots: 13 G-cell RGB + 13 α):
+
+| cell | bank val | landed (dies) | **V-BITREP RGB / α** | V-floor α |
+|---|---|---|---|---|
+| G-C1 (16,16) | `0x6011` | (197,0,139)/255 | **(0,17,17)/219** | 218 |
+| G-C2 (80,16) | `0x60EF` | (197,57,123)/255 | **(0,238,255)/219** | 218 |
+| G-C3 (16,80) | `0xCEF7` | (238,255,119)/145 | **(156,189,189)/255** | 255 |
+| G-C4 (80,80) | `0x0078` | (0,24,197)/255 | **(0,119,136)/0** | 0 |
+| G-C5 (48,16) | `0x5033` | (164,8,156)/255 | **(0,51,51)/182** | 182 |
+| G-C6 (48,80) | `0x6011` | (197,0,139)/255 | **(0,17,17)/219** | 218 |
+| G-C7 (16,48) | `0xCEF7` | (238,255,119)/145 | **(156,189,189)/255** | 255 |
+| G-C8 (80,48) | `0x0078` | (0,24,197)/255 | **(0,119,136)/0** | 0 |
+| G-C9 (48,48) | `0x0078` | (0,24,197)/255 | **(0,119,136)/0** | 0 |
+| G-C10 (40,16) | `0x5033` | (164,8,156)/255 | **(0,51,51)/182** | 182 |
+| G-D11/D12/D13 | `0x0078` | (0,24,197)/255 | **(0,119,136)/0** | 0 |
+
+Carries + pins (a3-fix §2a note, same paste law): raw-bytes census rows and tile-index fnvs
+(TL…BR + box `07D11B37ABDE67B6`) stay decode-independent — CARRIED (this doc §2); Datum §3
+carry cell C1 (52,312)→texel(2,2) idx1 `0x0078`: PACK `0x0018C5FF` → **`0x00778800`**
+(0,119,136,0); Chrome-page two-source CHECK re-pins `3FEBC95CA3096AB4` →
+**`A88C5A36FCE92E31`**. Canary teeth (a3-fix §2b): CA-R1 G-C1 (0,17,17)≠G-C2 (0,238,255) ✓;
+CA-R2 G-C5 (0,51,51)≠G-C7 (156,189,189) ✓. **V-FLOOR is NOT adopted** (V-BITREP pinned by
+witness consensus); it appears only in the pasted columns as the documented fallback.
+
+### 8.2 Seat instruction — R-c reseat blueprint (replaces §6)
+
+R-c reseat types: **rc-prep §1 hunk map + rc-seat-datum §4 frozen decisions** (drive law
+`gx_menu_list_b_str`, stats `vtxdesc_cmds==3`/`dl_calls==3`/`tris==50`/`verts==100`, H5
+got[32], CA-R1..4 teeth, names/macros, supply offsets — all carry; RB_CANARY_MAX 11→12 per
+GO-4 below) **+ this §8.1 tables + a3-fix §2c's 6 menu-driver PACK wants**:
+`gx_menu_driver.cpp:215` T1, `:221` T7, `:222` T8 cream `PACK(246,238,222,255)` →
+`PACK(187,187,187,255)` (0xF6EEDEFF→`0xBBBBBBFF`); `:233` CA-7 cream → `PACK(187,187,187,255)`;
+`:234` CA-7 black idx1 → `PACK(0,0,0,0)`; `:235` CA-7 red idx2 → `PACK(0,0,0,182)`
+(0xA40000FF→`0x000000B6`). CHECK `:436` wording → "8 T cells (3 gray stems + 5 white)";
+`g_want` T2–T6 idx0 white UNCHANGED (a3-fix §2c).
+
+### 8.3 Conditional branches → RESOLVED-GO (one line each)
+
+- **GO-1** a3-fix header "⚠ APPLY ONLY ON OWNER CONVICTION" — convicted 2026-11-30; branch fired, V-bitrep tables are gate law.
+- **GO-2** a3-fix §1b/§2 "V-BITREP vs V-FLOOR fallback" — GO V-BITREP (witness consensus); V-FLOOR stays fallback-only, unadopted.
+- **GO-3** a3-fix §1c oldpol canary pin (`clut.h:249-250` retarget + doc-comment refresh) — GO; typed in a3-fix's E1, before this seat.
+- **GO-4** a3-fix §5 CA-A3-2 "RB_CANARY_MAX 11→12 if fix precedes R-c else reuse slot" — GO 11→12 (fix precedes R-c, §8.5).
+- **GO-5** a3-fix §6/§7 stop-2 "owner footage/pair-render ambiguous ⇒ no seat" — cleared; pair renders judged, conviction issued.
+- **GO-6** a3-fix §8 "R-c MUST consume THIS doc's §2 tables in place of rc-retype §2/§3" — GO; §8.1 IS that consumption, SEAT-READY flag now lives in this §8.
+
+Not polarity-conditional, unchanged: §7.1 dolphin-emu oracle leg stays open as external
+witness (ORACLE question, no longer gates this seat); §7.2 swap-in contract stays
+supply-gated (`f256_hyouji*` arrival); §7.3 vtxdesc 1-vs-2 + C2 flip want remain frozen
+datum-§4 seat decisions.
+
+### 8.4 ⚠ SEAT SUB-TASK RC-L7P4-1 (its own numbered rung — LOUD: do NOT silently re-anchor)
+
+**The L7-P4 flat-canary loses its teeth under bitrep scaling.** Witness (a3-impact §"L7-P4"
++ §2 FLIPS): CPU-proxy coherence L 0.2416/0.6187 vs **XC 0.1866/0.4821 — canary < the 0.500
+floor → leg FAILS under XC (V-BITREP) only**; a3-fix §4 records "re-measure; verdict expected
+stable; STOP-3" (margin flips ⇒ structural consequence beyond polarity, escalate). Remedy is
+**threshold-band RE-DERIVATION from owner imagery** (a3-impact §4: "extra gate-design rung,
+owner-eyeball law"), not a value swap. Rung scope: L7-P4 lives in the logo driver
+(`gx_logo_driver.cpp:927`, R-d4 lane — untouched by this seat and by this doc); the rung runs
+in the a3-fix wave's E2 (suite + re-measure + pair regen) and its re-derived band lands there;
+R-c's suite gate reads the post-re-derivation band, never the old 0.500 floor.
+
+### 8.5 Ordering vs a3-fix (hard)
+
+**R-c reseat runs AFTER a3-fix lands** — decoder code before anchor tables: a3-fix E1
+(clut.h §1 + menu §2c + §5 canaries) + E2 (§8.4 rung) commit first, so §8.1 wants describe
+COMMITTED code, never a pending decoder. Matches a3-fix §8 queue (fix ⇒ R-c ⇒ T2 ⇒ T3/T4/T5)
+and its hazard line (fix before R-c = 2 events total).
+
+### 8.6 Errata echo (carries)
+
+rb-text §4's stale row-5 quote (its closing parenthetical: T2/T4/T5 read idx0 WHITE from that
+quote; driver table `:208-211` is authority — disclosed in a3-scenes' two-source check)
+**stays stale and carries into the V-bitrep era**: the idx0-white wants themselves are
+UNCHANGED (a3-fix §2c), so no seat "fixes" rb-text §4 wants from §8 — only its row-5 quote
+note is wrong, owned by rb-text's own lane.
+
+**SEAT-READY (this §8, replacing §6): YES**, gated on §8.5 ordering; blueprint = rc-slice
+structure + rc-prep §1 + datum §4 frozen decisions + §8.1 + §8.2 + §8.4 rung.
+
+Discipline: zero builds/launches; paste-not-retype (no values recomputed in this section);
+append-only §8, history intact; path-class only, bytes never committed; disc paths never
+printed; `gx_logo_driver.cpp` untouched; submodule gitlink untouched @`8369a016f`; no
+kanban; own-path add exactly this file; no -A/amend/push.
+*Claims==stat: docs/p3-rc-retype-1.md*
