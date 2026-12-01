@@ -1,0 +1,7 @@
+# Commit-author normalization for the AI lane tree.
+# Every commit here is authored by AI agents under Scott Lowry's direction
+# (see README banner); early lanes used placeholder identities whose email
+# addresses GitHub may match to unrelated accounts. Map them all home.
+Scott Lowry <Scott@ScottLowry.net> <hermes@nousresearch.com>
+Scott Lowry <Scott@ScottLowry.net> <pso-metal-lane-ai@localhost>
+Scott Lowry <Scott@ScottLowry.net> <scott.lowry@pso-metal.local>
