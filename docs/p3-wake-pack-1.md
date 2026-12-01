@@ -397,3 +397,5 @@ discovery owed at seat time.
 - **Key gate:** probe v3 **AS PRINTED** (`docs/p3-probe3-audit-1.md` §4, `a54e79c`; leg 0b bash-3.2-guarded twin form mandatory per `e460b59`) + v11's leg-4c extension when 426-9 lands.
 - **Abort chain:** stopped again ⇒ ONE stop-datum commit at `docs/p3-repin-426-9-seat-stop-1.md` (stop grammar: failing grep verbatim, revert; landing or stop-datum, no third outcome).
 - **Next wake after GREEN:** a3-fix via `docs/p3-a3fix-arm-1.md` (`9f67daf` + ARM-2 append when present — `git log --oneline -1 -- docs/p3-a3fix-arm-1.md`).
+
+> Drift disclosure (row `6e4163c`): write-step HEAD `3818bf5` moved mid-lane to `4d1be61` (sibling docs-only `4917411`/`362bb37`/`4d1be61`, zero code delta) before commit step; all cites re-verified ancestor-of-`4d1be61` same-turn YES, 426-9 still ABSENT (TBD stands), ARM-2 append present = `4917411`, 13-dirty + gitlink `8369a016f` as-found.
