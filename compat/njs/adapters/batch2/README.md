@@ -19,5 +19,5 @@ stable batch-2 slot and points at the single source of truth:
   (HP +27 / batch-3 +3), so HP and AQP3 each own a disjoint, site-listed set.
 - Probe regime for consumers: identical laws to batch-1 — `-Icompat/njs`
   `.cpp`-only, three-`-include` order, facade before `host/bringup/include`,
-  waiver pin `d4382fcd…` era, never regen. Receipts: profile
+  waiver pin `93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0` era, never regen. Receipts: profile
   `cache/scratch/aqp2/{NJS,BASE}/err/`.
