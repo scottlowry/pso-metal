@@ -165,3 +165,22 @@ path-class + hashes only; disc paths never printed; committed reads via `git sho
 submodule gitlink untouched; no -A/amend/push; no kanban; Scott Lowry identity; own-path
 add exactly 1 file.
 *Claims==stat: docs/p3-a3-rb-integration-1.md*
+
+## 7. Drift disclosure (P3-A3-RB-INTEGRATION-1 ADDENDUM, own-path append-only, ZERO-BUILD)
+
+Honest correction per dd0cf23/cb2e3de/e1166cf precedent (amend forbidden): the commit-step
+receipt (de9061d) claimed "HEAD dd0cf23 verified same-turn write+commit steps" but the
+commit-step rev-parse was `e1166cf` — wave moved mid-turn. Band dd0cf23..e1166cf =
+meter-ledger-1 (295a48b), seq8-restamp (df86b6b), 285flip (199639f), a3-l7p4-errata
+(96cd924), morning-pack §7 intake-fill/addendum (8531728, e1166cf): `git diff --name-only`
+on the band = **zero non-docs files**; driver, gx_logo_clut.h, rc-retype, rb-text, rd-tree
+UNTOUCHED — every §1-§6 cite holds. `docs/p3-a3-fix-1.md` received append-only ERRATA
+(96cd924) at §4 :192 only — 0 deletions verified this step; my paste sources §2c/§8.2 are
+above/outside that row and byte-unchanged. Cross-check: §5 row E2-4 was already typed to
+the corrected L7-P4 state (keep-0.500 midpoint 0.4964, TI 0.2625 / CANARY 0.6851,
+STOP-3 NO-FIRE prediction) — coherent with 96cd924, no §2/§3/§5 restatement owed. Second
+slip: §6 stop-1's "STOP-3" reference in §5-E2-4 reads as fire-condition only; authority is
+now a3-fix §4 :192 restated row (STABLE / NO-FIRE unless >0.005 deviation arms stop-1).
+Meter cross-note: meter-ledger-1 §1 counts "R-c menu 13->14" — my §3 roster is the R-b
+current 13/13 (leg 14/CA ids 8-12 arrive at R-c, §4), no conflict.
+*Claims==stat: docs/p3-a3-rb-integration-1.md*
