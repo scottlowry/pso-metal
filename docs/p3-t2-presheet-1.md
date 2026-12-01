@@ -261,7 +261,7 @@ guards): `title_scene_instance` host carrier NULL store (n23-1), `TLobby::update
   touches no `host/gx/dl/**` file; the composite/capture/canvas goldens
   (`c5dbc75d…`/18011 B, `d5ede9bb…`/29799 B, `0da56e92…`/12082 B — p2-frames-1 ERRATA) and
   every `L9S2_*` census macro (p3-rd4-presheet-1 §2) are UNMOVED; logo/frames/menu suite
-  meters byte-stable; waiver pin `d4382fcd0659357f` untouched. Frames GVMH walk is a
+  meters byte-stable; waiver pin `93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0` untouched. Frames GVMH walk is a
   READ-ONLY grammar clone.
 
 ## 5 — BYTES-DISCOVERY REMAINDER (explicit seat work; T2 lands either way)
