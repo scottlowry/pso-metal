@@ -519,3 +519,12 @@ object-level only for [tip] deltas; host reads `git show HEAD:<path>` at `596a5d
 same-turn; disc paths never printed, local_assets path-class names only; own-path add
 exactly this doc; no -A, no amend, no push; no kanban.
 *Claims==stat: docs/p3-t2-presheet-1.md*
+
+## 10 — SHIFT-ERRATA (fold-in from `docs/p3-post-v8-anchor-precheck-1.md` §1 T2 table + §2 seat-4 verdict; append-only; needle-not-line duty governs)
+
+| stale cite/needle | corrected value | basis |
+|---|---|---|
+| §9.3/§2 row H2 `pso_system_card_filename` base cite `:130` | `:135` post-v7b (needle text UNCHANGED, count==1) | precheck-1 §1 T2 row 4: W2 +3 (insert before `struct TAdSinglePlyChrSelectGC` @:105) + W4 +2 (after `extern s32 card_load_sequence_state;` @:129), 426-5 §1 typed hunks; verified THIS turn @`ca63288`: `git show HEAD:host/bringup/include/ladder9_trial_prelude.h` grep -cF `extern char pso_system_card_filename[0x20];` = **1 @:130**; W2/W4 insert simulation → **1 @:135** |
+| §9.6 mk cite `:585` (clean HEAD) vs `:588` (dirty, mirror) | NO change to needle; cite drift ruled out-of-scope | precheck-1 §1 T2 last row: +3 dirty-mk cite drift — t23 §1 needle-not-line ruling already governs here; noted, not restated |
+
+H2 types full needle text, not a line number: count==1 governs pre- and post-v7b. ZERO-BUILD; docs-only own-path append; no hunk retyped.

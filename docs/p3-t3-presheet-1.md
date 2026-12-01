@@ -518,3 +518,15 @@ Claims==stat: this append touches docs/p3-t3-presheet-1.md only (1 file, append-
 sibling-owned code/build file touched or read-write by this lane (concurrent v8 seat dirt left as found);
 disc paths never printed; local_assets path-class only. ZERO-BUILD: no gen/make/ninja/test executed —
 era needles verified by `git show 8369a016f:<path>` text matching in scratch, glue never written.
+
+## 8 — SHIFT-ERRATA (fold-in from `docs/p3-post-v8-anchor-precheck-1.md` §1 T3 tables + §2 seat-4–5 verdict; append-only; ALL rows = needle-not-line duty: type text, count==1 governs)
+
+| stale cite/needle | corrected value | basis |
+|---|---|---|
+| §1 row H1 as-written chs2 needle `…_8001ED80.cpp` (count 0) | `    "chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp"),` | BROKEN pre-existing (v5 rename) — governed by t23 §6 NOT-typable-blind ruling (cited, not restated); §9.3-form adopted; verified THIS turn @`ca63288`: gen old-text grep -cF = 0, new-text = 1, `chs2` @:61 |
+| §2.3 row H4 prelude `struct TTitleScene : TObject {` + ctor line (`:99-100`) | UNMOVED `:99`/`:100` | precheck-1 §1 T3: W2@105 lands below; verified THIS turn: grep -cF count==1 @:99 at HEAD AND after W2/W4 insert sim |
+| §2.3 row H5 prelude extern (`:162`; sheet prose `:163`) | `:167` (+5) | precheck-1 §1 T3 SHIFT(+5): W2 +3 / W4 +2 (426-5 §1); verified THIS turn: count==1 @:162 → @:167 under insert sim |
+| §2.2 row H3 run_prelude `u32 m_flags; TObject *m_prev, *m_down, *m_next;` (`:195`) | `:196` (+1) | precheck-1 §1 T3 SHIFT(+1): S3 (426-4 §1, run_prelude :52 3→4 lines); verified THIS turn: count==1 @:195 → @:196 under S3/W1 sim |
+| §7 E5(b) run_prelude extern block `*tl_clipout, *tl_fade, *tl_fadeafter;` (sheet cite `:267`; base-measured `:265`) | `:266` (+1) | precheck-1 §1 T3 SHIFT(+1): same S3 leg; verified THIS turn: count==1 @:265 → @:266 under sim |
+
+T-d member-grammar stays HOLD-gated on v7b-green (t23 §5-1), unchanged. ZERO-BUILD; docs-only own-path append; no hunk retyped.
