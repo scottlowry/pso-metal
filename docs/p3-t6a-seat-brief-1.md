@@ -161,3 +161,6 @@ seat lane, but the shared index swept it into the a3fix-brief commit before this
 step (index.lock race); content byte-identical to authored text, no sibling edit of this file
 (`c620ec4` receipt concurs). Own-path commit `HEAD` = this append only. Claims==stat:
 docs/p3-t6a-seat-brief-1.md (append-only, 1 file)
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L15. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
