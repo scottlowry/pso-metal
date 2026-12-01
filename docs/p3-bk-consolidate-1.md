@@ -119,3 +119,6 @@ read-only); own-path add exactly `docs/p3-bk-consolidate-1.md`; cited shas ances
 (`731c463` `2230ba3` `9b7a105` `fe104dc` `1420448` `69aa327` `2897ed4` `f3fc36a` `5825c2b` `a28f2e1`);
 no -A, no amend, no push (this doc), no kanban; Scott Lowry identity; disc paths never printed;
 local_assets path-class only. Claims==stat: docs/p3-bk-consolidate-1.md
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L10, L110 (L113 failure-branch recompute). Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
