@@ -168,3 +168,6 @@ re-read same-turn @`8369a016f`. Commit step uses explicit pathspec per `9b7a105`
 
 ## §6-note (2026-12-01, ZERO-BUILD append-only): T-d RESOLVED PRE-TYPED — §6 HOLD re-state now stale
 `docs/p3-td-presheet-1.md` (`b6bc58c` + drift note `c1cfd28`) §5 verdict = **PRE-TYPED**: T-d = the single HG3.282 golden+canary insertion block (4 CHECK call-sites = T3's entire +4 delta, hg3 64/63→68/67); final 65-line byte-exact block in presheet §3 (sheet §2.5 lines 248–312 verbatim + E5(b)'s two unk_1C→owner swaps), insertion anchor after 281f close `:441` in `hg3_trial_test.cpp`, needle count==1 @`:443`, re-grep-at-seat duty stated. This supersedes §6's "T-d HOLD" re-state (`9e69f49`) and the `ca63288` "T-d stays v7b-green-gated" grammar — gate discharged, former rows retained but stale. T3 seat runs exactly ONE verification: `git show HEAD:docs/p3-td-presheet-1.md | grep -c 'PRE-TYPED'` (==1). All three cited shas ancestor-verified same-turn.
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L11. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
