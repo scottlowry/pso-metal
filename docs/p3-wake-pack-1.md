@@ -386,3 +386,14 @@ discovery owed at seat time.
 - **a3-fix (Seat 2) arm condition: text stands** (still gated on seat-1 batch landing receipt); wake now led by `docs/p3-a3fix-consolidate-1.md` (`5721795`+`5913b8b`), baseline re-resolved @`9d9901e`/`3ab54b7` — driver 42/1780/md5 `c91647d2…`, menu :57=7, gitlink `8369a016f` held.
 - **Seat 1/seat-4 wake now additionally led by** `docs/p3-seat4-consolidate-1.md` (`3ab54b7`); v10 closure **CONFIRM / GO for seat-4** per `docs/p3-closure-recheck-1.md` (`c2aa2eb`) — supersedes nothing in `d97ccb5`, confirms it.
 - **R-c, T2, T3, BK, T6a, T4, T5: NO CHANGE** since authoring — no post-pack doc amends their cites; R-c arm row re-cited VERBATIM by a3fix-consolidate §4.
+
+---
+
+## SEAT-5 — merged v7→v11 batch (dispatch label "seat-5"; supersedes Seat 1 dispatch row — v11 typing owed per stop-34/35 datum `62ac249`; wake FIRST)
+
+- **Goal:** land v7→v11 merged batch as one disclosed seat — v7–v10b typed set as printed + v11 enum-surface typing (MAIN_PHASE class); expected commit subject **REPIN-V11-SEAT**; probe GREEN before battery (run.sh 14/14 receipt in msg).
+- **Governing:** `docs/p3-repin-426-4/5/6/7/8.md` + v10b `3305902` + `docs/p3-repin-426-9.md` (426-9 sha TBD — verify at landing: `git log --oneline -1 -- docs/p3-repin-426-9.md`; seat does not start until present); stop datum `62ac249` rides as input.
+- **Prior state (verify FIRST, same-turn):** `git merge-base --is-ancestor 62ac249 HEAD` rc=0; `git log --name-only --pretty= 62ac249..HEAD | grep -v '^$' | grep -vc '^docs/'` == 0 (docs-only commits since datum); `git status --porcelain | grep -c '^ M'` == 13 (dirty baseline as-found); `git ls-tree HEAD -- external/pso-decomp` → gitlink `8369a016f` (checkout untouched).
+- **Key gate:** probe v3 **AS PRINTED** (`docs/p3-probe3-audit-1.md` §4, `a54e79c`; leg 0b bash-3.2-guarded twin form mandatory per `e460b59`) + v11's leg-4c extension when 426-9 lands.
+- **Abort chain:** stopped again ⇒ ONE stop-datum commit at `docs/p3-repin-426-9-seat-stop-1.md` (stop grammar: failing grep verbatim, revert; landing or stop-datum, no third outcome).
+- **Next wake after GREEN:** a3-fix via `docs/p3-a3fix-arm-1.md` (`9f67daf` + ARM-2 append when present — `git log --oneline -1 -- docs/p3-a3fix-arm-1.md`).
