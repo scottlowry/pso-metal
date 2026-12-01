@@ -154,3 +154,10 @@ stop-datum line citing the blocker; never push, never exceed event cap, never ty
 cap.
 
 *Claims==stat: docs/p3-t6a-seat-brief-1.md*
+
+DRIFT DISCLOSURE (append-only, own-path, ZERO-BUILD, HEAD c620ec4 verified same-turn): this
+brief's content landed in sibling commit `fe104dc` (2-file stat) — own-path `git add` staged at
+seat lane, but the shared index swept it into the a3fix-brief commit before this lane's commit
+step (index.lock race); content byte-identical to authored text, no sibling edit of this file
+(`c620ec4` receipt concurs). Own-path commit `HEAD` = this append only. Claims==stat:
+docs/p3-t6a-seat-brief-1.md (append-only, 1 file)
