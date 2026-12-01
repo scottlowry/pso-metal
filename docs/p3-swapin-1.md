@@ -204,3 +204,14 @@ untouched @`8369a016f`); values pasted from landed docs, none recomputed; local_
 path-class names + hashes only, bytes never committed; disc paths never printed; no kanban;
 own-path add exactly this one file; no -A, no amend, no push; Scott Lowry identity.
 *Claims==stat: docs/p3-swapin-1.md*
+
+## 7. COMMIT-STEP ERRATUM (append-only; write-step HEAD claim was b9a0e00 — commit-step rev-parse was 3120b79)
+
+Honest correction per dd0cf23/cb2e3de precedent (amend forbidden): the landing commit message
+claimed HEAD b9a0e00 at "write+commit"; actual commit-step parent was 3120b79. Drift band
+b9a0e00..3120b79 machine-verified docs-only (`git diff --name-only`: p3-dayclose-integrity-2.md
+alone; zero driver/ledger/era-cite impact — every §1-§6 fact holds). Corroboration free of
+charge: that dayclose audit independently re-verified this lane's salvage claim — swapin path
+"clean-absent: untracked, worktree absent, log --all empty" as of b9a0e00, so
+complete-from-zero stands.
+*Claims==stat: docs/p3-swapin-1.md*
