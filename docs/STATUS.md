@@ -1,4 +1,4 @@
-# STATUS — pso-metal snapshot (2026-11-30)
+# STATUS — pso-metal snapshot (2026-11-30; §6 refresh 2026-12-01 GOVERNS — it supersedes header/§1/README status and queue claims where they conflict)
 
 Current truth era: parse battery **apply-8** (`docs/p2-stitch-apply8.md`,
 measured at the pre-v5 pin `6b38b53837`), decomp input pinned at
@@ -129,3 +129,37 @@ fixtures are synthetic by design (`host/bringup/fake_disc/README.md`).
 
 *Every item above was phrased for public readers: no personal paths, no
 game content, no internal process vocabulary.*
+
+## 6. Status refresh — 2026-12-01 (all cites machine-verified same-turn at `9c2bf21`; commit-time HEAD `9bb3ee6` — drift = two doc-only sibling lanes, zero code delta, all cites re-verified ancestors)
+
+- **Queue position.** The v8 combined seat (v7+v7b typed set + v8 link retypes + R0) ran
+  its landing clean — 26/26 v7+v7b groups + 6/6 v8 old sides byte-exact count==1, 9/9
+  regen rc=0, waiver B4 regen byte-identical at `93f0e5fa…`, S21 DEAD:NONE — then
+  **halted at linked-probe leg 5** (STOP #34+#35: untyped `vi_branch_driver.c:43` `void*`
+  wrapper forwarding into the H4-typed `pso_era_test_previous_buttons_packed` — a link-class
+  call site outside the audited batch surface; a cast there = laundering, refused). The
+  typed set **STANDS unchanged**; battery never entered; tree reverted to lane-start.
+  **v9 vi-harness retype: successor mandate issued, sheet in authoring** (type
+  `vi_era_harness.h:49` + `vi_branch_driver.c` at the new `ControllerInput.h:52` class;
+  probe errata folded). Datum: `docs/p3-repin-426-6-seat-stop-1.md` (`9c2bf21`). Next after
+  v9 lands: **a3-fix → R-c → T2 → T3 → brand-knob → T6a → T4-synth-subset → T5 capture**,
+  per the governing queue `docs/p3-morning-pack-1.md` §8 (`34a0c8c`, itself written at
+  `e367f59`); intake greps govern every seat.
+- **Pin state.** Decomp pin **HELD @`8369a016f`** (gitlink re-verified this turn via
+  `git ls-tree HEAD -- external/pso-decomp`) until upstream **#432 land-or-die**
+  (`docs/p3-repin-431-1.md` §5 HOLD, `0e04f03`). #432 CURRENT state from the track sheet
+  (`docs/p3-pr432-track-1.md`, `5719f15`, observation 2026-12-01T16:00–16:02Z UTC):
+  **OPEN**, MERGEABLE/CLEAN, head `908a104e50` (20 commits), base == master tip
+  `4792e06d5a`, zero maintainer signal, CI pass. On terminal state: bump **once**,
+  straight to the then-current tip, full run.sh at seat-clear; the census 15-refix-cite
+  list rides that batch.
+- **Instrument upgrade landed.** The seat gate is now the **linked-probe**: a LINKED-binary
+  sweep across all suite targets replaces `-fsyntax-only` (stop-3 §3(iii),
+  `docs/p3-repin-426-5-seat-stop-3.md`, `e367f59`). Teeth proven in-seat: legs 1–4 GREEN
+  (16 binaries compile+link, fresh nm receipts), leg 5 RED caught the linkage-class defect
+  `-fsyntax-only` structurally cannot see (`9c2bf21` §2).
+- **Owner asks.** One consolidated plain-language sheet: `docs/p3-supply-ask-1.md`
+  §SUPPLY-CURRENT (`78eacf8`) — era-pixel supply (chrome trio, `Title_eng`, footage
+  anchors, mode-select +8), pending decisions (AA smoothing, optional 12-asset pass), and
+  the standing waiver law (any hash move beyond `93f0e5fa…` needs explicit owner OK).
+  Supply census at last re-list: 0/12 staged.
