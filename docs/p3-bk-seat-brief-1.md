@@ -153,3 +153,6 @@ stop-datum line citing the blocker; never push, never exceed event cap, never ty
 cap.
 
 *Claims==stat: docs/p3-bk-seat-brief-1.md*
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L9. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
