@@ -199,3 +199,14 @@ the T4-owned zone; sibling-lane files untouched; submodule checkout + gitlink @`
 untouched; own-path add exactly this one file; no -A, no amend, no push; no kanban; Scott Lowry
 identity.
 *Claims==stat: docs/p3-t5-presheet-1.md*
+
+## 7. ERRATA — P3-BACKHALF-RECONCILE-1 fold (append-only; needles re-verified count==1 @HEAD `31c7042` this turn)
+
+- **E3 (§2/§6 PREREQ-T4 diff vs p3-t4-synth-presheet-2 `718b545`):** k4 intake figure — **no
+  conflict**: this sheet's "**11 or 12**" ≡ ps2 §3 "land k4 = 11 … or 12 — PINNED at landing
+  receipt" ≡ ps2 B4; terminal 12–14 matches ps2 §3 verbatim. Real gap found: this sheet's §2
+  wire-stream gate assumes T4's landing receipt pins the **SG-3 golden** — ps2 never promised it;
+  closed by ps2 §6 fold (receipt MUST print SG-3 color0-stream fnv f=0..120 + per-anchor
+  emission-list fnvs). §6 item 1 stands once read against ps2 §5 (T4 SEAT-READY YES on paper;
+  blockers queue-only). No T5-side figure changes; row order 8→9 unchanged.
+Claims==stat (this fold): docs/p3-t5-presheet-1.md (append-only, zero builds, gitlink untouched @`8369a016f`).
