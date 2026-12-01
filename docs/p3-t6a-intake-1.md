@@ -116,3 +116,6 @@ Zero builds THIS turn; no repo write except this doc; disc paths never printed; 
 path-class only; no -A, no amend, no push; no kanban; Scott Lowry identity; 13 dirty baseline
 files untouched; submodule checkout + gitlink untouched @`8369a016f`.
 *Claims==stat: docs/p3-t6a-intake-1.md*
+
+§ERRATA-R2 (integrator fold 2026-12-01, from docs/p3-backhalf-reconcile-1.md): §1's "285/286 flip after T5 per §7.2 rows 10.5/10.6" cites non-governing §7 text. Governing truth = morning-pack §8 row order (+ 8-ERRATA) and docs/p3-t6b-intake-1.md (7329b6c, HOLD). Conclusion unchanged.
+*Claims==stat: docs/p3-t6a-intake-1.md (append-only)*
