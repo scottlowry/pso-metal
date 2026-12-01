@@ -264,3 +264,17 @@ a3-rb-integration-1 — morning dispatch must re-run this grep before seating ro
 Zero builds; submodule untouched; own-path append-only 1 file; no -A, no amend, no push; no
 kanban; Scott Lowry identity; disc paths never printed.
 Claims==stat: docs/p3-morning-pack-1.md
+
+### 7.6 Addendum — mid-commit drift + meter-ledger landing (honest correction; §7.5's
+"HEAD df86b6b both ends" was true at write step but commit-step rev-parse = `295a48b` — amend
+forbidden, correction here per precedent). **`docs/p3-meter-ledger-1.md` LANDED `295a48b`**:
+§7.1 meter-ledger row flips NO→YES. §7.2 rows 11/12 collision notes now RESOLVED by cite
+(not duplicate): meter-ledger **§2 cumulative trajectory table** (terminal 93+n286 truth /
+94+n286 label, intake+landing per seat in this pack's §1 order) + **§3 conflict C1** (286 legs
+vs T6b/T7 baseline — n286 unpinned by any sheet, 285flip receipt must fix; intake-greps-govern
+adjudication stands) + **§5 paste-ready seat intake cards** = per-seat expected-meter source at
+dispatch. Row 10.6's 70→? = ledger's n286 variable, stays open until 286flip sheet lands.
+Remaining [pending] after this pass: **repin-426-5 (v7b), 286flip-1, a3-rb-integration-1** —
+three, not four. Zero builds; own-path append-only 1 file; no -A/amend/push; no kanban;
+Scott Lowry identity; disc paths never printed.
+Claims==stat: docs/p3-morning-pack-1.md
