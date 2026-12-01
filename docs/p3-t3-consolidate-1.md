@@ -132,3 +132,6 @@ git status --porcelain | grep '^??'      # untracked build/** as found; never ad
 ```
 
 No builds ever (zero-build lane); seat-4 owns code/build; this wake reads `git show HEAD:` only.
+
+## §6-note (2026-12-01, ZERO-BUILD append-only): T-d one-line re-state now stale — PRE-TYPED
+`docs/p3-td-presheet-1.md` (`b6bc58c` + `c1cfd28`) §5 verdict = **PRE-TYPED**: T-d = the single HG3.282 golden+canary insertion block (4 CHECK call-sites = T3's entire +4 delta, hg3 64/63→68/67), final 65-line byte-exact block in presheet §3 (sheet §2.5 lines 248–312 verbatim + E5(b)'s two unk_1C→owner swaps), anchor after 281f close `:441`, needle count==1 @`:443`, re-grep-at-seat duty stated. §6's T-d HOLD re-state (`429503c`) and `ca63288` "T-d stays v7b-green-gated" row are retained-but-stale; 68⇒GO-landed branch now has a pre-typed block, 64+PARTIAL⇒HOLD naming-carrier-shape branch retired (carrier shape RESOLVED zero-build in presheet §2b). ONE verify command for the T3 seat: `git show HEAD:docs/p3-td-presheet-1.md | grep -c 'PRE-TYPED'` (==1). All cited shas ancestor-verified same-turn.
