@@ -31,7 +31,7 @@ make -C build parse DECOMP_ROOT=/path/to/pso-decomp
 | `Makefile` | parse driver; variables `DECOMP_ROOT`, `PARSE_TARGET`, `LINK_TARGET`, `JOBS` |
 | `units.txt` | generated unit list (`find src -name '*.cpp' -o -name '*.c'`, sorted, relative to `DECOMP_ROOT`) |
 | `gen_waivers.py` | fail-closed waiver generator (reads `../data/assert-verdicts.tsv`) |
-| `waivers/pso_assert_waivers.h` | generated force-include header; ACTIVE today — 2,946 of 3,333 LAYOUT_ASSERTs neutralized over 1,549 RUNTIME-WAIVE types (disk `build/waivers/waiver-status.txt`; era `docs/p2-stitch-apply7.md:51`; pin d4382fcd0659357f), all other verdicts keep their asserts |
+| `waivers/pso_assert_waivers.h` | generated force-include header; ACTIVE today — 2,924 of 3,333 LAYOUT_ASSERTs neutralized over 1,549 RUNTIME-WAIVE types (disk `build/waivers/waiver-status.txt`; era `docs/p2-stitch-apply7.md:51`; pin 93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0), all other verdicts keep their asserts |
 | `parse/` | per-run artifacts: `fail.txt`, `summary.txt`, `err/<unit>.err` (gitignored) |
 | `parse_fail.txt` | `list-fail` output (gitignored) |
 | `smoke/host_smoke.c` | link-target proof program |
