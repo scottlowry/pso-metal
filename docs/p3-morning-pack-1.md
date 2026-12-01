@@ -13,8 +13,8 @@ identity; disc paths never printed.
 
 | paper | path | status at intake |
 |---|---|---|
+| v8-band paper | `docs/p3-repin-430-1.md` | **LANDED mid-lane `5761e9c`** (#430 naming-wave bump recipe 8369a016f..da80bba99, chains after v7; typed 17-needle retype + S25/S26 seams; 0 sheet re-anchor on all queue papers incl. T2/T3/T4/T4b/T6/T7/T8/T9a/brand-knob/a3-fix; seat-ready YES conditional post-v7-green, 1ev typ/2 cap, stops 30-33 incl. pre-edit dry-run vs tree_tip) — consumes its own [pending]; appends as **seat-15 candidate after v7** without renumbering §1 |
 | v7 re-pin sheet | `docs/p3-repin-426-4.md` | **[pending]** — absent (T9A-PRESHEET-1 receipt confirms absent) |
-| v8-band paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
 | footage-reverify paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
 | 285flip paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
 | RC-L7P4 paper (flat-canary owner-image band re-derivation, landplan §3 XC-0.4821<0.500 leg) | `docs/p3-*` (path TBD) | **[pending]** — absent |
@@ -157,8 +157,9 @@ Model line pinned for every seat: `model: ThinkingCap-Qwen3.8-Flash-Next-oQ4e-mt
   flip notifications.
 - **Cron cleanup state:** `crontab -l` → **no crontab for scott** (clean, verified same-turn; no
   pso launchd entries — only Hermes app + gateway). Nothing to clean.
-- **Doc wave drift** — 5 live papers landed since intake HEAD `2d844a9` (their HEAD+receipt lines
-  govern); meter/needle counts above re-govern at morning HEAD.
+- **Doc wave drift** — mid-lane arrival `5761e9c` (v8-band) indexed §0; remaining live papers
+  (v7, footage-reverify, 285flip, RC-L7P4) land after this pack — their HEAD+receipt lines
+  govern; meter/needle counts above re-govern at morning HEAD.
 
 ## 5. Overnight autonomy (conservative — seat work waits for Scott GO per card law)
 
@@ -178,9 +179,10 @@ a3-fix/R-c ordered pair (§8.5).
 
 ## 6. Commit stamp
 
-Authored 2026-11-30 (PST) for 2026-12-01 AM dispatch. Repo HEAD at commit step:
-see `git log -1 --format=%h` — this doc's own commit parent = `2d844a9`-or-later (wave drift
-disclosed in §4). Submodule untouched @`8369a016f` per STATUS/audit-4 same-turn reads.
+Authored 2026-11-30 (PST) for 2026-12-01 AM dispatch. Intake HEAD `2d844a9`; wave moved
+mid-lane — `5761e9c` (v8-band repin-430-1) landed before my commit step (parent `5761e9c`),
+consumed above, drift disclosed per law. Submodule untouched @`8369a016f` per
+`git submodule status` same-turn.
 
 Discipline: zero builds/launches; own-path add exactly docs/p3-morning-pack-1.md; no -A, no
 amend, no push; no kanban; Scott Lowry identity; disc paths never printed.
