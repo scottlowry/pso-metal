@@ -121,3 +121,8 @@ t23 §5-1 stop ("no T3 typing before v7b-green") + sheet E8 HOLD govern SEAT DIS
 
 Discipline: ZERO-BUILD; repo reads `git show HEAD:<path>` + submodule object-level @`8369a016f` same-turn; scratch outside repo (block extraction diffed vs sheet fence: 65 lines, 2 substitutions asserted count==1 each, `unk_1C` residual 0); no sheets edited; sibling-owned docs stayed out; all cited shas merge-base --is-ancestor HEAD YES same-turn (`abb0be2` `9e69f49` `8fd4047` `ca63288` `429503c` `b591551` `2a1b37d` `62ac249`); disc paths never printed; local_assets path-class only; own-path add exactly `docs/p3-td-presheet-1.md`; no -A, no amend, no push, no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-td-presheet-1.md (1 file)*
+
+## 6 — COMMIT-STEP DRIFT DISCLOSURE (append-only, own-path; fleet law; commit `b6bc58c`)
+
+Write-step HEAD `4d1be61` moved mid-lane to `206801b` before the commit step (band `4d1be61..206801b` = `4a607b8` `6e4163c` `1cb9743` `6c16996` `6ede866` `206801b` — `git diff --name-only` minus docs/ = **0 lines**, docs-only siblings incl. v11 sheet `docs/p3-repin-426-9.md` landing `6ede866`; commit message's `4d1be61` "verified at commit step" phrasing corrected here). All §2 absolutes re-verified IDENTICAL at `b6bc58c` same-turn: T-d needle count==1, hg3 `CHECK(`==64, carrier def still prelude `:127` (wave-2 UNLANDED — v11 sheet live, seat undispatched per seat5-arm `1cb9743`/`206801b`), waiver `d4382fcd` @HEAD. §4 standing update: "awaiting v11+ re-arm" ⇒ v11 typed sheet now live at `6ede866` (14/14 CLEAN, SEAT-READY YES); nothing in §2b/§3 changes — the carrier-shape resolution cites 426-5 typed new-sides, which 426-9 re-confirms STAND unchanged.
+*Claims==stat: docs/p3-td-presheet-1.md (1 file, append-only)*
