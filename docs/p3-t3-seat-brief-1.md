@@ -41,7 +41,7 @@ NOT-seat-ready rows. Intake greps govern (ledger §0 law); Δ0 rows are landing-
 | # | check | exact command | PASS at seat-5 wake | observed @`c620ec4` | FAIL branch |
 |---|---|---|---|---|---|
 | P1 | submodule pin | `git ls-tree HEAD external/pso-decomp` | `8369a016f5f2ca…975` | ✅ same | any other ⇒ era-pin moved ⇒ §7 E1–E6 byte-verification re-run at new tip before ANY typing (E8 gitlink-scoped note), else STOP |
-| P2 ⚠CONDITIONAL | **v8+v9+v10 batch landed** (regen slice_fn + baseline link depend on it — §E baseline red-at-link) | `git show HEAD:host/input/include/pso_input.h \| grep -c 'ControllerInputContext \*pad'` ; `git show HEAD:host/bringup/waiver-header.sha256` ; `git log --oneline \| grep -iE 'REPIN-426-(6\|7\|8) SEAT'` | 3 / `93f0e5fa…` / batch-land commit present (probe-green receipt in its message) | **0 / `d4382fcd…` / STOP datums only** (`9c2bf21` leg-5, `807c1c5` leg-6 RED; v10 sheet live w/ sibling) | unlanded ⇒ **queue STOP — do not type**; wait for rows 1–4 |
+| P2 ⚠CONDITIONAL | **v8+v9+v10 batch landed** (regen slice_fn + baseline link depend on it — §E baseline red-at-link) | `git show HEAD:host/input/include/pso_input.h \| grep -c 'ControllerInputContext \*pad'` ; `git show HEAD:host/bringup/waiver-header.sha256` ; `git log --oneline \| grep -iE 'REPIN-426-(6\|7\|8) SEAT'` | 3 / `93f0e5fa…` / batch-land commit present (probe-green receipt in its message) | **1 (pre-v8 residue elsewhere; :69-70 still `void *pad`) / `d4382fcd…` / STOP datums only** (`9c2bf21` leg-5, `807c1c5` leg-6 RED; v10 sheet live w/ sibling) | unlanded ⇒ **queue STOP — do not type**; wait for rows 1–4 |
 | P3 ⚠CONDITIONAL | **T2 landed** (T3 after T2 per §8 row order + shared needles `chs2`/S8, first-lander law) | `git show HEAD:host/bringup/gen_ladder9_trial.py \| grep -c '"tts"'` ; `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -c 'g9_t2_'` | 1 / ≥1 | **0 / 0** ⇒ T2 seat unrun | 0 ⇒ STOP (queue order); if landed ⇒ EV-4: `title_scene_instance` def present ⇒ **delete T3's own def row** (t23 §3; double-def = link error, stop-(c) grammar) |
 | P4 | g9_log 256 marker (T3-unlanded state) | `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -c 'g9_log\[256\]'` | 1 (@:28) — intake state; landing flips to 512 (H6) | ✅ 1 | 512 ⇒ T3 already landed ⇒ stop, escalate |
 | P5 | hg3 meter intake | `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep -c 'CHECK('` ; `… \| grep 'CHECK(' \| grep -vc '^[[:space:]]*#'` | **64 label / 63 truth** → expect **68 / 67** at landing (+4, ERRATA-3/4 §B) | ✅ 64/63 | ≠64 ⇒ queue drift ⇒ STOP-with-datum to ledger, never type around |
@@ -151,5 +151,17 @@ only T-d is blocked, commit PARTIAL + stop-datum naming the shape.
   touching sibling-owned docs (`p3-repin-426-8.md`, `p3-closure-verify-1.md`,
   `p3-bk-seat-brief-1.md`, `p3-t6a-seat-brief-1.md` stay out), reading the dirty working tree
   as source.
+
+## 9. COMMIT-STEP DRIFT DISCLOSURE (append-only, own-path; fleet law)
+
+HEAD moved `c620ec4`→`9b7a105`→`2d1398b` between write and commit steps (commit `abb0be2`
+message parenthetical asserted a match — corrected here; that commit also carried one P2
+observation error, fixed above). Band machine-checked: `9d68c8e` (t6a drift append),
+`9b7a105` (P3-RACE-ERRATA-1), `abb0be2` (mine), `2d1398b` (t4 brief) — `git diff --stat`
+= docs only, **zero code delta** ⇒ every §3 P-row observation and §4/§6 grep stands verbatim
+at `2d1398b`. P2 correction: `ControllerInputContext *pad` count pre-v8 = **1**, not 0 — pre-v8
+residue at `:71` (`pso_era_test_controller_flag_4c_color`, v9-sheet-proven typed), while the
+v8-H4 targets `:69-70` remain `void *pad`; PASS-state target 3 unchanged. Submodule gitlink
+re-read same-turn @`8369a016f`. Commit step uses explicit pathspec per `9b7a105` forward law.
 
 *Claims==stat: docs/p3-t3-seat-brief-1.md*
