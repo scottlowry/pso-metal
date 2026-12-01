@@ -12,7 +12,7 @@ Native recompiler port of **Phantasy Star Online Episode I & II Plus** (GameCube
 from — [`zeroz41/pso-decomp`](https://github.com/zeroz41/pso-decomp), consumed as a
 pinned read-only input.
 
-Status: **Phase 3 — the real phase dispatcher walks 1→0xA and the trial scene mints; the CI8 signboard plate is human-verified; CMPR hue defect CLOSED (BE-u16 RGB565 endpoint law landed, card t_41325af7); SEGA-logo tile-grid seam glitch killed at the present stage (era-true native entry composite + footage-calibrated L9-S1 gate, card t_71b30dd8, `docs/p2-seq-1.md` §6) — owner-eyeball acceptance pending.**
+Status: **Phase 3 — SEGA-logo CLOSED: CMPR decode fixed twice (BE-u16 RGB565 endpoints, card t_41325af7; MSB-first index bits, `3d1bf05`) and the owner accepted the NEAREST settled-plate regime (`docs/p3-seq9-drawgap-1.md` §7); R-d4 band-character gates with STRIP/SMEAR canaries landed (`ae03529`); LINEAR filter + era deflicker ship as env-gated capability (defaults nearest/off). Title chain: census landed, T1 payload-arm landed (`c7f1ecf`) — the walk now mints `TTitleScene`; T2–T5 sheets typed. Input: trial-live (`08b0c15`); title START-press mapped per T5 census. Era pin `8369a016f` (#426–#429 band); current HEAD **red at make** pending the v6 fix-forward batch — upstream #429 moved the sole `0x80001800` window literal `prs.cpp`→`prs.h` and the D3 `prs_glue` guard fails loud (STATUS header, `docs/p3-repin-426-2-seat-stop-1.md`).**
 Era texture-supply code (`init_and_load_tlut` → GVRT/GVPL chain → CLUT expand) executes
 natively end-to-end in real era call order into a Metal drawable. The genuine
 disc signboard plate renders correctly: the two-era defect (flat-vs-**TI 8×4**
@@ -30,7 +30,7 @@ The first linked LP64 Mach-O boots the era logic with 8/8 receipts.
 - **Not a decompilation.** Byte-matching the era binary is
   [`zeroz41/pso-decomp`](https://github.com/zeroz41/pso-decomp)'s job (100% matched).
   This repo takes that decomp as a **pinned input** — now vendored as the git
-  submodule `external/pso-decomp`, pinned `6b38b53837` — and makes it
+  submodule `external/pso-decomp`, pinned `8369a016f` — and makes it
   *run* on a machine that was never a GameCube.
 - **Bring your own content.** No game assets, ROMs, or ISOs here, ever — not in any
   commit, past or future. Everything under `host/bringup/fake_disc/` is synthetic —
@@ -60,17 +60,17 @@ The first linked LP64 Mach-O boots the era logic with 8/8 receipts.
    bytes stay byte-true through a proven swap layer (`compat/pso_byteswap.h`, 38/38
    incl. UBSan); live dangerous sites: few and named.
 
-## Where the numbers actually are (2026-11-27, all integrator-run)
+## Where the numbers actually are (2026-11-30; parse meters at the pre-v5 pin, suite meters = last green receipts at pre-v5 HEADs `ae03529`/`c7f1ecf` — current HEAD red-at-make pending v6, see STATUS header; all integrator-run)
 
 | meter | value |
 |---|---|
 | arm64_32 parse gate (legacy anchor) | **1,605 / 1,680** — `tools/parse_gate.py` floor 1605 |
 | true-LP64 parse, official adopted shape | **1,167 / 1,680 (69.5%)** — `make -C build parse-lp64`; collateral-vs-control now the **empty set** |
 | true-LP64 parse, full-stack battery stance | **1,258 / 1,680** (measured `docs/p2-stitch-apply4.md`; adoption gated on the handle/adapter programs) |
-| logo | era CLUT supply chain **executing and human-verified** for the CI8 signboard plate (TI 8×4 expand + RGB5A3/BE-carrier fixes per era disassembly witness — that RGB5A3 law is TLUT-only and STANDS); L7-P4 coherence gate with planted wrong-decode canary; **logo-exit scene structure landed**: 8-tile family-base mosaic + 32/61/32-tick fade ledger @30 Hz via the evidenced `GX_FRAMES_EXIT` regime. **CMPR DEFECT CLOSED (card `t_41325af7`, owner footage as external witness — numeric stats only, image never committed)**: disc CMPR endpoints decode as BIG-ENDIAN u16 plain RGB565, index-3 at `c0<=c1` OPAQUE BLACK (RGB565 carries no alpha — escape census 2/61→0/0); the old LE/RGB5A3-shared decode kept the white field but rendered the mark magenta (R-dominant 2895 / B 351) where the owner frame tallies **101037 B-dominant / 0 R-dominant**; post-fix the gate presents R 0 / B 3177 on a 94.43% white field. L9-U1 hue band INVERTED to footage-anchored (R-dominant ≤ 16 both sides, B ≥ 150), planted canaries x2 GPU-proven REJECTED (old law: R 2895 trips the cap; exchanged-halfword black-field model: 0.31% white trips the floor), exit suite 32/32→**33/33**; every decoded-CMPR receipt re-anchored was→now (`docs/p2-seq-1.md` §5, `docs/p2-frames-1.md` §6, `docs/p2-oracle-1.md` §6) |
+| logo | era CLUT supply chain **executing and human-verified** for the CI8 signboard plate (TI 8×4 expand + RGB5A3/BE-carrier fixes per era disassembly witness — that RGB5A3 law is TLUT-only; its polarity now carries an external-witness discriminator, **a3 HOLD pending owner call**, `docs/p3-rgb5a3-witness-1.md`); L7-P4 coherence gate with planted wrong-decode canary; **logo-exit scene structure landed**: 8-tile family-base mosaic + 32/61/32-tick fade ledger @30 Hz via the evidenced `GX_FRAMES_EXIT` regime. **CMPR DEFECT CLOSED (card `t_41325af7`, owner footage as external witness — numeric stats only, image never committed)**: disc CMPR endpoints decode as BIG-ENDIAN u16 plain RGB565, index-3 at `c0<=c1` OPAQUE BLACK (RGB565 carries no alpha — escape census 2/61→0/0); the old LE/RGB5A3-shared decode kept the white field but rendered the mark magenta (R-dominant 2895 / B 351) where the owner frame tallies **101037 B-dominant / 0 R-dominant**; post-fix the gate presents R 0 / B 3177 on a 94.43% white field. L9-U1 hue band INVERTED to footage-anchored (R-dominant ≤ 16 both sides, B ≥ 150), planted canaries x2 GPU-proven REJECTED (old law: R 2895 trips the cap; exchanged-halfword black-field model: 0.31% white trips the floor), exit suite 32/32→**33/33**; every decoded-CMPR receipt re-anchored was→now (`docs/p2-seq-1.md` §5, `docs/p2-frames-1.md` §6, `docs/p2-oracle-1.md` §6); **index-bit MSB-first fix `3d1bf05`** (row-byte texel columns, GameCube hardware law; blue-bbox mean|dBlue| 16.107→8.820 @1:1) and **owner acceptance of the NEAREST settled-plate regime** (`docs/p3-seq9-drawgap-1.md` §7) — **logo CLOSED**; R-d4 band-character gates + STRIP/SMEAR canaries `ae03529`; LINEAR (`GX_DL_FILTER`) + deflicker (`GX_DL_DEFLICKER`) kept as env-gated capability, defaults nearest/off |
 | boot | first linked Mach-O, **8/8 receipts**, era PRS/heap/DVD chain end-to-end |
-| suites | bring-up run.sh **GREEN 0 FAIL** (integrator re-run @d45497e, 575 PASS) · **rung-6 walk hg3_walk 26/26** (real dispatcher 1→0xA, exit-table fire-exactly-once, 19-root tree delete) · **rung-6 arrival hg3_trial 60/60** (trial scene minted through the real chain: generated 23+7 pair tables two-source-validated, one-behind sync law live, honest-quit + audio-dark + un-armed canaries trip as designed; P2-FONT-F7 language-set chain LIVE: F7a-f legs — era TLUT banks byte-exact, tmp_buf 0x40000 boot-supply law, F7f un-supplied canary trips in-run) · HG-1 29/29 · HG-2 270/270 · ladder7 62/62 · display-list 210/210 · window era FIXTURE 13/13 + GENUINE 13/13 + FRAMES 24/24 + frames+exit **34/34** (CMPRBE: +L9-U3 old-law canary leg; SEQ6: +L9-S1 seam gate — run_window.sh covers the FIXTURE + AV-1 legs only; genuine/frames legs run via local_assets env exports, `host/gx/preview/preview.sh logo-genuine`, `docs/p2-seq-1.md` §4/§6) · AV-1 10/10 · VI both branches · link 8/8 — receipts `docs/p2-hg3-1.md`, `docs/p2-hg3-2.md`, `docs/p2-seq-1.md`, `docs/p2-frames-1.md` |
-| waiver machine | 2,946 / 3,333 asserts over 1,549 types, sha-pinned (D8) across three verify guards |
+| suites | bring-up run.sh **GREEN 0 FAIL** (last full receipts @`ae03529`/`c7f1ecf`; **total stale-due-to-red** — current HEAD red-at-make pending v6) · **rung-6 walk hg3_walk 26/26** (real dispatcher 1→0xA, exit-table fire-exactly-once, 19-root tree delete) · **rung-6 arrival hg3_trial 63/63** (T1 payload-arm `c7f1ecf`: the walk mints `TTitleScene`; trial scene minted through the real chain — one-behind sync law live, honest-quit + audio-dark + un-armed canaries trip as designed; P2-FONT-F7 language-set chain LIVE: era TLUT banks byte-exact, tmp_buf 0x40000 boot-supply law, F7f un-supplied canary trips in-run) · HG-1 29/29 · HG-2 270/270 · ladder7 62/62 · display-list 210/210 · window era FIXTURE 13/13 + GENUINE 13/13 + FRAMES 24/24 + frames+exit **37/37** + menu 13/13 (R-b 'PSO EP' font `04fc1a1`) + settled pair nearest 25/25 / linear 25/25 (`ae03529`) (CMPRBE: +L9-U3 old-law canary leg; SEQ6: +L9-S1 seam gate — run_window.sh covers the FIXTURE + AV-1 legs only; genuine/frames legs run via local_assets env exports, `host/gx/preview/preview.sh logo-genuine`, `docs/p2-seq-1.md` §4/§6) · AV-1 10/10 · VI both branches · link 8/8 — receipts `docs/p2-hg3-1.md`, `docs/p2-hg3-2.md`, `docs/p2-seq-1.md`, `docs/p2-frames-1.md` |
+| waiver machine | 2,946 / 3,333 asserts over 1,549 types, sha-pinned (D8) across three verify guards; at-pin `8369a016f` regen 2,924/3,468/1,549 NOT approved — lands with v6 |
 | residual classes (measured, owned) | apply-8 LP64 FAIL=513, first-error partition: NJS wall 485 · FloorPop 9 · musyx 2 named · named tail 17 (`docs/p2-stitch-apply8.md` §Battery, `docs/p2-tail-2.md` §1); inert supply authored: adapter-queue 169 rows/673 sites batch-1 top-30 (`docs/p2-adapter-queue-1.md` §0-1), runtime-gated handle rows 258 (`docs/p2-apply7-recensus.md` §3) · packets/PppFrame/MWCC-asm/musyx-main all landed |
 
 The `docs/p2-*.md` series is the working ledger — every claim above has a receipt file
@@ -94,7 +94,7 @@ change doesn't land.
 
 Prereqs: Apple Silicon, Xcode clang, python3.9+. This repo **does not contain the game
 code** — the era decomp is vendored as the git submodule
-[`external/pso-decomp`](https://github.com/zeroz41/pso-decomp) (pinned `6b38b53837`;
+[`external/pso-decomp`](https://github.com/zeroz41/pso-decomp) (pinned `8369a016f`;
 `git submodule update --init`). Every build and parse lane (bringup, gx/dl, gx_window,
 the parse batteries) defaults `DECOMP_ROOT` to that repo-relative path — an
 explicit/exported `DECOMP_ROOT` still overrides for a different world (the decomp itself
@@ -120,12 +120,18 @@ is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
 
 ## Roadmap (honest)
 
-1. **Now**: rung-6 fully landed — "the walk" (HG3-271..274, `docs/p2-hg3-1.md`) **and** arrival at the
-   trial agreement screen (HG3-275..281, `docs/p2-hg3-2.md`); in flight: making the trial screen
-   INPUT-LIVE (HG3-284..290, `docs/p2-rung7-seams-1.md` + `docs/p2-rd-input-1.md` design). Logo exit
-   signboard plate human-verified; CMPR presented-by hue defect closed (t_41325af7); SEGA-logo
-   tile-grid seam glitch killed at the present stage (t_71b30dd8, `docs/p2-seq-1.md` §6) — owner-eyeball
-   acceptance pending. Long-tail class census continues.
+1. **Now**: era pin `8369a016f` (#426–#429 band). Current HEAD is **red at make** pending the
+   **v6 fix-forward batch** — a typed D3+body-sweep sheet restores green with the full battery at
+   one seat event (`docs/p3-repin-426-2-seat-stop-1.md`, STATUS header). Seat queue after v6
+   (`docs/p3-landplan-1.md`): **R-c chrome seat** — seat-ready on retype, **HOLD** on the RGB5A3
+   polarity discriminator (external witnesses vs accepted artifacts, owner call pending; fix
+   branch pre-typed `docs/p3-a3-fix-1.md`); **title ladder T2–T5** — presheets + T5 census typed
+   (`docs/p3-t2-presheet-1.md`..`docs/p3-t4-presheet-1.md`, `docs/p3-t5-census-1.md`), T1 landed
+   (`c7f1ecf`: the walk mints `TTitleScene`); synthetic title supply lane live
+   (`docs/p3-title-supply-1.md`). **Supply**: 13-file owner staging ask with priority-3 top set
+   (`docs/p3-supply-ask-1.md`). Logo owner-accepted in the NEAREST settled-plate regime
+   (`docs/p3-seq9-drawgap-1.md` §7); input trial-live (`08b0c15`, hg3_input 17/17), title
+   START-press mapped per T5 census. Long-tail class census continues.
 2. **Next**: uaddr-handle program (parse-clean → runtime-correct), link scale-up from the
    boot slice toward real game frame states, MusyX host-shim audio.
 3. **Later**: title → char-select → first area. Playable single-player is the milestone;

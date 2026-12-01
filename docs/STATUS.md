@@ -1,11 +1,21 @@
-# STATUS — pso-metal snapshot (2026-11-27)
+# STATUS — pso-metal snapshot (2026-11-30)
 
-Current truth era: battery **apply-8** (`docs/p2-stitch-apply8.md`), waiver
-header `d4382fcd0659357f…` verified equal to its pin `host/bringup/
-waiver-header.sha256` by same-turn read, decomp input pinned at
-`6b38b5383` (read-only, bring-your-own). Every number below cites its ledger
-line; where the receipt predates apply-8 the era is named. Consistency audit:
-`docs/p2-public-audit-1.md`.
+Current truth era: parse battery **apply-8** (`docs/p2-stitch-apply8.md`,
+measured at the pre-v5 pin `6b38b53837`), decomp input pinned at
+**`8369a016f`** — the #426–#429 band (v5 seam set `38e8b9e` + gitlink detach
+`9153ebc`; read-only, bring-your-own). Waiver header `d4382fcd0659357f…`
+verified equal to its pin `host/bringup/waiver-header.sha256` by same-turn
+read (the at-pin regen `93f0e5fa…` is NOT approved; tree clean).
+**Current HEAD is red at make, pending the v6 fix-forward batch:** upstream
+#429 moved the sole `0x80001800` window literal out of `prs.cpp` into
+`include/pso/system/prs.h`, so the D3 `prs_glue` guard
+(`host/bringup/bringup.mk:81`, "expected exactly 1") fails loud at make; a
+typed D3+body-sweep sheet lands at the next seat event with the full battery
+(`docs/p3-repin-426-2-seat-stop-1.md`). Suite meters below are the last
+actual green receipts at pre-v5 HEADs `ae03529`/`c7f1ecf`; counts that
+cannot re-run until green are marked stale. Every number cites its ledger
+line; where the receipt predates apply-8 the era is named. Consistency
+audit: `docs/p2-public-audit-1.md`.
 
 ## 1. Meters
 
@@ -14,12 +24,12 @@ line; where the receipt predates apply-8 the era is named. Consistency audit:
 | true-LP64 parse (official `make -C build parse-lp64`) | **1,167 PASS / 513 FAIL** of 1,680 (69.5%) | `docs/p2-stitch-apply8.md:24` |
 | arm64_32 legacy parse anchor | **1,605 / 1,680**; regression floor 1,605 (`python3 tools/parse_gate.py`) | `docs/p2-stitch-apply7.md:47`; gate on disk `tools/parse_gate.py:34` |
 | rebind collateral (regressions vs control battery) | **empty set** | `docs/p2-stitch-apply7.md:48`, `docs/p2-apply7-recensus.md:37` |
-| executing suites (`bash host/bringup/run.sh`) | **575/575 PASS**, 15 binaries EXIT=0, exit 0 | per-suite N/N sum verified same-run; integrator re-run @d45497e 2026-11-28 |
+| executing suites (`bash host/bringup/run.sh`) | **rc=0, FAIL=0 suite-wide** @`c7f1ecf`: hg3_trial **63/63** · ladder7 62/62 · hg3_walk 26/26 · hg3_input 17/17 · HG1 29/29 · HG2 270/270 · prs 16/16 — **stale-due-to-red**: current HEAD red-at-make (header), last 575/575 sum predates T1's +3 | `c7f1ecf` receipt; design `docs/p3-t1-presheet-1.md`; @d45497e sum superseded |
 | frame-loop test binary | **43/43 PASS** (28 PLAY-1 + 15 PLAY-2) | `docs/p2-ladder7-play2.md:29` |
 | display-list replay | **210/210** samples, verify_failures=0 | `docs/p2-stitch-apply7.md:56` |
-| logo window gates | genuine regime **13/13** (incl. L7-P4 coherence + wrong-decode canary) + fixture/AV-1 regimes green; human-verified render | `docs/p2-oracle-1.md` §5, integrator suite rerun 2026-11-27 (WIN_RC=0) |
+| logo window gates | genuine **13/13** + fixture **13/13** + AV-1 10/10 + frames+exit **37/37** + settled pair nearest **25/25** / linear **25/25** (`ae03529`, pre-v5 — stale-due-to-red); **NEAREST settled-plate owner-accepted** | `ae03529` receipt, `docs/p3-seq9-drawgap-1.md` §7, `docs/p2-oracle-1.md` §5 |
 | first-link boot slice | **8/8 receipts** (Mach-O) | `docs/p2-stitch-apply7.md:60` |
-| waiver machine | **2,946 / 3,333** asserts over **1,549** types | `docs/p2-stitch-apply7.md:51`; disk `build/waivers/waiver-status.txt` |
+| waiver machine | **2,946 / 3,333** asserts over **1,549** types (pre-v5 pin; at-pin regen **2,924 / 3,468 / 1,549** NOT approved — lands with v6) | `docs/p2-stitch-apply7.md:51`; `docs/p3-repin-426-2-seat-stop-1.md` |
 | big-endian hazard index | 629 files carry ≥1 hazard (of 3,814 scanned) | `docs/be-index-summary.md` §intro |
 
 Honesty law (see `AGENTS.md` §3): parse-clean means *compilable*, never
@@ -37,11 +47,14 @@ fail-loud generators (`AGENTS.md` §2); host code supplies seams only.
 | 3 | GSL archive table walk (era `find_gsl_entry` verbatim) | same run.sh; `docs/p2-tex-supply.md` |
 | 4 | GVRT/GVPL texture supply: synthetic 32×32 PAL8 GVR walked by the era chunk finder | same run.sh; `docs/p2-tex-supply.md`, commit-era note in `docs/p2-public-audit-1.md` §1c |
 | 5 | texture consumer chain (Ginja table → upload doorstep) | same run.sh; `docs/p2-gx-tex-consumer.md` |
-| 6 | logo driver: era CLUT supply chain end-to-end into a Metal drawable — genuine plate **owner-verified rendering**; TI 8×4 + RGB5A3 fixes landed with coherence gate + canary | `docs/p2-oracle-1.md` §5 (fix receipts, honest hash moves), issue #8 (closed) |
+| 6 | logo driver: era CLUT supply chain end-to-end into a Metal drawable — genuine plate **owner-verified**; CMPR twice-fixed (BE-u16 RGB565 endpoints + MSB-first index bits `3d1bf05`); **NEAREST settled-plate owner-accepted**; R-d4 band-character legs + STRIP (exit 9) / SMEAR (exit 8) canaries; LINEAR+deflicker env-gated, default off | `docs/p2-oracle-1.md` §5, `docs/p2-seq9-datum-1.md` §7/§8, `docs/p3-seq9-drawgap-1.md` §7, `ae03529`; issue #8 (closed) |
 | 7 | title frame loop: five promoted `TLogo::run_frame` legs execute era bodies verbatim, order-matched against the era source, with flip probes reading real era stores back | `docs/p2-ladder7-1.md` §1-2 (28/28) |
+| 7b | trial screen input-live: era pump-flip landed on rung-5/6 seams (`08b0c15`, hg3_input 17/17 with live teeth); title START-press chain mapped (F2 start mask, unlanded — rung T6) | `docs/p3-input-live-1.md`, `docs/p3-t5-census-1.md` |
+| 8 | title scene mint (T1): era `apply_settings` tail verbatim + change-state walk 1→2→0 — `create_mode_scene` case 0 mints `TTitleScene(tl_01)`; planted-NULL canary trips the early-return in-run | `c7f1ecf`: hg3_trial 63/63, run.sh rc=0 FAIL=0; `docs/p3-t1-presheet-1.md`, `docs/p3-title-census-1.md` |
 | boot slice | first linked LP64 Mach-O: era PRS/heap/DVD chain, 8/8 receipts | `docs/p2-stitch-apply7.md:59-60`, `docs/p2-first-link.md` |
 
-## 3. Known gaps by class (counts python-verified this session; the
+## 3. Known gaps by class (counts python-verified at the pre-v5 pin
+`6b38b53837` under apply-8 — re-measure gated on the v6 green battery; the
 partitions sum exactly: 485+9+2+17 = 513 = FAIL total)
 
 | class | count | what it blocks / status | ledger cite |
