@@ -259,6 +259,59 @@ Open questions:
 5. T4's `title:` rule pre-includes `$(INPUT_OBJS)` (t4 sheet silent on its mk link face) —
    if yes, T6a's scope stays logo/av1 only as typed; verify at whichever of T4/T6a lands first.
 
+## 7. ERRATA — T7-caught slips folded, two-source re-verified @`8369a016f` THIS turn (t6 sole authority again)
+
+p3-t7-presheet-1 §1.3/§1.4 caught two t6 slips + one reachability law. This §7 SUPERSEDES
+conflicting text above; §1/§2 stand as written otherwise. Every row re-verified by direct
+object-level `git show 8369a016f:` read THIS turn (era lines byte-checked before restating —
+two-source law, t7 body NOT trusted as sole cite) + machine-derived arithmetic (python, no
+hand-extension). Repo HEAD `344b4c4` verified same-turn; submodule detached `8369a016f`,
+checkout + gitlink untouched.
+
+**(7.1) Slip rows — orig -> corrected:**
+
+| # | Locus (this sheet) | Orig (slip) | Corrected (era truth @pin, verified THIS turn) |
+|---|---|---|---|
+| E-1 | §1 injection-targets ¶ | "kbd mask 4 = raw key code 95" | bit `0x4` pairs with **code 97** — `ControllerInput.cpp:33-34` index-aligned `TKeyBoardControl_key_bit_table[6]={16,32,64,128,4,2}` × `keyboard_poll_key_codes[6]={94,93,92,95,97,76}` (97 at index 4 ↔ bit 4). Code **95 ↔ 0x80** — UNREACHABLE by the `:49` mask-4 kbd twin. |
+| E-2 | §1 primitive-law ¶ | "mask 8 -> bits `0x8\|0x20000000`" | `pack_button_mask(8)` = **`0x8` alone** — `:669-671` `(8 & 0xFF0FFFFF) \| ((8 << 0x16) & 0x3C000000)`: `8 << 0x16` = `0x02000000` (bit 25) dies under `0x3C000000` (bits 26-29); machine-checked `pack(8) == 0x8`. Formula cite was right; the hand-extension was wrong. |
+| E-3 | §2b G-3 payload (downstream of E-1) | `pso_input_key_report({95},1)` | `{95}` sets `0x80` -> never fires the mask-4 read -> golden as written was a planted-dead leg. Corrected payload in 7.2. |
+
+**(7.2) Corrected G-3 golden + mask wording (T6b seat typing; replaces §2b G-3 verbatim):**
+- **G-3 (corrected):** fresh mint + `pso_input_key_report({97},1)` + 1 frame, pressed in the
+  post-w32 window (7.3 law) -> `state==1`, `g9_snd` saw `0x52D01` exactly once (R-E law
+  unchanged: press legs prove BOTH gate sources, p2-rd-input §3.4 step 4).
+- Mask wording for seat typing: PAD path — PADStatus `0x1000` -> `pad_button_map_table` row
+  (`ChunkMaterialState.cpp:202-206`) -> game mask 8 -> packed read word `0x8` (E-2, not
+  `0x8|0x20000000`). KBD path — key 97 -> `key_bit_table` bit `0x4` -> `accumulate_key_bits`
+  -> `pressed_with_sticks & all_direction_mask(4)`, and `all_direction_mask(4)` = `0x4`
+  single bit (`:660-663`, `<<0x10`/`<<0x16` legs land outside `0xF00000`/`0x3C000000` at
+  mask 4 — machine-checked THIS turn). G-2 pad golden + C-1/C-2/C-3 canaries UNAFFECTED.
+
+**(7.3) Reachability law (new pin fact; T6b goldens inherit):** `TTitleScene` ctor SUSPENDS
+the menu — `src/pso/ui/frontend/TTitleScene.cpp:342-344` `transition_controller->suspend_update()`;
+un-suspends ONLY via `set_flag_and_clear_download` `:248-254` (`clear_update_suspension`),
+fired by `destroy_download_server` `:222-227` = the `TScreenFadeIn` callback minted at ctor
+`:365`; fade-in law `TScreenFadeController.cpp:84-90` (`alpha = 255.0f` at ctor) + `:96-105`
+(`-8.0f`/frame, `<= 0` -> callback ONCE + self-suspend) => callback at frame 32
+(`ceil(255/8)` machine-derived). On a fresh mint `run_tasks` honors `SUSPEND_UPDATE` continue
+(§1 walk mechanism), so presses before ~w33 are INERT. **T6b goldens MUST press
+post-fade-in-frame-32.** Cross-ref T7 stop-5: whichever regime T6b lands for
+drive-through-suspension governs; a T6b seat that ignores the ctor suspend triggers T7's
+stop-5 pin-flag escalation — T7 goldens shift to the post-w33 window either way.
+
+**(7.4) Seat-ready re-affirm:** T6a (leg A) UNAFFECTED — link/plumbing only, zero kbd-pairing
+or mask-word typing. T6b CORRECTED-AND-READY — §2b typing stands verbatim except E-1..E-3
+applied at intake (the `{95}->{97}` edit is T7 §1.3's declared correction duty; folded here
+so T6b seats from THIS sheet alone) + 7.3 press-window law added to the test preamble.
+
+**(7.5) Wave drift (noted at commit step):** T7 sheet authored at HEAD `0e89227`; this errata
+appended with HEAD moving `344b4c4` -> `db4789a` INTRA-TURN (intervening commits = T8 presheet +
+v6 seat STOP-2 record, docs-only additions; no rb-text drift in the correction set — t6/t7
+sheets, `host/input/**` and every cited era file untouched by them; v6 stop-2 leaves bringup-lane
+files dirty in the working tree but names none of this sheet's cites; era pin unchanged at
+`8369a016f`, every §7 cite re-read object-level THIS turn rather restated from t7 text).
+Meter delta: +0 CHECKs (errata section, no test legs typed here).
+
 Discipline: zero builds, zero launches, zero disc reads; era reads object-level @`8369a016f`
 (pin reported same-turn by submodule status, checkout + gitlink untouched), [old-pin] cites
 only where marked; host reads `git show HEAD:` at `64a7ba2` + working greps, untracked
