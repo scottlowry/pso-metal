@@ -151,3 +151,20 @@ Discipline: zero builds/launches; committed reads `git show HEAD:` only; submodu
 files never touched; own-path add exactly 1 file; no -A/amend/push; no kanban; Scott Lowry
 identity.
 *Claims==stat: docs/p3-rc-intake-1.md*
+
+## 6. COMMIT-STEP ERRATUM (append-only; landing commit 77ecf4e claimed HEAD 092b24b at "write+commit" — commit-step rev-parse was c9cd661)
+
+Honest correction per dd0cf23/cb2e3de/b67a54f precedent (amend forbidden): write-step HEAD
+`092b24b` stands as measured; actual commit parent was `c9cd661`. Drift band
+`092b24b..c9cd661` = 5 commits (repin-426-5 addendum, meter-ledger ERRATA-1/2, 286flip-1,
+t45-intake-1): `git diff --name-only` band = 4 docs files, **zero `host/gx/` files** — every
+§1/§2 needle holds at c9cd661 (re-verified this step: `RB_CANARY_MAX 7` @:57, `oldpol` 0 hits
+repo-wide ⇒ a3-fix-first precondition still UNMET). Consumed-by-band fact: §3 row "286flip"
+now has a landed SHEET (`docs/p3-286flip-1.md`, n286=8 pinned — ledger C1 CLOSED per
+ERRATA-2); it stays a docs-only lane, code disjointness unchanged; downstream hg3 absolutes
+(285 +6, T6b intake 80 truth @full-queue) move only POST-R-c rows, this card's intake
+"63 (label 64)" at R-c's queue slot (post-a3-fix, pre-T2) unaffected. Sibling intake lane
+`t45-intake-1` independently concurs: `preview.sh :54-55` whitelist positions and R-c/R-c'
+"no preview edit collision — textual intersection only". Zero builds; own-path append-only
+touch of my doc; no -A/amend/push; Scott Lowry identity.
+*Claims==stat: docs/p3-rc-intake-1.md*
