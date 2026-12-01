@@ -199,3 +199,18 @@ Discipline: zero builds this lane, zero launches, submodule untouched (object-le
 `6b38b53837`), disc paths never printed (local_assets path-class only, bytes machine-local, never
 committed), own-path add only, no -A/amend/push, board untouched (card t_rbspec).
 *Claims==stat: this file only.*
+
+## ERRATA (2026-11-30) — append-only (audit-4 §2 stamp-(b); morning-pack §5 overnight item)
+
+- **§4 row-5 byte quote STALE (:161-162).** The quoted row-5 bytes and the idx2/idx3 wants they derive
+  for T2/T4/T5 are not seat datum: per the rc-seat-datum proof chain T2/T4/T5 = **idx0 WHITE** — cite
+  rc-retype §8.2 "g_want T2–T6 idx0 white UNCHANGED (a3-fix §2c)" and a3-fix §2c "`g_want` T2-T6 idx0
+  `PACK(255,255,255,255)` UNCHANGED"; the row-5 stale quote was disclosed in a3-scenes and echoed in
+  rc-retype §8 (audit-4 :111-112). No recompute here.
+- **CONVICTED-POLARITY STAMP.** This sheet's RGB5A3-derived values — §1 :40-42 bank decode (idx2
+  `0x5000`→(164,0,0), idx3 `0x7BBB`→(246,238,222)) and the §4 :143-162 wants built from it (cream
+  `0xF6EEDEFF`, red `0xA40000FF`) — ran the now-CONVICTED landed polarity (owner conviction 2026-11-30,
+  "ones on the right" + bitrep scaling). Gate authority: **docs/p3-rc-retype-1.md §8 (ACCEPTED, 7d8e25d)**
+  + **docs/p3-a3-fix-1.md §2c V-bitrep table** (`0x5000`→(0,0,0,182), `0x7BBB`→(187,187,187,255);
+  `0xF6EEDEFF`→`0xBBBBBBFF`, `0xA40000FF`→`0x000000B6`).
+- History kept: §1/§4 tables retained verbatim as landed-era record, not seat input (rc-retype §8 idiom).

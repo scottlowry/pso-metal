@@ -166,3 +166,16 @@ Discipline: zero builds (reads + one python table calc), submodule untouched (ob
 reads only at `6b38b53837`), no disc paths (path-class names only), own-path add, never
 pushed, board untouched (card t_chromecolors).
 *Claims==stat: this file only.*
+
+## ERRATA (2026-11-30) — append-only (audit-4 §2 erratum :145-147; morning-pack §5 overnight item)
+
+- **`0xFFF` R-component: 25 → 24.** :109 and :143 `rgb(25,255,255)` — "25" fails ALL three laws;
+  correct value **24** (audit-4 :145-146: 3×255/31 = 24.67 u8-trunc; bitrep 24|0=24). Cited, not
+  recomputed here.
+- **CONVICTED-POLARITY STAMP — a3-consuming rows only: :108-109, :143-144, :149.** The
+  `menu_font_palette[0..3]` decode ("opaque RGB555 half" reading), the glyph-palette decode tuple, and
+  the §4.1 "actual blue/bevel" GVPL RGB5A3 prose all ran the now-CONVICTED landed polarity (owner
+  conviction 2026-11-30; :149 ride-class per audit-4 :146-147). Gate authority:
+  **docs/p3-rc-retype-1.md §8 (ACCEPTED, 7d8e25d)** + **docs/p3-a3-fix-1.md §2c V-bitrep table**.
+  Non-a3 rows (era ARGB→wire words §3, blend/alpha laws) unaffected — no stamp.
+- History kept: original rows retained verbatim as landed-era record, not seat input (rc-retype §8 idiom).
