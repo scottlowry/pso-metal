@@ -154,3 +154,6 @@ explicit NOT-seat-ready rows (command + expected vs observed), stop-datum citing
 never push, never exceed 2 events, never launch past cap without a receipt line.
 
 *Claims==stat: docs/p3-t5-seat-brief-1.md (1 file)*
+
+DIRT-STATE ERRATA (2026-12-01, from f82e564): rows citing expect 13 M now read expect 0 M + untracked build/; 13 baseline files landed in REPIN-V11-SEAT; failure-branch checks recompute accordingly. Authoritative command: git status --porcelain | grep -c '^ M' == 0.
+Stale rows in this file: L10. Intake HEAD 2c22284 re-resolved same-turn; own-path append-only, zero-build, Scott Lowry identity.
