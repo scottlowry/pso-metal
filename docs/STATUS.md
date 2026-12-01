@@ -163,3 +163,33 @@ game content, no internal process vocabulary.*
   anchors, mode-select +8), pending decisions (AA smoothing, optional 12-asset pass), and
   the standing waiver law (any hash move beyond `93f0e5fa…` needs explicit owner OK).
   Supply census at last re-list: 0/12 staged.
+
+## 7. Status refresh — 2026-12-01 late (GOVERNS over §6 currency and §1/README status claims where they conflict)
+
+- **Chain position (verified same-turn at `3305902`; all shas `git log --oneline` confirmed).**
+  v9 combined batch STOPPED at linked-probe leg 6 — GC_Mtx class, datum `807c1c5`
+  (`docs/p3-repin-426-7-seat-stop-1.md`); typed set STANDS. v10 sheet landed `1190de7`
+  (PARTIAL cap-steer) then **adopted+corrected by the v10b lane at `3305902`: SEAT-READY YES**
+  (probe v3 = seat-side step; leg-0 closure gate + stop #37 guard). Independent closure-verify
+  **CONVICT** `d97ccb5` (`docs/p3-closure-verify-1.md`): 2 gaps (G1 GC_Mtx bringup edge, G2
+  input+vi GeoTypes edge) — both typed per v10b gap ledger. Seat-4 (row 1) batch is **ARMED
+  NOW**; per-seat dispatch rows with arm conditions + precondition commands:
+  `docs/p3-wake-pack-1.md`.
+- **Brief set COMPLETE** (queue row 1 then rows 2–9): a3-fix `fe104dc`/`c620ec4`, R-c `6c4dbda`,
+  T2 `49c7d30`, T3 `abb0be2`/`9e69f49` (**T-d HOLD** — v7b-green-gate unsatisfied, severable),
+  brand-knob `731c463`, T6a `9d68c8e`/`fe104dc`, T4-synth `2d1398b`, T5-capture `9e937b8`;
+  reconcile `3370734` + folds (`5c2e44e`), race errata `9b7a105` (explicit-pathspec commit law),
+  era-color census `819fd2f`, meter-ledger ERRATA-5 `1420448` (seat-4 gate = probe v3 replaces
+  probe v2; batch adds zero CHECKs).
+- **Pin / upstream.** Decomp pin **HELD @`8369a016f`** (`git ls-tree HEAD` re-verified this turn);
+  upstream **#432 still OPEN** (`gh pr view 432 --repo zeroz41/pso-decomp --json state` —
+  MERGEABLE, head `908a104e50`; read-only, zero upstream writes). Bump-on-terminal-state law
+  unchanged (§6).
+- **Walkable-title ETA band: 14:30–15:30 local (2026-12-01)** — assumes seat-4 batch lands green
+  first pass (queue rows 2–9 ≈ 50–55 min/seat at brief caps). **Each further stop adds ≈ +50
+  min.** T5 capture = row 9; owner eyeball = row 10.
+- **Owner-supply asks UNCHANGED** — see `docs/p3-supply-ask-1.md` §SUPPLY-CURRENT (R3 verdict
+  "verified-current no-edit" at `3370734`): era-pixel supply (chrome trio, `Title_eng`, footage
+  anchors, mode-select +8), pending AA/12-asset decisions, waiver law `93f0e5fa…`-only-else-
+  explicit-Scott-OK. Tree state: 13 dirty v6 files + untracked `build/**` remain seat-lane
+  property; untouched by doc lanes (§6 meter rows otherwise stand).
