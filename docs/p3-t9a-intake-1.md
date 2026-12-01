@@ -148,6 +148,11 @@ v7+T8 stack-after chain.
   settles the naming wall) + a3-fix landed (stop-6/census stop-6); G-1 count-9 → 12 retarget on
   arming `draw_line_task_data` is T9c's, pre-authorized (presheet OQ-5).
 
+**Commit-step drift disclosure:** HEAD moved `718b545`→`85f0124` mid-lane via two doc-only sibling
+commits (`c875abe` v9 sheet p3-repin-426-7, `85f0124` T9b intake card; `git diff --name-only` =
+docs only, zero code delta) — every §1 grep above remains exact at commit HEAD; T9b sibling card's
+queue arithmetic (post-T9a intake 108/109) corroborates §1 serial independently.
+
 Discipline: zero builds, zero launches, zero gens, zero era reads (all facts via landed docs +
 `git show HEAD:<path>` this turn); submodule checkout + gitlink untouched @`8369a016f`; 13 dirty
 v6 files never read/touched; untracked `build/**` never read; disc paths never printed;
