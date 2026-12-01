@@ -159,3 +159,14 @@ v6 files never read/touched; untracked `build/**` never read; disc paths never p
 local_assets path-class names only, bytes never committed; own-path add exactly
 docs/p3-t9a-intake-1.md; no -A, no amend, no push, no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t9a-intake-1.md*
+
+## 9. ERRATA — P3-BACKHALF-RECONCILE-1 fold (append-only; needles "103 truth / 104 label intake"/"108 truth / 109 label" re-verified count==1 @HEAD `31c7042` this turn)
+
+- **E6 (GO-scope clarification + chain-gap stamp):** this card's "GO" is a **typing/paper verdict**
+  (§7: card complete, intake greps done) — never a start-now signal: execution sits on the same
+  banked HOLD chain as T7/T8/T9b (`285→286 CODE→T6b→T7→T8a/b/c→T9a`, t78 §3), which carries no §8
+  row. First gap in that chain at `31c7042`: **T6b intake card unlanded** (sibling owns
+  `docs/p3-t6b-intake-1.md` — never opened/read by this lane) and pump_live still 0 (re-verified).
+  §1 serial cross-check CLOSED: t9b §3 independently reproduces 108/109 post-T9a — t78 §2's
+  88+n286-form terminal restated per E5 (t78 §8 fold); deltas agree across all three cards.
+Claims==stat (this fold): docs/p3-t9a-intake-1.md (append-only, zero builds, gitlink untouched @`8369a016f`).
