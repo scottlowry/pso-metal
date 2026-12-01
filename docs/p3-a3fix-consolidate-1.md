@@ -76,5 +76,6 @@ git ls-remote origin refs/heads/main                               # MUST equal 
 
 `docs/p3-meter-ledger-1.md` latest errata = ERRATA-5 (`1420448`). Append an **ERRATA-6** row ONLY IF the E2 battery run printed Δ≠0 on any §4 STAYS leg count (full Δ0 list in §2 above; CA-A3-1 declares they NEVER move). All legs Δ0 ⇒ NO ERRATA-6 row — silent absorption forbidden. Any deviation ⇒ branch B/D handling (NO PUSH) and ERRATA-6 datum before anything else rides forward.
 
+Drift disclosure (own-path append-only touch `5721795`→this commit, per `c620ec4` precedent, no amend): HEAD moved mid-lane `9d9901e`→`3ab54b7` (sibling docs-only lane P3-SEAT4-CONSOLIDATE-1, `docs/p3-seat4-consolidate-1.md` only) between content-commit write-step and commit-step; all baseline greps re-verified identical at commit-step parent — driver 42/1780/md5 unchanged, menu `:57` = `RB_CANARY_MAX 7`, gitlink `8369a016f`; zero code delta.
 Discipline (this lane): zero builds; committed reads via `git show HEAD:` only; working tree never read as source; own-path add exactly 1 file; no -A/amend/push; no kanban; Scott Lowry identity; submodule untouched @`8369a016f`; disc paths never printed; live sibling docs (p3-seat4-consolidate-1 / p3-closure-recheck-1 / p3-probe3-audit-1 / p3-repin-426-8) stayed out.
 *Claims==stat: docs/p3-a3fix-consolidate-1.md*
