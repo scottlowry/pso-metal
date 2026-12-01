@@ -166,3 +166,65 @@ written. (v) 13 dirty files untouched; build/ never written this lane (plans in 
 
 ZERO-BUILD; own-path add exactly docs/p3-repin-426-8.md + docs/p3-repin-426-8-closure.sh
 (Claims==stat: 2 files); no -A, no amend, no push, no kanban; Scott Lowry identity.
+
+## 8. §8-ERRATA (v10b) — closure-verify conviction folded; SUPERSEDES §5 verdict and re-types the GeoTypes half of §1 rows input/vi_branch
+
+Adopt lane (this turn). Sheet landed at cap-steer by v10 lane (commit 1190de7) before adoption;
+v10b rides as tracked correction on top — no amend. Both docs read IN FULL: this sheet +
+docs/p3-closure-verify-1.md (its HEAD 49c7d30; repo HEAD moved to 9e937b8 mid-sweep by sibling
+doc-only lanes — every mk/era/tree assertion below re-verified same-turn against commit HEAD;
+submodule @8369a016f untouched, era reads via git show/ls-tree only, ZERO-BUILD).
+
+**(1) Conviction accepted on its basis.** closure-verify CONVICTS §1 rows input/vi_branch
+`dolphin/mtx/GeoTypes.h → SHIM YES` as false **against HEAD**: the current tree provides only
+`host/input/include/dolphin/pad.h` + `host/bringup/include/dolphin/os/OSAlloc.h`
+(find, same-turn: `host/bringup/include/dolphin/mtx/` count==0). The rows' YES was a
+land-time assertion; v10 left the provider linkage for input/vi IMPLICIT. Typed explicitly here.
+
+**(2) Real -I surfaces (git show HEAD, flag lines, same-turn).**
+- `host/input/input.mk` CXXFLAGS: `-I$(INPUT)/include -I$(BRINGUP)/include -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src`
+- `host/gx/vi_branch.mk` CXXFLAGS: `-I$(INPUT)/include -I$(BRINGUP)/include -I$(GXDIR) -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src`
+
+NEITHER lane carries `-I libs/dolphin/include` (input.mk's own comment: "clib/ and libs/dolphin
+stay OFF executing TUs"); neither carries `-Icompat/njs` (grep 0/0, same-turn) → era
+`libs/dolphin/include/dolphin/mtx/GeoTypes.h` is **unreachable** on input+vi: the
+era-header-resolves option is REFUTED, both lanes need a shim. Era `include/`+`src/` trees hold
+NO `dolphin/` subtree (ls-tree @8369a016f grep empty) → nothing first-matches ahead of the shim.
+
+**(3) Typed fix — S1 sole provider on SHARED surface; ZERO new files beyond v10's typed set.**
+S1 (this sheet §2/§5, landing `host/bringup/include/dolphin/mtx/GeoTypes.h`) sits on the shared
+`-I$(BRINGUP)/include` both lanes carry (position 2; position-1 `host/input/include/dolphin/`
+has no `mtx/`). First-match @land for era `NinjaTypes.h:7` `<dolphin/mtx/GeoTypes.h>`: miss
+host/input/include → **HIT S1** → guard-locked Vec family provided. Covers input's 3 GeoTypes
+TUs (input_state.cpp, input_test.cpp, gen/input_pump_glue.cpp — row 41 count exact) and every
+vi_cxx command line (vi_era_slice.cpp + vi_branch_driver.c -x c++, both binaries; row 42's 4 =
+per-command rows vs closure-verify's 2 distinct TU names — bookkeeping, resolution-identical).
+closure-verify §1's suggested `host/input/include/dolphin/mtx/GeoTypes.h` placement is
+**DECLINED**: twin same-guard files violate single-provider minimalism; pad.h stays input-local
+(PADStatus-only law), GeoTypes is shared-surface by mk structure. Rows 41–42 GeoTypes cells
+SUPERSEDED to: **SHIM = S1@host/bringup/include via `-I$(BRINGUP)/include` — YES @land, NO @HEAD**
+(§1 table text unaltered per no-rewrite law; this section is the correction of record).
+
+**(4) Content + old-side byte checks (this turn).** T1 decl block == `git show
+8369a016f:libs/dolphin/include/dolphin/mtx/GeoTypes.h` byte-identical (Vec tab body,
+Mtx34→GC_Mtx order, Quaternion 4-space body; guard `DOLPHIN_MTX_GEOTYPES_H` 2=2). T1's
+`#include "types.h"` resolves on input/vi to PORT `host/bringup/include/types.h`
+(host/input/include has no types.h — ls same-turn). `compat/pso_metal_compat.h` carries ZERO
+Vec/GC_Mtx/Mtx34/guard tokens (grep same-turn) → shim body live, no redefinition vs the
+force-include pair. Old sides byte-exact count==1: era `NinjaTypes.h:7` include directive;
+`ChunkMaterialState.h:4`→NinjaTypes edge; closure-verify G1/G2 chains confirmed verbatim.
+
+**(5) Gap ledger across BOTH sweeps — all typed.** v10 G1 (gx_dl GC_Mtx/Mtx34 logo lines) = T1
+(stands). closure-verify G1 (bringup `dolphin/mtx.h` via SoundRequests.h:5) = S2, already typed
+§1 row 35 (closure-verify's own fix suggestion coincides with S2 placement — no action).
+closure-verify G2 = §8(3). Shared clean-lane disclosures agree (OSAlloc/pad shims, link era
+trio, gx_window vacuous). No fourth class on either sweep.
+
+**(6) SEAT-READY: YES — SUPERSEDES §5 PARTIAL.** Every gap class across both sweeps is typed
+with old-side byte-exact count==1 evidence (this section); §5 reason (b) (independent re-check)
+is discharged by this fold; §5 reason (a) (probe v3 vs applied mirror) is a seat-side STEP —
+§3 leg-0 gate + stop #37 fail RED-by-construction on any un-typed edge — not an untyped gap.
+Landing set unchanged: S1 (+T1 form), S2, S3–S5, G, W, R0/H, VH/VP, regen, probe v3.
+
+v10b commit discipline: ZERO-BUILD; only this file modified; explicit-pathspec add+commit; no
+-A, no amend, no push; Scott Lowry identity; disc paths never printed; Claims==stat: 1 file.
