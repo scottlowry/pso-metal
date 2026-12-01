@@ -180,3 +180,10 @@ path-class names only; submodule read-only @`8369a016f` (untouched, gitlink unmo
 code/build files never read (zero host-file reads this lane, HEAD or dirty); sibling docs
 (t45b/t5-presheet/t9a/t9b/t78/backhalf) untouched; own-path add exactly one file; no -A, no amend,
 no push, no kanban; Scott Lowry identity. Claims==stat: docs/p3-era-color-census-1.md
+
+§ERRATA-1 (integrator fold 2026-12-01, from docs/p3-era-color-bytework-1.md §3, arbiter = raw byte
+dump @0x24 code 0xEF7B): row [10] EF7B claim (222,247,247,255) CONTRADICTED — fields (27,27,27)
+give witness-law (222,222,222,255) light gray; the claim's (222,247,247) requires code 0xDEFE,
+never dumped. 10 rows BYTE-CONFIRMED, zero STILL-DECODE-CLAIM. Use bytework §2 table for any
+element binding. Append-only; prior text stands struck by this row.
+*Claims==stat: docs/p3-era-color-census-1.md (append-only)*
