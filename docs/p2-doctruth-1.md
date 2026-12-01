@@ -6,7 +6,7 @@ Lane DOCT, fleet wave-5.5b. ZERO builds, ZERO code edits (one tools/*.py
 LP64 official **1,167 PASS / 513 FAIL** (stitch-apply8:24), arm64_32 floor **1,605**,
 **H0′=167 / corrected A8N=357** (rc2 §0/§4 — certified A7N=192 was zero-REBIND, NOT
 minus-njs), run.sh **200/200**, ladder7_test **43/43** (play2:29), waiver header pin
-**d4382fcd0659357f**, waived=**2,946 over 1,549 types** (disk `build/waivers/waiver-status.txt`),
+**93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0**, waived=**2,924 over 1,549 types** (disk `build/waivers/waiver-status.txt`),
 genuine-logo rule (issue #8): *extraction layer may be genuine; every green readback gate
 is self-consistency (pipeline vs itself); visual/semantic claims need independent ground truth;
 fmt-9 palette semantics DISPUTED (era `is_palette_texture_format{8,9,10}` ⇒ CI14 class).*
