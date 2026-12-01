@@ -159,3 +159,5 @@ Claims==stat: docs/p3-meter-ledger-1.md
 ## ERRATA-2 (2026-11-30 19:55, 286flip landing a8496e7 + integrator recompute)
 
 - 286flip PINS n286 = 8 (6 goldens + 2 canaries, machine-count in its §3) — C1 CLOSED. ERRATA-1 above left T7/T8/T9a absolutes omitting T6b own +4; corrected trajectory truth: 285 lands 72, 286 lands 80 (label 81), T6b +4 -> 84, T7 +10 -> 94, T8 +8 -> 102, T9a +5 -> 107 (labels +1 throughout). Deltas all unchanged; intake-greps-govern unchanged.
+
+## ERRATA-3 (t23-intake 4528773): T3 delta is +4 CHECKs not +3 — its typed T-d block contains 4 call-sites (sheet/ledger/rd-seq row inherit correction: post-285 72 -> T3 lands 76; downstream +4-not-3 shifts T6b intake to 80(+n286=88 after 286)... recompute at seat intake per governing law; deltas-authoritative, these absolutes illustrative). Also T3 H1 as-written chs2 needle count==0 at HEAD: adopt T2 §9.3 [post-v5] text (documented there). Integrator append; Claims==stat: docs/p3-meter-ledger-1.md
