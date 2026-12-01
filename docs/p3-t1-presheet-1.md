@@ -1,6 +1,6 @@
 # P3-T1-PRESHEET-1 — rung T1 payload-arm past the apply_settings NULL gate, pre-authored zero-build (seat types verbatim)
 
-Authored at pso-metal HEAD `363fd53` (git rev-parse same-turn), submodule
+Authored at pso-metal HEAD `404b6e7` (git rev-parse same-turn), submodule
 `external/pso-decomp` READ-ONLY detached `6b38b538372ce6d9bba71d318709940398ae89d3`
 (git submodule status same-turn; every era cite object-level `git show 6b38b53837:<path>`
 THIS turn; tip `8369a016f` present locally, [tip] cross-checks object-level only).
@@ -60,7 +60,7 @@ tip, successor `src/pso/ui/frontend/TAdMultiChgGameModeGC.cpp` + `_Scenes.cpp`
 LAYOUT_ASSERT :50). T1 needles are host-side only → immune to v4 re-pin code churn;
 receipt must cite era lines as pin-numbers.
 
-## 1 — Exact file + needle hunk list (old-side grep-count==1 verified same-turn at 363fd53)
+## 1 — Exact file + needle hunk list (old-side grep-count==1 verified same-turn at 404b6e7)
 
 All counts via `git show HEAD:host/bringup/hg3_trial_test.cpp | grep -c '<needle>'` this turn.
 
@@ -273,7 +273,7 @@ COLLISION CHECK:
   answered GO by this sheet's design but owner word still governs.
 
 Discipline: zero builds, zero launches; era reads object-level @`6b38b53837`, tip reads
-object-level only for [tip] deltas; host reads `git show HEAD:<path>` at `363fd53`
+object-level only for [tip] deltas; host reads `git show HEAD:<path>` at `404b6e7`
 same-turn; disc paths never printed, local_assets path-class names only; own-path add
 exactly this doc; no -A, no amend, no push; no kanban.
 *Claims==stat: docs/p3-t1-presheet-1.md*

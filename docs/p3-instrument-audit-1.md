@@ -1,6 +1,6 @@
 # P3-INSTRUMENT-AUDIT-1 — broken-Paeth reader impact audit on owner-image pixel claims (zero-build, 2026-11-30)
 
-HEAD `a0dded4` verified same-turn; `d0c957c` confirmed ancestor (one lane move since
+HEAD `efde8c7` verified same-turn; `97cbf8e` confirmed ancestor (one lane move since
 intake: P3-SYNTH-EPI-1, disjoint). Trigger: `docs/p3-bb-anchor-1.md` :8-10 disclosed the
 shared scratch reader `footage_scan.load_png_rgb` had a BROKEN Paeth predictor
 (`2*prev[x]-c` instead of `a+b-c`) — any prior owner-PNG pixel census through an old

@@ -8,7 +8,7 @@ Lane AP, 2026-11-26. READ-ONLY analysis: git grep + file reads + era `.s` reads 
 `docs/p2-first-link.md` (AG), `docs/p2-link-deps.md` + `data/link-deps.tsv` (U),
 `docs/p2-dialect-triage.md` (T blocker grammar), `data/verdict-tranche1/2/3.tsv` +
 `data/verdict-resolutions-1/2/3.tsv` (verdict state incl. AJ's NJS confirmations,
-commit `e966ea8`), and the P2-R/P2-T probe corpus
+commit `53e5f24`), and the P2-R/P2-T probe corpus
 (`cache/scratch/clangprobe/lp64native/err/*.err`, `p2t_rows.json`,
 `p2rLP64perttype.json`) re-read here — classification re-measured, not inherited.
 
@@ -38,7 +38,7 @@ All `file:line` are decomp-relative unless marked "(metal)".
 
 | # | fn (home file:line) | leg | class · evidence |
 |---|---|---|---|
-| 1 | `TLogo::run_task` case 7 branch — `src/pso/ui/TLogo.cpp:193-194` | 0 | **(a)** bringup-3 §1-C, goldens C6/C7 (commit `e7badd2`) |
+| 1 | `TLogo::run_task` case 7 branch — `src/pso/ui/TLogo.cpp:193-194` | 0 | **(a)** bringup-3 §1-C, goldens C6/C7 (commit `f05a6a0`) |
 | 2 | `request_main_phase(0xA)` — `src/pso/ui/keyboard/SystemBootInit.cpp:219-222` (sets `next=10`, `result=1`; `.s` C6/C7 stores at :F9D8/:F9E0) | 0 | **(a)** bringup-3 §1-C |
 | 3 | `TMainTask::render` — `src/pso/system/task/TObject.cpp:509` (call TLogo.cpp:104) | 1 | **(c)** actor draw pass = pixel producer; `TObject.cpp` itself (d): NJS LOCKED |
 | 4 | `TMainTask::render_screen_overlay` — `TObject.cpp:644` (call TLogo.cpp:105) | 1 | **(c)** same |
@@ -109,7 +109,7 @@ default) apply.
 
 | class | count | members |
 |---|---:|---|
-| (a) executing | **2** | rows 1–2 (bringup-3 goldens C0–C12; commit `e7badd2`) |
+| (a) executing | **2** | rows 1–2 (bringup-3 goldens C0–C12; commit `f05a6a0`) |
 | (b) in-parse-set post-stitch | **0** | — see §4: every spine TU is stitch-plus-locked |
 | (c) GX-BLOCKED (needs host/gx as a *step*) | **9** | rows 3–4, 9, 15, 29, 32, 35 (+ 20, 27/34 host-audio/asset fan-outs marked (c)/(d)) |
 | (d) still-unparsed | **24** | dialect: 10, 11, 16, 17, 30 (+SystemBootInit-coupled); layout-assert-LOCKED: 5–8, 12–14, 18–22, 24–26, 28, 31, 33; asm: 23; verdict-open secondary: 5 (`BmlModelEntry`) |

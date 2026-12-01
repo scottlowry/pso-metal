@@ -1,8 +1,8 @@
 # P3-BB-ANCHOR-1 — owner BB screenshot pixel scan: anchor harvest + V-bitrep cross-check (zero-build, 2026-11-30)
 
 External era-pixel evidence pass on **owner BB screenshot 2026-11-30** (PSO Blue Burst
-PC in-game item menu; Item List panel + HUD). HEAD `7d8e25d` verified same-turn at scan start; re-verified at commit step: `9b96188`
-(wave moved mid-lane; `git diff 7d8e25d..HEAD` on both cited docs = EMPTY, every §2/§4
+PC in-game item menu; Item List panel + HUD). HEAD `093289a` verified same-turn at scan start; re-verified at commit step: `b633499`
+(wave moved mid-lane; `git diff 093289a..HEAD` on both cited docs = EMPTY, every §2/§4
 cite holds). Worktree DIRTY files (host/bringup, link.mk) NOT read — all repo cites via
 `git show` of tracked content. Zero builds/launches; stdlib-only python (zlib+struct PNG decode,
 no PIL). Method note: the shared scratch PNG reader had a broken Paeth predictor

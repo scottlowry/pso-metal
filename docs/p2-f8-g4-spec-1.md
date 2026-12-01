@@ -1,6 +1,6 @@
 # P2-F8-G4-SPEC-1 — per-row landing specs, F8 screen group G4 (keyboard draws, 9 chain-API rows) — card t_f8g4spec
 
-ZERO-BUILD intake sheet. No `make`, no test binary, no `host/**` write, no waiver touch. Submodule READ-ONLY, verified same-turn: `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`, `git status --porcelain` empty (intake + final); every era read `git -C external/pso-decomp show 6b38b53837:<path>`; every host read `git show HEAD:<path>` — HEAD = `bc302b6f3883590cf7d111c1c66724f4006d97db` (`git diff --name-only 78ba956 HEAD` = **five docs files only**, so font_test.cpp/bringup.mk anchors re-verified at 78ba956 hold verbatim at HEAD; all §2 lines re-opened same-turn anyway). `build/` untracked dirs excluded; disc path never printed; never pushed; board untouched; own-path add only.
+ZERO-BUILD intake sheet. No `make`, no test binary, no `host/**` write, no waiver touch. Submodule READ-ONLY, verified same-turn: `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`, `git status --porcelain` empty (intake + final); every era read `git -C external/pso-decomp show 6b38b53837:<path>`; every host read `git show HEAD:<path>` — HEAD = `f348a04753e6c2cff502cdeba6430fac36b82832` (`git diff --name-only 79c8f27 HEAD` = **five docs files only**, so font_test.cpp/bringup.mk anchors re-verified at 79c8f27 hold verbatim at HEAD; all §2 lines re-opened same-turn anyway). `build/` untracked dirs excluded; disc path never printed; never pushed; board untouched; own-path add only.
 
 Sources: docs/p2-f8-g34-settle-1.md §2+§2a (G4 census CORRECTED to 9 rows + per-row settle table), docs/p2-f8-g3-spec-1.md (format + method precedent), docs/p2-font-f7-1.md §2 (TLUT banks — bank 2 = `f128_keyeng.gvp`, TLanguage.cpp:105, the keyboard-glyph bank), AGENTS.md.
 
@@ -8,7 +8,7 @@ Sources: docs/p2-f8-g34-settle-1.md §2+§2a (G4 census CORRECTED to 9 rows + pe
 
 G4 = **9 chain-API rows, not 7** (settle §2 correction, re-verified verbatim at pin this turn): `f8-1` missed `TWindowKeyBoardBase.cpp:814` (unscaled-branch adv leg in `layout_wrapped_glyphs`), and the `TWindowLayoutNumber.cpp` ":38" addendum was off-by-one — `:38` is the pure `map_char_to_font_code` line (excluded by §2 convention), the adv leg is **`:39`**. The 9: KBBase `:681` `:732` `:781` `:812` `:814` + KeyBoardSoft `:580` + LayoutNumber `:33` `:39` `:96`. Row 6 (KeyBoardSoft `:580`) is **BLOB-GATED** (§4 gated section) — 8 landable rows here.
 
-## 2. Re-anchored host cites at HEAD `bc302b6` (every row verified same-turn via `git show HEAD:<path>`)
+## 2. Re-anchored host cites at HEAD `f348a04` (every row verified same-turn via `git show HEAD:<path>`)
 
 | cite | line at HEAD | content |
 |---|---|---|
@@ -73,4 +73,4 @@ Order: **Leg A (1) → Leg B (1) → Leg C (1)** = 8 landable rows in **3 build 
 
 ## 6. Laws receipt
 
-Era reads: `git show` at `6b38b53837` only, submodule clean detached pre/post, never written; all 3 consumer paths ls-tree-verified at pin (note: `TWindowLayoutNumber.cpp` lives at `src/pso/ui/window/`, not `unk/` — header is at `include/pso/unk/`). Host reads: `git show HEAD:<path>` / `git grep … HEAD -- host/` only; every §2 line re-opened same-turn at `bc302b6`; working tree never read as authority. Zero builds, zero launches, `host/bringup/*` untouched, `build/` untracked dirt excluded. Claims==stat: exactly this file.
+Era reads: `git show` at `6b38b53837` only, submodule clean detached pre/post, never written; all 3 consumer paths ls-tree-verified at pin (note: `TWindowLayoutNumber.cpp` lives at `src/pso/ui/window/`, not `unk/` — header is at `include/pso/unk/`). Host reads: `git show HEAD:<path>` / `git grep … HEAD -- host/` only; every §2 line re-opened same-turn at `f348a04`; working tree never read as authority. Zero builds, zero launches, `host/bringup/*` untouched, `build/` untracked dirt excluded. Claims==stat: exactly this file.

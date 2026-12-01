@@ -1,6 +1,6 @@
 # P2-FONTQ — era font chain survey, supply reality, FONT build-card legs (t_0f0b6e0c)
 
-Zero-build lane. Pins verified same-turn: DECOMP_ROOT `pso-decomp-port-pin` @6b38b538372ce6d9bba71d318709940398ae89d3 (READ-ONLY); pso-metal main @11d3054 (BRINGUP5 uncommitted state seen only via `git status`, never read); host census via `git grep HEAD` (committed state only). Disc gate: ISO sha1 prefix `0ff15531` measured this turn. No asset bytes committed anywhere; no disc path printed; no builds run; waiver untouched.
+Zero-build lane. Pins verified same-turn: DECOMP_ROOT `pso-decomp-port-pin` @6b38b538372ce6d9bba71d318709940398ae89d3 (READ-ONLY); pso-metal main @15386c3 (BRINGUP5 uncommitted state seen only via `git status`, never read); host census via `git grep HEAD` (committed state only). Disc gate: ISO sha1 prefix `0ff15531` measured this turn. No asset bytes committed anywhere; no disc path printed; no builds run; waiver untouched.
 
 ## 1. Era font chain end-to-end (all file:line read this turn at the pin)
 
@@ -38,7 +38,7 @@ Zero-build lane. Pins verified same-turn: DECOMP_ROOT `pso-decomp-port-pin` @6b3
 - The asset IS on disc: ISO sha1 prefix `0ff15531` (gate-matched); raw scan finds the FST name **`S18all04.fon`** (name-table hit near image end + a DOL-region filename-table hit `…R_N.adx / S18all04.fon / Scene…`). Era resolution order proves loose-file supply: `load_disc_file` → `TGStream::load_file` (`TLobby_800F8AA8.cpp:1382`, `TGStream.cpp:120`) → constructor `TGStream.cpp:348–369`: GSL-archive entry first, else `get_disc_file_size`/`ADXF_Open(name)` direct disc FS. At boot (§1.1) no GSL is open ⇒ **S18all04.fon is a direct disc-FS file, not inside any GSL/GVM archive**. Buffer = sector-rounded alloc: `ceil(size/2048)*2048`, min plausible content 192 glyphs × 0x5A = **0x4380 (17280 B)** for codes 0x20–0xDF; the 0xE000-folding kana range (R7) can raise the true floor — exact dims pin at F0.
 - **Extraction step the build lane needs (verbatim ask):** `dtk vfs cp --no-decompress <pinned game.iso>:S18all04.fon <dest>` using the decomp-tree dtk binary (`build/tools/dtk`, same executable `tools/pso_assets.py:413–433 extract_missing` uses); dest class = the gitignored local extraction layout — pso-metal already hosts disc-derived art in `host/bringup/local_assets/` (pattern: `hyouji_a.gvp`, `logo_e.gvm`, `logo_e.slices.json`, `sinbd.gvr`), which `.gitignore` keeps out of git. Record **fnv1a64 + byte size** in the card receipt; commit bytes NEVER. F7 adds the second supply set: `f256_alphabet.gvp` + the language's `Texture<Lang>.gvm` (+ symbolsetumei/keyeng/wordmojitex/menutext01 `.gvp` rows) through the same dtk step; the FONT GVM of §1.2-step1 needs **no** extraction (embedded PRS blob).
 
-## 3. Host census (same-turn `git grep -i font|glyph|S18all04|alphabet HEAD -- host/`; HEAD @04c28c6 — BRINGUP5 landed e454e85 mid-lane, so the ladder9/hg3_trial rows below are that commit's, never its working state; intake tip was 11d3054)
+## 3. Host census (same-turn `git grep -i font|glyph|S18all04|alphabet HEAD -- host/`; HEAD @9e25636 — BRINGUP5 landed 2532235 mid-lane, so the ladder9/hg3_trial rows below are that commit's, never its working state; intake tip was 15386c3)
 - **Font implementation: zero** (as expected). `load_menu_font`/`menu_font_*`/CI4 decode absent.
 - Counter/stub rows the FONT lane flips:
 

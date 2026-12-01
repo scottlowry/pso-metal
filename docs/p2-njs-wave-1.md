@@ -11,7 +11,7 @@ Writes: `compat/njs/**` (one new file, inert) + this doc. ZERO build/ edits.
 
 ## 1. Exact failing-TU sets (pre-shadow snapshot)
 
-- AZ same-day H3 sweep of the compat/njs state at `36abf57` (err/ + fail.txt,
+- AZ same-day H3 sweep of the compat/njs state at `de84387` (err/ + fail.txt,
   1,680 units, 422 fail): **NJS-handle dialect (u32<->pointer) = 125 cpp TUs**
   (collision-debt §4.2 "~112" — measured exact set here); **FloorPopulation.h
   row-assert citing = 21 cpp TUs** (§4.6 "18"); overlap 2

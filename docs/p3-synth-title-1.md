@@ -1,6 +1,6 @@
 # P3-SYNTH-TITLE-1 — synthetic title supply landed: title_synth.gvm (+ sidecar), lane-ready, double-run deterministic (2026-11-30)
 
-Card t_synthtitle (ZERO-BUILD). Repo HEAD `8ae4ad3` verified same-turn (≥ `3a7768c` by
+Card t_synthtitle (ZERO-BUILD). Repo HEAD `5825c2b` verified same-turn (≥ `c844c25` by
 `git merge-base --is-ancestor`). Submodule gitlink @`8369a016f` (checkout verified same-turn,
 **untouched by this lane**); every era byte-law cite is **@`6b38b53837` (old pin)** — at the new
 pin `src/pso/unk/text_803DD5E0.cpp` is absent (verified this turn: `git show 8369a016f:…` fatal +

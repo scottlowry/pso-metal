@@ -6,7 +6,7 @@ no host/** writes, no waiver-header touch. Discharges `docs/p2-rung6-seams-1.md`
 All era cites opened this turn from the pin
 `DECOMP_ROOT=/Users/scott/Hermes/pso-decomp/pso-decomp-port-pin` @ `6b38b53837`
 (`src/pso/...` paths below are relative to it); every host status is a same-turn grep of
-`host/bringup/**` + `host/gx/**`. Repo tip verified this turn: pso-metal `main` @ `573ba98`.
+`host/bringup/**` + `host/gx/**`. Repo tip verified this turn: pso-metal `main` @ `99bdd19`.
 
 **Grammar** (rung-4/5, per `p2-rung6-seams-1.md` §1): **(a)** verbatim slice, zero externs ·
 **(b)** slice + prelude externs · **(c)** crosses an allocator/frame-pump/pixel-supply seam ·

@@ -1,6 +1,6 @@
 # P3-FIRST-WINDOW-1 — cheapest end-to-end path to a visible game window (2026-11-28)
 
-Zero-build spec lane. Intake tip `bc302b6f3883590cf7d111c1c66724f4006d97db`; submodule
+Zero-build spec lane. Intake tip `f348a04753e6c2cff502cdeba6430fac36b82832`; submodule
 `external/pso-decomp` READ-ONLY detached @`6b38b53837` (verified clean same-turn; all era
 cites below re-read at pin this turn). No builds, no launches, no disc reads, no new files
 except this doc. Goal: **menu-frame chrome + one line of real menu-font text, presented
@@ -40,7 +40,7 @@ through Metal, human-eyeballable** — with every rung gated by an existing dump
   (:193-260, `upload_font_glyph` :196); **F5** cache machine (find_cached_glyph/upload_glyph_if_needed);
   **F6** `draw_menu_font_string` :419-484 era-verbatim walk + `set_glyph_quad_extents` :99 +
   parse_text_control_codes :71-92 → **quad-stream fnv gate** (:1012-1136); **F8.G1** calc_text_width
-  trio landed (commit 78ba956). **The GPU legs inside F6 are recorder stubs** (header :1085-1095:
+  trio landed (commit 79c8f27). **The GPU legs inside F6 are recorder stubs** (header :1085-1095:
   begin/end_screen_draw, set_texture_list, set_default_alpha_blend, draw_textured_quad_at_depth =
   zero-GPU capture) — the quad *math* is gated; the *emission* is the missing link, not the decode.
 

@@ -1,7 +1,7 @@
 # P2-SEQ7 intake — white-hairline forensics on the owner-rejected artifact (zero-build)
 
-Lane SEQ7 diagnostic intake, 2026-11-28. pso-metal @008f1ea tip; artifact
-producer = SEQ6 @40db306 (L9-S1 leg) running at tip d45497e. DECOMP pin
+Lane SEQ7 diagnostic intake, 2026-11-28. pso-metal @fa0feda tip; artifact
+producer = SEQ6 @3b501d7 (L9-S1 leg) running at tip cffc6f0. DECOMP pin
 6b38b53837 untouched (no era reads needed beyond SEQ6 doc cites). ZERO builds,
 ZERO launches, ZERO code changes; python + reads only. Owner footage paths
 never printed; only repo-cited footage statistics (0.000 / 0.390) referenced.
@@ -45,7 +45,7 @@ untouched; what SEQ6's prose got wrong is the *narrative* that killing
 present-stage duplication killed the visible hairlines. The owner-visible
 lines never came from present at all.
 
-## 3 — Producer source (SEQ6 era, git show 40db306)
+## 3 — Producer source (SEQ6 era, git show 3b501d7)
 
 Owner artifact path: driver L9-S1 builds `s1_rgb` byte-staged RGB from the
 L9-C2 CPU composite `seq_raster` and dumps via `gxh_dl_dump_png_rgb`

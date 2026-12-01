@@ -8,7 +8,7 @@ Everything this lane wrote lives under `host/link/**` (+ this doc). No file unde
 `host/bringup/`, `host/gx/`, `build/`, or `tools/` was touched; objects were
 rebuilt into `host/link/obj/` scratch, never `build/bringup/`. AF's
 `tools/link_hygiene.sh` had not landed when this lane's inventory ran (the
-17:24 transcript confirms); it committed at `3354fb0` during this lane's
+17:24 transcript confirms); it committed at `f75ace4` during this lane's
 execution but is musyx-golden-scoped, so the nm link-closure checks here stay
 inlined in `host/link/link.mk` as the `gate`/`run` targets (reconciling the two
 gates is AF's call).
@@ -65,7 +65,7 @@ slices** (prs_fade_glue, move_data_glue).
 | OSRestoreInterrupts | `host/link/host_backings.c` | new: writes saved flag; nesting proven by RECEIPT 5 |
 | DCStoreRange | `host/link/host_backings.c` | new: `dmb ish` store fence — psosh_os.h:81's own "unified cache: no-op except GPU-shared ranges" rationale; Metal-buffer path joins with Z's display-list lane |
 | DVDChangeDir | `host/link/host_backings.c` | new **extension** (task-sanctioned): records cwd, rejects `..`, returns era TRUE; correct because Y's `dvd_shim resolve()` flattens the FST root — dir cannot change file mapping |
-| GXBegin | `host/link/host_backings.c` | new: call-counter, **no GPU semantics**. Preferred backing host/gx/gx_shims.c cannot be linked: it references 4 `gxh_*` harness symbols whose impl is Z's UNTRACKED dl/ WIP (frozen e02706e, unverified) — linking that would be dishonest. Neither symbol is referenced by the chosen TU set. |
+| GXBegin | `host/link/host_backings.c` | new: call-counter, **no GPU semantics**. Preferred backing host/gx/gx_shims.c cannot be linked: it references 4 `gxh_*` harness symbols whose impl is Z's UNTRACKED dl/ WIP (frozen 6bd089e, unverified) — linking that would be dishonest. Neither symbol is referenced by the chosen TU set. |
 | GXDrawDone | same file | same rationale |
 | ___upper_map (+___lower_map) | `host/link/gen/msl_maps.c` | build-time verbatim extraction from era MSL `ctype.c` (whole-file adoption would collide with host libc `isalpha` etc.) |
 

@@ -1,15 +1,15 @@
-# P3-RC-PREP-1 — R-c seat-prep refresh at HEAD `6b60620` (card t_rcprep, zero-build)
+# P3-RC-PREP-1 — R-c seat-prep refresh at HEAD `39b3c77` (card t_rcprep, zero-build)
 
 Purpose: make the R-c seat lane (menu LIST-C/D chrome pages, docs/p3-rc-slice-1.md) pure
-typing work. The rbcd-plan (docs/p3-rbcd-plan-1.md) was authored at tip `efbce76`, BEFORE
-R-b landed; R-b (`04fc1a1`) rewrote the collision surface. Every zone/hazard below re-read
+typing work. The rbcd-plan (docs/p3-rbcd-plan-1.md) was authored at tip `9872fe2`, BEFORE
+R-b landed; R-b (`a6ebb43`) rewrote the collision surface. Every zone/hazard below re-read
 THIS turn via `git show HEAD:<path>` (working tree never trusted; submodule gitlink read
 `git ls-tree HEAD` = `6b38b538372ce6d9bba71d318709940398ae89d3`, checkout untouched, no new
 era reads needed — sheet cites are pinned-immutable per plan H10). Landed R-b delta sizes
-(`git diff --stat efbce76 6b60620`): `gx_menu_dl.h` +123 (158→281 ln), `gx_menu_driver.cpp`
+(`git diff --stat 9872fe2 39b3c77`): `gx_menu_dl.h` +123 (158→281 ln), `gx_menu_driver.cpp`
 352 changed (293→453 ln), `preview.sh` +19 net (315→328 ln), `gx_dl.mk` UNTOUCHED.
 
-## 1. Refreshed per-file hunk map at HEAD `6b60620` (R-c edit targets, file:line re-read same-turn)
+## 1. Refreshed per-file hunk map at HEAD `39b3c77` (R-c edit targets, file:line re-read same-turn)
 
 **`host/gx/dl/gx_menu_dl.h` (281 ln; was 158).** Zones now: :26-29 f32w · :39 `GX_MENU_W` ·
 :41-42 LISTA/LISTB word macros · :43-47 LISTBS band (macro @:47, NOT :41 — plan's band claim

@@ -1,9 +1,9 @@
 # P3-T4B-PRESHEET-1 — rings rung typed: era ring-draw anatomy @pin, rotated-quad builder stacking after T4, a3-HOLD split, canary + zero-pin promise (2026-11-30)
 
 Zero-build pre-sheet (card T4b; budget split per census §5: rings 5 quads = T4b, "E4 not spendable
-without a named trip"). Repo HEAD `2c4c260` same-turn (`git rev-parse`; `83f697e` was start-of-lane HEAD — sibling paper
+without a named trip"). Repo HEAD `c317ce5` same-turn (`git rev-parse`; `05aecc9` was start-of-lane HEAD — sibling paper
 lanes T2-errata/status/a3-pair/synth-title landed mid-lane, all claims below re-verified at
-`2c4c260` this turn); submodule
+`c317ce5` this turn); submodule
 `external/pso-decomp` reports pin `8369a016f` same-turn (`git submodule status`, checkout + gitlink
 untouched). **Every era cite below `git show 8369a016f:<path>` object-level THIS turn**; old-pin
 `6b38b53837` cites appear as **[old-pin]** where T4 typed them and this sheet re-anchors at pin.
@@ -117,7 +117,7 @@ Machine-derived from §1.2-§1.4 THIS turn by stdlib f32 mirror of `gjSystem.c:2
 
 ## 2. BUILDER SPEC — `host/gx/dl/gx_title_dl.h` (T4 §2 planned file; hunks stack-after-T4)
 
-`gx_title_dl.h`/`gx_title_driver.cpp` are ABSENT at HEAD `2c4c260` (ls same-turn — T4 seat not
+`gx_title_dl.h`/`gx_title_driver.cpp` are ABSENT at HEAD `c317ce5` (ls same-turn — T4 seat not
 landed). All needles below are **[after-T4] quote-anchors into T4's landing shapes**; intake
 stop-condition: **any anchor absent or ambiguous at seat-time HEAD ⇒ STOP that hunk, re-anchor
 from these quotes at current HEAD (brand-knob §8-1 grammar); never edit blind.**
@@ -218,6 +218,6 @@ Open questions:
 Discipline: zero builds, zero launches; era reads object-level @`8369a016f` (submodule checkout +
 gitlink untouched, verified same-turn pre+post of reads); [old-pin] `6b38b53837` appears only via
 T4's cites, re-anchored at pin THIS turn; host cites `git show HEAD:<path>` at repo HEAD
-`2c4c260` same-turn; disc paths never printed; local_assets path-class names only, bytes never
+`c317ce5` same-turn; disc paths never printed; local_assets path-class names only, bytes never
 committed; no kanban; own-path add exactly one doc; no -A, no amend, no push.
 *Claims==stat: docs/p3-t4b-presheet-1.md*

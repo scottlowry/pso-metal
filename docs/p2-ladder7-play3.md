@@ -11,7 +11,7 @@ this lane (7 make invocations): pin every time, bytes never moved, zero regen.
 Writes: `host/bringup/**` + this doc only; no `make -C build parse*/gen_waivers`;
 no `host/gx/**` touched (sibling ORCL seat builds gx/dl concurrently).
 
-## 1. What landed (per-seam commits 3fd635b / d3e7c69 / c81d4f6 / 00f9c02)
+## 1. What landed (per-seam commits b6c3e1c / ea5457a / 2eaf0d7 / b94ee55)
 
 | seam | landing | proof |
 |---|---|---|
@@ -116,6 +116,6 @@ decomposition. Remaining crossings, none gating the rung-5 EXIT:
 `host/bringup/run.sh` → `ladder7_test: 62/62 PASS` inside **219/219 BRINGUP
 GREEN** (×2 back-to-back, exit 0); generator receipt:
 `python3 host/bringup/gen_ladder7_runframe.py $DECOMP_ROOT /tmp/x.cpp`
-(24 slices + 5 anchors; replay `cmp` clean). Tips: 3fd635b (slices),
-d3e7c69 (prelude), c81d4f6 (seam), 00f9c02 (test+run.sh), 6b0aa12 (g_walk_cnt
+(24 slices + 5 anchors; replay `cmp` clean). Tips: b6c3e1c (slices),
+ea5457a (prelude), 2eaf0d7 (seam), b94ee55 (test+run.sh), 5340bc3 (g_walk_cnt
 landed-state addendum), this doc.

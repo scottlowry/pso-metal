@@ -1,6 +1,6 @@
 # P3-TITLE-SUPPLY-1 — Title_eng.prs era load chain, record inventory with format law, owner ask, synthetic fallback, GX_TITLE_* namespace (2026-11-30)
 
-Card t_titlesupply (zero-build). Purpose: T2/T4 seats type without discovery. Repo HEAD `c7f1ecf`
+Card t_titlesupply (zero-build). Purpose: T2/T4 seats type without discovery. Repo HEAD `ba3a7a4`
 same-turn (T1 landed mid-wave: title MINTS through the real chain — supply is the next leg);
 submodule `external/pso-decomp` READ-ONLY detached @`6b38b53837`, every era cite below
 `git show 6b38b53837:<path>` object-level THIS turn, checkout + gitlink untouched. Docs read in
@@ -33,7 +33,7 @@ evidence: `host/bringup/prs_golden_test.cpp` (P2-Q step 19 — every golden byte
 era PPC in `prs.s` @ pin: control bits LSB-first, far-token offset `(hi<<5)+(size>>3)-0x2000`,
 0x17FF window flush, epilogue) + the one-literal-diff copy `src/pso/system/prs.cpp` →
 `host/bringup/prs_support.cpp`/`host/link/gen/prs_glue.cpp`; suite green (`prs 16/16` in run.sh per
-`c7f1ecf` receipt). T2 may decompress a raw `.prs` supply or accept the pre-decompressed form
+`ba3a7a4` receipt). T2 may decompress a raw `.prs` supply or accept the pre-decompressed form
 (rc-slice §4 either-accepts slack, same as supply-gap row 16).
 
 ## 2. RECORD INVENTORY — what the tables need host-side (formats from era cites, nothing invented)
@@ -71,7 +71,7 @@ blend (`0x20` → `begin_screen_draw(1)`); depth `-10` → `depth = -1.0f/depth`
 never declares one. Observed set in landed supply (all three decoders landed — CI8 0x09:
 sinbd/fixture, `is_palette_texture_format` 8/9/10; CI4 0xa08: TextureEnglish ×5; CMPR 0x0E: logo_e
 ×24, `docs/p2-oracle-1` §5 + CMPRBE endpoints + decodfix row-byte law, `docs/p2-frames-1` §2/§6;
-decode landings `3d1bf05`/`2281750`). If real `Title_eng.gvm` GVRT fmt codes fall outside
+decode landings `f2e470d`/`5c0d750`). If real `Title_eng.gvm` GVRT fmt codes fall outside
 {0x09 CI8, 0xa08 CI4, 0x0E CMPR} → census stop-2: STOP, census, ask.
 
 ## 3. SUPPLY ASK (owner) — one new staging item

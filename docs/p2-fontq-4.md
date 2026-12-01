@@ -1,6 +1,6 @@
 # P2-FONT visit-C receipt — legs F5 + F6 LANDED with both §5 canaries shown TRIPPING (FONT-C, build seat)
 
-Intake verified same-turn: pso-metal main @b2087c1 (FONT-B f05f7ce + receipt 757ffda + integrator
+Intake verified same-turn: pso-metal main @0a3a683 (FONT-B 560c661 + receipt 8ca1f36 + integrator
 DECOMP_ROOT fix; matches card). Submodule world `external/pso-decomp` detached
 @6b38b538372ce6d9bba71d318709940398ae89d3 (symbolic-ref probe: detached), status clean, READ-ONLY
 all visit (zero writes/checkouts inside; verified intake + final). Waiver artifact sha256
@@ -15,12 +15,12 @@ no index-lock collisions; TFST_SRC→TFontSmallTask.cpp dep edge untouched (gene
 TNECFontEORFunction.cpp ONLY, era sha 7cfd9bfc4beadd4a unchanged); local_assets read + hashed only,
 bytes never committed; disc path never printed.
 
-**F2 COMMIT INVARIANT — green at every commit (checkpoint dc4ad7f + this final commit run in the
+**F2 COMMIT INVARIANT — green at every commit (checkpoint cfea1b2 + this final commit run in the
 same chain):** anchors `8F6955BF94EC2325` / `C10F97AE3D42003C` / `19D5A4A0031FBC07` / fold-edge
 `8F6955BF94EC2325` + composite `DC3190C86E3F115E` re-computed from the SAME gitignored asset every
 gate run; visit-A/B canaries interleave + stride0x64 still TRIP (2/3 + 3/3 anchors + composite).
 
-## Landed — F5 cache/eviction state machine (font_test.cpp `leg_f5`; checkpoint dc4ad7f)
+## Landed — F5 cache/eviction state machine (font_test.cpp `leg_f5`; checkpoint cfea1b2)
 
 Pure-state replay of the §1.3 era walk, constants from the generator golden (two-source: era C
 lines present-asserted + `font_statics_golden.h`; +20 law patterns, 43 total — hash `code & 0x7F`,
@@ -39,7 +39,7 @@ lines present-asserted + `font_statics_golden.h`; +20 law patterns, 43 total —
   uploads. Uploads total 6. **Journal fnv pinned `B1D4C7B6D683B64F`** (code, slot, action, epoch,
   flags per step).
 
-## Landed — F6 render quad-stream gate (font_test.cpp `leg_f6`; checkpoint dc4ad7f)
+## Landed — F6 render quad-stream gate (font_test.cpp `leg_f6`; checkpoint cfea1b2)
 
 draw_menu_font_string :419-484 verbatim walk on the F5 machine + parse_text_control_codes :71-92 +
 bind :401 + set_glyph_quad_extents :99-103 + wrappers :486-497/:506.
@@ -69,7 +69,7 @@ bind :401 + set_glyph_quad_extents :99-103 + wrappers :486-497/:506.
 
 ## Suite
 
-`host/bringup/run.sh` **rc=0 GREEN** in the same chain as checkpoint dc4ad7f (boot spine + ladders
+`host/bringup/run.sh` **rc=0 GREEN** in the same chain as checkpoint cfea1b2 (boot spine + ladders
 3–7 + HG1/HG2/HG3 walk/trial + hg3_input 17/17 + font_test, 15 binaries, 15× EXIT=0). Final commit
 closes F5+F6; per card NO F7 (language set stays held; §3 host rows (d) untouched — link.mk and
 ladder9 prelude rows stay as-is).

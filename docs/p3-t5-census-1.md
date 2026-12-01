@@ -1,6 +1,6 @@
 # P3-T5-CENSUS-1 — title present rung typed, START-press FURTHER chain @tip pin, input-pump gap table, T6+ pricing, honest acceptance definition (2026-11-30)
 
-Zero-build census (card t5census1). Repo HEAD `7f5ac11` same-turn (`git log`; brief's `de7658a`
+Zero-build census (card t5census1). Repo HEAD `c694b46` same-turn (`git log`; brief's `2ffdbbd`
 verified ancestor THIS turn). Submodule `external/pso-decomp` reports pin `8369a016f` same-turn
 (`git submodule status` — REPIN-426-2 detached; v5 typing seat live). **Every era cite below is
 `git show 8369a016f:<path>` object-level THIS turn, pin `8369a016f`**; old-pin `6b38b53837` cites
@@ -27,7 +27,7 @@ T4/T5 shared-hunk zone — title block stays SEPARATE (census open-Q 5: separate
 
 **Settled-presentation semantics — era title vs landed logo plate (what the era presents per-frame
 @`8369a016f`):**
-- Logo "settled plate" (accepted regime `3c086e8`): ONE composed plate per frame, no animation
+- Logo "settled plate" (accepted regime `8b9f29e`): ONE composed plate per frame, no animation
   state, no input consumption — present is idempotent.
 - Title is STATEFUL: every frame `run_game_mode_select_frame` fires `controller_stuff` +
   `update_keyboard_input_frame` (`TAdMultiChgGameModeGC_Scenes.cpp:509-510`) + `render_tick`
@@ -88,7 +88,7 @@ Re-pin flags **[post-v5]** beyond t4 §1.5: `TAdMultiChgGameModeGC_8023E7A8.cpp`
 `262-271`, run_task `289-317`→`274-302`, ctor `336-382`→`321+`, tables `:56-79`/`:102+` region —
 t4 SG-1 byte-identity gate must re-anchor to these tip ranges).
 
-## 3. GAP TABLE for the FURTHER chain (host @HEAD `7f5ac11`) + input-pump coverage
+## 3. GAP TABLE for the FURTHER chain (host @HEAD `c694b46`) + input-pump coverage
 
 | Leg | Host state | Evidence (same-turn greps) |
 |---|---|---|
@@ -179,6 +179,6 @@ Open questions:
 
 Discipline: zero builds, zero launches; era reads object-level @`8369a016f` (pin reported
 same-turn by submodule; checkout + gitlink untouched), [old-pin] reads only via cited prior docs;
-host reads at HEAD `7f5ac11`; disc paths never printed, local_assets path-class names only, bytes
+host reads at HEAD `c694b46`; disc paths never printed, local_assets path-class names only, bytes
 never committed; no kanban; own-path add exactly one doc; no -A, no amend, no push.
 *Claims==stat: docs/p3-t5-census-1.md*

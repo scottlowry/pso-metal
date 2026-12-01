@@ -1,7 +1,7 @@
 # P3-ATTRACT-CENSUS-1 — title→attract OPENING_MOVIE twin: trigger law, what plays, supply/gap delta vs 13+8, post-T8 pricing, skip law, pursue/defer call (2026-11-30)
 
-Zero-build census (card attractcensus1). Repo HEAD `2c2dca8` at intake, moved mid-lane to
-`db4789a` (v6 seat STOP datum) then `3705c79` (sibling paper lanes) — all same-turn `git
+Zero-build census (card attractcensus1). Repo HEAD `9cd2b69` at intake, moved mid-lane to
+`4b0f284` (v6 seat STOP datum) then `a4b73c4` (sibling paper lanes) — all same-turn `git
 rev-parse`; submodule `external/pso-decomp` detached @`8369a016f` same-turn, checkout+gitlink
 untouched. **Every era cite below is `git show 8369a016f:<path>` object-level THIS turn**; line
 numbers re-anchored at THIS pin (docs citing `TTitleScene.cpp:289` are [old-pin]; at `8369a016f`
@@ -102,7 +102,7 @@ assert the QUEUE value, not the landing scene.
 
 ## 5. RECOMMENDATION — defer-with-datum (this doc IS the datum)
 
-- Seat queue head is v7 (re-pin battery + D4 include-policy ruling per `db4789a` stop datum);
+- Seat queue head is v7 (re-pin battery + D4 include-policy ruling per `4b0f284` stop datum);
   attract structure is already inside T7/T8 typed scope, and T10 stacks behind them — pursuing
   it tonight competes with nothing and gains nothing until T7/T8 land.
 - Supply: fold the 4 rows into the next owner ask sitting (same session as T9's footage ask;

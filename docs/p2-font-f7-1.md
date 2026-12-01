@@ -2,7 +2,7 @@
 
 Intake pins, all reads same-session at these revs: era = DECOMP_ROOT pin
 `6b38b538372ce6d9bba71d318709940398ae89d3` (submodule READ-ONLY, clean verified
-pre+post); pso-metal committed state = tip `e3964d7` (`git show`/`git grep` at
+pre+post); pso-metal committed state = tip `3f4bea5` (`git show`/`git grep` at
 that rev only; FONT-C working dirt `host/bringup/{font_test,gen_font_statics,run.sh}`
 never read, never touched). Supply facts from
 `/Users/scott/Hermes/pso-decomp/fleet/f7supply-20261128.md` (integrator receipts:
@@ -108,12 +108,12 @@ TLobby_800F8AA8.cpp:1268-1282/:1290-1299, callers TLanguage.cpp:121-141).
 load_text_resources :186 → load_fonts :187 → return 1. Default language =
 LANGUAGE_ENGLISH (:192-194).
 
-## 3. Host row flips (re-read verbatim at tip e3964d7)
+## 3. Host row flips (re-read verbatim at tip 3f4bea5)
 
 Quoted controls first: tip `git grep` hit known token
 `p8_lobby_free_keyboard_soft` (hg3_walk_seam.cpp:102) before the row sweep.
 
-| host row @e3964d7 | verbatim state | flips at F7? |
+| host row @3f4bea5 | verbatim state | flips at F7? |
 |---|---|---|
 | hg3_walk_seam.cpp:102 | `P8SLOT(p8_lobby_free_keyboard_soft) /* (d) font/lobby lane — RELEASE */` (pair 2, load half :101 `p8_lobby_update_keyboard_menu(void) { }`) | **YES** — (d) release-half counted → real free pair (§2) |
 | hg3_trial_seam.cpp:79 | `P9_LD(2, "ld:kbd.update_menu") P9_RL(2, "rl:kbd.free_soft") /* (d) font lane */` | **YES** — pair-2 both halves |
@@ -139,7 +139,7 @@ F7 needs NO F6. Dependencies at tip state:
 - **D2 tmp_buf window:** ≥0x40000 scratch + owner-slot grammar (§2 rows/legs;
   era supply BmlResource.cpp:372). Host today: font_test.cpp:385 has only a
   test-local `mem_alloc_h` shim (measured: sole `mem_alloc` def-class hit in
-  host/bringup+host/gx at e3964d7) ⇒ no era-shaped window/owner-slot yet.
+  host/bringup+host/gx at 3f4bea5) ⇒ no era-shaped window/owner-slot yet.
 - **D3 heap:** every F7 mint bottoms in xmalloc→global_allocator→
   OSAllocFromHeap — load_disc_file sector buffers (2048 B per .gvp, measured
   by file+0x7FF law), texlist `alloc_zeroed_array` (LoadPvmFileTls:142),
@@ -148,8 +148,8 @@ F7 needs NO F6. Dependencies at tip state:
   fully mapped; host OSAlloc port linked bringup.mk:558; gap = four
   mechanical steps, "landing belongs to the build seat").
 - **D4 GVPL parse twin:** ALREADY LANDED golden (gx_logo_driver.cpp:147-189
-  verbatim chain + wrong-bank canary precedent P2-FONT-B receipt @b2087c1
-  ancestor f05f7ce) — F7 reuses, doesn't rebuild.
+  verbatim chain + wrong-bank canary precedent P2-FONT-B receipt @0a3a683
+  ancestor 560c661) — F7 reuses, doesn't rebuild.
 - **D5 disc-FS:** load_disc_file GSL-first/else-loose resolver — F4 landed
   era-verbatim `find_gsl_entry` + fake_disc fixture grammar (P2-FONT-B
   receipt); F7's six file legs ride it unchanged.
@@ -178,7 +178,7 @@ depends on the F6 glyph surface.
 Zero builds, zero make, zero driver/preview launches, zero asset bytes, zero
 disc-path prints; submodule clean+detached @6b38b53837 pre/post verified
 (`git status --short` empty, `git rev-parse HEAD` match, this-lane reads only
-via `git show`/`git grep` at the pin). pso-metal read committed @e3964d7
+via `git show`/`git grep` at the pin). pso-metal read committed @3f4bea5
 throughout; FONT-C files excluded from every sweep (grep pathsets named per
 call). All counts (6 GXDrawDone, 5/1 rows, 5 fnvs, 110592 B, 32 B payload,
 0x40000) measured this session from the cited committed text; no number is

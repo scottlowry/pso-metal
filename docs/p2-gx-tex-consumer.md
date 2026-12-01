@@ -1,11 +1,11 @@
 # P2-AV — GX texture-consumer contract: AN pack → PAL8 binding → pixel
 
 Lane AV (planning contract, read-only + this doc), 2026-11-27. Consumes: AN
-`docs/p2-tex-supply.md` (commit `c140181`), AS `docs/p2-an4-triage.md` §4,
-AR `docs/p2-njs-repin-1.md` (commit `36abf57`), AP `docs/p2-rung4-contract.md`
+`docs/p2-tex-supply.md` (commit `427d2ce`), AS `docs/p2-an4-triage.md` §4,
+AR `docs/p2-njs-repin-1.md` (commit `de84387`), AP `docs/p2-rung4-contract.md`
 (GX boundary `begin_gx_frame` = `src/pso/render/gjSystem.c:41`, AP row 32),
-AQ display path (commit `ce7090d`), AT/stitch facts (`b85a254`, resolutions-5
-`f7655fc`). Decomp refs are `pso-decomp @ 6b38b5383`-relative; metal refs are
+AQ display path (commit `d9151ef`), AT/stitch facts (`ab935e9`, resolutions-5
+`320e9aa`). Decomp refs are `pso-decomp @ 6b38b5383`-relative; metal refs are
 marked (metal). This doc writes NO code; it is the executable spec for the
 post-AU consumer lane. AU (`docs/p2-tex-upload.md`) is IN FLIGHT at authoring
 time — everything AU settles is an explicit **[AU-FILL]** slot below (§1.4, §6).
@@ -68,7 +68,7 @@ that is exactly the door the AN pack fits → `bind_texlist_texture`
 Caller shape: `load_sin_board_image` (`src/pso/object/TObjSinBoard.cpp:111-121`):
 `set_texture_name(&name,&surface,0,0x40000000)` (:119) then load.
 
-### 1.4 [AU-FILL] slots — FILLED by integrator 2026-11-27 from AU's committed §6 (`docs/p2-tex-upload.md`, commit 7d076d5)
+### 1.4 [AU-FILL] slots — FILLED by integrator 2026-11-27 from AU's committed §6 (`docs/p2-tex-upload.md`, commit 7f03df2)
 
 - **S1** RESOLVED: consumers take `GinjaTextureHeader*` (port mirror; era pixels
   slot **+0x1C** holds a heap texel buffer of exactly `header->size` bytes,

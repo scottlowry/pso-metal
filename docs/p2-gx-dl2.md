@@ -13,7 +13,7 @@ but the certification era is the intake one).
 
 ## 1. Reproduced pre-fix state (Z's docs/p2-gx-dl1.md §3)
 
-`run_dl.sh` @ 2e7ba38: 3/3 samples × 30 frames green, exit 0; PPM + direct
+`run_dl.sh` @ af1d78d: 3/3 samples × 30 frames green, exit 0; PPM + direct
 point sampling confirm the cy>0 divergence with the ORIGINAL TEX pattern.
 CPU-side `GX_DL_TEXP` upload roundtrip: all 64 bytes correct, again.
 

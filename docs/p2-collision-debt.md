@@ -4,7 +4,7 @@ Phase-3 lane AZ, 2026-11-27. Decomp `pso-decomp @6b38b5383` READ-ONLY; zero
 make/ninja; every number is scratch `clang -fsyntax-only -ferror-limit=0` over
 the battery-3 corpus on disk (`$TMPDIR/b2_lp64/`: 1,680 units, H0 = 162
 clean / 1,518 fail — the "162 PASS" of `docs/p2-stitch-apply3.md`). Inputs:
-AW `docs/p2-repin-saves-1.md` (`befe299`, 18-breakage anatomy, +72/−18,
+AW `docs/p2-repin-saves-1.md` (`a265039`, 18-breakage anatomy, +72/−18,
 "1,109 quoted-SDK-sibling cases remain"), `docs/p2-stitch-apply3.md` (current
 pin: apply-3, header sha `c6b514035f39b633…`). Writes: `compat/collision/**`
 (new, inert until flags land) + this doc only.

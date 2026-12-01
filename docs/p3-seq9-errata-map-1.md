@@ -1,6 +1,6 @@
 # P3-SEQ9-ERRATA-MAP-1 — decode-side comb errata map (card t_seq9errata, zero-build)
 
-Lane audit, 2026-11-29. HEAD 6b60620 (re-read same-turn). Authority: docs/p2-seq9-datum-1.md —
+Lane audit, 2026-11-29. HEAD 39b3c77 (re-read same-turn). Authority: docs/p2-seq9-datum-1.md —
 owner LIVE-REJECTED the render; comb (2-row pairs, period 13) is **decode-side** (present in
 raw slice decode under repo law ep=BE, idx=u32le, tile sub-order TL,TR,BL,BR; spec order
 TL,BL,TR,BR collapses the pair-doubling; owner reference shows NO 13-periodic structure —
@@ -125,7 +125,7 @@ means "re-derive from owner reference / post-fix artifacts", not "the spec order
 |---|---|---|---|---|
 | 83 | README.md:15 | "SEGA-logo tile-grid seam glitch killed at the present stage (era-true native entry composite + footage-calibrated L9-S1 gate) — owner-eyeball acceptance pending" | RE-ANCHOR | era-true label false; acceptance not pending — REJECTED (datum §3) |
 | 84 | README.md:70 | logo row: "post-fix gate presents R 0 / B 3177 on a 94.43% white field … exit suite 32/32→33/33; every decoded-CMPR receipt re-anchored" | RE-ANCHOR | endpoint story stands; decoded-CMPR numbers move again; counts stale (34 then 37) |
-| 85 | README.md:72 | suites row "frames+exit 34/34 (+L9-S1 seam gate)" | RE-ANCHOR | leg set changes at SEQ9; count moves (datum: 37/37 at 04fc1a1, may move again) |
+| 85 | README.md:72 | suites row "frames+exit 34/34 (+L9-S1 seam gate)" | RE-ANCHOR | leg set changes at SEQ9; count moves (datum: 37/37 at a6ebb43, may move again) |
 | 86 | README.md:126-127 | roadmap "SEGA-logo tile-grid seam glitch killed at the present stage … owner-eyeball acceptance pending" | RE-ANCHOR | same as #83 |
 | 87 | docs/STATUS.md:40 | rung-6 "genuine plate owner-verified rendering" | INVERT | owner rejected the logo render at datum date; CI8 signboard verification (#33) does not cover the CMPR logo frame |
 
@@ -148,14 +148,14 @@ means "re-derive from owner reference / post-fix artifacts", not "the spec order
 - SURVIVES: 19 (#8, 11, 24, 30, 32, 33, 34, 35, 36, 41, 42, 53, 56, 61, 66, 70, 71, 73, 80)
 
 Total items: 93. DECOMP pin untouched; zero builds; zero launches; all locations re-read at
-HEAD 6b60620 same-turn; local_assets/disc never touched; own-path add only; never pushed.
+HEAD 39b3c77 same-turn; local_assets/disc never touched; own-path add only; never pushed.
 Claims==stat: exactly this file.
 
 ## Execution ledger — re-disposition under SEQ9 STOP
 
 Status at halt (card t_erratapass, zero-build): premise flip received mid-pass; ZERO target-doc
 content edits and ZERO commits had landed, so nothing under the old premise needs reverting.
-All 93 anchors were re-verified on disk at HEAD 01fe997 (b73b387/1a7b13d/01fe997 are docs-only
+All 93 anchors were re-verified on disk at HEAD 7f192f7 (729e71e/9c76bfc/7f192f7 are docs-only
 adds — every cited line still exact). No row below is executed; this ledger re-issues
 dispositions for a future errata pass under the live premise. Rows #1–21 (cpp/clut) remain
 execution-excluded regardless: t_seq9fix owns those files.
@@ -247,7 +247,7 @@ Section 5 (docs/p2-seq8fix-1.md):
 
 Section 6 (README.md, docs/STATUS.md):
 - #83 RE-ANCHOR->RE-ANCHOR — era-true label revived, but "killed at present stage / acceptance pending" still stale: owner rejection valid, re-anchor to presentation (e01-alone) + draw-side deltas per SEQ9 STOP.
-- #84 RE-ANCHOR->RE-ANCHOR — decoded-CMPR numbers stand (no decode change); count portion still stale — exit regime 37/37 at 04fc1a1 (datum §gate note), may move again at SEQ9 build.
+- #84 RE-ANCHOR->RE-ANCHOR — decoded-CMPR numbers stand (no decode change); count portion still stale — exit regime 37/37 at a6ebb43 (datum §gate note), may move again at SEQ9 build.
 - #85 RE-ANCHOR->RE-ANCHOR — README:72 "34/34" stale on disk regardless of premise; re-anchor to 37/37, count moves at draw/presentation landing.
 - #86 RE-ANCHOR->RE-ANCHOR — same as #83 (roadmap mirror line).
 - #87 INVERT->RE-ANCHOR — "owner-verified" covers the CI8 signboard plate (oracle §5, issue #8) and stands; re-anchor with scope note: CMPR logo frame verdict pending settled-plate preview, not owner-verified.

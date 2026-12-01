@@ -6,7 +6,7 @@ verified by real execution output quoted below; what HELD carries the exact
 failure datum. No F8. Never pushed; board untouched.
 
 ## Intake (all verified, no contradiction)
-- Base: pso-metal HEAD == `5d3aa89` exactly (the verified base; not behind).
+- Base: pso-metal HEAD == `9f02b09` exactly (the verified base; not behind).
 - Tracked tree outside `build/` clean at intake; only untracked build residue.
 - Submodule `external/pso-decomp` detached clean @
   `6b38b538372ce6d9bba71d318709940398ae89d3` (reads only; re-verified at close).
@@ -103,7 +103,7 @@ failure datum. No F8. Never pushed; board untouched.
 
 ## HELD (exact failure datum, no claims)
 - **run.sh rc=0 at THIS tree state: NOT ACHIEVED (cap).** The last
-  verified-BRINGUP-GREEN state is the intake base 5d3aa89; the lane's own
+  verified-BRINGUP-GREEN state is the intake base 9f02b09; the lane's own
   font_test binary (the only modified test that the suite reaches with this
   lane's code ACTIVE) is EXIT=0 GREEN as quoted. The hg3 binaries at my tree
   state were NOT proven: the first targeted compile of hg3_walk_seam.o failed

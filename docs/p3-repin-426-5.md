@@ -2,7 +2,7 @@
 
 Numbered extension (recipe-versioning law) of docs/p3-repin-426-4.md (v7 — remains SOLE
 AUTHORITY for classes A/B S1–S5, G1–G8; this sheet adds wave-2 only and MERGES with it into
-ONE seat batch). HEAD **092b24b** (verified same-turn), submodule detached @**8369a016f**
+ONE seat batch). HEAD **68f3fe9** (verified same-turn), submodule detached @**8369a016f**
 (verified same-turn). Working tree carries the same 13 DIRTY v6 proven-fix files (git status
 15 lines = 13 M + 2 untracked build dirs; re-verified intact at lane end, untouched by this
 lane) — read as **baseline**; all typed hunks (v7 S/G + v7b W) stack on top; seat lands
@@ -47,7 +47,7 @@ HEAD (group-check receipt §4). Era paths: `include/pso/effect/particle/TParticl
 `src/pso/ui/keyboard/SystemBootInit.cpp` (SBI),
 `src/pso/ui/frontend/TAdMultiChgGameModeGC_Scenes.cpp` (SCN).
 
-| # | v7 §4 RED unit(s) | site (repo @092b24b) | era evidence @new | fix |
+| # | v7 §4 RED unit(s) | site (repo @68f3fe9) | era evidence @new | fix |
 |---|---|---|---|---|
 | W1 | P4 (+P6 quad) | ladder7_run_prelude.h:324-329 | TPC:86 `void begin_effect_render();` /:87 `void end_effect_render();` /:89 `void create_quad_sprites();` FREE; defs EFF:10/:12 verbatim; init_heap STAYS member TPC:45; bare callers SCN:486 | static-member decls retired → namespace-scope free decls |
 | W2 | P6/P7c/P8a/P8b | ladder9_trial_prelude.h:105 | CHR:36 `struct SystemSaveData {` (era move/rename @new; port carrier def already at prelude:127+) | fwd-decl `struct SystemSaveData;` before TAdSinglePlyChrSelectGC |

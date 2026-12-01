@@ -3,7 +3,7 @@
 Lane RDPREP, 2026-11-27 (card `t_44d26780`). ZERO-BUILD design lane: no repo builds
 run, no `gen_waivers`/`make parse` invoked, waiver pin `host/bringup/waiver-header.sha256`
 never touched, **no `host/**` writes — proposal only**. Tip verified same-turn:
-pso-metal `main` @ `09de0a8`. Era cites opened this turn through the read-only pin
+pso-metal `main` @ `e4f232e`. Era cites opened this turn through the read-only pin
 `DECOMP_ROOT=/Users/scott/Hermes/pso-decomp/pso-decomp-port-pin` @ `6b38b53837`
 (`src/...`/`include/...`/`config/...` paths below are relative to it). BRINGUP5 was
 LIVE in the working tree at intake (`M host/bringup/include/ladder7_run_prelude.h`,
@@ -153,7 +153,7 @@ Consumers (same-turn grep over `src include` excluding the sampler TU
   invisible to the era reads. This is what forces injection at the PadSlot/
   PADStatus layer (§3), not at the context layer.
 
-## 2. Host census (same-turn greps of pso-metal @09de0a8, tracked content)
+## 2. Host census (same-turn greps of pso-metal @e4f232e, tracked content)
 
 `git grep` over `host/` for every input symbol:
 
@@ -180,7 +180,7 @@ reads field offsets 0x20-0x3A past a 0x190-byte object: silent garbage, or a
 link-clash if both trees define. Census-verified: no other host paraphrase of
 these globals exists (table above), so there is exactly ONE offender to retire.
 
-Suite ledger to keep byte-green (README `suites` row, integrator re-run @ecbc11c,
+Suite ledger to keep byte-green (README `suites` row, integrator re-run @5415194,
 same-turn disk): `run.sh` GREEN 0 FAIL · hg3_walk 26/26 · HG-1 29/29 · HG-2
 270/270 · ladder7 62/62 · display-list 210/210 · window FIXTURE 13/13 ·
 GENUINE 13/13 · FRAMES 24/24 · frames+exit 32/32 · AV-1 10/10 · **VI both
@@ -443,7 +443,7 @@ Zero builds; zero writes outside this doc (single-file commit, `git show
 --stat` = this path only). Every era file:line opened this turn from the pin;
 every era address pasted from `config/GPOE8P/psov3/symbols.txt` this turn
 (addresses are truth, lines are hints — pin moves ~daily); every host cite is
-a same-turn `git grep`/`sed` at tip `09de0a8`; consumer counts are python
+a same-turn `git grep`/`sed` at tip `e4f232e`; consumer counts are python
 set-math over this turn's greps (exclusions stated in §1.4), README suite
 row read same-turn. BRINGUP5 in-flight files observed via `git status` only,
 never read into any design claim beyond their existence. `camera_ctrl_instance`

@@ -50,7 +50,7 @@ extern const f64 newton_sqrt_three;
 const f64 newton_sqrt_half = 0.5;
 const f64 newton_sqrt_three = 3.0;
 
-/* ---- BRINGUP7 harness fix (37c6f4f spec): injected[] shadow is THE PADRead
+/* ---- BRINGUP7 harness fix (db75cfb spec): injected[] shadow is THE PADRead
  * source. The injection API writes injected[], NOT pad_status in place; the
  * shim copies injected->out. Before: PADRead copied pad_status->pad_status,
  * so read_pads' memmove(prev<-cur) saw the ALREADY-INJECTED word, diff==0

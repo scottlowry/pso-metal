@@ -1,6 +1,6 @@
 # P3-T2-PRESHEET-1 — rung T2 title supply leg at phase-10 INIT: `initialize_lobby_title_scene` real + fail-closed GVM supply, GVM-grammar clone, pre-authored zero-build
 
-Authored at pso-metal HEAD `0fb3f45` (git rev-parse same-turn), submodule
+Authored at pso-metal HEAD `596a5d0` (git rev-parse same-turn), submodule
 `external/pso-decomp` READ-ONLY detached `6b38b538372ce6d9bba71d318709940398ae89d3`
 (git submodule status same-turn; every era cite object-level `git show 6b38b53837:<path>`
 THIS turn; tip `8369a016f` [tip] cross-checks object-level `git grep` THIS turn).
@@ -10,7 +10,7 @@ p3-t1-presheet-1 (seat coordination). **DEPENDENCY FLAG: `docs/p3-title-supply-1
 ABSENT at sheet start** (sibling lane writing it now) — formats here derive from census
 T2 row + p2-frames grammar; if the supply sheet lands with a different env-name/sidecar
 schema/fallback contract, diff against §4/§5 and re-anchor before E1 (stop-condition 1).
-T1 COORDINATION: HEAD 0fb3f45 already carries T1 (hg3_trial_test.cpp CHECK count 64 =
+T1 COORDINATION: HEAD 596a5d0 already carries T1 (hg3_trial_test.cpp CHECK count 64 =
 61+3 same-turn) → all needles below declared and counted POST-T1-SHAPE; T1's seat file
 stays untouched by T2 (§2 H4). ZERO-BUILD: no make/test/preview, no build write; file
 set = this doc only. Disc paths never printed; local_assets path-class names only.
@@ -97,7 +97,7 @@ host-side → immune to v4 code churn; era cites in receipts stay pin-cited.
 
 ## 2 — TYPED HUNKS (only parts derivable WITHOUT the real `Title_eng.prs` bytes)
 
-Needle counts via `git show HEAD:<path> | grep -c '<needle>'` THIS turn at `0fb3f45`
+Needle counts via `git show HEAD:<path> | grep -c '<needle>'` THIS turn at `596a5d0`
 (post-T1 shape); every old-side needle == 1.
 
 | # | file | old-side needle | count | action |
@@ -313,7 +313,7 @@ seat pastes before/after line same-turn); seam TU hash (`P9_LD(23…)` instantia
 hand-written wrapper; `ld:lobby.init_title_scene` grep count in seam STAYS 1 — verified
 1 this turn); new internal counters `g9_t2_*`/`g9_title_*` (leg-local, no external
 consumer asserts absolutes across them).
-STAYS: hg3_trial_test.cpp CHECK count **64/64** (counted this turn at 0fb3f45; T2 adds
+STAYS: hg3_trial_test.cpp CHECK count **64/64** (counted this turn at 596a5d0; T2 adds
 zero); both note vectors :118/:395 byte-identical; every other suite meter (ladder7
 62/62, hg3_walk 26/26, hg3_input 17/17, logo, frames 24/24, menu 13/13); waiver-header
 pin + local_assets goldens (rc-prep §3); all §4 zero-pin-move items; submodule gitlink
@@ -321,9 +321,9 @@ pin + local_assets goldens (rc-prep §3); all §4 zero-pin-move items; submodule
 
 ## 9 — ERRATA ADDENDUM (P3-LANDPLAN-1 fold; this section GOVERNS §1-§7 on conflict — sole T2 authority)
 
-Authored at pso-metal HEAD `d72747a` (`git rev-parse` same-turn; task floor `96b777f+` verified
-descendant via merge-base — wave moved `96b777f` landplan-addendum → `d72747a` a3-fix sheet, both
-docs-only since v5 step-2 `9153ebc`). Submodule READ-ONLY detached `8369a016f` (gitlink
+Authored at pso-metal HEAD `4666f92` (`git rev-parse` same-turn; task floor `b59a841+` verified
+descendant via merge-base — wave moved `b59a841` landplan-addendum → `4666f92` a3-fix sheet, both
+docs-only since v5 step-2 `240d895`). Submodule READ-ONLY detached `8369a016f` (gitlink
 post-v5-step-2; §1/§7 pin-cites to `6b38b53837` remain valid as era-citation pins). Authority:
 `docs/p3-landplan-1.md` §2 merged truth table FIX rows 3/5/7/8/9, §1.2 EV-2/EV-4, §2 "Stop-1
 re-anchor" refinement; supply law `docs/p3-title-supply-1.md` §4/§5. This lane wrote ZERO code,
@@ -435,7 +435,7 @@ keep(*emit_data("tts", ["TTitleScene *title_scene_instance;"]))  # EV-4 FIX — 
 this turn: texlist pin `:57-79`↔tip `:56-78`, lobby table pin `:90-95`↔tip `:83-88`, filename
 table pin `:213-215`↔tip `:203-205`, defs pin `:219/:221`↔tip `:208/:210` — all zero-diff.
 
-### 9.3 §2 needle table — H1a CORRECTED [post-v5] + full intake re-count @`d72747a`
+### 9.3 §2 needle table — H1a CORRECTED [post-v5] + full intake re-count @`4666f92`
 
 v5 step-1 recipe rename LANDED: `TAdSinglePlyChrSelectGC_8001ED80.cpp` → `…_GlobalState.cpp`
 (gen `:61` this turn). Corrected H1a row:
@@ -478,7 +478,7 @@ loader's job; host regime = fmt-recorded-never-decoded).
 
 ### 9.5 §5/§6 — superseded stops + synth-fixture correction
 
-- **Stop-1 (old) DISCHARGED by this section**: supply landed (e702409 §5); §9 IS the re-anchor —
+- **Stop-1 (old) DISCHARGED by this section**: supply landed (1f9856f §5); §9 IS the re-anchor —
   env names `GX_TITLE_GVM`/`GX_TITLE_SLICES` confirmed, `GX_TITLE_SYNTHETIC`/`GX_TITLE_EXIT` added
   to the namespace contract (§6 Q5 closed; landplan §4 ledger: unique, no collision).
 - **Stop-2 (old) SUPERSEDED** (landplan §2 refined stop-1, verbatim): "T2's compile-time G2
@@ -505,17 +505,17 @@ TU authored; no other mk rule moves. All other §2 "no other file" items (run.sh
 Machine count of §9-added compile-visible legs = **1** (§9.6 mk link line; §9.1/§9.2 code rides
 existing E1 regen/compile). Corrected estimate: **2 typical / cap 4** (was 2/3 — +1 fix-retry
 headroom for the PRS-link leg). Gate truth unchanged: E1 CI-default green (meter stays 63/63,
-zero CHECKs added) + E2 receipts + fnv two-source. **T2: SEAT-READY** at `d72747a` with §9 folded —
+zero CHECKs added) + E2 receipts + fnv two-source. **T2: SEAT-READY** at `4666f92` with §9 folded —
 a3-free (landplan §3: "ALL of T2 … law-free"), bytes-free (E2-synth legit, §9.5), seats immediately
 after v5's in-seat steps per landplan §1.1 order; intake duty = re-grep §9.3 needles at seat-time
 HEAD (any drift → retype, T2 stop-5 law).
 
-§9 discipline: zero builds/launches/disc reads; all counts machine-grepped same-turn at `d72747a`
+§9 discipline: zero builds/launches/disc reads; all counts machine-grepped same-turn at `4666f92`
 (era/tip reads object-level via `git show` on the detached submodule, untouched); host cites
 needle-anchored; disc paths never printed, local_assets path-class names only; own-path add
 exactly this doc; no -A, no amend, no push; no kanban.
 Discipline: zero builds, zero launches; era reads object-level @`6b38b53837`, tip reads
-object-level only for [tip] deltas; host reads `git show HEAD:<path>` at `0fb3f45`
+object-level only for [tip] deltas; host reads `git show HEAD:<path>` at `596a5d0`
 same-turn; disc paths never printed, local_assets path-class names only; own-path add
 exactly this doc; no -A, no amend, no push; no kanban.
 *Claims==stat: docs/p3-t2-presheet-1.md*

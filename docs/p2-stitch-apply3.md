@@ -3,9 +3,9 @@
 Date: 2026-11-27 (~06:00). Integrator-applied; corpus inputs were lane-authored.
 
 ## Inputs
-- `data/verdict-resolutions-6.tsv` (AX, `91911e9`): 78 rows = 71 RUNTIME-WAIVE / 7 LOCKED-FORMAT.
+- `data/verdict-resolutions-6.tsv` (AX, `984dae0`): 78 rows = 71 RUNTIME-WAIVE / 7 LOCKED-FORMAT.
   Headline: ChallengeRecord LOCKED-FORMAT HIGH; 75 keep-firers closed (0 open); 16 ghosts = harness path-rot.
-- `data/flip-risk-ledger.tsv` + `docs/p2-flip-risk.md` (AY, `c114d9b`): 67 unique types, buckets 13 promote-to-yes /
+- `data/flip-risk-ledger.tsv` + `docs/p2-flip-risk.md` (AY, `7c3de58`): 67 unique types, buckets 13 promote-to-yes /
   11 lock-now / 40 rw-confirmed / 3 needs-decision; `packet_header` LOCKED via send-verbatim (`TProtocol.cpp:27-34`).
 - `data/verdict-resolutions-7.tsv` (integrator encoding of AY rulings): 25 LOCKED-FORMAT rows, tab-delimited,
   evidence cites back into the ledger + its file:line (single provenance chain).
@@ -35,7 +35,7 @@ Date: 2026-11-27 (~06:00). Integrator-applied; corpus inputs were lane-authored.
   header's own re-pin verified by stamp + regen-time parse gate.
 
 ## State of programs after apply-3
-- Re-pin program: PREMISS FLIPPED by AW (`befe299`) — trio giants are scalar-width keeps; the rebind is the lever
+- Re-pin program: PREMISS FLIPPED by AW (`a265039`) — trio giants are scalar-width keeps; the rebind is the lever
   (215 clean rebind-only; 379 full-stack). Adoption shape = per-TU staged (save-root 6 -> TItemData 6 -> wide 23),
   global rollout gated on the quoted-`dolphin/types.h` collision debt (1,109 units) -> landing-lane card.
 - Dialect queue: 41+24 owner rows (AS2) — unchanged, sequenced behind collision debt (same rebind family).

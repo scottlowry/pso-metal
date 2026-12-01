@@ -1,28 +1,28 @@
 # P2-F8-G3-SPEC-1 — per-row landing specs, F8 screen group G3 (frontend wrapper draws, 19 rows) — card t_f8g3spec
 
-ZERO-BUILD intake sheet. No `make`, no test binary, no `host/**` write, no waiver touch. Submodule READ-ONLY, verified same-turn: `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`, `git status --porcelain` empty (intake + final); every era read `git -C external/pso-decomp show 6b38b53837:<path>`; every host read `git show HEAD:<path>` — HEAD = `78ba9560a7b8d14b2415194790c0c2ed91102cb9` (G1 landed; `git show --stat 78ba956` = **`host/bringup/font_test.cpp` ONLY, +203/−2**, so all non-font_test rungprep-2 anchors stay exact at HEAD). `build/` untracked dirs excluded; disc path never printed; never pushed; board untouched; own-path add only.
+ZERO-BUILD intake sheet. No `make`, no test binary, no `host/**` write, no waiver touch. Submodule READ-ONLY, verified same-turn: `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`, `git status --porcelain` empty (intake + final); every era read `git -C external/pso-decomp show 6b38b53837:<path>`; every host read `git show HEAD:<path>` — HEAD = `79c8f27874063143615472f099797d8f8f72fef1` (G1 landed; `git show --stat 79c8f27` = **`host/bringup/font_test.cpp` ONLY, +203/−2**, so all non-font_test rungprep-2 anchors stay exact at HEAD). `build/` untracked dirs excluded; disc path never printed; never pushed; board untouched; own-path add only.
 
-Sources: docs/p2-font-f8-1.md §4-G3 (row census), docs/p2-f8-g34-settle-1.md §1 (Q1 arity SETTLE — wired into the GuideButton row here), docs/p2-hg3-rungprep-2.md §1 (host line re-anchors), commit `78ba956` (G1 trio + F8.G1a-p gates now on host).
+Sources: docs/p2-font-f8-1.md §4-G3 (row census), docs/p2-f8-g34-settle-1.md §1 (Q1 arity SETTLE — wired into the GuideButton row here), docs/p2-hg3-rungprep-2.md §1 (host line re-anchors), commit `79c8f27` (G1 trio + F8.G1a-p gates now on host).
 
 ## 1. Census note (recorded per law)
 
 `f8-1` §4's last G3 table row cross-lists `TAdAgreementBaseGC.cpp:45`, but §5's 67-row census assigns it to G2 ("G2 4 incl. the 8024FBA8 :166 chain-surface row"). The 19 G3 rows are therefore exactly the **draw-call rows**: TimeSet 3 + DialingGC 3 + DialingMessageWindow 1 + EnterBase 2 + GuideButton 1 + EnterSerialAccess 4 + Ep3Exist 1 + SubPly 4 = 19 (TimeSet :1067/:1072 widths live in G1's 16; counted here by their draws :1059/:1075/:1078). `AgreementBase:45` appears below as a GATED cross-list row, not one of the 19.
 
-## 2. Re-anchored host cites at HEAD `78ba956` (every row verified same-turn via `git show HEAD:<path>`)
+## 2. Re-anchored host cites at HEAD `79c8f27` (every row verified same-turn via `git show HEAD:<path>`)
 
-| cite | docs/p2-font-f8-1 (9599b35) / settle (d45497e) | **at HEAD 78ba956** |
+| cite | docs/p2-font-f8-1 (190533e) / settle (cffc6f0) | **at HEAD 79c8f27** |
 |---|---|---|
 | F3 adv twin | font_test.cpp:130 | **:133** `static u32 get_font_char_advance(u16 c) {` |
 | F3 map twin | font_test.cpp:140 | **:143** `static u16 map_char_to_font_code(u16 c) {` |
 | F6 core draw walk | — | **:1086** `static void f6_draw_string(const char *s, s32 color, u32 flags, f32 x, f32 y, f32 scale,` |
 | F6 wrapper `draw_menu_text_h` | :1124 | **:1128** |
 | F6 wrapper `draw_menu_font_string_white_h` | :1127 | **:1131** |
-| G1 trio (FIRST-LANDED by 78ba956) | — | **:1438** `_substatus` (era :112) / **:1464** `f8_calc_text_width` (era :147) / **:1490** `f8_calc_fullwidth_text_width` (era :198) |
+| G1 trio (FIRST-LANDED by 79c8f27) | — | **:1438** `_substatus` (era :112) / **:1464** `f8_calc_text_width` (era :147) / **:1490** `f8_calc_fullwidth_text_width` (era :198) |
 | G1 gate section | — | **:1429** `---- F8.G1 ----`, gates :1538–**1609** (`F8.G1p` last); G3 appends after |
 | p9 payload-shape precedent | hg3_heap_supply.cpp:133 | **:133** exact (`const char *p9_get_localized_text_entry(s32 group, s32 id) {`); font_test.cpp:1517 records the local-twin pattern ("g%02X:%02X") |
 | M9_SRC / TimeSet era TU | :538 | bringup.mk **:541** `M9_SRC := …`, **:544** `…/TAdTimeSetGC.cpp \` (era TU compiled verbatim, walk side) |
 | FONT_SRC / font_test build | :591 | bringup.mk **:598** `FONT_SRC := …`; **font_test.o rule :604–:606**, link **:611–:612** — a font_test-only edit = zero link-set change |
-| rungprep-2 rows (seam :154/:172/:175/:176/:177, test :229/:245/:259/:279/:296-305/:321, prelude :75-77/:79-81) | d45497e | unchanged at HEAD (78ba956 touched only font_test.cpp) |
+| rungprep-2 rows (seam :154/:172/:175/:176/:177, test :229/:245/:259/:279/:296-305/:321, prelude :75-77/:79-81) | cffc6f0 | unchanged at HEAD (79c8f27 touched only font_test.cpp) |
 
 **First-landing duty found (zero hits at HEAD):** `draw_menu_text_scaled` — `git grep draw_menu_text_scaled HEAD -- host/` = **0**. Era def `TNECFontEORFunction.cpp:490-492` (verbatim at pin: `void draw_menu_text_scaled(f32 x, f32 y, f32 scale, const char *text, u32 color) { draw_menu_font_string(text, color, 0, x, y, scale); }`). All 10 G3 `_scaled` rows ride this one 3-line twin. Also zero host hits: `get_connection_message_text`, `getDateStamp`, `text_cursor` — none required by the replay-gate method below (§4).
 
@@ -90,4 +90,4 @@ Order: **Leg A (1) → Leg B (1) → Leg C (1)** = 18 landable rows in **3 build
 
 ## 6. Laws receipt
 
-Era reads: `git show` at `6b38b53837` only, submodule clean detached pre/post, never written; all 8 consumer paths ls-tree-verified at pin. Host reads: `git show HEAD:<path>` / `git grep … HEAD -- host/` only; every §2 line re-opened same-turn at `78ba956`; working tree never read as authority. Zero builds, zero launches, `host/bringup/*` untouched, `build/` untracked dirt excluded. Claims==stat: exactly this file.
+Era reads: `git show` at `6b38b53837` only, submodule clean detached pre/post, never written; all 8 consumer paths ls-tree-verified at pin. Host reads: `git show HEAD:<path>` / `git grep … HEAD -- host/` only; every §2 line re-opened same-turn at `79c8f27`; working tree never read as authority. Zero builds, zero launches, `host/bringup/*` untouched, `build/` untracked dirt excluded. Claims==stat: exactly this file.

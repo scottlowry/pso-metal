@@ -84,7 +84,7 @@ types named — tail closed, 100%**. Residual open honestly: 0 rows in this batc
 regex artifact (§2 of AK doc) — named, cosmetic only.
 
 Projected LP64 movement on the stitched header basis (2,179/3,333 waived, 934 types,
-@b85a254; 150 materialized flips, parse 1576/1680 arm64_32): this pass adds 549 RW rows
+@ab935e9; 150 materialized flips, parse 1576/1680 arm64_32): this pass adds 549 RW rows
 covering **597 previously-UNREVIEWED assert sites** (548 of my types have rows in
 assert-verdicts.tsv) → projected ≈2,776/3,333 waivable, and my 17 LOCKED rows add 24
 keeper sites (not waivable — loader-lane work). Unit-level sim (AL's verbatim grammar over

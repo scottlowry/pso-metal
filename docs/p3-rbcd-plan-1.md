@@ -1,14 +1,14 @@
 # P3-RBCD-PLAN-1 — collision-free landing order for R-b/R-c/R-d on the four shared gx_menu files (2026-11-28)
 
-Zero-build integration plan (card t_rbcdplan). Host cites re-opened THIS turn at HEAD `efbce76`
-via `git show HEAD:<path>` (all four files dumped with line numbers; `git log 13a01a7..HEAD` proves
+Zero-build integration plan (card t_rbcdplan). Host cites re-opened THIS turn at HEAD `9872fe2`
+via `git show HEAD:<path>` (all four files dumped with line numbers; `git log 765c466..HEAD` proves
 none of the four, nor `font_test.cpp`, moved since the anchor-audit tip — the four files are
 byte-stable since R-a landed). Submodule READ-ONLY @`6b38b53837` (transitioning `e8000a1d9`);
 era cites inside the rungs' sheets are pinned-immutable (anchor-audit scope note). Sheets read in
-full: p3-rachrome-1 (R-a, LANDED `00c498c`), p3-rb-text-1 (R-b), p3-rc-slice-1 (R-c),
-p3-rd-tree-1 (R-d), p3-menustrings-1 (string seeds; cites at same tip `efbce76`), AGENTS.md.
+full: p3-rachrome-1 (R-a, LANDED `0bf36bd`), p3-rb-text-1 (R-b), p3-rc-slice-1 (R-c),
+p3-rd-tree-1 (R-d), p3-menustrings-1 (string seeds; cites at same tip `9872fe2`), AGENTS.md.
 
-## 1. Per-file hunk map (HEAD `efbce76` line cites; what each rung ADDS; pairwise conflicts)
+## 1. Per-file hunk map (HEAD `9872fe2` line cites; what each rung ADDS; pairwise conflicts)
 
 **`host/gx/dl/gx_menu_dl.h` (158 lines).** Zones: :26 f32w, :38 `GX_MENU_W`, :40-41 word-count
 macros, :48-81 `gx_menu_build_list_a`, :87-103 `gx_menu_build_list_b`, :109-117 R-a geometry
@@ -141,7 +141,7 @@ Invariants every rung: `clrpos_flushes==0`, `frames_presented==1`, `verify_failu
 
 ## 5. One-screen recipe table (seat lanes follow verbatim)
 
-| rung | files | insert-points (HEAD `efbce76`) | gates | events |
+| rung | files | insert-points (HEAD `9872fe2`) | gates | events |
 |---|---|---|---|---|
 | R-b | `gx_menu_dl.h` E, `gx_menu_driver.cpp` E, `preview.sh` E, doc | dl.h: macro @:41, block before :158; drv: fns @:70/:87, Z3 :89-99, Z5 :117-129, cases @:190, spawn :247, stats :283-286; prev: :175-193 +FON/GVP | 11 cells ±0, tris 20, dl_calls 2, RB-CA-6/7 trip, CA-1..3/CH-1/2 carry | ≤3 |
 | R-c | dl.h E, drv E, preview.sh E, doc | dl.h: tail post-R-b (LIST-C/D); drv: Z1 :41-70 replace, Z3, Z5, cases, stats; prev: extend same block +GVR/CLUT (H8 names) | 13 G + 8 T cells, dl_calls 3, tris 50 (40+10; settle 48-vs-40), CA-R1..4 trip + carry | ≤3 |

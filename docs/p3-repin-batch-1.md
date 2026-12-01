@@ -1,7 +1,7 @@
 # P3-REPIN-BATCH-1 — diff-ready re-pin spec: era pin 6b38b53837 → tip 107f6233c
 
 Zero-build pre-author of the 7 blockers in docs/p3-repin-424-1.md. All own-path
-facts read at HEAD `aa14366` via `git show HEAD:<file>` same-turn; all tip facts via
+facts read at HEAD `861ac55` via `git show HEAD:<file>` same-turn; all tip facts via
 `git show 107f6233c:<path>` / `git grep 107f6233c` (submodule checkout untouched,
 detached clean @6b38b53837; zero builds, zero launches, disc paths never printed).
 Build-lane recipe + STOP list at §8. Card t_repinprep.
@@ -258,7 +258,7 @@ p2-tex-supply / p2-tex-upload / p2-waivetail-1 / p2-stage4-trio / p2-bringup-1..
 p2-adapter-queue-1..2 / p2-bringup5-roster-1 / p2-an4-triage / p2-dialect-triage /
 p2-mwccasm-1 / p2-ladder7-* / p2-frames-spec-1 / p2-f8-g4-spec-1 / p2-public-audit-1 /
 p2-v-wave / p2-rung4-contract / p2-rung5..7-seams-1 / p3-rachrome-1 / p3-repin-424-1.
-Row template: `REP-1 (aa14366-era): <old path:line> → <new path:line> at tip
+Row template: `REP-1 (861ac55-era): <old path:line> → <new path:line> at tip
 107f6233c; see docs/p3-repin-batch-1.md §5`. Seat generates rows by re-running
 the two greps in §5, never by hand.
 

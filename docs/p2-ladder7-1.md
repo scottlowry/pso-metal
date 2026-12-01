@@ -14,7 +14,7 @@ zero regen.** Official LP64 corpus context (card-supplied, post-apply-7): 1,163 
 from it; the R5 row-5 promotion is carried as the RS/BA-era documented status the card
 pins (apply-7 era).
 
-## 1. What landed (one build, WIP-1 `d91590af8`)
+## 1. What landed (one build, WIP-1 `d6486a4b7`)
 
 `host/bringup/gen_ladder7_runframe.py` (fail-loud anchored, `slice_fn`/`slice_line`
 machinery of `gen_ladder6_slices.py` + `must_contain` guards of `gen_ladder6_logo.py`;

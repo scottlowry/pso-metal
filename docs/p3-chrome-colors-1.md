@@ -176,6 +176,6 @@ pushed, board untouched (card t_chromecolors).
   `menu_font_palette[0..3]` decode ("opaque RGB555 half" reading), the glyph-palette decode tuple, and
   the §4.1 "actual blue/bevel" GVPL RGB5A3 prose all ran the now-CONVICTED landed polarity (owner
   conviction 2026-11-30; :149 ride-class per audit-4 :146-147). Gate authority:
-  **docs/p3-rc-retype-1.md §8 (ACCEPTED, 7d8e25d)** + **docs/p3-a3-fix-1.md §2c V-bitrep table**.
+  **docs/p3-rc-retype-1.md §8 (ACCEPTED, 093289a)** + **docs/p3-a3-fix-1.md §2c V-bitrep table**.
   Non-a3 rows (era ARGB→wire words §3, blend/alpha laws) unaffected — no stamp.
 - History kept: original rows retained verbatim as landed-era record, not seat input (rc-retype §8 idiom).

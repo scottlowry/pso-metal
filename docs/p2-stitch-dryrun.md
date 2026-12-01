@@ -65,7 +65,7 @@ membership on "keeper appears in a file **no earlier than** the RW claim" and ex
 X anchor = 70→229 (sim123 newly-clean=136 at +206, T4 queue +23). Realized +80 ≈ half. Three-way attribution:
 
 - **(b) cap-hidden BLIND tail — the dominant term (cited, per AK).** S/X's `sim()` scored files from the CAPPED
-  20-error logs; AK's landed audit (`docs/p2-census-audit.md`, `9cc6e20`, `data/census-audit.tsv`) shows the true
+  20-error logs; AK's landed audit (`docs/p2-census-audit.md`, `3f944d2`, `data/census-audit.tsv`) shows the true
   uncapped population is 1602 types / 2951 sites vs the 829 / 1467 the corpus adjudicates — **667 BLIND types /
   1130 sites, 667/667 cap-hidden**, files whose sim-visible errors were all RW still carry keep-class asserts
   once uncapped. Spot examples from this dry run's still-fail sample: `src/pso/audio/AdxtStart.cpp`

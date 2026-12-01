@@ -2,7 +2,7 @@
 
 Lane R7SEAMS, 2026-11-27 (card `t_411e2e3b`). READ-ONLY design lane: ZERO builds,
 waiver pin `host/bringup/waiver-header.sha256` never touched, no host/** writes.
-Tip verified same-turn: pso-metal `main` @ `573ba98`. All era cites opened this
+Tip verified same-turn: pso-metal `main` @ `99bdd19`. All era cites opened this
 turn through the pin `DECOMP_ROOT=/Users/scott/Hermes/pso-decomp/pso-decomp-port-pin`
 @ `6b38b53837` (`src/pso/...` paths below are relative to it). Inherits the
 rung-6 ledger (`docs/p2-rung6-seams-1.md`, S1–S19 / HG3-271..283) and everything

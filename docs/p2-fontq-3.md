@@ -1,6 +1,6 @@
 # P2-FONT visit-B receipt — leg F4 LANDED with the §5 wrong-bank canary shown tripping (FONT-B, build seat)
 
-Intake verified same-turn: pso-metal main @5f319d2 (matches card); submodule world
+Intake verified same-turn: pso-metal main @a5e3dcd (matches card); submodule world
 `external/pso-decomp` detached @6b38b538372ce6d9bba71d318709940398ae89d3, clean, READ-ONLY
 all visit (zero writes/checkouts inside). Waiver artifact sha256
 **d4382fcd0659357f283e675726c1076338e909550c067513459280025e9f0eee** PRE (intake) == POST
@@ -12,7 +12,7 @@ gate GREEN first-actual-try, one full-suite chain), ~35 min. Kanban board untouc
 pushed. Sibling PM lanes: staged only FONT-B paths, never `git add -A`; TFST_SRC→
 TFontSmallTask.cpp dep edge untouched (verified by the unchanged full-suite chain).
 
-## Landed — F4 load/bind (font_test.cpp `leg_f4`; checkpoint commit f05f7ce)
+## Landed — F4 load/bind (font_test.cpp `leg_f4`; checkpoint commit 560c661)
 
 - **Load span** — host twin of `load_menu_font` TNECFontEORFunction.cpp:528–585 in order:
   `TLobby::load_font_texture` (:540, embedded-PRS GVM, no disc) → `load_disc_file
@@ -63,7 +63,7 @@ TFontSmallTask.cpp dep edge untouched (verified by the unchanged full-suite chai
   `S18all04.fon` mount maps to FONT_FON (disc-path-free). Consistent with visit-A
   fail-closed posture.
 
-Suite: `host/bringup/run.sh` **rc=0 GREEN** in the same chain as commit f05f7ce (boot spine +
+Suite: `host/bringup/run.sh` **rc=0 GREEN** in the same chain as commit 560c661 (boot spine +
 ladders 3–7 + HG1/HG2/HG3 walk/trial + hg3_input 17/17 + font_test, 15 binaries).
 Assets: read + hashed only, never `git add`ed; disc path never printed.
 

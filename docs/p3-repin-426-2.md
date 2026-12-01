@@ -7,7 +7,7 @@ docs/p3-repin-426-seat-datum-1.md §3, re-verified same-turn against `git show 8
 bytes, plus the B4 re-census the datum §5 deferred. Method: zero-build, zero-seat — scratch copies
 of HEAD generators + `git archive` trees only; submodule checkout untouched detached clean
 @6b38b53837, gitlink untouched; disc paths never printed; local_assets never touched.
-HEAD at authoring: b9e06a2 (generators byte-unchanged 3c086e8..b9e06a2 — diff is docs-only).
+HEAD at authoring: df1627e (generators byte-unchanged 8b9f29e..df1627e — diff is docs-only).
 
 ## 0. Tip facts (same-turn: submodule fetch + ls-remote + object reads)
 
@@ -18,7 +18,7 @@ HEAD at authoring: b9e06a2 (generators byte-unchanged 3c086e8..b9e06a2 — diff 
 
 ## 1. The 4 datum §3 hunks, typed (paste-ready generator edits)
 
-Old sides asserted byte-exact-once at HEAD b9e06a2 (V5-4's old side is byte-exact on the
+Old sides asserted byte-exact-once at HEAD df1627e (V5-4's old side is byte-exact on the
 ANNEX-APPLIED copy — annex §8 fires first per v4 §6 step 1c ordering).
 
 V5-1 = datum 3a — gen_ladder9_trial.py:126, fst must_contains, #428 predicate strip
@@ -48,13 +48,13 @@ coexist — is_split_screen_active() still lives elsewhere, e.g. TShopWindowBase
 :126 -add(CIS, cis, "void bind_controller_devices(void) {", ["*slot->conn & 1", "is_split_screen_active()", "controller_default_pad_state;"])
 :126 +add(CIS, cis, "void bind_controller_devices(void) {", ["*slot->conn & 1", "is_split_screen()", "controller_default_pad_state;"])
 ```
-(At raw HEAD b9e06a2 the fragment reads `"is_split_screen() != 0"`; V5-4 old side = post-annex form.)
+(At raw HEAD df1627e the fragment reads `"is_split_screen() != 0"`; V5-4 old side = post-annex form.)
 
 ## 2. FULL dry-run proof @ tree_8369a016f — 9/9 PASS
 
 Complete typed set = v3 §1a–1h + v2 §4.1–4.5/§5 + v4 §2a–2h + annex §8 + §1 above:
 **96 edit rules → 103 literal replacements** (8× release-strip ER_ROWS rows + 2-step chains
-expand the count), every old side byte-matched its anchor EXACTLY once in HEAD b9e06a2 generator
+expand the count), every old side byte-matched its anchor EXACTLY once in HEAD df1627e generator
 copies (applier asserted; zero misses). Scratch generators run against `git archive` tree 8369a016f:
 
 | # | generator | rc | receipt |

@@ -3,7 +3,7 @@
 Impact census ONLY — no recommendation, no adjudication. Discriminator pending owner/hardware
 evidence per `docs/p3-rgb5a3-witness-1.md` (conviction: landed `gxh_rgb5a3_rgba8` sign-bit
 polarity INVERTED vs 4-witness external consensus; scaling floor-vs-bitrep ±1 deltas). HEAD
-`6dd82df` verified same-turn; landed law re-read `git show HEAD:host/gx/dl/gx_logo_clut.h`
+`2b1f969` verified same-turn; landed law re-read `git show HEAD:host/gx/dl/gx_logo_clut.h`
 (:51-64, byte-identical to witness §2); submodule gitlink `external/pso-decomp` @`6b38b53837`
 untouched. All ext-law numbers below computed THIS turn by stdlib python on untouched
 `local_assets` path-class bytes (`hyouji_a.gvp`, `sinbd.gvr`, `b256_menutext01_e.GVP`,
@@ -164,6 +164,6 @@ originals above stand verbatim, unedited; this section restates/flags by cite, n
    rung owed on this axis.
 
 Machine-listed touched rows (originals untouched, annotate-only): :59–61 restated, :60-XF
-flagged, :85 flagged, :113–114 noted = **4 rows**. Append-only; zero builds; HEAD `dd0cf23`
+flagged, :85 flagged, :113–114 noted = **4 rows**. Append-only; zero builds; HEAD `712618b`
 same-turn; no -A/amend/push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-a3-impact-1.md (ERRATA append)*

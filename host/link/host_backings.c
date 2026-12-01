@@ -52,7 +52,7 @@ void DCStoreRange(void *start, u32 length) {
  * PREFERRED backing was a link of host/gx/gx_shims.c (committed): it
  * DEFINES both, but referencing it would drag 4 unresolved gxh_* harness
  * symbols (open/flush/present_clear/wait_verify) whose implementation is
- * Z's UNTRACKED dl/ WIP (frozen stop-order e02706e) — linking that is not
+ * Z's UNTRACKED dl/ WIP (frozen stop-order 6bd089e) — linking that is not
  * honest. Neither symbol is referenced by the chosen first-link TU set
  * (ProjectedColorDraw/TLanguageFontPalette stay out; see link.mk comment),
  * so these entries satisfy the 9-symbol contract with call-counters and

@@ -2,7 +2,7 @@
 
 Card p3-t23-intake-1 (prior lane on this path died pre-landing; salvage check same-turn:
 `git ls-files` + worktree absent, complete-from-zero disclosed). Authored at pso-metal HEAD
-`092b24b` (`git rev-parse` same-turn; `git log d72747a..HEAD -- <T2/T3 host files>` = **empty**
+`68f3fe9` (`git rev-parse` same-turn; `git log 4666f92..HEAD -- <T2/T3 host files>` = **empty**
 — band since T2 §9 typing is docs-only, so every §9.3 count carries verbatim to HEAD).
 Submodule READ-ONLY detached `8369a016f` (gitlink untouched; era/tip reads object-level
 `git show <pin>:<path>` THIS turn; `6b38b53837` = citation pin only). **426-5 checked: NOT
@@ -11,17 +11,17 @@ pending; rows below cite the law, seat re-anchors against 426-5-as-landed.
 Read IN FULL this turn: t2-presheet §9 (sole T2 authority), t3-presheet-1, repin-426-4 §1-2
 (+§3/§4/§6 for wave-2 zones), 285flip-1, meter-ledger-1 §1/§5 + errata, landplan-1
 §1.2 EV rows/§1.1/§2/§5/§6, swapin-1 §3. The 13 dirty v6/v7 files: never read — file-level
-`git diff --numstat` machine counts only (set-equal to the db4789a datum; no new dirt rows
+`git diff --numstat` machine counts only (set-equal to the 4b0f284 datum; no new dirt rows
 this turn). ZERO-BUILD: no make/test/preview, no seat, no `build/**` write. Disc paths never
 printed; local_assets path-class names only.
 
-## 1 — Per-file drift table (T2+T3 hunk set). Col A = vs CURRENT committed HEAD `092b24b`
+## 1 — Per-file drift table (T2+T3 hunk set). Col A = vs CURRENT committed HEAD `68f3fe9`
 (all counts `git show HEAD:<path> | grep -cF` THIS turn). Col B = vs dirty working-tree state.
 Rows marked **[re-anchor]** = v7/v7b typed hunks land between sheet-typing and seat-time
 ⇒ seat-time re-anchor per 426-5 merge order (426-5 absent ⇒ v7 batch = dirty 13 + 426-4
 typed set lands first; v7b wave-2 retypes land with it or as its successor).
 
-| file | hunk rows | A: needles vs HEAD `092b24b` | B: vs dirty state |
+| file | hunk rows | A: needles vs HEAD `68f3fe9` | B: vs dirty state |
 |---|---|---|---|
 | `host/bringup/gen_ladder9_trial.py` | T2 H1a/H1b · T3 H1/H2 | `chs2` **[post-v5]** text **1** (old `…_8001ED80.cpp` text **0** — v5 rename landed; T3-as-written H1 needle STALE, must adopt §9.3 form) · S8-comment **1** (`:122`) · `"tts"` key absent (append safe) | clean (= HEAD). v7b touches NO gen_ladder9 row (v7 §4 ran it rc=0 unedited) |
 | `host/bringup/include/ladder9_trial_prelude.h` | T2 H2 · T3 H4/H5 | H2 `pso_system_card_filename` **1** (`:130`) · H4 `struct TTitleScene : TObject {` + ctor line **1/1** (`:99-100`) · H5 extern line **1** (`:162`) · **wave-2 land zone `:107` SystemSaveData** (P6/P7c/P8a/P8b retype target; struct def sits `:127` — AFTER the `:107` use = the RED) | clean (= HEAD). **[re-anchor]** v7b wave-2 retypes `:107` — lands BETWEEN T3 H4 (`:99-100`) and H5 (`:162`), and shifts T2 H2's `:130` line (text survives) |
@@ -58,7 +58,7 @@ rows + bringup.mk = the v7/v7b landing surface.
   Alternative (merge 282b into 282a) = owner/seat call, NOT intake-side retype (landplan
   stop-law: never edit gates blind).
 - **Canary id space — no collisions.** HEAD `gx_menu_driver.cpp:57` `RB_CANARY_MAX = 7`
-  (machine-read). rb-integration (de9061d) §4 map: CA-A3-2 = id 8 at E1 (7→8); R-c CA-R1..4
+  (machine-read). rb-integration (3ba229c) §4 map: CA-A3-2 = id 8 at E1 (7→8); R-c CA-R1..4
   shift 8-11→9-12; final max 12. T2/T3 consume **zero** ids from that space: T2 receipts are
   printf lines; T3's 282c/282d are in-process planted-mint CHECK canaries in the hg3 zone
   (rd4 zero-pin promise holds — T3 edits no `RB_CANARY_MAX`/`gx_menu*`/`gx_logo_driver`/
@@ -70,7 +70,7 @@ rows + bringup.mk = the v7/v7b landing surface.
 
 ## 3 — EV-1 / EV-2 / EV-4 status (landplan §1.2)
 
-- **EV-1 (v5-regen vs needles): DISCHARGED except T3 H1.** v5 landed (38e8b9e); T2 §9.3
+- **EV-1 (v5-regen vs needles): DISCHARGED except T3 H1.** v5 landed (581c3ea); T2 §9.3
   re-count carried to HEAD verbatim (§1 above); T3's H1 old-text needle = 0 → adopt
   [post-v5] form at seat.
 - **EV-2 (#429 body rewrites): FOLDED, re-verified at tip THIS turn.**

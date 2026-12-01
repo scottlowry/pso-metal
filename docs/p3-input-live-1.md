@@ -1,7 +1,7 @@
 # P3-INPUT-LIVE-1 — pre-fab: what flips `pso_input_pump_live` 0→era-true (2026-11-28)
 
 Zero-build authoring sheet (card t_inputlive) so a future seat lane TYPES the input-live
-step without discovery. Repo tip `3d9b4ff` (live same-turn); every host cite re-opened via
+step without discovery. Repo tip `2441386` (live same-turn); every host cite re-opened via
 `git show HEAD:<path>` THIS turn; every era cite via `git show 6b38b53837:<path>` object-level
 THIS turn — submodule `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`
 READ-ONLY, checkout never touched. Companions read in full: `docs/p2-hg3-rungprep-2.md`,
@@ -44,7 +44,7 @@ Era call chain, per-hop verbatim (all opened this turn):
 so each frame's `controller_stuff` consumes slots written by the PREVIOUS read. Steady state =
 exactly 1 `read_pads`/frame either way.
 
-Landed host seams at HEAD `3d9b4ff` (all re-opened this turn):
+Landed host seams at HEAD `2441386` (all re-opened this turn):
 
 - `host/bringup/ladder7_seam.cpp:135-136` — THE gate, already in tree:
   `void controller_stuff(void) { l7_note(LC7_CTRL_STUFF); g_ctrl_calls++;` /
@@ -57,7 +57,7 @@ Landed host seams at HEAD `3d9b4ff` (all re-opened this turn):
 - `ControllerInput.cpp:302-338` bank law slice ALREADY LANDED verbatim via
   `host/input/gen_input_pump.py` (FREE_RENAME :24 `controller_stuff`, `bind_controller_devices`;
   CMS read_pads slice :96; manifest `host/input/input_slices.sha256`). No era-body work needed.
-- Injection face LIVE (BRINGUP7 `3d623d0`): `pso_input_injected[4]` is THE PADRead source
+- Injection face LIVE (BRINGUP7 `12f48b7`): `pso_input_injected[4]` is THE PADRead source
   (`input_state.cpp:53-73`); shim counters `pso_shim_pad_read_calls` :66/:70.
 
 **Disclosed phase deviation (already shipped, restated):** the seat pump hoists `read_pads`
@@ -159,7 +159,7 @@ UNCHANGED, :96-97: "285+286=2 / 287+288=3 / 289=1, floor 4, est 5-6"):
   `read_pads` `memmove(prev←cur)` `ChunkMaterialState.cpp:53` then `diff = old->button ^
   buttons` :63, `pressed = map_pad_buttons(cur & diff)` :68 — a SECOND pump inside one frame
   sees `old == cur` → `diff == 0` → `pressed == 0`: the exact pressed-edge-loss class retired
-  by `3d623d0` (BRINGUP7 step 1; `input_state.cpp:53-60` comment). Leg: inject fresh press,
+  by `12f48b7` (BRINGUP7 step 1; `input_state.cpp:53-60` comment). Leg: inject fresh press,
   fire `pso_input_pump_frame()` TWICE in one frame, assert `pressed_buttons == 0` in the bank
   (trip witness = bug reproduced) vs L2 golden `pressed_buttons != 0` after ONE pump — teeth
   are the side-effect delta, not a value collision. Trip-loud grammar per shipped F7f

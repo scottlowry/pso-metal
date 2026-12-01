@@ -1,6 +1,6 @@
 # P3-METER-LEDGER-1 — combined suite-meter + pin ledger for tonight's queue (2026-11-30)
 
-Card meter-ledger-1 (ZERO-BUILD, HEAD `dd0cf23` verified same-turn at write; submodule
+Card meter-ledger-1 (ZERO-BUILD, HEAD `712618b` verified same-turn at write; submodule
 `external/pso-decomp` gitlink `8369a016f` untouched, checkout never read as source).
 Purpose: ~15 landed sheets each assert suite-meter expectations; nobody owned the COMBINED
 trajectory. This doc reconciles all of them mechanically. T1's 61/64 mislabel (audit-3
@@ -10,7 +10,7 @@ erratum) proved these drift; every row below is grep-verified or cited with doc:
 
 - **Truth meter** = run.sh printf / call-site CHECK count (`grep "CHECK(" | grep -v '^\s*#'`).
 - **Label** = naive `grep -c "CHECK("` — includes the one `#define`-style decl line ⇒ label = truth + 1.
-- **Live verification @HEAD `dd0cf23` (this turn):** `host/bringup/hg3_trial_test.cpp` naive grep =
+- **Live verification @HEAD `712618b` (this turn):** `host/bringup/hg3_trial_test.cpp` naive grep =
   **64**, call-site = **63**. Baseline truth **63/63**, label **64**.
 - Other suite meters are run.sh printf values, NOT grep of one file: menu 13/13, logo fixture
   13/13, logo-genuine 13/13, frames 24/24, frames+exit 37/37, settled pair 25/25 (grep of
@@ -25,7 +25,7 @@ erratum) proved these drift; every row below is grep-verified or cited with doc:
 
 | doc | suite | claim (delta / absolute) | cite |
 |---|---|---|---|
-| p3-t1-presheet-1 (LANDED c7f1ecf) | hg3_trial | 61→64 label (truth 60→63, +3 CHECKs); naive-grep baseline — audit-3 stamped label off-by-one | :203-205; audit-3 §drift |
+| p3-t1-presheet-1 (LANDED ba3a7a4) | hg3_trial | 61→64 label (truth 60→63, +3 CHECKs); naive-grep baseline — audit-3 stamped label off-by-one | :203-205; audit-3 §drift |
 | p3-landplan-1 | hg3_trial, menu | combined 63→66 (label 67), menu 13→14; baseline battery incl. driver 42, EXIT=0 ×14 | §5 :211-228 |
 | p3-repin-426-4 (v7) | full battery | restated: hg3 63/63 · menu 13/13 · driver CHECKs 42 · HG2 270/270 · prs 16/16 · link 8/8 · AV-1 10/10 (0 delta; regen outputs move) | §5 :186-189 |
 | p3-a3-fix-1 | all | hg3 64/64 label STAYS; menu leg count 13/13 UNCHANGED (values-only edit); frames 24/24+37/37, fixture 13/13, ladder 62/62, walk 26/26, input 17/17, prs 16/16, AV-1 10/10 STAYS; CMPR trio UNMOVED; decode anchors retype (32/34 slots → V-bitrep bank 40A37C89, box 8A580ADF, page A88C5A36) | :186, :194 |
@@ -41,11 +41,11 @@ erratum) proved these drift; every row below is grep-verified or cited with doc:
 | p3-t7-presheet-1 | hg3_trial | baseline law `grep − 1`; T6b intake 66→70; **T7 +10 ⇒ 80/80 truth (label 81)**; seat re-counts | :130 |
 | p3-t8-presheet-1 | hg3_trial | working tree 63/63 (grep 64); **T8a +3 / T8b +3 / T8c +2** from post-T7 landed baseline (intake re-greps; refuses absolute); glue fnv MOVES; menu cite "13/13 (R-c re-anchor pending)" = §3 C3 | :164-166, :187, :193 |
 | p3-t9a-presheet-1 | hg3_trial | grep 64 = 63/63 @HEAD; **T9a +5** (G-1/G-2/G-3 + SM-C1/C2) from post-T8 landed baseline (intake governs); T8c G-8 case5 retarget; glue fnv MOVES | :116-118, receipt |
-| p3-rd4-presheet-1 (LANDED ae03529) | logo | region CHECK stays 2, **total 42 unchanged**; zero pin moves (c5dbc75d/d5ede9bb/0da56e92 byte-exact receipts) | §6; receipt ae03529 |
-| p3-l7p4-refix-1 (RC-L7P4) | logo | comment-only diff @:919 ⇒ **meter 13/13 identical**; TI 0.2625 / FLAT 0.6851 predicted print under V-bitrep; no decoder edit, no hash moves | :174; receipt eb77375 |
-| p3-footage-reverify-1 / instrument-audit-1 | none | zero gate thresholds pinned by broken reader ⇒ **zero re-anchor cards owed** to a3-fix/brand-knob | receipts 2b1d93a/2d844a9 |
+| p3-rd4-presheet-1 (LANDED bf5785c) | logo | region CHECK stays 2, **total 42 unchanged**; zero pin moves (c5dbc75d/d5ede9bb/0da56e92 byte-exact receipts) | §6; receipt bf5785c |
+| p3-l7p4-refix-1 (RC-L7P4) | logo | comment-only diff @:919 ⇒ **meter 13/13 identical**; TI 0.2625 / FLAT 0.6851 predicted print under V-bitrep; no decoder edit, no hash moves | :174; receipt caa5214 |
+| p3-footage-reverify-1 / instrument-audit-1 | none | zero gate thresholds pinned by broken reader ⇒ **zero re-anchor cards owed** to a3-fix/brand-knob | receipts 4fbb370/04264d6 |
 | p3-anchor-audit-4 §3 | all | lands-queue serial meter + brand-knob driver 42 ✓ + landplan §5 re-verified (grep 64→63/63, driver 42) | audit-4 §1-§3 |
-| p3-seq9-drawgap-1 / 17ef3e4 | frames | settled pair 25/25 PASS (nearest acceptance); R-d4 rides datum §8 | receipts |
+| p3-seq9-drawgap-1 / 17a6e7e | frames | settled pair 25/25 PASS (nearest acceptance); R-d4 rides datum §8 | receipts |
 
 ## 2. Sequence trajectory (§1 morning-pack order; truth meter, label = +1 in parens)
 
@@ -56,7 +56,7 @@ AV-1 10 · EXIT=0 ×14 · composite `c5dbc75d`/18011B + capture `d5ede9bb`/29799
 
 | # | seat | hg3 truth intake | hg3 truth landing (label) | menu | driver | logo suite | frames suite | title suite | other meter |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | @dd0cf23 now | 63 | 63 (64) | 13 | 42 | 13/13+13/13 | 24/24·37/37·25/25 | 0 | — |
+| 0 | @712618b now | 63 | 63 (64) | 13 | 42 | 13/13+13/13 | 24/24·37/37·25/25 | 0 | — |
 | 1 | v7 seat | 63 | 63 (64) | 13 | 42 | UNMOVED | UNMOVED | 0 | regen/glue fnv MOVE; wave-2 6 units must go green |
 | 2 | a3-fix | 63 | 63 (64) | 13 | 42 | 13/13 legs, wants V-bitrep | 24/24·37/37 (le5a3 canary keeps old-polarity bodies) | 0 | anchors retyped; CMPR trio UNMOVED |
 | 3 | R-c reseat | 63 | 63 (64) | **13→14** | 42 | UNMOVED | UNMOVED | 0 | RB_CANARY_MAX 11→12; ±0 cells 21-24 @got[32] |
@@ -143,7 +143,7 @@ suite meters (ladder7 62, walk 26, input 17, prs 16, HG1 29, HG2 270, link 8, AV
 1. **n286 unpinned** — only 285flip's landing receipt can; T6b/T7/T8/T9a absolutes inherit it.
 2. **k4 (title-suite CHECK count) unpinned** — T4 sheet declared SG-1..5 legs, not a denominator.
 3. p3-t5-census-1 declares no hg3/menu delta (planning doc) — row kept at Δ0 per landplan.
-4. seq8-restamp + a3-rb-integration lanes: no landed meter claims as of HEAD dd0cf23
+4. seq8-restamp + a3-rb-integration lanes: no landed meter claims as of HEAD 712618b
    (footage-reverify restamp list = doc numerics only, zero gate effect).
 
 Discipline: zero builds; submodule untouched @8369a016f; working tree never read (13 dirty v6
@@ -156,8 +156,8 @@ Claims==stat: docs/p3-meter-ledger-1.md
 - Rows §1/11 + §5 card "285 Δ0" WRONG: 285flip machine-counts its own landing at grep 70 = meter 69/69 (docs/p3-285flip-1.md :194-197, :228 — six typed CHECKs in H1-H5). Truth: 285 = +6 (66 -> 72 label 73), and 286 adds its own n286 on top. Affected absolutes from row 11 onward: T6b intake 72+n286, T7 82+n286, T8 90+n286, T9a 95+n286 (label +1 each; deltas hold — intake-greps-govern unchanged). n286 pinning duty unchanged (286flip lane carries it in its brief).
 - Corroborated independently by docs/p3-rd-seq-1.md §2 trajectory (63->66->72->72+n286->76+n286->86+n286). Integrator append, zero builds. Claims==stat: docs/p3-meter-ledger-1.md
 
-## ERRATA-2 (2026-11-30 19:55, 286flip landing a8496e7 + integrator recompute)
+## ERRATA-2 (2026-11-30 19:55, 286flip landing 056129a + integrator recompute)
 
 - 286flip PINS n286 = 8 (6 goldens + 2 canaries, machine-count in its §3) — C1 CLOSED. ERRATA-1 above left T7/T8/T9a absolutes omitting T6b own +4; corrected trajectory truth: 285 lands 72, 286 lands 80 (label 81), T6b +4 -> 84, T7 +10 -> 94, T8 +8 -> 102, T9a +5 -> 107 (labels +1 throughout). Deltas all unchanged; intake-greps-govern unchanged.
 
-## ERRATA-3 (t23-intake 4528773): T3 delta is +4 CHECKs not +3 — its typed T-d block contains 4 call-sites (sheet/ledger/rd-seq row inherit correction: post-285 72 -> T3 lands 76; downstream +4-not-3 shifts T6b intake to 80(+n286=88 after 286)... recompute at seat intake per governing law; deltas-authoritative, these absolutes illustrative). Also T3 H1 as-written chs2 needle count==0 at HEAD: adopt T2 §9.3 [post-v5] text (documented there). Integrator append; Claims==stat: docs/p3-meter-ledger-1.md
+## ERRATA-3 (t23-intake 8fd4047): T3 delta is +4 CHECKs not +3 — its typed T-d block contains 4 call-sites (sheet/ledger/rd-seq row inherit correction: post-285 72 -> T3 lands 76; downstream +4-not-3 shifts T6b intake to 80(+n286=88 after 286)... recompute at seat intake per governing law; deltas-authoritative, these absolutes illustrative). Also T3 H1 as-written chs2 needle count==0 at HEAD: adopt T2 §9.3 [post-v5] text (documented there). Integrator append; Claims==stat: docs/p3-meter-ledger-1.md

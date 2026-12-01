@@ -4,7 +4,7 @@ The multi-source waiver stitch (plan: cache/scratch/gen_waivers_stitch.py; dry-r
 `docs/p2-stitch-dryrun.md` by lane AO, verdict GO) applied to the live tree.
 
 ## What changed
-- `build/gen_waivers.py` (already in `efd8a8c`): AO §5 fixes — multi-paste HELP_RE
+- `build/gen_waivers.py` (already in `2a443ec`): AO §5 fixes — multi-paste HELP_RE
   enumeration (+21 NET_DISPATCH names, −5 phantoms: 3317→3333), 8-source multi-TSV
   with resolutions-glob-later-wins precedence, deny-root set extended (29 roots incl
   AJ/AD loaded-image positives), override receipts on stderr.

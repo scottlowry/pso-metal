@@ -3,7 +3,7 @@
 Fleet wave-3 lane RC, card t_a59c215e, 2026-11-27. Decomp `pso-decomp @6b38b5383`
 READ-ONLY (rev re-verified post-sweep, zero files touched). Zero `make`/`ninja`/
 `gen_waivers` — four FULL scratch sweeps `-P6` (fresh runner `cache/scratch/rc/rc_probe.sh`
-+ `rc_sweep.sh`, flags transcribed from `build/Makefile` apply-7 @9c5aba7, never from
++ `rc_sweep.sh`, flags transcribed from `build/Makefile` apply-7 @0d95f52, never from
 `build/parse`). Waiver pin `d4382fcd0659357f…` byte-verified at intake AND after the
 sweeps, never re-hashed up. Corpus = battery-3 `all.txt` (1,680; set-identical to
 `build/units.txt`, diff 0). Official `build/parse/` was mid watchos battery

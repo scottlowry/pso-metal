@@ -1,7 +1,7 @@
 # P3-FOOTAGE-REVERIFY-1 — independent fixed-reader re-verification of owner-footage pixel numbers (zero-build, 2026-11-30)
 
-HEAD `cb2e3de` verified same-turn at write step (drift noted: lane observed
-`cd069cb→2d844a9→cb2e3de` during work — instrument-audit + morning-pack landed mid-lane;
+HEAD `63c9ca6` verified same-turn at write step (drift noted: lane observed
+`7940732→04264d6→63c9ca6` during work — instrument-audit + morning-pack landed mid-lane;
 `git show` used for ALL repo cites, worktree DIRTY v6 files untouched). ZERO builds;
 python stdlib only; decode = FIXED shared reader (Paeth `pp=a+b-c`, per
 `docs/p3-instrument-audit-1.md` grammar; my own re-implementation, cross-checked

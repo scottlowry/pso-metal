@@ -2,7 +2,7 @@
 
 Owner says swatch grids aren't helpful — this lane renders two REAL scenes whole-element,
 each under both laws, side-by-side, upscaled for the eye. Decides NOTHING itself; witness
-§6 keeps gate law LANDED until Scott rules. HEAD `2c4c260` verified same-turn; every
+§6 keeps gate law LANDED until Scott rules. HEAD `c317ce5` verified same-turn; every
 host cite re-opened at HEAD this turn (`git show HEAD:host/gx/dl/gx_logo_clut.h` :51-64
 landed decoder verbatim; `host/gx/dl/gx_menu_driver.cpp` :98-135 CI4 page twins + :213-232
 want tables; `host/gx/dl/gx_menu_dl.h` :227-240 `gxh_ci4_expand_ti8x8`). Submodule

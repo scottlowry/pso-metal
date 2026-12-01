@@ -1,6 +1,6 @@
 # P3-SWAPIN-1 — swap-in contract pre-typed: arrival checklists, anchor classification, env-flip semantics, R-c'/T4 seat cards (2026-11-30)
 
-Card p3-swapin (ZERO-BUILD). Repo HEAD `b9a0e00` verified same-turn; submodule
+Card p3-swapin (ZERO-BUILD). Repo HEAD `46c162f` verified same-turn; submodule
 `external/pso-decomp` detached @`8369a016f`, checkout + gitlink untouched; era reads
 object-level `git show 6b38b53837:<path>` (the wave's citation pin) THIS turn. Sources read
 in full this turn: p3-supply-ask-1 (13 asks, receipt grammar §4, verifier §3 — repo fnv prime
@@ -205,13 +205,13 @@ path-class names + hashes only, bytes never committed; disc paths never printed;
 own-path add exactly this one file; no -A, no amend, no push; Scott Lowry identity.
 *Claims==stat: docs/p3-swapin-1.md*
 
-## 7. COMMIT-STEP ERRATUM (append-only; write-step HEAD claim was b9a0e00 — commit-step rev-parse was 3120b79)
+## 7. COMMIT-STEP ERRATUM (append-only; write-step HEAD claim was 46c162f — commit-step rev-parse was 642b7e4)
 
-Honest correction per dd0cf23/cb2e3de precedent (amend forbidden): the landing commit message
-claimed HEAD b9a0e00 at "write+commit"; actual commit-step parent was 3120b79. Drift band
-b9a0e00..3120b79 machine-verified docs-only (`git diff --name-only`: p3-dayclose-integrity-2.md
+Honest correction per 712618b/63c9ca6 precedent (amend forbidden): the landing commit message
+claimed HEAD 46c162f at "write+commit"; actual commit-step parent was 642b7e4. Drift band
+46c162f..642b7e4 machine-verified docs-only (`git diff --name-only`: p3-dayclose-integrity-2.md
 alone; zero driver/ledger/era-cite impact — every §1-§6 fact holds). Corroboration free of
 charge: that dayclose audit independently re-verified this lane's salvage claim — swapin path
-"clean-absent: untracked, worktree absent, log --all empty" as of b9a0e00, so
+"clean-absent: untracked, worktree absent, log --all empty" as of 46c162f, so
 complete-from-zero stands.
 *Claims==stat: docs/p3-swapin-1.md*

@@ -6,8 +6,8 @@ READ-ONLY (`git show`/`git grep` at pin, no checkout), board untouched, never
 pushed. HG3-285 rides the live seat queue after F7 and is NOT mapped here
 except as a gating edge; this sheet pre-pins 286+.
 
-Intake (same-turn): pso-metal `main` @ `9599b35a51498fd481f6377205e293431d481480`
-(284 final `5d3aa89` + F7SPEC `9599b35` on top of the 284 chain `91191f2`);
+Intake (same-turn): pso-metal `main` @ `190533eb207c856a906839cc501f34551e268083`
+(284 final `9f02b09` + F7SPEC `190533e` on top of the 284 chain `9a6ee8d`);
 submodule `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`,
 `git submodule status` prefix-clean (final-verified before this commit).
 Working tree carries FONT-D's uncommitted seat dirt under `host/bringup/` —
@@ -17,8 +17,8 @@ via `git show <pin>:<path>` — no memory cites; symbols rows are
 `config/GPOE8P/psov3/symbols.txt` line numbers.
 
 Legend: **[C]** = CONFIRMED (both sources opened this turn, cites inline) ·
-**[O]** = OPEN for the build seat. Host line numbers are AT TIP `9599b35` and
-replace the prep-sheet's `757ffda`-era numbers (§0 drift table).
+**[O]** = OPEN for the build seat. Host line numbers are AT TIP `190533e` and
+replace the prep-sheet's `8ca1f36`-era numbers (§0 drift table).
 
 Path correction vs prep shorthand (discovered this turn): the era `TObject`
 pair lives at `include/pso/system/task/TObject.h` /
@@ -27,7 +27,7 @@ pair lives at `include/pso/system/task/TObject.h` /
 
 ## 0. Prep-cite → tip drift table
 
-| prep §-cite | prep line (tip `757ffda`) | same row at tip `9599b35` |
+| prep §-cite | prep line (tip `8ca1f36`) | same row at tip `190533e` |
 |---|---|---|
 | prelude `TAdScrollWinGC` carrier | :74-76 | :75-77 (284 grew `m_window` at :77; the counted-shell comment is gone — flipped) |
 | prelude `TAdAgreementBaseGC` carrier | :77-79 | :79-81 (unchanged text, shifted +2) |
@@ -100,7 +100,7 @@ assert the sign-split THROUGH the pump; direct bank pokes are CLOSED as a postur
 (prepend §3 — the same era slice runs seat-side, a poke tests nothing).
 
 **Supply prereqs [C]:** 284 DONE (live `m_window` :77 satisfies the :96/:100
-guards); input seat LIVE (BRINGUP7 step-3 `08b0c15`); W-POOL row is shape-anchor
+guards); input seat LIVE (BRINGUP7 step-3 `6e40264`); W-POOL row is shape-anchor
 only (`host/bringup/crt0.c:42-43` verbatim
 `    { PSO_W_POOL,  0x80034000u, 0x80038000u, 0x00034000u,`
 `      "runtime object/state pools (THeap obj_heap regime; ladder6 L6_POOL)" },`).
@@ -396,7 +396,7 @@ submodule never checked out, never written; intake + final same-turn
 displayed THIS TURN with its line number EXCEPT rows explicitly attributed to
 "prep §5/§6 pass-2" re-opens (button-primitive consumers, accessors, THeap cell
 law) — those keep prep's same-pin confirmation and are marked as such inline.
-Host rows: `git show 9599b35:<path> | grep -n` — FONT-D's working-tree dirt
+Host rows: `git show 190533e:<path> | grep -n` — FONT-D's working-tree dirt
 (`host/bringup/*` modified + `f7_language.cpp`/`f7_seat.h` untracked at intake)
 was NEVER read as authority and NEVER touched; zero builds, zero make, zero
 run.sh; `gen_waivers`/`make parse`/gx targets never run; waiver header untouched;

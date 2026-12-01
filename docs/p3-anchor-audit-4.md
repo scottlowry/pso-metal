@@ -1,8 +1,8 @@
 # P3-ANCHOR-AUDIT-4 — second-wave batched anchor audit (supply/a3-fix/supply-ask/synth/T4/T4b/T5/T6/T7/T8[landed-mid-audit]/brand-knob/a3-pair/a3-scenes/landplan) + a3-adoption stale-polarity scan (2026-11-30)
 
-Card audit4 (ZERO-BUILD). Repo HEAD `2c2dca8` verified same-turn at write step — wave moved
-mid-audit: intake was `0e89227` (task brief), and during this pass `fd02332` T9-census,
-`344b4c4` T7-presheet, `7d8e25d` rc-retype §8 ACCEPTED, `2c2dca8` T8-presheet landed; T7/T8
+Card audit4 (ZERO-BUILD). Repo HEAD `9cd2b69` verified same-turn at write step — wave moved
+mid-audit: intake was `461ac48` (task brief), and during this pass `378d524` T9-census,
+`7e72fc8` T7-presheet, `093289a` rc-retype §8 ACCEPTED, `9cd2b69` T8-presheet landed; T7/T8
 audited as landed, T9 noted post-scope. Submodule `external/pso-decomp` reports pin
 `8369a016f` same-turn (`git submodule status`; matches every second-wave doc's declared pin),
 checkout + gitlink untouched, era/tip reads object-level only. Method: stdlib python mirrors on
@@ -39,7 +39,7 @@ floor(entry15). File list vs concurrent a3 seat needs: edits {`gx_logo_clut.h`,
 `gx_menu_driver.cpp` (+`gx_menu_dl.h` read-only)}; overlaps R-c zone only at `:436` wording —
 §8 hoist + stop-5 handle it; disjoint from v6 seat files (prs/bringup/link/waivers) and T7/T8
 (both declare zero cites into a3 files). SEAT-READY: **YES** (rc-retype §8 §8.1 pastes these
-tables verbatim — paste-not-retype confirmed at 7d8e25d).
+tables verbatim — paste-not-retype confirmed at 093289a).
 
 **p3-supply-ask-1** — §3 script extracted verbatim and RUN against the 10 landed goldens +
 title_synth pair: 10/10 **ALL MATCH** (incl. GVMH walks logo_e 24/24 GVRT, TextureEnglish
@@ -91,7 +91,7 @@ CORRECTION DUTY — re-verified against era tables this turn, T7 is right): (1) 
 stop-3 v6-file-list duty intact — v6 names no `gx_dl.mk`/`gx_logo_driver.cpp` per p3-repin-426-3
 file list); **T6b NO** (285/286 flip gate, verified unlanded).
 
-**p3-t7-presheet-1** [landed mid-audit 344b4c4] — anchors verified @pin: `handle_cursor_input`
+**p3-t7-presheet-1** [landed mid-audit 7e72fc8] — anchors verified @pin: `handle_cursor_input`
 :58/:61/:67/:74/:78 (confirm `test_pressed_buttons_packed(input, 4)` @:76 ✓), repeat
 unfold :695/:729 ✓, injection rows `{0x8,0x10} {0x4,0x20} {0x100,0x4}` all present in
 ChunkMaterialState.cpp:202-206, ctor suspend law :342-344 ✓, pmf :93 ✓. Its two T6
@@ -108,28 +108,28 @@ lane's job). SEAT-READY: **YES** (1 build event target, cap 2).
 byte-exact: `a3_discriminators.png` 3890 B `3C21B337887691F2` ✓, `signboard_pair.png` 52488 B
 `62D708439EF7AA12` ✓, `menutext_pair.png` 1366 B `361D510632B195A8` ✓; all legend table values
 match this audit's §2 decode re-derivation; goldens ✓. Ruling these served has fired
-(3cd6b07/0e89227) — docs remain accurate as history; scenes' disclosed rb-text §4 row-5 stale
+(65d4431/461ac48) — docs remain accurate as history; scenes' disclosed rb-text §4 row-5 stale
 quote echoed in rc-retype §8 ✓.
 
 **p3-landplan-1** — §5 baseline meter re-verified (hg3_trial grep 64 -> 63/63 ✓, driver 42 ✓).
 STALE rows to mark (audit-4 drift): `§0.2` tail line "RGB5A3 witness parked: gate law STAYS
-landed, rc-retype SEAT-READY unmodified" -> CONVICTED + superseded by rc-retype §8 (7d8e25d);
+landed, rc-retype SEAT-READY unmodified" -> CONVICTED + superseded by rc-retype §8 (093289a);
 `§0.1` "v5 residue (live seat)" -> v5 landed, **v6 seat live**; `§3` heading + line 1
 "discriminator pending" -> resolved, V-bitrep adopted; `§5` T2 row "apply §2 FIX rows …
-before E1" -> FIX rows folded by T2 §9 ERRATA (3d15dd7), T2 now SEAT-READY post-v5; `§6` rows:
+before E1" -> FIX rows folded by T2 §9 ERRATA (f410efa), T2 now SEAT-READY post-v5; `§6` rows:
 v5 -> v6 fix-forward; T2 -> HOLD conditions consumed; R-c -> "flips to seat-ready on owner
 'landed stands'" is now FALSE — flips on **a3-fix seat landing** (rc-retype §8 ordering:
 decoder code before anchor tables); T4 row sheet-dep parts satisfied (T4/T4b/T5 sheets +
 synth pair all landed). `§7` (its own addendum) largely current; queue line 20-21 superseded.
 
-**Post-scope arrivals (unaudited, noted):** p3-t8-presheet-1 (2c2dca8), p3-t9-census-1
-(fd02332) — both claim HEAD 0e89227 same-turn authoring, pin 8369a016f, HOLD-after-T7 chains;
-rc-retype §8 (7d8e25d) audited only for its a3-fix §2 paste-consistency (exact).
+**Post-scope arrivals (unaudited, noted):** p3-t8-presheet-1 (9cd2b69), p3-t9-census-1
+(378d524) — both claim HEAD 461ac48 same-turn authoring, pin 8369a016f, HOLD-after-T7 chains;
+rc-retype §8 (093289a) audited only for its a3-fix §2 paste-consistency (exact).
 
 ## 2. a3-adoption cross-check (stale-polarity scan)
 
-- **Stamped/current:** README.md (conviction + signboard disclosure, 0e89227/3cd6b07),
-  rc-retype-1 §8 ACCEPTED (7d8e25d), a3-fix/a3-impact/witness/pair/scenes (post-ruling by
+- **Stamped/current:** README.md (conviction + signboard disclosure, 461ac48/65d4431),
+  rc-retype-1 §8 ACCEPTED (093289a), a3-fix/a3-impact/witness/pair/scenes (post-ruling by
   construction), synth/supply docs (polarity-free).
 - **Clean (zero polarity claims):** p3-rbcd-plan-1, p3-menustrings-1, p3-rc-prep-1 (no landed
   page-fnv string present — a3-fix §4 row "rc-prep §4 two-source page cite" resolves via
@@ -138,7 +138,7 @@ rc-retype §8 (7d8e25d) audited only for its a3-fix §2 paste-consistency (exact
   true-of-then and now lives as a3-fix V-FLOOR fallback column (dead sheet otherwise;
   rc-retype §8 owns R-c).
 - **NEED STAMPS (2):** (a) **docs/STATUS.md** — at HEAD carries NO RGB5A3/polarity/a3 line at
-  all (grep 0 across all revs since e82f3fb) despite 3cd6b07 claiming the ruling carried into
+  all (grep 0 across all revs since 3ca7858) despite 65d4431 claiming the ruling carried into
   STATUS: fold one line. (b) **docs/p3-rb-text-1.md** — §4 want table asserts landed-law values
   as truth (`0xF6EEDEFF` cream trio, `0xA40000FF` red, :42 decode `(246,238,222)`) — superseded
   for seats by rc-retype §8/a3-fix §2c but the doc itself is unmarked; one-line convicted-law

@@ -5,7 +5,7 @@ Lane BB2, 2026-11-27. Contract: `fleet/cards-20261127/V5b.md`; prior receipts
 Waiver header D8 pin for EVERY make this lane: `495cc91a5b9694c4…`
 (NEW era — apply-6 re-pin era; re-hashed pre/post every build, zero regen).
 
-## S1 — resource-archive index WALK DECODED (commit `6346e04`)
+## S1 — resource-archive index WALK DECODED (commit `49bf046`)
 
 The disc image carries its own archive-entry index (the era GSL regime's disc-
 side twin). Format established read-only, empirically:

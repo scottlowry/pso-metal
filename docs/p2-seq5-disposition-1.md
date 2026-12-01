@@ -1,7 +1,7 @@
 # P2-SEQ5 disposition — tile-grid seam investigation (card t_b011c961), UNLANDED
 
 Lane SEQ5 (pso-metal BUILD SEAT), fleet wave cards-20261127E, 2026-11-27.
-Intake verified same-turn at lane start: pso-metal main @2e069a7277 (tracked-
+Intake verified same-turn at lane start: pso-metal main @9227433020 (tracked-
 clean), DECOMP pin 6b38b53837 READ-ONLY, waiver `d4382fcd0659357f283e675726c1
 076338e909550c067513459280025e9f0eee` PRE==POST at lane start and at this
 disposition (zero make events ran — build events spent 0/3, 55-min cap hit in
@@ -105,7 +105,7 @@ tileedge 1346.0 / other 380.1.
 
 | item | value |
 |---|---|
-| intake | main @2e069a7277 verified same-turn; DECOMP pin 6b38b53837 RO |
+| intake | main @9227433020 verified same-turn; DECOMP pin 6b38b53837 RO |
 | waiver | d4382fcd0659357f... PRE==POST (lane start + disposition); zero regen; 0 make events |
 | build events | 0/3 spent; 55-min cap hit in scratch analysis (no repo build entered) |
 | defect | confirmed on PNG: worst cols {366:13623,312:13413,369:13357,252:12260}; rows {275:43595,263:32186,198:31564} |

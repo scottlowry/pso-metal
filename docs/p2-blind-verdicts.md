@@ -1,7 +1,7 @@
 # P2-AH-adjacent — P2-AL blind-set adjudication, priority tier (101 types / 507 sites)
 
 Phase-2 lane AL. Adjudicates the ≥3-site priority tier of AK's blind census
-(`data/census-audit.tsv` @ 9cc6e20, 667 types / 1,130 sites) into
+(`data/census-audit.tsv` @ 3f944d2, 667 types / 1,130 sites) into
 [`data/verdict-resolutions-4.tsv`](../data/verdict-resolutions-4.tsv)
 (101 rows, 5-col resolutions grammar; resolutions override tranches at stitch, per
 resolve-1 §2). Method = S/AH precedent verbatim: declaring-struct read → pointer/vtable

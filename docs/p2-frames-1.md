@@ -3,7 +3,7 @@
 Lane FRMB (gx/dl BUILD SEAT), fleet wave-5.5d, 2026-11-27. Inputs read in
 card order: `docs/p2-oracle-1.md` §5 (format resolution — **fmt 0xE =
 GX_TF_CMPR**, manifest "I4" labels SUPERSEDED; fmt 9 = CI8 TI8x4 fixed and
-landed at 964272c), `docs/p2-frames-spec-1.md` (F0–F7, 0xE override applied
+landed at 88a2cce), `docs/p2-frames-spec-1.md` (F0–F7, 0xE override applied
 to its I4-leg sections), kanban `t_68144c7b/report.md`+canaries.json (bank
 map — no GVPL legs apply to logo_e), `docs/p2-logo-e-supply-1.md` §S2.
 Decomp READ-ONLY via pin `DECOMP_ROOT=…/pso-decomp-port-pin` @6b38b53837
@@ -93,7 +93,7 @@ re-hashed at both ends of the build session, PRE==POST, never regen;
 
 | run | result | receipts |
 |---|---|---|
-| era FIXTURE (no hooks) | **13/13 PASS** | byte-identical leg set to 964272c (L8 silent) |
+| era FIXTURE (no hooks) | **13/13 PASS** | byte-identical leg set to 88a2cce (L8 silent) |
 | AV-1 stand-in | **10/10 PASS** | fixture regime untouched |
 | era GENUINE (sinbd+hyouji_a, no frames hook) | **13/13 PASS** | coherence TI 0.2763/CANARY 0.7164 (unchanged) |
 | GENUINE FRAMES (sinbd + `GX_FRAMES_GVM` + slices) | **24/24 PASS** = 13 L7 + 11 L8 | L8-S1/S2/W1/W2/X1/D1/P4/P1-P2/P3/P5/H1; drawn readback `gc_adx01` + `sega_logo_e01` ±0 over 65536/65536 cell centers each; readback region fnv adx ~~`0xC85BCC16827B9577`~~ **[CMPRBE `0x3C8B9A9DAF0B5757`]**, sega ~~`0x5A3A5AF5154503EC`~~ **[CMPRBE `0x93806A8DC2506C86`]** (runtime-self anchor, not compiled); coherence CMPR ~~**0.1589**~~ **[CMPRBE 0.1058]** vs planted I4-TI CANARY **0.8321** (unchanged — layout-only) (was oracle 0.159/0.835; re-anchored §6; baseline shuffle differs from python by construction) |

@@ -4,7 +4,7 @@
 numeric decode value in p3-rc-slice-1 §1a/§5 and p3-rc-seat-datum-1 §3's candidate column
 promotes to gate wants here; rc-slice's STRUCTURE/GRAMMAR (geometry §1b/§1c, tint §2,
 bind-order §3, zero-new-C §4, canary roster §5, file list §6) stands unchanged. HEAD
-`d07b265` verified same-turn; submodule `external/pso-decomp` READ-ONLY @`6b38b53837`
+`83a8147` verified same-turn; submodule `external/pso-decomp` READ-ONLY @`6b38b53837`
 (object-level reads only, checkout untouched). Stand-ins re-hashed THIS turn, all MATCH:
 `sinbd.gvr` 0x10010 fnv1a64 `580CC3F5451A3EDC`; `hyouji_a.gvp` 0x210 fnv `7818A36ACF96C1EB`
 (== rc §1a goldens); font bank `b256_menutext01_e.GVP` 48 B fnv `BD4DD1C8E5D4569E`. Path-class
@@ -132,7 +132,7 @@ hashes only, bytes never committed; disc paths never printed; `gx_logo_driver.cp
 file; no -A/amend/push.
 *Claims==stat: docs/p3-rc-retype-1.md*
 
-## 8. ACCEPTED — V-bitrep adopted on owner conviction; this §8 is now the sole R-c authority (2026-11-30, HEAD `0e89227` verified same-turn)
+## 8. ACCEPTED — V-bitrep adopted on owner conviction; this §8 is now the sole R-c authority (2026-11-30, HEAD `461ac48` verified same-turn)
 
 **Status flip:** The owner convicted landed RGB5A3 polarity 2026-11-30 ("ones on the right":
 bit15=1 ⇒ RGB555 opaque, bit15=0 ⇒ RGBA444, bit-rep scaling) — V-bitrep is now gate-truth

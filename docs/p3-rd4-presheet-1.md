@@ -1,6 +1,6 @@
 # P3-RD4-PRESHEET-1 — R-d4 gate-rewrite sheet, pre-authored zero-build (seat types verbatim)
 
-Authored at pso-metal HEAD `3c086e827beca9243606050d69fa36fab2a9959a`, submodule
+Authored at pso-metal HEAD `8b9f29e443d4208a9efb581cbbaa741176b309bf`, submodule
 detached `6b38b538372ce6d9bba71d318709940398ae89d3` (untouched; era reads object-level).
 Scope: drawgap §4 step **R-d4** (gate rewrite of the L9-S2 region toward §3 band-character
 targets) under the §7 owner verdict (acceptance regime = NEAREST; deflicker rejected as
@@ -278,7 +278,7 @@ new side:
 | G2-full (capability, pair-run) | core ≥ med+0.30; flank ≥ core−0.35; cap ≤ 0.50 | cores **4/4** (1.00/0.68/0.56/0.60 vs med 0.203); flank misses ×2 (0.24 vs 0.33); cap **0.00/0.29/0.33 pass, 0.95 miss @264** — LINEAR @2.62× (datum §8 G2; report, disclosed, no threshold touched) |
 | canary strip | exit **9** (G1 trips, C holds, forced = 10) | 10 comb rows in 199-275: {210,211,223,224,236,237,249,250,262,263} |
 | canary smear | exit **8** (C trips, forced = 11) | rows 217-222,225-229 (11) |
-| suite meters | unchanged | logo 25/25, frames 24/24, frames+exit 37/37 (HEAD receipts, commits 3d1bf05/3c086e8 — CHECK count stays 2 in this region) |
+| suite meters | unchanged | logo 25/25, frames 24/24, frames+exit 37/37 (HEAD receipts, commits f2e470d/8b9f29e — CHECK count stays 2 in this region) |
 
 Span caveat: §8's G1 cluster list came from a scan over blue-bbox x[188,445]; this gate
 measures x[188,451] (L9S2_X0..X1, unchanged from SEQ8FIX whose solidity/white values
@@ -339,7 +339,7 @@ reserved for a fix iteration; re-pin lane's gates are its own events — do not 
   §3/§8 annex confirms TLogo roster :40 / run_frame :94 / exit :117 and
   TitleBackground tile law UNCHANGED through 758a381f0 → cites valid at both pins.
 - Re-pin lane's driver-line-number cites (§2i: :240/:238/:235/:1059/:1069 at HEAD
-  01fe997) are STALE at this HEAD (3c086e8) — its own doc says re-anchor at seat time;
+  7f192f7) are STALE at this HEAD (8b9f29e) — its own doc says re-anchor at seat time;
   this sheet does not retype them (not its file-region).
 - must_contain / generator rows: none added here; any that exist ride the recipe.
 
@@ -349,4 +349,4 @@ None — zero builds, zero launches, one doc (own-path add). Submodule untouched
 @6b38b53837; disc paths never printed; local_assets path-class names only; no
 threshold invented (every number pasted from drawgap §0/§3 or datum §6/§7/§8); G2-full
 and G3 moved to capability-report status per §7's delegated decision, no stored
-threshold touched; all old-side needles byte-verified same-turn at HEAD 3c086e8.
+threshold touched; all old-side needles byte-verified same-turn at HEAD 8b9f29e.

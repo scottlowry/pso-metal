@@ -1,6 +1,6 @@
 # P3-UPSTREAM-PRESCREEN-1 — open-queue pre-screen vs era-anchor surface (ZERO-BUILD)
 
-Provenance: authored at pso-metal HEAD cb2e3de (moved 5761e9c→cb2e3de mid-turn, v8 seat live —
+Provenance: authored at pso-metal HEAD 63c9ca6 (moved c7a16ba→63c9ca6 mid-turn, v8 seat live —
 disclosed; HEAD-object reads via `git show` only, dirty worktree untouched, own-path commit,
 no -A/amend/push). Submodule detached @8369a016f, gitlink untouched. Upstream reads: gh
 authenticated + local object reads in pso-decomp worktree (both band shas present, no fetch).

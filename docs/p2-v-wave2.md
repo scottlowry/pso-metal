@@ -7,7 +7,7 @@ all `c6b514035f39b633…`, zero regen, no `make parse`). R2 honored: no scalar
 `tex.read` anywhere in the new code (expansion is CPU-side; only the shipped
 `GX_DL_TEXN` uint2 variant reads the texture).
 
-## S1 — era CLUT supply port (commit `0850d7c`)
+## S1 — era CLUT supply port (commit `10c6720`)
 
 - `gen_ladder6_logo.py` gains 3 anchored VERBATIM slices from
   `src/pso/render/GinjaTextureHeader.cpp` (decomp @6b38b5383, read-only):
@@ -35,7 +35,7 @@ all `c6b514035f39b633…`, zero regen, no `make parse`). R2 honored: no scalar
   256/256 byte-for-byte (`memcmp`==0), `palette->data` fnv == chunk entry
   bytes (byte-true move_data). L7-T1 era leg executed (init+load counts 1/1).
 
-## S2 — genuine sinbd (commit `27b6209`, loader landed; extraction WIP)
+## S2 — genuine sinbd (commit `a18fb24`, loader landed; extraction WIP)
 
 - `host/bringup/local_assets/` gitignored (contents never committed);
   tracked README + `.gitignore` entry; driver gains `GX_LOGO_GVR` loader:

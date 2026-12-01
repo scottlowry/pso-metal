@@ -1,10 +1,10 @@
 # P2-Z — display-list slice 1: GP FIFO-lite + one textured quad (gx_dl)
 
-State at landing (post-storm resume, commit after e02706e): **gate exit 0 from
+State at landing (post-storm resume, commit after 6bd089e): **gate exit 0 from
 CLEAN rebuild — on the HONEST 3-point subset below, not the full original
 7-point gate.** run_dl.sh asserts exactly what passes; nothing more.
 
-## 1. Frozen-state verdict (e02706e)
+## 1. Frozen-state verdict (6bd089e)
 
 The frozen slice was NOT green — it did not boot. Its last pre-storm patch
 (vertex-descriptor pipeline switch) shipped a Metal shader that **fails

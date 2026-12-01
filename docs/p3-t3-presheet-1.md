@@ -1,7 +1,7 @@
 # P3-T3-PRESHEET-1 — rung T3 TTitleScene ctor shells -> era-body slices, counted stubs where supply-blocked, pre-authored zero-build (seat types verbatim)
 
-Authored at pso-metal HEAD `0fb3f45` at intake; same-turn tip check shows doc-only
-commits have since landed (latest `68ef011` P3-T2-PRESHEET-1) — zero code drift between
+Authored at pso-metal HEAD `596a5d0` at intake; same-turn tip check shows doc-only
+commits have since landed (latest `2284e99` P3-T2-PRESHEET-1) — zero code drift between
 them (T2 is a sheet, not a seat). Submodule `external/pso-decomp` READ-ONLY detached
 `6b38b538372ce6d9bba71d318709940398ae89d3` (gitlink untouched; every era cite object-level
 `git show 6b38b53837:<path>` THIS turn; tip `8369a016f` [tip] deltas object-level THIS turn).

@@ -1,7 +1,7 @@
 # P3-RACHROME-1 — R-a pre-fabrication: era window-chrome draw path → landed replay's DL bytes (2026-11-28)
 
-Zero-build authoring sheet (card t_rachrome). Repo tip `efb920680cf850e4d1de8a03652e25afab3306bc`
-(live at commit turn; intake was `bc302b6f38…` — tree moved under the lane);
+Zero-build authoring sheet (card t_rachrome). Repo tip `6916ceeb039f43aab1501a32328534cc3b003ba1`
+(live at commit turn; intake was `f348a04753…` — tree moved under the lane);
 submodule `external/pso-decomp` READ-ONLY, all era cites below read via `git show 6b38b53837:<path>`
 object-level at pin THIS turn (checkout never touched). Purpose: R-a's build lane TYPES these
 sequences, not discovers them. Companion: docs/p3-first-window-1.md (rung plan), docs/p2-oracle-1.md.

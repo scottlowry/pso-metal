@@ -85,12 +85,12 @@ still `ast.parse`-clean.
 - Non-render "genuine"/"render" noise: p1-datamodel:74, link-deps:116, musyx-1:27,
   public-audit-1:101/:115, verdict-contradictions:191, bringup-3:18 / rung5-seams-1:1/:101 /
   logo-e-supply-1:310 (era fn names / call sites / code-landing), v-wave:5/:181/:200 (section refs).
-- **Cite drift: none.** All `commit <sha>` cites in scope resolve (`27b6209`, `3d8fea0`,
-  `1b32197`, `9c5aba7`, `3e4ba9d`); pin prefixes (`d4382fcd…`, `fdfadd5e…`, `495cc91a…`) are
+- **Cite drift: none.** All `commit <sha>` cites in scope resolve (`a18fb24`, `902ae81`,
+  `661e8a4`, `0d95f52`, `4bc0398`); pin prefixes (`d4382fcd…`, `fdfadd5e…`, `495cc91a…`) are
   header/pin hashes, not commits — correctly era-labeled where cited. Only missing-file cite in
   the corpus is `docs/p2-oracle-1.md`, honestly marked "(in flight)" at STATUS:40. No doc claims
   H0=171 (that lived in `H0-CONTROL.md` integrator note, rc2 §1 convicts it, baseline owns it).
-- STATUS.md:20/:40 — already caveated (7fb35d8/245d502 family); verified matching issue #8.
+- STATUS.md:20/:40 — already caveated (3d6f99e/04ead9b family); verified matching issue #8.
 
 ## 4. Live-lane + baseline rows (LISTED ONLY — sibling lanes own them)
 
@@ -101,7 +101,7 @@ the ORCL/FRMSPEC owner to cite issue #8 in-file. :101/:104/:194 render reference
 sites (fine). :299/:308 hook-gated-no-genuine-bytes (fine).
 `docs/p2-ladder7-play23.md:11` (L7P3/live): PLAY-1 LANDED legs — code-landing, accurate.
 Baselines (stitch-apply8:24, rc2-recensus:32/:39/:103, apply7-recensus:13/:28/:32/:37) —
-these ARE the ledger; untouched by law. apply7-recensus already carries the A7N erratum (b4fb249).
+these ARE the ledger; untouched by law. apply7-recensus already carries the A7N erratum (b4359e8).
 
 ## 5. Survivor re-sweep
 
@@ -119,7 +119,7 @@ Runner: `python3 sweep.py CONTROL.md` (asserts control fires all 7 categories be
 
 ## 7. POSTSCRIPT — sibling-event reconciliation (same wave, minutes after this sweep)
 
-`6ac9f40` (lane ORCL, 13:02:08 — two minutes before correction commit `7be93ab`) landed
+`cfd99e1` (lane ORCL, 13:02:08 — two minutes before correction commit `87e42ee`) landed
 `docs/p2-oracle-1.md`: era witness `GXGetTexBufferSize` + caller leg pins **fmt 9 =
 `GX_TF_C8` (CI8, 1 B/px)** and states the CI14 mapping of issue #8 is **refuted by its own
 decisive witness — "the BB PAL8 label stands"**, with vision-read coherence on the C8-tiled

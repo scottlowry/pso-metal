@@ -1,6 +1,6 @@
 # P3-T4-PRESHEET-1 — title DRAW rung pre-author: per-frame chain anatomy, seat plan, HOLD list, gate sketch (2026-11-30)
 
-Zero-build pre-sheet (card T4). Repo HEAD `e702409` same-turn (`git rev-parse`); submodule
+Zero-build pre-sheet (card T4). Repo HEAD `1f9856f` same-turn (`git rev-parse`); submodule
 `external/pso-decomp` READ-ONLY detached @`6b38b53837` same-turn (`git submodule status`) — v5
 (`docs/p3-repin-426-2.md`) is SEAT-READY but NOT landed as of this read. All era cites
 `git show 6b38b53837:<path>` object-level THIS turn; tip `8369a016f` twin files read object-level
@@ -219,7 +219,7 @@ wave riding the color0 byte + CPU-composite model.
 landed doc or local_assets path-class; this sheet asserts absence, machine-checked preview.sh
 subject list + supply §6 inventory THIS turn). **Honest ask: owner joins PSO EP1 US title footage
 to the `Title_eng.prs` supply-ask (supply §3, one staging item) — same acceptance class as logo
-`3c086e8` "nearest regime".** Until then, STRUCTURAL GATES ONLY, all anchored era-law or
+`8b9f29e` "nearest regime".** Until then, STRUCTURAL GATES ONLY, all anchored era-law or
 builder==concrete (rb/rbcd §3 law, two-source), zero self-anchoring:
 
 - **SG-1 geometry byte-identity:** promoted tables == `git show 6b38b53837:src/pso/ui/frontend/
@@ -270,7 +270,7 @@ STOP-CONDITIONS (any ⇒ STOP, receipt, never paper over):
    geometry legs survive as typed, pixel gates die.
 4. v5 re-pin lands mid-seat and a §1/[post-repin] needle is absent at tip without mapped twin →
    STOP that slice only, pin-flag receipt (census stop-5 / v5 stop #24 grammar).
-5. RGB5A3 owner discriminator convicts landed law (witness sheet `6dd82df` escalation) while
+5. RGB5A3 owner discriminator convicts landed law (witness sheet `2b1f969` escalation) while
    `f256_ad` proves fmt-2-CLUT → pixel gates STOP (decode-law rung + re-anchor cascade upstream);
    SG-1..4 stay valid (format-agnostic).
 6. Any byte-green suite drifts (hg3_trial 63/63, run.sh, run_window.sh, menu 13/13, frames 24/24)
@@ -299,7 +299,7 @@ STOP-CONDITIONS (any ⇒ STOP, receipt, never paper over):
 
 Discipline: zero builds, zero launches; era reads object-level @`6b38b53837`, tip reads
 object-level deltas only, submodule checkout + gitlink untouched (verified same-turn pre+post of
-reads); host cites at HEAD `e702409`; disc paths never printed, local_assets path-class names
+reads); host cites at HEAD `1f9856f`; disc paths never printed, local_assets path-class names
 only, asset bytes never committed; no kanban/board files; own-path add exactly one doc; no -A,
 no amend, no push.
 *Claims==stat: docs/p3-t4-presheet-1.md*

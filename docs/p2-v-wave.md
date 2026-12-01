@@ -10,7 +10,7 @@ zero regen; `make parse` never invoked).
 
 ## V1 — NJS_HANDLE resolution for the 3 on-logo sites (per-TU AR allow-list)
 
-What landed (commit `08c7db1`, files: `host/bringup/include/ladder6_tex_prelude.h`,
+What landed (commit `67e8615`, files: `host/bringup/include/ladder6_tex_prelude.h`,
 `host/bringup/gen_ladder6_slices.py`, `host/bringup/bringup.mk`):
 
 - `gen_ladder6_slices.py` — guarded generator: 37 VERBATIM slices of the AV
@@ -71,7 +71,7 @@ lines verbatim green), waiver sha unchanged pre/post.
 
 ## V2 — texlist walk (TLogo refs resolve against the AU-loaded GVR chain)
 
-Landed (commit `3d8fea0`: `host/bringup/ladder6_test.cpp` + binary rule + run.sh
+Landed (commit `902ae81`: `host/bringup/ladder6_test.cpp` + binary rule + run.sh
 line). `load_sin_board_image(rawGVR, 0x41C)` — ONE era call — drives the
 whole chain with zero host-side lookups (gate L6, 18/18 PASS, suite now
 128/128):

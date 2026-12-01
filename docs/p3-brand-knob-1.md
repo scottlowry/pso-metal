@@ -1,6 +1,6 @@
 # P3-BRAND-KNOB-1 — typed seat-ready spec: `GX_LOGO_BRAND=sega|st|adx` (card t_brandknob, ZERO-BUILD)
 
-HEAD verified same-turn at `ccb1fda` (every host cite below re-opened via `git show HEAD:<path>` this turn; needle-anchored — re-count `count==1` at typing time). Era pin `6b38b53837` READ-ONLY object-level; `TAdSoniclogo.cpp:29-31` (`render_logo_with_default(sonic_logo_object, 16, -1, -150.0f)`) re-read this turn. Unblocks the 17ef3e4 blocked note: "ST/ADX base-arg NOT re-rendered — plate helper is tex_base-arg'd but preview carries no brand env, not trivial." `compose_settled_plate(tex_base,…)` (driver :627) already takes the base; this spec adds only the env plumbing, fail-closed validation, and loud-skip disposition for SEGA-calibrated legs. Driver total CHECK count stays 42 (`grep -c 'CHECK('` this turn).
+HEAD verified same-turn at `f3fc36a` (every host cite below re-opened via `git show HEAD:<path>` this turn; needle-anchored — re-count `count==1` at typing time). Era pin `6b38b53837` READ-ONLY object-level; `TAdSoniclogo.cpp:29-31` (`render_logo_with_default(sonic_logo_object, 16, -1, -150.0f)`) re-read this turn. Unblocks the 17a6e7e blocked note: "ST/ADX base-arg NOT re-rendered — plate helper is tex_base-arg'd but preview carries no brand env, not trivial." `compose_settled_plate(tex_base,…)` (driver :627) already takes the base; this spec adds only the env plumbing, fail-closed validation, and loud-skip disposition for SEGA-calibrated legs. Driver total CHECK count stays 42 (`grep -c 'CHECK('` this turn).
 
 ## 1 — Knob law
 
@@ -92,7 +92,7 @@ Sega default touches NOTHING observable: all needles are substitutions whose seg
 
 ## 7 — Owner recipe (zero-build once landed; seat lane must NOT run these — owner/eyeball loop)
 
-`OUTDIR=/tmp/preview-settled-<brand>-<stamp> GX_FRAMES_SETTLED=1 GX_LOGO_BRAND=<st|adx> sh host/gx/preview/preview.sh frames-genuine 1` (nearest control = settled-trio recipe, fleet law; LINEAR/deflicker legs ride `GX_DL_FILTER=linear`/`GX_DL_DEFLICKER=1`, acceptance regime stays nearest per 3c086e8 owner verdict). Show owner the dump PNGs side-by-side; owner's word decides, no gate is added from these captures without owner-derived numbers.
+`OUTDIR=/tmp/preview-settled-<brand>-<stamp> GX_FRAMES_SETTLED=1 GX_LOGO_BRAND=<st|adx> sh host/gx/preview/preview.sh frames-genuine 1` (nearest control = settled-trio recipe, fleet law; LINEAR/deflicker legs ride `GX_DL_FILTER=linear`/`GX_DL_DEFLICKER=1`, acceptance regime stays nearest per 8b9f29e owner verdict). Show owner the dump PNGs side-by-side; owner's word decides, no gate is added from these captures without owner-derived numbers.
 
 ## 8 — Stop conditions
 
@@ -107,6 +107,6 @@ Sega default touches NOTHING observable: all needles are substitutions whose seg
 
 None — zero builds, zero launches, one doc (own-path add). Mirror in scratch (machine-local, not committed); supply read raw-bytes only; disc paths never printed; local_assets path class + hashes only. Claims==stat: docs/p3-brand-knob-1.md
 
-## ADDENDUM (same file, same-turn re-verify at commit HEAD 8ae4ad3 — v5 landed mid-lane)
+## ADDENDUM (same file, same-turn re-verify at commit HEAD 5825c2b — v5 landed mid-lane)
 
-Wave moved mid-task: `38e8b9e`/`9153ebc` (v5 steps 1+2) landed BEFORE this doc's commit, so the footer's `@6b38b53837` reflects the READ-time pin (cites re-read there), while the gitlink is now **detached @8369a016f** — untouched by this lane (this lane made zero submodule writes). Stop-3 discharged pre-seat: all §1 [post-v5] era cites re-opened object-level at 8369a016f this turn — brand selectors UNMOVED `TAdSEGAlogo.cpp:67` (…, 8, …) / `TAdSoniclogo.cpp:30` (…, 16, …) / `TAdADXlogo.cpp:33` (…, 0, …), `TitleBackground.cpp` tile table present (7 sites) — spec types with NO era re-anchor work. All host cites re-verified byte-exact at 8ae4ad3 (v5's driver hunks landed at :46/:95 only, net-zero line count): :663/:989-990/:1176/:1187/:1220/:1312/:1422/:1696/:1711/:1756/:1762 all hold, CHECK total 42 holds, preview.sh :54-55/:153-155 hold.
+Wave moved mid-task: `581c3ea`/`240d895` (v5 steps 1+2) landed BEFORE this doc's commit, so the footer's `@6b38b53837` reflects the READ-time pin (cites re-read there), while the gitlink is now **detached @8369a016f** — untouched by this lane (this lane made zero submodule writes). Stop-3 discharged pre-seat: all §1 [post-v5] era cites re-opened object-level at 8369a016f this turn — brand selectors UNMOVED `TAdSEGAlogo.cpp:67` (…, 8, …) / `TAdSoniclogo.cpp:30` (…, 16, …) / `TAdADXlogo.cpp:33` (…, 0, …), `TitleBackground.cpp` tile table present (7 sites) — spec types with NO era re-anchor work. All host cites re-verified byte-exact at 5825c2b (v5's driver hunks landed at :46/:95 only, net-zero line count): :663/:989-990/:1176/:1187/:1220/:1312/:1422/:1696/:1711/:1756/:1762 all hold, CHECK total 42 holds, preview.sh :54-55/:153-155 hold.

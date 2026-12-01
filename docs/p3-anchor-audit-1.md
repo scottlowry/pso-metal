@@ -1,7 +1,7 @@
 # P3-ANCHORAUDIT-1 — zero-build host-anchor audit, 8 spec/recipe docs vs HEAD (2026-11-28)
 
 Card `t_anchoraudit`. ZERO-BUILD: reads only — every host cite re-opened via `git show HEAD:<path>`
-at HEAD `13a01a7ad25962b0688b3b02dc22e16fd8401d71`; submodule READ-ONLY @`6b38b53837`
+at HEAD `765c4669794c48f0ec4b7fe1ac250218a7a74606`; submodule READ-ONLY @`6b38b53837`
 (object-level `ls-tree`/`show` only, e8000a1d9 also read fetch-only from the submodule store;
 checkout never touched, verified detached clean). Own-path add, no `-A`/amend/push, board
 untouched, disc paths never printed. The 8 audited docs are receipt docs — NONE edited; errata
@@ -13,9 +13,9 @@ doc's claimed fact; continuation cites whose prose points at era files (e.g. "er
 classified era-pin, not host. Era cites at pinned shas (`6b38b53837`, `e8000a1d9`) are immutable
 by design — out of drift scope, spot-consistency-checked only where a doc claims a host fact.
 
-Anchor-drift context honored: `font_test.cpp` +203 at `78ba956` lands BELOW line 1131 (all F3/F6/
-F7 cites ≤1131 verified unmoved); `b7d0cec` L9-S2/S3 touched no cited ladder9 anchor line;
-gx_menu file adds (`00c498c`/`efd55be`) did not touch `gx_logo_clut.h` (cites 91/134 still exact);
+Anchor-drift context honored: `font_test.cpp` +203 at `79c8f27` lands BELOW line 1131 (all F3/F6/
+F7 cites ≤1131 verified unmoved); `32074bc` L9-S2/S3 touched no cited ladder9 anchor line;
+gx_menu file adds (`0bf36bd`/`4d0ed23`) did not touch `gx_logo_clut.h` (cites 91/134 still exact);
 SEQ8 will move `gx_logo_driver.cpp`/`gx_logo_clut.h` cites again — currently NO audited doc carries
 a line cite into `gx_logo_driver.cpp` (path-only at worst), so SEQ8 cannot stale this set.
 
@@ -37,7 +37,7 @@ prelude 75–77/79–81/118, heap_supply 133–136/184–186/198/205/208/215/233
 43 unique host line-cites (font_test.cpp 133/143/1086/1128/1131/1429/1438/1464/1490/1517/1534/
 1537–1609/1610–1615/1658/1676/911, bringup.mk 541/544/598/604–606/611–612, seam 154/172/175–177,
 test 229/245/259/279/296–305/321, prelude 75–77/79–81/118, heap_supply 133,
-gen_ladder9_trial.py 279–290) + 3 path-only. `host/` diff since authored `78ba956` touches only
+gen_ladder9_trial.py 279–290) + 3 path-only. `host/` diff since authored `79c8f27` touches only
 gx/preview files — all bringup cites structurally pinned; each content-verified anyway.
 
 | stale cite | status | note |
@@ -63,7 +63,7 @@ bringup.mk 598/604–606/611–612) + 3 path-only (incl. `host/bringup/include/f
 57 unique host line-cites (font_test.cpp 911/1033/1035/1041/1066/1072/1078/1086–1126/1128/1131/
 1429/1438/1464/1490/1534/1537–1609/1563–1582/1610–1615/1658/1676, gen_ladder7_runframe.py 165–166,
 ladder7_run_prelude.h 330, ladder7_seam.cpp 57, ladder7_test.cpp 285–287, bringup.mk 598/604–606/
-611–612) + 2 path-only. `git diff --name-only 933983d HEAD -- host/` = gx-only → every cite here
+611–612) + 2 path-only. `git diff --name-only 6ba40f4 HEAD -- host/` = gx-only → every cite here
 unchanged-since-authored; content-verified.
 
 | stale cite | status | note |
@@ -92,7 +92,7 @@ gx_menu* files landed since authoring, as the doc §6 predicted).
 20 unique host line-cites (font_test.cpp 133/143/178/187/196/220–221/833/1066/1078/1086/1105/1122/
 1248–1254/1271/1464/1626–1635, f7_language.cpp 224, gx_logo_clut.h 91/134, gx_dl.h 69) + 10
 path-only (gx_menu_dl.h ×3, gx_menu_driver.cpp ×3, gx_dl.c/h/mk, preview.sh ×3, ppm2png.py,
-run.sh — all exist; the doc authored AT `efd55be` which added the gx_menu files it cites).
+run.sh — all exist; the doc authored AT `4d0ed23` which added the gx_menu files it cites).
 
 | stale cite | status | note |
 |---|---|---|
@@ -112,7 +112,7 @@ ladder7_run_prelude.h 12/98/119–120/147/303, f7_language.cpp 20–21/425, f7_s
 ladder7_seam.cpp 41–42/101/139, ladder7_test.cpp 77/122/299/319, crt0.c 18/107, pso_bringup.h 27,
 prs_golden_test.cpp 67, boot_slice.cpp 46, ladder6_logo_prelude.h 17, gx_era.h 62,
 gx_window_driver.c 8/89, pso_dialect_compat.h 26–27, waiver-header.sha256 content) + 17 path-only,
-all host files present. `git diff --name-only aa14366 HEAD -- host/bringup/bringup.mk` = empty;
+all host files present. `git diff --name-only 861ac55 HEAD -- host/bringup/bringup.mk` = empty;
 all OLD-verbatim blocks re-read byte-exact.
 
 | stale cite | status | note |

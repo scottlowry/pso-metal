@@ -1,7 +1,7 @@
 # P3-ANCHORAUDIT-2 — zero-build anchor audit, 9 P3-spec/P2-receipt docs vs HEAD + BOTH pins (2026-11-28)
 
 Card `t_anchoraudit2`. ZERO-BUILD: reads only. Host cites re-opened via `git show HEAD:<path>`
-at HEAD `6b0236c`; era cites re-read at BOTH candidate pins `6b38b538372ce6d9bba71d318709940398ae89d3`
+at HEAD `42a09b4`; era cites re-read at BOTH candidate pins `6b38b538372ce6d9bba71d318709940398ae89d3`
 (current pin, checkout untouched) and `e8000a1d9df94dfcf8803bed825ea14410babe9c` (fetch-only object
 reads in the submodule store; `git show`/`ls-tree`/`grep` only, checkout never touched, verified
 detached clean). Own-path add, no `-A`/amend/push, board untouched, disc paths never printed.
@@ -34,7 +34,7 @@ SystemBootInit.cpp 231-246) + 9 path-only (all exist).
 | stale cite | status | note |
 |---|---|---|
 | `font_test.cpp:24` (18/128 v-span canary precedent) | MOVED→`:26` | same mover batch-1 found (F6 header block intact :24-26; precedent text at :26). |
-| `gx_logo_driver.cpp:386` (present call site) | MOVED→`:388` | SEQ8 (`8e76e3e`) added 2 lines above; `gx_dl_present()` call now :388 (bc302b6 had it at :386 — exact-at-authored, drifted since). |
+| `gx_logo_driver.cpp:386` (present call site) | MOVED→`:388` | SEQ8 (`b0c0099`) added 2 lines above; `gx_dl_present()` call now :388 (f348a04 had it at :386 — exact-at-authored, drifted since). |
 | `gx_logo_driver.cpp:1441-1443` (GX_DL_DEBUG dump) | MOVED→`:1635-1637` | SEQ8 +194 above; `getenv("GX_DL_DEBUG")` block at :1635 at HEAD. |
 | `SystemBootInit.cpp:231-246` (clear/replay driver cites) | PIN-DEPENDENT: range OK both pins | `GXSetCopyClear` :237@pin1 → :240@tip; range still encloses it. Path = `src/pso/ui/keyboard/`. |
 | TWindowCtrlMain 490-516/521-588/590-626/637/642/670/663-668 | PIN-DEPENDENT: old@pin1 −2@tip | 817→815 lines: :670→:668, :663-668→:661-666, :490-516→:488-514, :590→:588, :604/:615/:625→:602/:613/:623, :626→:624, :642→:640/:635. |
@@ -119,7 +119,7 @@ gx_dl.c:38/94-119/95-96, gx_dl_driver.c 64-70, gx_logo_driver.cpp 375-380, TWind
 
 | stale cite | status | note |
 |---|---|---|
-| `ladder7_seam.cpp:460` (`ui` home) | DEAD (unattributable) | seam=283, test=404, prelude=438, gen_ladder7_runframe.py=229 lines — no :460 in any candidate; was DEAD-at-authored (seam unchanged d471478→HEAD). Seat must re-source the L7 pixel-sub-pass row cite. |
+| `ladder7_seam.cpp:460` (`ui` home) | DEAD (unattributable) | seam=283, test=404, prelude=438, gen_ladder7_runframe.py=229 lines — no :460 in any candidate; was DEAD-at-authored (seam unchanged 3b568bb→HEAD). Seat must re-source the L7 pixel-sub-pass row cite. |
 | `gx_logo_driver.cpp:375-380` (GFifo live users) | EXACT at HEAD | SEQ8 didn't touch this block; `gx_dl_begin…pos3f32` words verified at :375-380. |
 | `gx_menu_dl.h:48/:87` + "file 158 lines" | EXACT / note | builders verified at :48/:87; actual length 159 at HEAD (`wc -l` counts no trailing newline — trivial). |
 | `draw_color_lines :171-179` (bare, after TexturedVertexDraw) | DEAD-path-at-tip; valid @pin1 in `_803DEE6C.cpp` | at pin1 the def body sits :171-179 of TWindowSubStatusDisp_803DEE6C.cpp; path merged away at tip. Path must be named explicitly at re-anchor. |
@@ -162,7 +162,7 @@ authored host cites).
 
 44 unique host line-cites (font_test.cpp 133/143/178/187/196/220-221/833-846/1066/1078-1083/1086/
 1105/1122/1248-1254/1271/1464/1626-1635/202/237, f7_language.cpp 224, gx_logo_clut.h 91/51/134,
-gx_dl.h 69, gx_menu_dl.h 26-38) + 21 path-only. `git diff --name-only efd55be HEAD` = docs +
+gx_dl.h 69, gx_menu_dl.h 26-38) + 21 path-only. `git diff --name-only 4d0ed23 HEAD` = docs +
 gx_logo_driver.cpp only → every cited file unchanged since authored-at-HEAD; spot-verified content
 (font_test :133/:143/:202/:1271 def lines re-read; clut 91/134 still byte-exact post-SEQ8).
 
@@ -179,7 +179,7 @@ rb-text's `TWindowSubStatusDisp.cpp:45` resolves at BOTH pins (plain-name file e
 ## docs/p2-seq8fix-1.md
 
 4 unique line-cites (gx_logo_driver.cpp `:1124-1160`, `:1271-1277`, `:1287 old`,
-docs/p2-seq-1.md:303) + 11 path-only. File unchanged since `8e76e3e` (the lane's own commit) →
+docs/p2-seq-1.md:303) + 11 path-only. File unchanged since `b0c0099` (the lane's own commit) →
 exact-by-construction; p2-seq-1.md:303 content-verified (0399… sha row present).
 
 | stale cite | status | note |
@@ -196,7 +196,7 @@ exact-by-construction; p2-seq-1.md:303 content-verified (0399… sha row present
 246/248-249/254-262/257-260/263/261, test 135/143/221→229/237→245/243-245/251→259/271→279/288-297→
 296-305/313→321/462-470, ladder3_test 157, crt0 42-43, pso_input.h 52/66/80/81/83, input_state 121-122,
 f7_language 137-140/143-159, link.mk:15 ref) + 14 era anchors + 7 path-only.
-`git diff --name-only d45497e HEAD` touches NO cited bringup/input file → all exact-at-HEAD, spot-verified.
+`git diff --name-only cffc6f0 HEAD` touches NO cited bringup/input file → all exact-at-HEAD, spot-verified.
 
 | stale cite | status | note |
 |---|---|---|
@@ -253,7 +253,7 @@ Per-file delta families (cite-at-pin → cite-at-tip):
 
 - Unique cites audited: 670 (raw scan 817, deduped; ~15 repo-external scratch measures excluded).
 - Host drift at HEAD since authoring: **4 rows** — first-window `font_test.cpp:24→:26`,
-  `gx_logo_driver.cpp:386→:388`, `:1441-1443→:1635-1637` (all three = SEQ8/b7d0cec-era movers,
+  `gx_logo_driver.cpp:386→:388`, `:1441-1443→:1635-1637` (all three = SEQ8/32074bc-era movers,
   batch-1's predicted SEQ8 exposure realized here since first-window/rc-batch docs now carry
   gx_logo_driver line cites); plus rungprep-2/seq8fix/rc-slice/rb-text/musyx-inv/aurora-fit/
   chrome-colors/rd-tree host cites: zero drift (files unchanged since authored, spot-verified).

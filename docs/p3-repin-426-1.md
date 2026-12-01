@@ -13,7 +13,7 @@ Method (stronger than v3's read-side): every generator was DRY-RUN against `git 
 scratch trees of 6b38b53837 / e8000a1d9 / e8a9f67dd (and 758a381f0 for the annex) — no worktree was
 flipped. Baseline: all 9 HEAD generators PASS at tree_pin (rc=0). With v3 §1 + v2 §4.1–4.5/§5 edits
 applied to scratch copies, 8/9 pass at tree_tip; the failures + fixes are exactly §2 below. Every
-typed hunk's old side was asserted byte-exact-once against HEAD 01fe997; every new side byte-exact
+typed hunk's old side was asserted byte-exact-once against HEAD 7f192f7; every new side byte-exact
 at e8a9f67dd. Census canary: gen_ladder9's 62-distinct-callee guard re-fires PASS at tip.
 
 ## 0. Band facts
@@ -24,7 +24,7 @@ at e8a9f67dd. Census canary: gen_ladder9's 62-distinct-callee guard re-fires PAS
   substitution (MAIN_PHASE_*, EPISODE_*, AREA_*, FLOOR_COUNT) + symbols.txt/config.yml relabels.
 - config/GPOE8P/psov3/symbols.txt: 78 changed lines; config.yml: 10 (watch-list renames, e.g.
   boss_warp_area_id_table→episode2_floor_area_ids). pso-metal consumers: ZERO (git grep clean).
-- Host cites of v3 §2 S1–S22: all re-verified at HEAD 01fe997 (§4). Era cites: §3 table.
+- Host cites of v3 §2 S1–S22: all re-verified at HEAD 7f192f7 (§4). Era cites: §3 table.
 
 ## 1. Carry-forward register (v3/v2 items machine-validated byte-valid at e8a9f67dd)
 
@@ -45,7 +45,7 @@ lbl_805D6279 / lbl_805D3584 are GONE tree-wide at tip (S1/S2 renames safe).
 +ERA 2a9b59ca0091ece5428802861b4cbf6b6cd58184a69974e560e7e352190531c5  src/pso/object/base/TObjChara.cpp
 ```
 
-## 2. NEW typed hunks (apply after v3 §1 / v2 §4; all old sides verified at HEAD 01fe997)
+## 2. NEW typed hunks (apply after v3 §1 / v2 §4; all old sides verified at HEAD 7f192f7)
 
 ### 2a. D-426-1 — gen_ladder8_walk.py :136-137 (reset_main_phase_state, NEW class: enum-in-must_contains)
 #426 renamed the 4 stores of reset_main_phase_state @SystemBootInit.cpp:227-230 (`= 1` →
@@ -152,7 +152,7 @@ v3 §1a/:294 `era rows :106-128`→`:104-126`; §1b/:319 `:133-139`→`:131-137`
 (card_load_sequence_state def); "pin 6b38b53837" strings in gen/gen-header/manifest emits.
 
 ### 2i. GX_CITE + LOGO_BACK comment cites — host-side rotation (seat-time, needle-anchored)
-v3's gx_logo_driver.cpp line cites are STALE at HEAD 01fe997 (post-R-b/SEQ8 drift — v3 warned).
+v3's gx_logo_driver.cpp line cites are STALE at HEAD 7f192f7 (post-R-b/SEQ8 drift — v3 warned).
 Current anchors: register_texture_logo_e → :240,1059; free_held_object → :1069;
 load_sonic_logo_texture → :238; free_sonic_logo_texture → :235. File is OWNED by in-flight card
 t_seq9fix (sa-0) — re-anchor by needle at seat time after it lands; values only ever land in
@@ -181,7 +181,7 @@ Cite-rot flags vs v3 text: S5 "_Scenes.cpp:458/:465/:470" → **:461/:468/:472**
 
 ## 4. Host-cite cross-check verdict (task step 3)
 
-All v3 §2 needles S1–S18, S20–S22 re-verified byte-present at their cited HEAD 01fe997 lines
+All v3 §2 needles S1–S18, S20–S22 re-verified byte-present at their cited HEAD 7f192f7 lines
 (31-point programmatic check: 31/31 OK; S13/:161 confirmed = clear_callback_and_reset_keyboard
 UNCHANGEDef row as v3 typed). Era-side: 27-anchor check → 26 anchor exactly, 1 line-group rotated
 by +3 (:461/:468/:472). Generator old-sides: every §1 hunk applies count==1. Verdict: **v3 machinery
@@ -275,7 +275,7 @@ MAIN_PHASE_RESET rides S23's include — no new seam edit. Net follow-up size �
    (all rows already merge-truth). Recommend the bump batch go 6b38b53837→758a381f0 directly,
    layering §8's 9 hunks on this doc, only if the owner accepts skipping the e8a9f67dd gate event
    (otherwise this doc's target stands as typed).
-2. t_seq9fix (sa-0) owns gx_logo_driver.cpp + CMPR twins: §2i numbers anchor at 01fe997; re-anchor
+2. t_seq9fix (sa-0) owns gx_logo_driver.cpp + CMPR twins: §2i numbers anchor at 7f192f7; re-anchor
    after it lands (or the batch's S19 split commit absorbs them).
 3. Committed waiver header (2946/1549) doesn't reproduce from HEAD tooling even at pin (§5 note) —
    integrator to confirm which gen_waivers era/approval produced d4382fcd before B4 re-pin.

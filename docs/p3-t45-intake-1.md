@@ -1,25 +1,25 @@
 # P3-T45-INTAKE-1 — T4/T4b/T5 intake freshness: drift check vs post-authoring landings, synth-walkable subset, k4 suite meter, T5 capture protocol, footage-gate map (2026-11-30)
 
-Zero-build intake card (card t45-intake). Repo HEAD `092b24b` verified same-turn (`git rev-parse`);
+Zero-build intake card (card t45-intake). Repo HEAD `68f3fe9` verified same-turn (`git rev-parse`);
 submodule gitlink `8369a016f` same-turn (`git ls-tree HEAD external/pso-decomp`; checkout never read).
 Salvage: `docs/p3-t45-intake-1.md` untracked, `log --all` path-scoped empty, scratch clean — complete-from-zero.
-Sheets consumed IN FULL this turn: p3-t4-presheet-1 (@`e702409`), p3-t4b-presheet-1 (@`2c4c260`,
-`83f697e` start-of-lane), p3-t5-census-1 (@`7f5ac11`), p3-title-supply-1 §4/§5, p3-synth-title-1 §5,
+Sheets consumed IN FULL this turn: p3-t4-presheet-1 (@`1f9856f`), p3-t4b-presheet-1 (@`c317ce5`,
+`05aecc9` start-of-lane), p3-t5-census-1 (@`c694b46`), p3-title-supply-1 §4/§5, p3-synth-title-1 §5,
 p3-synth-epi-1 §5 (GX_EPI_* check), p3-swapin-1 §3/§5, p3-meter-ledger-1 §1/§5/§6 (k4), p3-brand-knob-1
 (preview.sh dispatch family). Drift bands machine-checked this turn (`git diff --name-only <auth-HEAD>..HEAD |
-grep -v ^docs/`). Brief typo disclosed: `cb1fda` does not resolve; brand-knob authoring HEAD is `ccb1fda`
+grep -v ^docs/`). Brief typo disclosed: `cb1fda` does not resolve; brand-knob authoring HEAD is `f3fc36a`
 (ancestor OK). Local_assets machine-listed (29 entries, path-class names only): `title_synth.gvm` +
 `title_synth.slices.json` present, 7 `epi_*_synth.gvm` + `epi_addrawlinetask_synth.prs` + sidecars present,
 `Title_eng.*` ABSENT — 0/13 supply census stands. Discipline: zero builds, zero launches, zero disc reads;
 disc paths never printed; local_assets path-class names only; own-path add exactly this one file; no -A,
 no amend, no push; no kanban; Scott Lowry identity; 13 dirty v6 files never touched (all reads `git show`).
 
-## 1. FRESHNESS VERDICT — per-needle, at HEAD `092b24b`
+## 1. FRESHNESS VERDICT — per-needle, at HEAD `68f3fe9`
 
-**Band facts (machine this turn):** preview.sh md5-identical `7f5ac11`..HEAD (zero title hits re-verified,
+**Band facts (machine this turn):** preview.sh md5-identical `c694b46`..HEAD (zero title hits re-verified,
 zero epi hits, zero BRAND lines — brand-knob seat NOT landed). Non-docs drift exists only in T4's band
-(`e702409..HEAD` = v5/v6-era landings touching `gx_logo_driver.cpp`, `hg3_trial_seam.cpp`, bringup/gen files);
-T4b band (`2c4c260..HEAD`) and T5 band (`7f5ac11..HEAD`) are README/.mailmap-only. Every host cite consumed
+(`1f9856f..HEAD` = v5/v6-era landings touching `gx_logo_driver.cpp`, `hg3_trial_seam.cpp`, bringup/gen files);
+T4b band (`c317ce5..HEAD`) and T5 band (`c694b46..HEAD`) are README/.mailmap-only. Every host cite consumed
 by all three sheets was spot re-verified THROUGH the drift anyway:
 
 | Needle (sheet cite) | Live @HEAD | Verdict |
@@ -150,7 +150,7 @@ supply-ask §1b ask stands, joinable to `Title_eng.prs` as ONE staging ask).
 | Full walk SG-4 / SG-R1..5 on plate | BLOCKED (synth fail-loud) | OPEN | blocked | open |
 | ±0 era-pixel cells (all texids) | BLOCKED | partial — cells exist, no OWNER expectation values | blocked (nothing renders) | OPEN |
 | H-4 state-2 look, H-5 post-PRESS-START | BLOCKED | BLOCKED (bytes give pixels, not "what it should look like") | blocked (no genuine render) | OPEN |
-| T5 owner milestone ("title screen", T5 §5) | BLOCKED on bytes first | owner eyeball on capture possible (3c086e8 nearest-regime precedent) WITHOUT footage; footage supplies anchor numbers | BLOCKED | OPEN + anchored |
+| T5 owner milestone ("title screen", T5 §5) | BLOCKED on bytes first | owner eyeball on capture possible (8b9f29e nearest-regime precedent) WITHOUT footage; footage supplies anchor numbers | BLOCKED | OPEN + anchored |
 | motion-set confirm (T5 OQ1), view_scale 0.85 (T4 OQ5/T5 OQ5) | BLOCKED | owner-eyeball-able | BLOCKED | OPEN |
 | T9 next-screen rung | + NEW supply asks + owner footage OF THAT SCREEN | — | — | — |
 

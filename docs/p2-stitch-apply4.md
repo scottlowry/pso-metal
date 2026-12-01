@@ -1,6 +1,6 @@
 # P2 apply-4 — collision pin adopted: LP64 parseable 162 -> 1,258 (integrator-verified)
 
-Date: 2026-11-27 (~06:35). Input: AZ lane `4c9930d` (compat/collision pin + receipts + docs/p2-collision-debt.md).
+Date: 2026-11-27 (~06:35). Input: AZ lane `b93c2fd` (compat/collision pin + receipts + docs/p2-collision-debt.md).
 No corpus edits (waiver header untouched: 2,943/3,333 stays; pin changes PARSE ADMISSIONS, not verdicts).
 
 ## Independent verification (integrator harness, battery-3 corpus 1,680 units, doc recipe lines only)

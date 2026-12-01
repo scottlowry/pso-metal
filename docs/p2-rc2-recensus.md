@@ -2,13 +2,13 @@
 
 Fleet wave-5 lane RC2, card t_f0656240, 2026-11-27. Decomp `pso-decomp @6b38b5383`
 READ-ONLY (rev re-verified post-sweep; porcelain state unchanged, zero files touched).
-Repo HEAD `beccedd` at intake AND after all sweeps. Waiver header `d4382fcd0659357f…`
+Repo HEAD `7eb5678` at intake AND after all sweeps. Waiver header `d4382fcd0659357f…`
 byte-verified pre/post every sweep, never re-hashed up, never regen; collision pin
 `fdfadd5e6f261a7c…` (apply-8 era) stable pre/post. Zero `make`/`ninja`/`gen_waivers`.
 Runner: wave-3-certified `rc_probe.sh`+`rc_sweep.sh` copied from
 `fleet/receipts/apply7-rc/` to `$TMPDIR/rc2/` (`rc2_probe.sh`/`rc2_sweep.sh`; flags
 still valid — `build/Makefile` and `build/njs_allowlist.txt` byte-unchanged since
-apply-7 payload `9c5aba7`), corpus `all.txt` set-identical to `build/units.txt`
+apply-7 payload `0d95f52`), corpus `all.txt` set-identical to `build/units.txt`
 (diff 0, 1,680). Persisted receipts: `cache/scratch/rc2/`.
 
 **VERDICT: apply-8 confirmed exactly as claimed (+4, zero breaks); wave-4 confirmed
@@ -30,7 +30,7 @@ Every shape recorded exactly (pass+fail)=1,680, disjoint, union=corpus (python-v
 
 H0′ = **167, set-identical to `H0-CONTROL.md`/certified `H0/pass.txt` (sym-diff 0)**.
 The integrator note's "expect H0′=171" does NOT hold at plain LP64 — attribution,
-not smoothing: apply-8 (`3e4ba9d`) touched exactly ONE parse-relevant file,
+not smoothing: apply-8 (`4bc0398`) touched exactly ONE parse-relevant file,
 `compat/collision/pin_dolphin_types.h` (git show --stat); H0′ never `-include`s the
 pin, so no va supply exists in that shape. All 4 va-class rows still fail at H0′ —
 and their H0 first-errors aren't even the va wall (`CriSvm/LscLog/NetworkConnect`:
@@ -41,7 +41,7 @@ shape, and §2/§3 deliver it (A7: 1,163→1,167; corrected A8N carries pin too)
 ## 2. FLIP-proof of the apply-8 +4 (pin-carry is load-bearing)
 
 `rc2_flip.sh` = certified probe + `RC_PIN` env override; official-shape cmdline,
-4 rows, pre-apply-8 pin (`git show 3e4ba9d^:…pin_dolphin_types.h`, `49f94cd3…`)
+4 rows, pre-apply-8 pin (`git show 4bc0398^:…pin_dolphin_types.h`, `49f94cd3…`)
 vs current pin (`fdfadd5e…`):
 
 | row | pre-pin first error | current pin |
@@ -74,7 +74,7 @@ double-count into the 485 queue.
 
 ## 4. Wave-4 inertness — confirmed, with one wave-3 runner finding
 
-(a) **Tree:** `git diff 3e4ba9d..HEAD` under `compat/`+`build/` = exactly ONE file,
+(a) **Tree:** `git diff 4bc0398..HEAD` under `compat/`+`build/` = exactly ONE file,
 `compat/njs/adapters/batch2/README.md` (not a header, never includable); under
 `-I host/bringup/include`: `hg1_windows.h` — 0 name-collisions vs decomp
 include/libs/src, 0 corpus refs (full 1,680-TU grep). `build/Makefile`, allow-list,

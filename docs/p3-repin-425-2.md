@@ -4,7 +4,7 @@ Extends docs/p3-repin-425-1.md (typed base — carries in full unless superseded
 complete typed batch for the six untyped drift classes of docs/p3-repin-stop2-datum.md.
 Method: every roster/sig/body line machine-derived from `git show e8000a1d9:<path>` (object
 reads only; submodule checkout untouched detached clean @6b38b53837); every host line read
-at repo HEAD (200e3e5 at task issue; verified byte-identical 200e3e5..174eb75 for ALL cited
+at repo HEAD (70f568a at task issue; verified byte-identical 70f568a..47b5082 for ALL cited
 host lines — R-b's two landed commits touch docs only). Zero builds, zero launches, disc
 paths never printed. Card t_repinv3.
 
@@ -149,7 +149,7 @@ SRC path re-points (424-1 §1 typed): :55 mfcg → `.../TAdMultiChgGameModeGC_Sc
 - :166/:168 er slice_line → `void begin_effect_render() { disable_scene_fog(); apply_scene_fog(); }` / `void end_effect_render() { enable_scene_fog(); apply_scene_fog(); }` (§4.2 one-liners)
 - gen_ladder6_logo.py :43 must_contains → `"is_ready()"` (gx side)
 
-## 2. HOST-SEAM EDIT TABLE (file:line @HEAD — all lines verified identical 200e3e5..174eb75)
+## 2. HOST-SEAM EDIT TABLE (file:line @HEAD — all lines verified identical 70f568a..47b5082)
 
 | # | file:line | old (needle) | new |
 |---|---|---|---|

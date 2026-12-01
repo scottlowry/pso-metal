@@ -1,7 +1,7 @@
 # P2-MEMCARD-1 — SystemSaveData supply evidence for the title-gate decision
 
 Lane MEMSCAN (card t_5e484999), zero-build seat. DECOMP_ROOT = pso-decomp-port-pin
-@6b38b53837, pso-metal tip 573ba98, all cites read same-turn at that pin.
+@6b38b53837, pso-metal tip 99bdd19, all cites read same-turn at that pin.
 This doc PRICES the three supply options; the owner decides (per docs/p2-rung6-seams-1.md
 R-A, `p2-rung6-seams-1.md:137-141`). No repo build was run; no asset bytes committed.
 

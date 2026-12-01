@@ -1,7 +1,7 @@
 # P2-SEQ9-DATUM-1 — SEGA comb root-cause probe (integrator, 2026-11-29)
 
 Status: owner **REJECTED** the HEAD render (frames-genuine e01 frame): "just the S, and
-still has the glitchy lines." Gates were green at the same HEAD (`04fc1a1`: exit regime
+still has the glitchy lines." Gates were green at the same HEAD (`a6ebb43`: exit regime
 37/37, logo 24/24, run.sh 575, run_window rc=0 — integrator re-run same day). Per the
 render-QA law, owner reject + gate pass = suspect the gate, its metric, and its evidence
 chain. This doc persists the integrator's zero-build forensic probe. Consumer: card
@@ -48,12 +48,12 @@ Machine-local probe renders (never committed): `/tmp/cla_audit_e01_repo_S_x4.png
 
 ## 3. Refuted chain (documented for the errata pass)
 
-- SEQ7 "comb is era-truth" (`97f4a70` intake, `b7d0cec` build) rested on three
+- SEQ7 "comb is era-truth" (`9c1c104` intake, `32074bc` build) rested on three
   documented trap classes at once: (1) a primed footage-scan vision read, (2) a lossy
   montage derivative (`comb_side_by_side.png` — SEQ8 itself discredited its witness
   values as montage mosquito noise), (3) the L9-S2 comb-pin's circularity (same decoder
   on both sides — cannot fail on a decode-law bug).
-- SEQ8 (`8e76e3e`) deleted the circular comb-pin but kept "bars baked" (block@27520)
+- SEQ8 (`b0c0099`) deleted the circular comb-pin but kept "bars baked" (block@27520)
   and authorized ~2 pale rows/cycle (LEG A/B tolerances, L9-S1 bands kept). The owner
   reference + live rejection show that tolerance pins the bug.
 - Conclusion: the comb is **decode-side** (present in the raw slice decode; no draw or
@@ -106,7 +106,7 @@ Card t_seq9fix returned STOP (commit nothing; 1 build event, cap 3 honored). Out
   AA shoulders — per docs/p3-seq9-era-draw-1.md §3).
 - **Dispositions**: L9-S1 bands kept (era-true); L9-S2 comb-pin stays dead; L9-S3
   capture model (`/tmp/cla/seq_sega_composite_capture.png`) is the review-grade
-  eyeball artifact. Errata re-disposition landed as 5676016 (74 rows re-disposed:
+  eyeball artifact. Errata re-disposition landed as b8ea4ad (74 rows re-disposed:
   DELETE 2 / INVERT 0 / RE-ANCHOR 25 / SURVIVES 47).
 - **Open follow-ups**: draw-side spec (card t_drawgap, docs/p3-seq9-drawgap-1.md) and
   the owner's eyeball verdict — accept era-true bands as presented (capture model /
@@ -216,6 +216,6 @@ inheritance rows are all ref-side/already-discredited: :53 (SEQ8 witness
 values discredited — montage), :56–58 (LEG A/B tolerance authorization —
 ref-side legs UNEXPOSED, 0 Paeth rows per audit §2; ours-side numerics
 restamped in p2-seq8-1), :97 (SEQ8 §1 scale ratio ~2.6–2.8 px/texel —
-owner-ref side). Rows already carrying their own errata from `17ef3e4`:
+owner-ref side). Rows already carrying their own errata from `17a6e7e`:
 §6–§8 (+94 lines: correction-to-correction, pin receipts, G1–G6 re-measures;
 §7 :183–185 tail-errata disclosure). No numeric edits needed or made.

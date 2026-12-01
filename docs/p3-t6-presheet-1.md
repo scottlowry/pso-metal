@@ -1,6 +1,6 @@
 # P3-T6-PRESHEET-1 — title state machine + input-pump reach, pre-authored zero-build: INPUT_OBJS link into gx_dl.mk (leg A) + TTitleMenu counted->live walk slice (leg B); 286-flip precondition explicit -> T6a/T6b split (2026-11-30)
 
-Zero-build pre-sheet (card t6). Repo HEAD `64a7ba2` verified same-turn (`git rev-parse`;
+Zero-build pre-sheet (card t6). Repo HEAD `3630d87` verified same-turn (`git rev-parse`;
 HEAD = T4b presheet, fix-forward v6 lane live on `docs/p3-repin-426-3.md` — that file is
 ABSENT on disk at authoring (ls same-turn), so v6 disjointness below is asserted at
 file-class level with an intake-verify duty). Submodule `external/pso-decomp` READ-ONLY
@@ -95,7 +95,7 @@ anchor (grep the trio verbatim at intake). `gx_dl.mk` vs `bringup.mk` = differen
 disjoint BY CONSTRUCTION; intake duty = read v6's committed file list (absent on disk
 THIS turn) and STOP-hunk if it names `gx_dl.mk` or `gx_logo_driver.cpp`.**
 
-Hunks (old-side needles `grep -cF`==1 at HEAD `64a7ba2` THIS turn; file = `host/gx/dl/gx_dl.mk`):
+Hunks (old-side needles `grep -cF`==1 at HEAD `3630d87` THIS turn; file = `host/gx/dl/gx_dl.mk`):
 
 | # | needle (old side) | count | action |
 |---|---|---|---|
@@ -265,7 +265,7 @@ p3-t7-presheet-1 §1.3/§1.4 caught two t6 slips + one reachability law. This §
 conflicting text above; §1/§2 stand as written otherwise. Every row re-verified by direct
 object-level `git show 8369a016f:` read THIS turn (era lines byte-checked before restating —
 two-source law, t7 body NOT trusted as sole cite) + machine-derived arithmetic (python, no
-hand-extension). Repo HEAD `344b4c4` verified same-turn; submodule detached `8369a016f`,
+hand-extension). Repo HEAD `7e72fc8` verified same-turn; submodule detached `8369a016f`,
 checkout + gitlink untouched.
 
 **(7.1) Slip rows — orig -> corrected:**
@@ -304,8 +304,8 @@ or mask-word typing. T6b CORRECTED-AND-READY — §2b typing stands verbatim exc
 applied at intake (the `{95}->{97}` edit is T7 §1.3's declared correction duty; folded here
 so T6b seats from THIS sheet alone) + 7.3 press-window law added to the test preamble.
 
-**(7.5) Wave drift (noted at commit step):** T7 sheet authored at HEAD `0e89227`; this errata
-appended with HEAD moving `344b4c4` -> `db4789a` INTRA-TURN (intervening commits = T8 presheet +
+**(7.5) Wave drift (noted at commit step):** T7 sheet authored at HEAD `461ac48`; this errata
+appended with HEAD moving `7e72fc8` -> `4b0f284` INTRA-TURN (intervening commits = T8 presheet +
 v6 seat STOP-2 record, docs-only additions; no rb-text drift in the correction set — t6/t7
 sheets, `host/input/**` and every cited era file untouched by them; v6 stop-2 leaves bringup-lane
 files dirty in the working tree but names none of this sheet's cites; era pin unchanged at
@@ -314,7 +314,7 @@ Meter delta: +0 CHECKs (errata section, no test legs typed here).
 
 Discipline: zero builds, zero launches, zero disc reads; era reads object-level @`8369a016f`
 (pin reported same-turn by submodule status, checkout + gitlink untouched), [old-pin] cites
-only where marked; host reads `git show HEAD:` at `64a7ba2` + working greps, untracked
+only where marked; host reads `git show HEAD:` at `3630d87` + working greps, untracked
 `build/**` never read; disc paths never printed; local_assets path-class only; own-path add
 exactly docs/p3-t6-presheet-1.md; no -A, no amend, no push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t6-presheet-1.md*

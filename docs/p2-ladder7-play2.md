@@ -12,7 +12,7 @@ lane (baseline suite, 2 standalone builds, 2 full suites): pin every time,
 bytes never moved, zero regen. Writes: `host/bringup/**` + this doc only; no
 `make -C build parse*/gen_waivers`; ladder6 shared seams untouched.
 
-## 1. What landed (per-seam commits a7562c8 / b10489d / 5c3e740 / bd3ed3e)
+## 1. What landed (per-seam commits 3c374bc / 2f806f7 / e6baa0f / a838228)
 
 | seam | landing | proof |
 |---|---|---|
@@ -81,7 +81,7 @@ flag-spine invariant set (collision note §4).
    and the run.sh banner caught it during landing, caught by the compiler/disk hex-dump,
    repaired at byte level and re-verified (zero residual `***` anywhere in the five
    tracked paths; disk values: seam `u32 render_pass = 1;`, test restores `= 1;`).
-   The seam-3 COMMIT MESSAGE (5c3e740) contains the scrubbed token
+   The seam-3 COMMIT MESSAGE (e6baa0f) contains the scrubbed token
    `render_pass=***` (token as committed, space-terminated); amend is fleet-law-forbidden so this
    the committed FILE says `u32 render_pass = 1;`.
 5. RS's rows stay class-(c)-as-(b) per the spec's classification note; no LB-1/LB-2

@@ -4,8 +4,8 @@
 preview leg of `docs/p3-a3-fix-1.md` §6 ONLY; gate law stays LANDED (witness §6) until
 Scott rules. It decides NOTHING by itself; ambiguous ⇒ no seat (a3-fix §7 stop-2).
 
-HEAD `c3fede8` verified same-turn (v5 wave mid-drift: this lane observed
-`4a9d919→3a7768c→c3fede8` start→commit; this doc carries NO line cites into repo files —
+HEAD `bb37e83` verified same-turn (v5 wave mid-drift: this lane observed
+`465947f→c844c25→bb37e83` start→commit; this doc carries NO line cites into repo files —
 all numerics come from a3-fix §2 / witness §4 tables + `local_assets` path-class bytes,
 so wave drift cannot stale it). Submodule `external/pso-decomp` detached @`8369a016f`
 object-level (mid-v5), checkout untouched. OUTDIR `/tmp/a3_pair` machine-local, never

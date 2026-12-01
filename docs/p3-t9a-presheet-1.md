@@ -1,29 +1,29 @@
 # P3-T9A-PRESHEET-1 — mode-select structural promotion: create_mode_scene case5 counted-mint → REAL TAdSelectGameModeGC ctor, 10-child registration VERBATIM where cheap / counted where supply-blocked, stacked [post-v7][after-T8] (2026-11-30)
 
-Zero-build pre-sheet. Repo HEAD `3705c79` verified same-turn at intake; mid-lane the docs wave
-moved HEAD to `a0dded4` (attract-census, anchor-audit-4, A3-VERDICT-STAMP-3, BB-anchor,
-**synth-epi landed** — all doc-only, host code unmoved, `git log 3705c79..HEAD` machine-checked
-same-turn; meter grep re-verified 64 at `a0dded4`). Submodule `external/pso-decomp` detached
+Zero-build pre-sheet. Repo HEAD `a4b73c4` verified same-turn at intake; mid-lane the docs wave
+moved HEAD to `efde8c7` (attract-census, anchor-audit-4, A3-VERDICT-STAMP-3, BB-anchor,
+**synth-epi landed** — all doc-only, host code unmoved, `git log a4b73c4..HEAD` machine-checked
+same-turn; meter grep re-verified 64 at `efde8c7`). Submodule `external/pso-decomp` detached
 @`8369a016f` same-turn (`git submodule status`; checkout + gitlink untouched) — **every era cite
 below is `git show 8369a016f:<path>` object-level THIS turn**. Companions read in full THIS turn:
 p3-t9-census-1 (T9a row, M1-M10 roster, §2 supply, §7 stops), p3-t8-presheet-1 (stacked-anchor
 grammar + T8c counted mints T9a promotes), p3-t3-presheet-1 (VERBATIM-ctor precedent S16, silent
 m_up carrier, witness-retarget + canary grammar), p3-rc-retype-1 §8 (V-bitrep law, a3-convicted
-stamp), p3-landplan-1 (env ledger, EV-5 stacking), p3-synth-epi-1 **as landed at `a0dded4`**
+stamp), p3-landplan-1 (env ledger, EV-5 stacking), p3-synth-epi-1 **as landed at `efde8c7`**
 (§1 per-child need table, §3 `create_draw_line_ctrl` NULL law, GX_EPI_* contract — supply names
 from it + census §2). **DISCLOSURES:** (a) `docs/p3-repin-426-4.md` (v7 seat sheet) ABSENT at
-intake and at `a0dded4` — v7 applies its set on the 13 dirty v6-baseline files; every hunk below
+intake and at `efde8c7` — v7 applies its set on the 13 dirty v6-baseline files; every hunk below
 carries a **[post-v7] intake re-anchor**; old sides read from tracked HEAD via `git show`, never
 from dirty files; v6's dirty list (13 files, `git status` this turn) has **zero file-overlap**
-with this sheet's file set (§4 matrix). (b) T3/T6b/T7/T8 seats ALL unlanded at `a0dded4`
-(`git log 0e89227..HEAD -- host/` empty) — [after-T8] quote-anchors describe the EXPECTED
+with this sheet's file set (§4 matrix). (b) T3/T6b/T7/T8 seats ALL unlanded at `efde8c7`
+(`git log 461ac48..HEAD -- host/` empty) — [after-T8] quote-anchors describe the EXPECTED
 post-landing text; absent/ambiguous ⇒ STOP that hunk, re-anchor from these quotes at seat HEAD
 (T4b §2 grammar; never edit blind). (c) census cites scene ctor `:87-114`; at pin the signature
 line is `:88` (`:87` blank) — sheet cites `:88-114`, disclosed. Discipline: zero builds, zero
 launches, zero disc reads; disc paths never printed; local_assets path-class names only;
 own-path add exactly docs/p3-t9a-presheet-1.md; no -A, no amend, no push; no kanban; Scott Lowry
-identity. (d) COMMIT-STEP re-verify: HEAD moved again `a0dded4`→`4ba6276` (dayclose-integrity,
-doc-only); meter grep re-run = 64, all §2 HEAD-count needles re-count ==1 at `4ba6276` — zero
+identity. (d) COMMIT-STEP re-verify: HEAD moved again `efde8c7`→`949e1bb` (dayclose-integrity,
+doc-only); meter grep re-run = 64, all §2 HEAD-count needles re-count ==1 at `949e1bb` — zero
 code drift across the whole lane.
 
 ## 0. Scope + preconditions
@@ -68,7 +68,7 @@ census row 34; promote-10 gate §3 G-1):
 | :110-112 | M9 `guide = new TAdGuideTxtGC(this)` + `set_line(0/1, get_localized_text_entry(0x15,0/1))` | `TAdGuideTxtGC.cpp:55-64` (2× text/previous_text="" + alpha=0 loop; `create_draw_line_ctrl(this,9,0)` `:63`); `set_line` `:21-27` REAL (compare-then-store) | **VERBATIM** | text payload = interned entry-id twin (D-F7-3, stop-7): host `get_localized_text_entry` def rides `hg3_heap_supply.cpp:133 p9_get_localized_text_entry` "g%02X:%02X" grammar — entry-ids counted, strings never fabricated |
 | :113 | M10 `create_draw_line_ctrl(this,0xA,0.0f)` | `TAdDrawLineCtrl.cpp:160-165` — **returns NULL when `draw_line_task_data==NULL`** (`:161-164`; data def `:21`, path literal `:16`) | `create_draw_line_ctrl` **VERBATIM**; `TAdDrawLineCtrl` ctor `:167-174` **COUNTED** stub (`x:dl-ctrl` note; blob-fed `start_lines_for_key`/`set_depth_all_nodes` = supply class) | on the bringup walk the roster load slot (`_Scenes.cpp:126`, gms row 22, already counted `g9_ld[22]`) sets NO data ⇒ NULL ⇒ M10 mints nothing: era-honest supply-absent posture (synth-epi §3 verdict line); `AdDrawLineTask.prs` never routed through any GVM walk (census stop-2) |
 
-## 2. HUNKS — [post-v7][after-T8] needle-anchored (counts = `grep -cF` at HEAD `a0dded4` THIS
+## 2. HUNKS — [post-v7][after-T8] needle-anchored (counts = `grep -cF` at HEAD `efde8c7` THIS
 turn; `0@HEAD` rows are [after-T3/T8] landed-text quote anchors — expected-absent now, count==1
 required at seat HEAD; STOP-2 governs either way)
 
@@ -113,13 +113,13 @@ Files: `host/bringup/gen_ladder9_trial.py` E, `host/bringup/include/ladder9_tria
   snapshot/restore (T3 282c restore grammar). **SM-C2 (HG3.290d) planted-wrong-parent** —
   `new TAdSelectGameModeGC(tl_camera)`: scene `m_up==tl_camera` while M1..M9 registrations still
   chain `m_up==scene` (witness: seq-slice length 9) — golden's `tl_01` witness discriminates.
-- **Meter delta (machine-counted):** current `grep -c "CHECK("` at HEAD `a0dded4` = **64 → 63/63**
+- **Meter delta (machine-counted):** current `grep -c "CHECK("` at HEAD `efde8c7` = **64 → 63/63**
   (audit-3 −1 law, re-grepped THIS turn). T9a **+5** (G-1/G-2/G-3 + SM-C1/SM-C2; H9 retarget adds
   none) — from the post-T8 **landed** baseline; intake re-grep governs; this sheet does NOT number
   against unlanded T6b/T7/T8 (T8 §3 grammar).
 - **Color wants typed: ZERO.** Future T9c ARGB composites (cursor `(entry_alpha[i]<<24)|0xFFFFFF`
   `TAdSelectCurGC.cpp:31`; guide `TAdGuideTxtGC.cpp:14`) are HOLD-a3 rows: any want = V-bitrep
-  values with `a3-convicted` stamp ONLY (rc-retype §8.1 + a3-fix §2 tables; BB-anchor `a0dded4`
+  values with `a3-convicted` stamp ONLY (rc-retype §8.1 + a3-fix §2 tables; BB-anchor `efde8c7`
   corroborates idx0-white, no polarity discriminator), never landed values.
 - **Zero-pin promise (machine-grepped THIS turn):** submodule checkout + gitlink @`8369a016f`;
   `c5dbc75d…`/18011 B composite + `d5ede9bb…` capture + `0da56e92…` canvas UNMOVED (zero gx/dl

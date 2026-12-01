@@ -1,10 +1,10 @@
-# P3-RC-SEAT-DATUM-1 — R-c seat STOP pre-build @HEAD 67ffd6b (build seat t_rc, ZERO-BUILD)
+# P3-RC-SEAT-DATUM-1 — R-c seat STOP pre-build @HEAD e11121e (build seat t_rc, ZERO-BUILD)
 
 Verdict: **STOP before build event 1.** rc-slice §1a's "python port of the C law" has the
 RGB5A3 branches SWAPPED relative to the landed decoder its own §4 mandates
 (`gxh_pal8_clut_expand_ti8x4` → `gxh_rgb5a3_rgba8`, gx_logo_clut.h:107-118). (Tip moved to
-b9e06a2 mid-lane: 2 commits, docs-only, zero code files — all cites here re-verified
-against unmodified code zones at 67ffd6b execution anchor.) Every derived anchor — §1a bank
+df1627e mid-lane: 2 commits, docs-only, zero code files — all cites here re-verified
+against unmodified code zones at e11121e execution anchor.) Every derived anchor — §1a bank
 `C9EA0308B3E522F4` / box `34A90D91CE9B171B` / page `924D6BE10A84FFE4`,
 §5's 13 G-cell wants, §4 two-source row, §5 tile α column — is unreachable via the landed
 expand on the verified stand-in bytes. The ±0 gate would fail red on first run; typing

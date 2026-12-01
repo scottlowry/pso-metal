@@ -12,7 +12,7 @@ ladder5_seam.cpp}`.
 `host/bringup/waiver-header.sha256` read at intake: content
 `495cc91a5b9694c4c0e4706e453821dcf62c509bc4e610ac9c18673f3c5d061b` (file sha256
 `02edff82c6cfd3be…`). BA/BB receipts certify against the OLD header `c6b514035f39b633…`;
-the apply-6 wave re-pinned mid-window (metal commit `b59e8b1`). **All parse-state claims
+the apply-6 wave re-pinned mid-window (metal commit `b2f341f`). **All parse-state claims
 below are the NEW post-apply-6 era**: official corpus
 `build/parse/summary.txt` = `TOTAL=1680 FAIL=1330 PASS=350 (target=arm64-apple-macos12.0)`
 (target ≠ watchos → battery complete, not mid-run), re-read same turn. Pass/fail per TU

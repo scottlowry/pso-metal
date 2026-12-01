@@ -1,6 +1,6 @@
 # P3-MORNING-PACK-1 — tomorrow-morning dispatch pack: seat queue, top-6 brief skeletons, owner asks, risks, overnight bounds (2026-11-30 evening, for 2026-12-01 AM)
 
-Card morning1 (ZERO-BUILD). HEAD `2d844a9` verified same-turn at write; submodule pin
+Card morning1 (ZERO-BUILD). HEAD `04264d6` verified same-turn at write; submodule pin
 `8369a016f` per `git submodule status` same-turn, checkout+gitlink untouched. Sources read: `docs/p3-anchor-audit-4.md` (§3
 lands-queue meter), `docs/p3-landplan-1.md` (§5/§6 verdicts, §2 merged law), `docs/STATUS.md`
 (meters + a3 ruling row), `docs/p3-repin-426-3-seat-stop-2.md` (v6 STOP datum = v7 input),
@@ -13,7 +13,7 @@ identity; disc paths never printed.
 
 | paper | path | status at intake |
 |---|---|---|
-| v8-band paper | `docs/p3-repin-430-1.md` | **LANDED mid-lane `5761e9c`** (#430 naming-wave bump recipe 8369a016f..da80bba99, chains after v7; typed 17-needle retype + S25/S26 seams; 0 sheet re-anchor on all queue papers incl. T2/T3/T4/T4b/T6/T7/T8/T9a/brand-knob/a3-fix; seat-ready YES conditional post-v7-green, 1ev typ/2 cap, stops 30-33 incl. pre-edit dry-run vs tree_tip) — consumes its own [pending]; appends as **seat-15 candidate after v7** without renumbering §1 |
+| v8-band paper | `docs/p3-repin-430-1.md` | **LANDED mid-lane `c7a16ba`** (#430 naming-wave bump recipe 8369a016f..da80bba99, chains after v7; typed 17-needle retype + S25/S26 seams; 0 sheet re-anchor on all queue papers incl. T2/T3/T4/T4b/T6/T7/T8/T9a/brand-knob/a3-fix; seat-ready YES conditional post-v7-green, 1ev typ/2 cap, stops 30-33 incl. pre-edit dry-run vs tree_tip) — consumes its own [pending]; appends as **seat-15 candidate after v7** without renumbering §1 |
 | v7 re-pin sheet | `docs/p3-repin-426-4.md` | **[pending]** — absent (T9A-PRESHEET-1 receipt confirms absent) |
 | footage-reverify paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
 | 285flip paper | `docs/p3-*` (path TBD) | **[pending]** — absent |
@@ -26,7 +26,7 @@ re-count at morning HEAD governs (landplan E-lines: intake grep governs).
 
 ## 1. Ordered seat queue (audit-4 §3 meter + landplan §5/§6; v7 inserted per task law)
 
-Meter baseline @`2d844a9`: hg3_trial grep 64 → **63/63**; driver CHECK 42; run.sh 14×EXIT=0
+Meter baseline @`04264d6`: hg3_trial grep 64 → **63/63**; driver CHECK 42; run.sh 14×EXIT=0
 target; composite `c5dbc75d`. One seat = strict serialization; concurrency is paper-only.
 
 | # | seat | blueprint doc(s) | events typ/cap | gates summary | HOLD (a3 / bytes / 286 / v7) |
@@ -157,7 +157,7 @@ Model line pinned for every seat: `model: ThinkingCap-Qwen3.8-Flash-Next-oQ4e-mt
   flip notifications.
 - **Cron cleanup state:** `crontab -l` → **no crontab for scott** (clean, verified same-turn; no
   pso launchd entries — only Hermes app + gateway). Nothing to clean.
-- **Doc wave drift** — mid-lane arrival `5761e9c` (v8-band) indexed §0; remaining live papers
+- **Doc wave drift** — mid-lane arrival `c7a16ba` (v8-band) indexed §0; remaining live papers
   (v7, footage-reverify, 285flip, RC-L7P4) land after this pack — their HEAD+receipt lines
   govern; meter/needle counts above re-govern at morning HEAD.
 
@@ -179,8 +179,8 @@ a3-fix/R-c ordered pair (§8.5).
 
 ## 6. Commit stamp
 
-Authored 2026-11-30 (PST) for 2026-12-01 AM dispatch. Intake HEAD `2d844a9`; wave moved
-mid-lane — `5761e9c` (v8-band repin-430-1) landed before my commit step (parent `5761e9c`),
+Authored 2026-11-30 (PST) for 2026-12-01 AM dispatch. Intake HEAD `04264d6`; wave moved
+mid-lane — `c7a16ba` (v8-band repin-430-1) landed before my commit step (parent `c7a16ba`),
 consumed above, drift disclosed per law. Submodule untouched @`8369a016f` per
 `git submodule status` same-turn.
 
@@ -188,7 +188,7 @@ Discipline: zero builds/launches; own-path add exactly docs/p3-morning-pack-1.md
 amend, no push; no kanban; Scott Lowry identity; disc paths never printed.
 Claims==stat: docs/p3-morning-pack-1.md
 
-## 7. INTAKE-FILL (2026-11-30 ~18:45 PST, HEAD `df86b6b` verified same-turn; append-only, §1–§6
+## 7. INTAKE-FILL (2026-11-30 ~18:45 PST, HEAD `991c27f` verified same-turn; append-only, §1–§6
 above untouched — this section GOVERNS where it contradicts them; submodule `8369a016f` per
 `git submodule status` same-turn, checkout+gitlink untouched)
 
@@ -196,20 +196,20 @@ above untouched — this section GOVERNS where it contradicts them; submodule `8
 
 | paper | landed? | one-liner + intake consequence |
 |---|---|---|
-| v7 sheet `docs/p3-repin-426-4.md` | **YES `a4f4591`** | D4 ruling = guard-occupied minimal `dolphin/mtx{.h,/GeoTypes.h}` shim + ladder6 G1–G8 retypes; probes 17/22 GREEN, **RED = 6-unit wave-2 (7 sites: free→member render/quad renames, SystemSaveData rename, clear_shadow_pass_request seam) → VERDICT NOT seat-ready** → row 1 revised §7.2 |
-| v8-band `docs/p3-repin-430-1.md` | **YES `5761e9c`** (already §0-resolved) | chains after v7; 0 re-anchor owed any §1 row; its "post-v7-green" condition now **rides v7b** (7.2 row 1) |
-| footage-reverify `docs/p3-footage-reverify-1.md` | **YES `2b1d93a`** | fixed-reader tallies EXACT; no gate threshold pinned by broken reader → **zero re-anchor owed a3-fix/brand-knob** — rows 2/6, SEAT 2/6 skeletons: no revision |
-| 285flip `docs/p3-285flip-1.md` | **YES `199639f`** | typed seat-ready carrier flip, 1ev/cap2, meter 63→**70 (69/69 @landing)**, [post-v7][post-v8] re-anchor; lands as new row 10.5 §7.2 |
-| RC-L7P4 `docs/p3-l7p4-refix-1.md` (+addendum `dd0cf23`) | **YES `eb77375`** | instrument HOLDS; a3-fix §4 STOP-3 restated **STABLE / NO-FIRE**; E2 predicted print TI 0.2625 / CANARY 0.6851 → SEAT 2 delta §7.3 |
-| instrument-audit `docs/p3-instrument-audit-1.md` | **YES `2d844a9`** | broken-Paeth impact: 3 CONFIRMED / 6 UNEXPOSED / 1 RESTATE-minor, **ZERO re-anchor cards** — no row revisions |
-| t9a `docs/p3-t9a-presheet-1.md` | **YES `cd069cb`** | row 14 blueprint now landed; claims match sheet (2ev/cap3, +5 over post-T8, 286=T9b-only, [post-v7][after-T8] re-anchor) — **row 14 text stands**, status flip [pending]→landed only |
-| a3-rb-integration | **NO — still pending @`df86b6b`** | R-b integration checklist cite stays [pending] in SEAT 2 skeleton (§7.3); index on landing |
+| v7 sheet `docs/p3-repin-426-4.md` | **YES `af7e609`** | D4 ruling = guard-occupied minimal `dolphin/mtx{.h,/GeoTypes.h}` shim + ladder6 G1–G8 retypes; probes 17/22 GREEN, **RED = 6-unit wave-2 (7 sites: free→member render/quad renames, SystemSaveData rename, clear_shadow_pass_request seam) → VERDICT NOT seat-ready** → row 1 revised §7.2 |
+| v8-band `docs/p3-repin-430-1.md` | **YES `c7a16ba`** (already §0-resolved) | chains after v7; 0 re-anchor owed any §1 row; its "post-v7-green" condition now **rides v7b** (7.2 row 1) |
+| footage-reverify `docs/p3-footage-reverify-1.md` | **YES `4fbb370`** | fixed-reader tallies EXACT; no gate threshold pinned by broken reader → **zero re-anchor owed a3-fix/brand-knob** — rows 2/6, SEAT 2/6 skeletons: no revision |
+| 285flip `docs/p3-285flip-1.md` | **YES `229ec69`** | typed seat-ready carrier flip, 1ev/cap2, meter 63→**70 (69/69 @landing)**, [post-v7][post-v8] re-anchor; lands as new row 10.5 §7.2 |
+| RC-L7P4 `docs/p3-l7p4-refix-1.md` (+addendum `712618b`) | **YES `caa5214`** | instrument HOLDS; a3-fix §4 STOP-3 restated **STABLE / NO-FIRE**; E2 predicted print TI 0.2625 / CANARY 0.6851 → SEAT 2 delta §7.3 |
+| instrument-audit `docs/p3-instrument-audit-1.md` | **YES `04264d6`** | broken-Paeth impact: 3 CONFIRMED / 6 UNEXPOSED / 1 RESTATE-minor, **ZERO re-anchor cards** — no row revisions |
+| t9a `docs/p3-t9a-presheet-1.md` | **YES `7940732`** | row 14 blueprint now landed; claims match sheet (2ev/cap3, +5 over post-T8, 286=T9b-only, [post-v7][after-T8] re-anchor) — **row 14 text stands**, status flip [pending]→landed only |
+| a3-rb-integration | **NO — still pending @`991c27f`** | R-b integration checklist cite stays [pending] in SEAT 2 skeleton (§7.3); index on landing |
 | repin-426-5 (v7b) | **NO — still pending** | wave-2 retype lane; gates row-1 revision ("v7b first"); fill path/HEAD on landing |
 | 286flip | **NO — still pending** | pump_live sole flipper; row 10.6 placeholder §7.2; claimed meter 70→**?** until sheet lands |
 | meter-ledger | **NO — still pending** | **cross-reference, never duplicate**: on landing cite its table as meter-arbiter row-by-row; known collision flagged to it — 285flip claims 63→70(+6) AND t6 claims T6b intake 66→70(+4) via different routes; per-law intake grep governs each seat |
-| anchor-audit-4 `docs/p3-anchor-audit-4.md` | **YES `9b96188`** | §1/§2 already built on it; no further revision |
-| errata stamps | **YES `9d42b01` + `96cd924`** | rb-text/chrome-colors stamps DONE (§5 overnight item discharged); a3-impact/a3-fix L7-P4 errata landed → SEAT 2 skeleton updated §7.3 |
-| seq8-restamp | **YES `df86b6b` (HEAD)** | p2-seq8-1 broken-Paeth attribution pinned; restamp-pending list now ZERO — no §1/§2 consequence |
+| anchor-audit-4 `docs/p3-anchor-audit-4.md` | **YES `b633499`** | §1/§2 already built on it; no further revision |
+| errata stamps | **YES `9c6d1e0` + `9da9c24`** | rb-text/chrome-colors stamps DONE (§5 overnight item discharged); a3-impact/a3-fix L7-P4 errata landed → SEAT 2 skeleton updated §7.3 |
+| seq8-restamp | **YES `991c27f` (HEAD)** | p2-seq8-1 broken-Paeth attribution pinned; restamp-pending list now ZERO — no §1/§2 consequence |
 
 ### 7.2 §1 queue revisions (by number; everything not named stands verbatim)
 
@@ -232,7 +232,7 @@ above untouched — this section GOVERNS where it contradicts them; submodule `8
 
 ### 7.3 §2 brief-skeleton deltas
 
-- **SEAT 1 (v7)**: Read line becomes `docs/p3-repin-426-4.md` (landed `a4f4591`, D4 shim ruling
+- **SEAT 1 (v7)**: Read line becomes `docs/p3-repin-426-4.md` (landed `af7e609`, D4 shim ruling
   + G1–G8 tables = input) + `docs/p3-repin-426-5.md` [pending] (wave-2 retypes); GO = combined
   v7+v7b batch, full battery incl. wave-2's 6 RED units green before commit; caps per v7b sheet.
 - **SEAT 2 (a3-fix)**: + `docs/p3-l7p4-refix-1.md` (STOP-3 **STABLE/NO-FIRE**, floor 0.500 kept
@@ -257,8 +257,8 @@ Priority list **stands unchanged** (supply-ask §5), but the split sharpens:
 
 ### 7.5 Stamp
 
-Intake-fill executed 2026-11-30 PST at HEAD `df86b6b` (rev-parse same-turn at write AND commit
-step; drift from `199639f` = seq8-restamp, docs-only, zero cites into this pack's queues —
+Intake-fill executed 2026-11-30 PST at HEAD `991c27f` (rev-parse same-turn at write AND commit
+step; drift from `229ec69` = seq8-restamp, docs-only, zero cites into this pack's queues —
 disclosed). Remaining [pending] after this pass: repin-426-5, 286flip-1, meter-ledger-1,
 a3-rb-integration-1 — morning dispatch must re-run this grep before seating row 1.
 Zero builds; submodule untouched; own-path append-only 1 file; no -A, no amend, no push; no
@@ -266,8 +266,8 @@ kanban; Scott Lowry identity; disc paths never printed.
 Claims==stat: docs/p3-morning-pack-1.md
 
 ### 7.6 Addendum — mid-commit drift + meter-ledger landing (honest correction; §7.5's
-"HEAD df86b6b both ends" was true at write step but commit-step rev-parse = `295a48b` — amend
-forbidden, correction here per precedent). **`docs/p3-meter-ledger-1.md` LANDED `295a48b`**:
+"HEAD 991c27f both ends" was true at write step but commit-step rev-parse = `31e274d` — amend
+forbidden, correction here per precedent). **`docs/p3-meter-ledger-1.md` LANDED `31e274d`**:
 §7.1 meter-ledger row flips NO→YES. §7.2 rows 11/12 collision notes now RESOLVED by cite
 (not duplicate): meter-ledger **§2 cumulative trajectory table** (terminal 93+n286 truth /
 94+n286 label, intake+landing per seat in this pack's §1 order) + **§3 conflict C1** (286 legs

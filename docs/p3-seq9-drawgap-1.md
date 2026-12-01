@@ -1,6 +1,6 @@
 # P3-SEQ9-DRAWGAP-1 — draw-side fidelity spec: LINEAR@CLAMP sampling + native settled plate (card t_drawgap, R-d draft, ZERO-BUILD)
 
-Repo HEAD `01fe997`; era pin `6b38b53837` (submodule untouched; all era cites inherited
+Repo HEAD `7f192f7`; era pin `6b38b53837` (submodule untouched; all era cites inherited
 from `docs/p3-seq9-era-draw-1.md` §1–§4, object-level at the pin). Every host cite below
 was re-opened same-turn by this lane at HEAD — but concurrent lanes move tips: the seat
 lane MUST re-anchor each line number against current HEAD before typing.
@@ -210,7 +210,7 @@ REMAIN soft (era-true artwork, present in the owner reference at 13-texel pitch)
 
 ## 7 — Owner eyeball verdict (2026-11-30): acceptance regime = NEAREST; §5 Q1 resolved
 
-Artifacts: settled plate re-rendered on the FIXED decode at HEAD `17ef3e4` (t_decodfix,
+Artifacts: settled plate re-rendered on the FIXED decode at HEAD `17a6e7e` (t_decodfix,
 CMPR row-byte index bits now MSB-first), `preview.sh frames-genuine 1`, OUTDIR outside
 repo (`/tmp/tdf_pair3`, named per dayclose nit), rc=0, logo suite 25/25 PASS. Three legs shown to owner: (1) linear+GX_DL_DEFLICKER,
 (2) linear+0.3-texel offset, (3) nearest. Owner, verbatim: "none of them have the vertical
@@ -240,4 +240,4 @@ Zero builds; this file only; disc paths never printed; own-path add; no -A/amend
 None — zero builds, zero launches, one doc (own-path add). Owner reference scanned as the
 untouched original (stdlib decode, no re-encode, no repo decoders); disc paths never
 printed; local_assets by path-class + tracked-name only; all host cites re-opened
-same-turn at HEAD 01fe997.
+same-turn at HEAD 7f192f7.

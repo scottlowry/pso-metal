@@ -68,7 +68,7 @@ idempotent under `#ifdef`).
 | control: same 23 WITHOUT `-Icompat/njs` (repin+pin kept) | 8/23 still clean (15 dual-class ride §4.2 too; all 23 .cpp, so .c-ban untouched) | `ma/C_nons/` |
 
 **Baseline-drift note (honest attribution):** between AZ's 06:14 sweep and now,
-NC (`221f683`) landed `compat/njs/pso/map/FloorPopulation.h` INSIDE the H3
+NC (`26720b4`) landed `compat/njs/pso/map/FloorPopulation.h` INSIDE the H3
 `-Icompat/njs` path and the corpus gained 16 renamed units (AZ universe kept 16
 stale names; intersection 1,664). The 9 non-class flips (src/pso/boss/galgryphon/TObjBoss5Ctrl.cpp… all
 FloorPopulation.h:56/60/67 asserts, zero AT lines in their AZ logs) are NC's

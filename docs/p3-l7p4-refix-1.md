@@ -11,9 +11,9 @@ teeth intact (+37.0% floor margin). Band re-derived from the owner-verified tile
 
 ## 0. Intake
 
-- HEAD `a4f4591` verified same-turn at write; wave moved mid-lane `2d844a9 → 5761e9c →
-  de8094c → cb2e3de → a4f4591` (v8-band, morning-pack ×2, v7) — disclosed per t9a
-  grammar. `git diff 2d844a9..HEAD` on `host/gx/dl/gx_logo_driver.cpp` = EMPTY (md5
+- HEAD `af7e609` verified same-turn at write; wave moved mid-lane `04264d6 → c7a16ba →
+  a168ad4 → 63c9ca6 → af7e609` (v8-band, morning-pack ×2, v7) — disclosed per t9a
+  grammar. `git diff 04264d6..HEAD` on `host/gx/dl/gx_logo_driver.cpp` = EMPTY (md5
   `c91647d2a435c2e7e5f7f9d2dcfefd07` both ends) ⇒ every line cite below holds at both.
   v7 consumed as landed authority; touches `host/bringup/**` only — zero overlap with
   the L7-P4 region. R-d4/v7 did NOT touch :915-983; nothing here confuses L7-P4 with
@@ -32,7 +32,7 @@ teeth intact (+37.0% floor margin). Band re-derived from the owner-verified tile
   FLAT 0.7164 = p2-oracle §5 printed receipts to 4 dp (C↔python agreement precedent,
   p2-oracle §6).
 
-## 1. Instrument anatomy (how L7-P4 computes coherence; cited @a4f4591)
+## 1. Instrument anatomy (how L7-P4 computes coherence; cited @af7e609)
 
 `host/gx/dl/gx_logo_driver.cpp`, era regime only (`#ifndef GX_LOGO_AV1`):
 
@@ -98,7 +98,7 @@ directions support a floor between the owner-pair values; neither asks for a mov
 
 ## 3. Typed diff — CHOSEN option (a): band-law annotation, zero behavior change
 
-File `host/gx/dl/gx_logo_driver.cpp`. Needle (count==1 @a4f4591, `grep -cF`):
+File `host/gx/dl/gx_logo_driver.cpp`. Needle (count==1 @af7e609, `grep -cF`):
 `the pre-fix behavior, the owner's "random lines") must land >=0.5.` (:919).
 Insert after :919, before :920 (`* Gate can fail both ways…`):
 
@@ -118,7 +118,7 @@ receipt byte-identical. Rides the a3-fix E2 seat commit (§6).
 
 ## 4. Pre-typed fallback — option (b), armed ONLY by stop-1 (E2 print contradicts §2)
 
-Needles (each count==1 @a4f4591): (1) `static unsigned canary_flat` (:924) — replace
+Needles (each count==1 @af7e609): (1) `static unsigned canary_flat` (:924) — replace
 block :924-935 with index-plane build; (2) `double c_ti = coh(got` + `double c_flat =
 coh(canary_flat` (:974-975) — replace both lines; (3) `threshold 0.500; noise ~1.0`
 (:976) — reword; (4) `CHECK(c_ti < 0.5 && c_flat >= 0.5,` (:978) — floor 0.504.
@@ -207,23 +207,23 @@ law-constant by construction.
 - a3-fix §4 row cites "0.0804/0.1599-class" for L7-P4 — those are L8-P4 values
   (p2-oracle errata §); row re-measure call still discharged here.
 
-## 9. ADDENDUM (commit-step drift, honest correction — append-only touch, precedent cb2e3de)
+## 9. ADDENDUM (commit-step drift, honest correction — append-only touch, precedent 63c9ca6)
 
-- Receipt said "HEAD a4f4591 same-turn both ends"; commit step found HEAD `9d42b01`
+- Receipt said "HEAD af7e609 same-turn both ends"; commit step found HEAD `9c6d1e0`
   (P3-ERRATA-RBTEXT-CHROME-1, docs-only on `rb-text`/`chrome-colors` — cited files
   UNTOUCHED: `gx_logo_driver.cpp` md5 `c91647d2…` identical, all five §3/§4 needles
-  re-counted ==1 at `9d42b01`, gitlink still `8369a016f`). Drift disclosed, every
+  re-counted ==1 at `9c6d1e0`, gitlink still `8369a016f`). Drift disclosed, every
   cite holds.
-- `docs/p3-footage-reverify-1.md` LANDED mid-lane (`2b1d93a`) — consumed as landed
+- `docs/p3-footage-reverify-1.md` LANDED mid-lane (`4fbb370`) — consumed as landed
   authority. Machine-grepped for coherence/L7-P4/proxy rows: zero data contradicting
   §2 ⇒ **stop-6 does not fire**, no re-derivation owed.
-- Receipt-message transcription slips (amend forbidden): "a4f591" = `a4f4591`;
+- Receipt-message transcription slips (amend forbidden): "a4f591" = `af7e609`;
   "836916f..." = `8369a016f`.
 
 Discipline: zero builds/launches; stdlib python on untouched `local_assets` bytes,
 path-class + hashes only, bytes never committed; owner image bytes NOT read this lane
 (BB anchors consumed from docs/p3-bb-anchor-1.md recorded stats); disc paths never
 printed; no tracked file edited except this doc; submodule gitlink untouched
-@`8369a016f`; HEAD `a4f4591` same-turn; no -A/amend/push; no kanban; Scott Lowry
+@`8369a016f`; HEAD `af7e609` same-turn; no -A/amend/push; no kanban; Scott Lowry
 identity; own-path add exactly this file.
 *Claims==stat: docs/p3-l7p4-refix-1.md*

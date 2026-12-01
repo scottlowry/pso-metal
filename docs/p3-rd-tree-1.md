@@ -1,13 +1,13 @@
 # P3-RD-TREE-1 — R-d pre-fab: the window TREE drives chrome+text emission (2026-11-28)
 
-Zero-build authoring sheet (card t_rdspec). Repo tip `d471478` (live same-turn — tree moved
+Zero-build authoring sheet (card t_rdspec). Repo tip `3b568bb` (live same-turn — tree moved
 under the lane twice; all host cites re-opened at THIS tip). Submodule `external/pso-decomp`
 READ-ONLY @`6b38b53837`; every era cite read via `git show 6b38b53837:<path>` object-level
 THIS turn (checkout never touched). Companions read in full: p3-first-window-1 (R-d def),
 p3-rachrome-1 (R-a grammar), p3-rb-text-1 (R-b), p3-rc-slice-1 (R-c, landed as spec at
-`d471478`), p2-hg3-284-1 + p2-hg3-rungprep-2 (284 carriers, re-anchored lines), AGENTS.md.
+`3b568bb`), p2-hg3-284-1 + p2-hg3-rungprep-2 (284 carriers, re-anchored lines), AGENTS.md.
 
-Status honesty: R-a LANDED (`00c498c`); R-b and R-c are SPEC sheets only — their builders
+Status honesty: R-a LANDED (`0bf36bd`); R-b and R-c are SPEC sheets only — their builders
 (`gx_menu_build_list_b_str`, LIST-C/LIST-D tables + real-supply loader) do NOT yet exist in
 `host/gx/dl/gx_menu_dl.h` (grep same-turn: zero LIST-C/LIST-D hits; file 158 lines = R-a only).
 R-d therefore lands AFTER both (order in §4).
@@ -48,7 +48,7 @@ Draw leg (render tree):
   text_draw_depth)` :175, `end_render_forward()` :180 → `end_screen_draw()`
   (`TNECFontEORFunction.cpp:417`).
 
-Host seams ALREADY firing these (current lines at HEAD `d471478`):
+Host seams ALREADY firing these (current lines at HEAD `3b568bb`):
 - `host/bringup/ladder7_seam.cpp:148-160` `TObject::run_tasks()` — COUNTED walk stand-in:
   roots MAIN/KBD/EOR :150-154, `l7_note(LC7_WALK_MAIN+…)` :154, **`l7_walk_hook` fire :159**
   (HG3-271: hg3_walk_test installs it; NULL elsewhere = byte-green).
@@ -67,7 +67,7 @@ Host seams ALREADY firing these (current lines at HEAD `d471478`):
   render/draw hits; `:122` keyboard-menu body empty) — walk fires only the stand-in above.
 
 Pre-pinned 285-289 flip rows (rungprep-1 §1-§4, re-anchored by rungprep-2 §1; seam +35,
-stable at HEAD — files unchanged since `d45497e`): **285** unmapped (rides seat queue; batch
+stable at HEAD — files unchanged since `cffc6f0`): **285** unmapped (rides seat queue; batch
 target `hg3_heap_supply.cpp:208` zero-block→real floats, `:246`); **286**
 `ladder7_seam.cpp:135-137` pump flip + prelude `:75-77` carrier growth; **287** prelude `:54`,
 seam `:154` reset def, seam `:176` agree-base ctor, prelude `:79-81`, test `:296-305`;
@@ -97,11 +97,11 @@ with LOUD `exit(3)` overflow (`gx_dl.c:95-96`); live users `gx_dl_driver.c:64-70
 per-node dispatch loop (each carrier node → `gx_menu_build_list_a`/`gx_menu_dl.h:48`-family,
 R-c's 9-slice LIST-C/LIST-D builders, R-b's `gx_menu_build_list_b_str` with node-carried
 rect/color/depth), NOT one captured batch — because `gxh_dl_draw` uses the LAST bind for the
-whole batch (R-a coherence law, landed `00c498c`; R-c §3 surviving order): chrome lists share
+whole batch (R-a coherence law, landed `0bf36bd`; R-c §3 surviving order): chrome lists share
 the CI8 bind, the font string rebinds its own batch. A single GFifo batch over a multi-texture
 tree would violate last-bind; capture stays the CP-0x40 parity frame only (rachrome §4).
 Era-verbatim GX capture rejected: window method bodies span lobby/NJS TUs (MENUXXFLAGS regime
-has no NJS-shadowed era headers, `00c498c`), promotion is rejected (p3-first-window §4.7), and
+has no NJS-shadowed era headers, `0bf36bd`), promotion is rejected (p3-first-window §4.7), and
 the LINES GP R-c needs isn't in `gx_dl.c:189-211` pre-R-c.
 
 Seam lines to flip at HEAD (build lane; all gx/dl seat, ZERO bringup-seat flips):
@@ -174,7 +174,7 @@ Dump hook unchanged grammar: `make -f host/gx/dl/gx_dl.mk menu && GX_DL_DEBUG=1
   interior (LIST-D at 640×480) stretch-row cells not pinned (texel math asset-dependent at
   new row positions) — parent interior is witnessed transitively via child-over-parent cells.
 - Sheet authored against specs, not landed code, for R-b/R-c (both still spec-only at
-  `d471478`); §3 stats re-pin at R-d lane intake.
+  `3b568bb`); §3 stats re-pin at R-d lane intake.
 
 Discipline: zero builds, zero launches, submodule untouched (object-level reads @`6b38b53837`,
 pin+clean verified same-turn pre+post), disc paths never printed (path-class only), own-path

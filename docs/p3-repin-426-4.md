@@ -1,6 +1,6 @@
 # P3-REPIN-426-4 — v7 sheet: D4 include-policy ruling + ladder6 shape-drift retypes (SOLE AUTHORITY for remaining battery restoration; declares v5/v6 residue done-or-carried)
 
-Numbered extension (recipe-versioning law) of docs/p3-repin-426-3.md (v6). HEAD **db4789a**
+Numbered extension (recipe-versioning law) of docs/p3-repin-426-3.md (v6). HEAD **4b0f284**
 (verified same-turn), submodule detached @**8369a016f** (verified same-turn). Working tree
 carries the 13 DIRTY v6 proven-fix files (git status: build/waivers/pso_assert_waivers.h,
 build/waivers/waiver-status.txt, host/bringup/bringup.mk, host/bringup/include/
@@ -14,8 +14,8 @@ never printed; local_assets path-class only.
 
 ## 0. VERDICT (lead)
 
-**HEAD-DRIFT DISCLOSED (same-turn):** authored against db4789a (verified at lane start);
-mid-turn cb2e3de (P3-MORNING-PACK-1 addendum, docs-only touch) landed — 13-file dirty
+**HEAD-DRIFT DISCLOSED (same-turn):** authored against 4b0f284 (verified at lane start);
+mid-turn 63c9ca6 (P3-MORNING-PACK-1 addendum, docs-only touch) landed — 13-file dirty
 baseline re-verified intact same-turn, no code overlap; v7 hunks still stack clean.
 
 **NOT SEAT-READY.** Class A (dolphin include edges) and class B (ladder6 shape drift) are

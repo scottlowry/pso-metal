@@ -1,11 +1,11 @@
 # P3-LANDPLAN-1 — tonight's seat-queue integration plan: hunk map, serialization, T2↔supply merge, a3 map, env ledger, gate meter (zero-build)
 
-Authored at pso-metal HEAD `ccb1fda` (git rev-parse same-turn; wave moved mid-lane:
-`6967cfa` T3-presheet + anchor-audit-3, `ccb1fda` a3-impact — all three consumed below; code
-files unchanged since `6dd82df`, docs-only diff verified). Submodule `external/pso-decomp` READ-ONLY detached `8369a016f` at commit step (v5 step-2
-detach `9153ebc` landed mid-lane; era-authoritative reads in consumed sheets are @`6b38b53837`
+Authored at pso-metal HEAD `f3fc36a` (git rev-parse same-turn; wave moved mid-lane:
+`e9c9133` T3-presheet + anchor-audit-3, `f3fc36a` a3-impact — all three consumed below; code
+files unchanged since `2b1f969`, docs-only diff verified). Submodule `external/pso-decomp` READ-ONLY detached `8369a016f` at commit step (v5 step-2
+detach `240d895` landed mid-lane; era-authoritative reads in consumed sheets are @`6b38b53837`
 pin numbers; this lane wrote zero submodule bytes). Docs consumed in full THIS turn:
-p3-title-census-1, p3-t1-presheet-1 (LANDED c7f1ecf), p3-rd4-presheet-1 (LANDED ae03529),
+p3-title-census-1, p3-t1-presheet-1 (LANDED ba3a7a4), p3-rd4-presheet-1 (LANDED bf5785c),
 p3-rc-retype-1, p3-rc-seat-datum-1 §4, p3-rc-prep-1, p3-t2-presheet-1, p3-t3-presheet-1,
 p3-title-supply-1, p3-repin-426-2, p3-anchor-audit-3 (errata inherited, rows cited in §0.2),
 p3-a3-impact-1, p3-rgb5a3-witness-1 (receipt-level). ABSENT at authoring: docs/p3-t4-presheet-1.md,
@@ -17,7 +17,7 @@ names only; no kanban; own-path add exactly this doc; no -A, no amend, no push.
 ## 0. Queue state + inherited errata
 
 0.1 Remaining queue: **v5 residue (live seat), R-c reseat, T2, T3, T4, T5.** T1 + R-d4 are
-LANDED (c7f1ecf, ae03529) — they contribute *post-land shapes* only, no hunks left. One seat →
+LANDED (ba3a7a4, bf5785c) — they contribute *post-land shapes* only, no hunks left. One seat →
 strict serialization; sibling paper lanes (t4/t5 sheets) run concurrently at zero seat cost.
 
 0.2 Anchor-audit-3 errata inherited (apply at lane intake, do not re-verify):
@@ -110,7 +110,7 @@ sheet lands; census Q5 recommends separate title binary, keep it).
 ## 2. T2 ↔ supply-sheet reconciliation — merged truth table the seat types
 
 Both lanes derived `GX_TITLE_*` independently (T2 §6 Q5 defers: "supply sheet §4 is authority
-when it lands" — it landed as e702409 §5). Names identical (`GX_TITLE_GVM`/`GX_TITLE_SLICES`);
+when it lands" — it landed as 1f9856f §5). Names identical (`GX_TITLE_GVM`/`GX_TITLE_SLICES`);
 semantics diverge in 4 rows (bolded **FIX** = T2 §3.2 code must change before E1, its own
 stop-1 re-anchor). Record rows = era-cited facts BOTH sheets derive; no conflict, seat copies:
 
@@ -209,7 +209,7 @@ add `GX_TITLE_*` knobs only — any new var outside the five prefixes = ledger v
 
 ## 5. Combined gate meter (serial) + event budget
 
-Baseline NOW (code at c7f1ecf+ae03529; meter = run.sh printf, grep-label +1 in parens):
+Baseline NOW (code at ba3a7a4+bf5785c; meter = run.sh printf, grep-label +1 in parens):
 hg3_trial **63/63** (64) · ladder7 62/62 · hg3_walk 26/26 · hg3_input 17/17 · HG1 29/29 ·
 HG2 270/270 · prs 16/16 · link 8/8 · menu **13/13** · logo fixture 13/13 · logo-genuine 13/13 ·
 frames 24/24 · frames+exit 37/37 · settled pair nearest 25/25 + linear 25/25 · AV-1 10/10 ·
@@ -246,14 +246,14 @@ staging arrival, not seat time.** If bytes arrive mid-queue, T4 fires immediatel
 Integrator fold: run.sh:62 rung-6 prose stale since T1 (disclosed twice) — fold one line into
 the next bringup receipt, not a lane edit.
 
-## 7. Landing-wave addendum (committed-lane facts, same-turn re-verify at 7f5ac11)
+## 7. Landing-wave addendum (committed-lane facts, same-turn re-verify at c694b46)
 
-Wave moved again at write/commit step: `de7658a` **T4-presheet LANDED**, `38e8b9e` v5 step 1
+Wave moved again at write/commit step: `2ffdbbd` **T4-presheet LANDED**, `581c3ea` v5 step 1
 (typed set 154 rules/171 replacements on tracked files, S1-S24 seams, §2i cites re-anchored
-:1059→:1133/:1069→:1143) + `9153ebc` v5 step 2 (**gitlink detached @8369a016f**) landed.
+:1059→:1133/:1069→:1143) + `240d895` v5 step 2 (**gitlink detached @8369a016f**) landed.
 Consequences, deltas to §0-§6 only:
 - **v5 residue** = regen/B4/build-gate steps remain in-seat (detach done); EV-1/EV-2 re-anchor
-  duty is now LIVE — T2/T3 intake types needles at HEAD ≥ `9153ebc`, tip sides already
+  duty is now LIVE — T2/T3 intake types needles at HEAD ≥ `240d895`, tip sides already
   byte-verified by the seat's own step-1 re-anchor.
 - **EV-7 RESOLVED by T4 sheet**: `gx_menu_dl.h` UNEDITED by T4 (new `gx_title_dl.h` +
   `gx_title_driver.cpp` + mk target + preview subjects) → no #endif clash; only preview.sh

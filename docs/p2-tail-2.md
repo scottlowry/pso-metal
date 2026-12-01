@@ -5,7 +5,7 @@ the official `build/parse/` corpus was **mid-battery** at lane intake
 (`summary.txt` = `TOTAL=1680 FAIL=75 PASS=1605 (target=arm64_32-apple-watchos7.0)`
 — the ILP32 leg, integrator busy), so per card law the LP64 census was
 **re-measured by a fresh scratch sweep** (`cache/scratch/tlp/sweep_lp64.sh`,
-`build/Makefile@9c5aba7` `parse-lp64` token order replicated verbatim, `-P6`).
+`build/Makefile@0d95f52` `parse-lp64` token order replicated verbatim, `-P6`).
 Decomp `@6b38b5383` READ-ONLY; writes = this doc only.
 
 ## 0. Era certification (vigilance clause)

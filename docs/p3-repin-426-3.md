@@ -3,9 +3,9 @@
 Numbered extension (recipe-versioning law) of docs/p3-repin-426-2.md (v5). This doc is the
 **sole authority for the remaining v5 residue ONLY**: the seat-deferred §2d mk-needle body sweep,
 the D3 prs_glue retype, the waiver-header datum, and the gate battery — it does NOT re-type the
-landed 38e8b9e (typed seam set) or 9153ebc (gitlink → 8369a016f); both stand untouched.
-HEAD at authoring: **d8910e7** (same-turn; 2d5a7c1 verified ancestor; `git diff --name-only
-2d5a7c1..HEAD` = docs/p3-brand-knob-1.md only — code identical to the v5-stop state). Submodule
+landed 581c3ea (typed seam set) or 240d895 (gitlink → 8369a016f); both stand untouched.
+HEAD at authoring: **7bba66e** (same-turn; 0449d3a verified ancestor; `git diff --name-only
+0449d3a..HEAD` = docs/p3-brand-knob-1.md only — code identical to the v5-stop state). Submodule
 live checkout @**8369a016f** (rev-parse same-turn). Era cites below marked **@new** = 8369a016f,
 **@426** = e8a9f67dd, **@old** = 6b38b53837. ZERO-BUILD: no make executed, no clang, no build/
 writes; method = HEAD copies + `git archive` scratch trees (v4/v5 regime). Disc paths never
@@ -31,7 +31,7 @@ the full AT_ADDRESS-line form (count==1); (b) prs.cpp side keeps a count==1 guar
 rebase-site `window = prs_output_window;` (:49, count machine-verified 1 @new, 0 pre-existing
 `pso_prs_window_base` hits → roundtrip-safe).
 
-**F1 — host/bringup/bringup.mk** (old sides byte-verified count==1 at HEAD d8910e7 via applier):
+**F1 — host/bringup/bringup.mk** (old sides byte-verified count==1 at HEAD 7bba66e via applier):
 ```
 :15  PRS_SRC     := $(DECOMP_ROOT)/src/pso/system/prs.cpp
 :15+ PRS_HDR     := $(DECOMP_ROOT)/include/pso/system/prs.h
@@ -90,7 +90,7 @@ grep/awk check counts 1+4+6+6+3+3+6+8+9 = **46**, logo's loop expands to 8 must_
 | 4 | bringup l3-logo | **MOVED → F5** | must_contains 2/8 dead @426 AND @new |
 | 5 | bringup l3-quest | UNMOVED — checked, no action | rc=0 @new |
 | 6 | bringup l3-gsl | UNMOVED — checked, no action | rc=0 @new |
-| 7 | bringup l4-gvr | UNMOVED — checked, no action | rc=0 @new (S24 pair landed in 38e8b9e — not re-typed here) |
+| 7 | bringup l4-gvr | UNMOVED — checked, no action | rc=0 @new (S24 pair landed in 581c3ea — not re-typed here) |
 | 8 | bringup l5-tex | UNMOVED — checked, no action | rc=0 @new |
 | 9 | bringup l5-gxtexture | UNMOVED — checked, no action | rc=0 @new |
 | 10 | link prs_glue | **MOVED → F2** | same literal guard, red @new (manual) |
@@ -116,7 +116,7 @@ Other 6 logo strings verified present @new body-rebuild (is_sega_logo_done 2,
 is_logo_exit_requested 2, is_adx_logo_done 2, switch (state) 1, void TLogo::render() {} 1,
 main_phase_state.next = phase 1; leak-guard init_logo_scene 0 = correct).
 
-**F4 — link.mk:119-120** (introduced by the landed 38e8b9e itself — git blame same-turn):
+**F4 — link.mk:119-120** (introduced by the landed 581c3ea itself — git blame same-turn):
 `$(OBJ)/era_system_DiscDirectory.o \\\\` → `… \ ` and `$(OBJ)/era_system_StringCharTable.o \\\\`
 → `… \ ` (double-backslash kills continuation; `make -f host/link/link.mk <any target>` dies
 "missing separator" at HEAD on ALL trees — pre-existing latent, link.mk not in run.sh battery,
@@ -210,5 +210,5 @@ v5 seat-deferred class remains untyped except the seat-compile-exposed transitiv
 
 ZERO-BUILD; submodule read-only (object/archive reads, checkout untouched @8369a016f); disc paths
 never printed; local_assets path-class only; own-path add exactly docs/p3-repin-426-3.md (v6
-extension; landed 38e8b9e/9153ebc NOT re-typed); no -A, no amend, no push, no kanban.
+extension; landed 581c3ea/240d895 NOT re-typed); no -A, no amend, no push, no kanban.
 Claims==stat: docs/p3-repin-426-3.md

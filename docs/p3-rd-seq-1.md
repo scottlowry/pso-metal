@@ -3,7 +3,7 @@
 Lane p3-rd-seq, ZERO-BUILD: no make/test/preview, no `host/**` writes, waiver pin never
 touched, submodule READ-ONLY (`git show 8369a016f:<path>`, checkout+gitlink untouched), no
 kanban, Scott Lowry identity, no -A/amend/push, disc paths never printed (path-class only),
-13 dirty v6 files never read. Intake same-turn: pso-metal HEAD `b9a0e00`
+13 dirty v6 files never read. Intake same-turn: pso-metal HEAD `46c162f`
 (`git rev-parse --short`); submodule `external/pso-decomp` @ `8369a016f` (`git submodule
 status` prefix-clean). Live lanes at dispatch: v7b, 286flip, v9-contingency, swapin — all
 disjoint paths. **Salvage check: NO partial of this file exists** (`ls` docs/ +
@@ -57,7 +57,7 @@ input chain interleaved per E1-E11; T6a floats into any idle post-v6 window (E7)
 |---|---|---|---|---|
 | S0 | v7b (+ v6 close-out) | nothing input-side; wave-2 6 units green (ledger row 1) | 63 Δ0 (64) | unchanged; v6 waiver-pin era = `93f0e5fa` ruling (C6) — seats grep landed header at intake |
 | S1 | T2, T3 (existing queue rows 4-5) | title carriers/ctor (T3); zero pump | 63 → **66 (67)** (landplan §5; g9_log 256→512) | T2 rows: `GX_TITLE_GVM` unset = zero output era-absent branch; oversize `n>0x100000`→rc=2; synth w/o `GX_TITLE_SYNTHETIC=1` → refuse rc=2 (landplan §2 FIX 3/5/7/8) |
-| S2 | **285 carrier flip** (sheet LANDED 199639f — dispatchable now) | scroll floats REAL at @0x68/0x84/0x94 on the 284 handle; `pso_input_pump_live` **STAYS 0** (285flip §5 verbatim duty), trio[0]/[1] stay counted, animation unlanded | **72 (73)** = 66 + 6 (285flip §3 "+6 CHECKs, grep 70"; baseline at seat governs — see §5 reconciliation) | pump not touched ⇒ logo/VI byte-green trivially; census 33/9 mint pin unpolluted (H2 mints nothing) |
+| S2 | **285 carrier flip** (sheet LANDED 229ec69 — dispatchable now) | scroll floats REAL at @0x68/0x84/0x94 on the 284 handle; `pso_input_pump_live` **STAYS 0** (285flip §5 verbatim duty), trio[0]/[1] stay counted, animation unlanded | **72 (73)** = 66 + 6 (285flip §3 "+6 CHECKs, grep 70"; baseline at seat governs — see §5 reconciliation) | pump not touched ⇒ logo/VI byte-green trivially; census 33/9 mint pin unpolluted (H2 mints nothing) |
 | S3 | **286 flipper** (sheet PENDING, sibling lane) | **FIRST seam-gated pump live**: arm inside hg3_trial_test.cpp; cstick/deadzone goldens; run_task slice + `m_state/m_alpha/m_close_timer` carrier growth (input-live §5; prelude :75-77) | **72 + n286** — n286 UNPINNED until 286 receipt (ledger §6.1; its grep figure becomes T6b intake per C1) | arm is bringup-scope only; `pso_input_pump_live` must have ZERO flip sites under `host/gx/**` at intake AND landing (t6 §2a gate; violation = stop-5 revert) |
 | S4 | 287 / 288 (batch=3), 289 (=1) | pad/click/keyboard injection through the live pump: 287 B-disagree pair, 288 cis-repeat port 0, 289 close→self-destruct (rd-input §3.4 step 4; 289 needs 286 AND 287) | +n287/n288/n289 (pinned by rungprep-1 typed sheets at seat) | each press leg cites `is_split_screen` witness extern (default 0, pinned per receipt — rd-input risk row, never ambient) |
 | S5 | **T6a** (any idle post-v6 window; floats parallel to S2-S4) | NOTHING behavioral: `$(INPUT_OBJS)` linked into gx_dl scope, driver :90 counted stub → flag-gated wrapper (byte-identical l6 vector at flag 0) | 72+n286 Δ0 | **logo posture:** pump reachable but permanently dead in gx (E7; t5 stop-5 "driver-side pump … STOP"); receipt carries flag-0 proof grep (t6 §4 MOVE) |
@@ -128,7 +128,7 @@ runs pump directly, `input_test.cpp:18` bypasses seam gate — unaffected by S3 
    forever (t6 §2a gate; t5 stop-5). Posture is cited, but NO sheet ever states whether
    logo-phase era-truth pump is waived permanently or deferred to a named rung — and no
    C0-class era-idle gate ever runs in gx link scope. **Unknown — owner call.**
-2. **Ledger row 11/12 absolute drift:** meter-ledger (authored @dd0cf23, pre-285flip-sheet)
+2. **Ledger row 11/12 absolute drift:** meter-ledger (authored @712618b, pre-285flip-sheet)
    folds 285 as "Δ0 (no new gate)" — true for the GATE, false for the METER: 285flip §3
    types +6 CHECKs. Deltas reconcile cleanly (+3/+6/+n286/+4/+10/+8/+5); ledger absolutes
    from row 11 up shift +6 (my table §2 carries the corrected series per ledger §0's own

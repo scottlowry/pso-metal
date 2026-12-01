@@ -1,6 +1,6 @@
 # P3-SYNTH-EPI-1 — synthetic episode/mode-select supply: per-child need table, 7 title_synth-pattern GVMs + 1 structure-only drawline blob, deterministic receipts, GX_EPI_* contract (2026-11-30)
 
-Card t_synthepi (ZERO-BUILD). Repo HEAD `fd02332` verified same-turn (dirty v6-seat worktree
+Card t_synthepi (ZERO-BUILD). Repo HEAD `378d524` verified same-turn (dirty v6-seat worktree
 untouched by this lane — no build/, bringup.mk, link.mk or waiver file written; git status
 same-turn shows only seat-lane modifications, none by this card). Submodule `external/pso-decomp`
 detached @`8369a016f` same-turn (`git submodule status`), checkout + gitlink untouched; every era

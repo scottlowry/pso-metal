@@ -1,10 +1,10 @@
 # P3-REPIN-426-2 SEAT STOP DATUM 1 — untracked; batch halted at gate step 5, build event 1
 
 STATE AT STOP (all same-turn verified):
-- pso-metal HEAD = 9153ebc (2 commits landed per recipe order):
-  38e8b9e = pre-detach typed seam set (21 files, 171+/184-; applier asserted every
-  old side byte-exact count-once at execution HEAD c7f1ecf; re-anchor disclosures below)
-  9153ebc = gitlink 6b38b53837 -> 8369a016f5f2ca900945c77e2c43a31989e13975 (detached clean;
+- pso-metal HEAD = 240d895 (2 commits landed per recipe order):
+  581c3ea = pre-detach typed seam set (21 files, 171+/184-; applier asserted every
+  old side byte-exact count-once at execution HEAD ba3a7a4; re-anchor disclosures below)
+  240d895 = gitlink 6b38b53837 -> 8369a016f5f2ca900945c77e2c43a31989e13975 (detached clean;
   ls-remote origin master byte-equal target — stop #24 NOT triggered)
 - Uncommitted tree changes: build/waivers/pso_assert_waivers.h + waiver-status.txt
   (B4 regen ACTIVE 2924/3468 over 1549 types, 544 keep-flags; sha256 93f0e5faa9713ca0…),
@@ -37,10 +37,10 @@ on TScreenFadeController.cpp — verify alive at tip in the same sweep). Candida
 guard on `prs_output_window` count==1 @prs.cpp:49 + AT_ADDRESS(0x80001800) count==1 @prs.h:24,
 sed prs.h-side out of the include graph, or window-global interposition — NOT chosen blind.
 
-SEAT RESOLUTIONS ALREADY LANDED IN 38e8b9e (disclosed):
-- Re-anchor vs post-typing commits: generators byte-unchanged b9e06a2..c7f1ecf (diff = only
+SEAT RESOLUTIONS ALREADY LANDED IN 581c3ea (disclosed):
+- Re-anchor vs post-typing commits: generators byte-unchanged df1627e..ba3a7a4 (diff = only
   gx_logo_driver.cpp + hg3_trial_test.cpp). No typed hunk touches hg3_trial_test.cpp.
-- gx §2i/S19: four def needles verified byte-present at ae03529-current :49/:54/:55/:98;
+- gx §2i/S19: four def needles verified byte-present at bf5785c-current :49/:54/:55/:98;
   GX_CITE comment values re-anchored at tip-execution bytes: register_texture_logo_e
   :236,865 -> :240,1133 (assignment leg moved by R-d4), free_held_object :875 -> :1143,
   load_sonic :234 -> :238, free_sonic :231 -> :235 (values land in generated comments only).
@@ -66,5 +66,5 @@ RECEIPTS AT STOP (all real tool output, this session):
   menu/hg3_trial suites, composite sha c5dbc75d leg, supply goldens re-verify.
 
 VERDICT: recipe machinery VALID through step 4; step 5 blocked by one untyped mk needle
-(prs D3). Successor: re-type D3 per scope above, re-run full battery at 9153ebc tree state
+(prs D3). Successor: re-type D3 per scope above, re-run full battery at 240d895 tree state
 (commits 1+2 already land the batch; only the seat-datum + gate receipts remain).

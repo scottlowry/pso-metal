@@ -6,10 +6,10 @@ decision-conditional pre-type for the correction branch declared by
 `gxh_rgb5a3_rgba8` sign-bit polarity, ONE seat event types everything here with zero
 discovery; if footage vindicates landed, this doc is shelved with no cost. Until the
 owner rules, the gate law stays LANDED (witness §6) and rc-retype §2/§3 remains the
-R-c blueprint. HEAD `74af6c0` verified same-turn; submodule `external/pso-decomp`
+R-c blueprint. HEAD `1e2082a` verified same-turn; submodule `external/pso-decomp`
 READ-ONLY @`6b38b53837` untouched. Landed fn re-read `git show HEAD:host/gx/dl/gx_logo_clut.h`
 same-turn: `gxh_rgb5a3_rgba8` still @:51-64 (byte-identical to witness §2 quote — no
-post-v5 line drift on this fn at HEAD; all cites below re-anchored at `74af6c0`).
+post-v5 line drift on this fn at HEAD; all cites below re-anchored at `1e2082a`).
 `docs/p3-a3-impact-1.md` ABSENT — callsite census derived by grep this turn (§4).
 
 **Mirror cross-check (this turn, stdlib python on untouched local_assets bytes,
@@ -22,10 +22,10 @@ unanimous witness set demands (witness §2/§3: both repo-side floor laws are ±
 consensus on 5-bit and 3-bit-α rows). V-FLOOR is retained below as the fallback minimal-
 diff variant; where its anchors differ from V-BITREP they are listed in the same row.
 
-**[post-v5] same-file addendum (re-verify at commit step, HEAD `d72747a`):** wave moved
-mid-lane — `38e8b9e` v5 step-1 re-anchored `gx_logo_driver.cpp` only in the
-`:1059→:1133`/`:1069→:1143` region (below every cite used here) and `9153ebc` detached
-the gitlink to `8369a016f`. `git diff 74af6c0..HEAD` on `gx_logo_clut.h`,
+**[post-v5] same-file addendum (re-verify at commit step, HEAD `4666f92`):** wave moved
+mid-lane — `581c3ea` v5 step-1 re-anchored `gx_logo_driver.cpp` only in the
+`:1059→:1133`/`:1069→:1143` region (below every cite used here) and `240d895` detached
+the gitlink to `8369a016f`. `git diff 1e2082a..HEAD` on `gx_logo_clut.h`,
 `gx_menu_driver.cpp`, `gx_menu_dl.h` = EMPTY, so every §1/§4 line cite (:51-64, :249-250,
 :813/:828/:927, :215/:221/:222/:233-235/:436/:131) re-verified byte-identical at HEAD
 this step. No NEW era reads were made; @`6b38b53837` pin cites are inherited verbatim
@@ -242,7 +242,7 @@ of slot. No zero-pin-move promise breaks (c5dbc75d family untouched, §4).
 
 Discipline: zero builds/launches; stdlib python on untouched local_assets bytes,
 path-class + hashes only, bytes never committed; disc paths never printed; submodule
-object-level @`6b38b53837`, checkout untouched; no host file edited; HEAD `74af6c0`
+object-level @`6b38b53837`, checkout untouched; no host file edited; HEAD `1e2082a`
 same-turn; no -A/amend/push, no kanban; own-path add exactly this file.
 *Claims==stat: docs/p3-a3-fix-1.md*
 
@@ -264,6 +264,6 @@ authority; NO other change.**
    discharged by item 1 — no re-derivation owed here.
 
 Machine-listed touched rows (originals untouched, annotate-only): :192 restated + cite-line
-note = **1 row**. Append-only; zero builds; HEAD `dd0cf23` same-turn; no -A/amend/push; no
+note = **1 row**. Append-only; zero builds; HEAD `712618b` same-turn; no -A/amend/push; no
 kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-a3-fix-1.md (ERRATA append)*

@@ -3,9 +3,9 @@
 Date: 2026-11-27. Scott GO (clarify, verbatim choice): "Everything: 808-row NJS
 adoption (350→1,158) + WT waiver mechanism + D4/pshim routing + paired dvd.h
 regression fix (collateral → empty set)". Inputs: NA `docs/p2-njs-adopt-1.md`
-(3717cea), WT `docs/p2-waivetail-1.md` (a51888c), D4 `docs/p2-d4facade-1.md`
-(6a6d509), TL `docs/p2-tail-1.md` (37e997e+021c03e), RS `docs/p2-rung5-seams-1.md`
-(d47f085). Regen + sha re-pin executed at the zero-lane boundary; all six
+(6787d37), WT `docs/p2-waivetail-1.md` (dab6364), D4 `docs/p2-d4facade-1.md`
+(53ae760), TL `docs/p2-tail-1.md` (91630aa+8465fb7), RS `docs/p2-rung5-seams-1.md`
+(2f3d562). Regen + sha re-pin executed at the zero-lane boundary; all six
 wave-2 lanes had exited and their tips were disk-verified commit-by-commit
 (scope + author + single-path staging) before anything landed.
 

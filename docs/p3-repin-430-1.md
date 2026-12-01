@@ -1,7 +1,7 @@
 # P3-REPIN-430-1 — v8-band delta census + typed recipe: 8369a016f → da80bba99 (#430 naming wave), chains AFTER v7
 
 Numbered extension per versioning law. Covers **8369a016f..da80bba99 ONLY**; fires after the v7
-seat-residue batch (p3-repin-426-4 lane) lands green at 8369a016f. HEAD at authoring: 2d844a9
+seat-residue batch (p3-repin-426-4 lane) lands green at 8369a016f. HEAD at authoring: 04264d6
 (same-turn; v7 sheet NOT yet on disk — lineage consumed instead: v4/v5/v6 docs + both seat-stop
 datums + seat-datum-1, all in full). Submodule detached clean @8369a016f, checkout+gitlink
 untouched; object/archive reads only. Method = v4 regime: HEAD generator copies + `git archive`

@@ -1,6 +1,6 @@
 # P2-FONT-F8-1 — F8 consumer-surface map: fontq §1.4 census re-verified at era pin + pso-metal tip; per-consumer F8 wiring rows; screen groups cheapest-first (t_F8INTAKE)
 
-INTAKE for the F8/F9 seat visits — a map, not an implementation. Zero builds (seat FONT-D; host/bringup/* untouched). Submodule READ-ONLY, verified same-turn: `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3` before and after — **identical to the pin fontq §1 was written against**, so "era pin vs pso-metal tip" is one and the same blob set for the era side; every era read was `git show 6b38b53837:<path>` (paths ls-tree-verified at the pin first, guessed-paths law — all 19 consumer files resolve uniquely: 14× `src/pso/ui/{window,frontend}/`, `src/pso/object/TObjTombstone.cpp`, `src/pso/object/warp/TObjAreaWarpEndingJung.cpp`, `src/pso/object/ending/TObjOnlineEndingMain.cpp`, `src/pso/render/TDLGraph.cpp`, `src/pso/ui/window/WindowTextEntry.cpp`). Host side = committed `HEAD` (tip `9599b35`) only; the FONT-D working-tree dirt (`host/bringup/*` modified + untracked `f7_language.cpp`/`include/f7_seat.h`) was EXCLUDED from every sweep, never read as state.
+INTAKE for the F8/F9 seat visits — a map, not an implementation. Zero builds (seat FONT-D; host/bringup/* untouched). Submodule READ-ONLY, verified same-turn: `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3` before and after — **identical to the pin fontq §1 was written against**, so "era pin vs pso-metal tip" is one and the same blob set for the era side; every era read was `git show 6b38b53837:<path>` (paths ls-tree-verified at the pin first, guessed-paths law — all 19 consumer files resolve uniquely: 14× `src/pso/ui/{window,frontend}/`, `src/pso/object/TObjTombstone.cpp`, `src/pso/object/warp/TObjAreaWarpEndingJung.cpp`, `src/pso/object/ending/TObjOnlineEndingMain.cpp`, `src/pso/render/TDLGraph.cpp`, `src/pso/ui/window/WindowTextEntry.cpp`). Host side = committed `HEAD` (tip `190533e`) only; the FONT-D working-tree dirt (`host/bringup/*` modified + untracked `f7_language.cpp`/`include/f7_seat.h`) was EXCLUDED from every sweep, never read as state.
 
 ## 1. Re-verify verdict — every census-cited line (24 citation sites / 30 line refs)
 
@@ -38,7 +38,7 @@ ALL hit EXACTLY at the pin; zero era drift. `grep`-verified line contents:
 
 ## 3. F-leg supply state at tip (what serves what when F8 flips a consumer)
 
-| chain leg | era home | host state @9599b35 |
+| chain leg | era home | host state @190533e |
 |---|---|---|
 | map/advance (F3) | TNECFontEORFunction :259/:236 | LANDED — `font_test.cpp:140`/`:130` verbatim statics |
 | bind/extents/draw_string/wrappers (F6) | :401/:104/:419/:490/:494/:506 | LANDED — F6 walk + wrapper twins `font_test.cpp:1124` (`draw_menu_text_h`)/`:1127` (`..._white_h`), stream fnvs `:907–:911` pinned |
@@ -105,4 +105,4 @@ Group cost order: **G1 → G2 → G3 → G4 → G5** (G4 hard-blocked behind F7 
 
 ## 5. Laws receipt
 
-Era reads: `git show`/grep on working blob at `6b38b53837` (clean detached pre and post — submodule never written). Host reads: `git grep`/`git show HEAD` only; FONT-D working dirt excluded from every sweep and never cited. All 19 paths ls-tree-verified at the pin before citing; all host rows line-numbered from committed HEAD @9599b35. Consumer totals: 67 call-site rows mapped (G1 16, G2 4 incl. the 8024FBA8 :166 chain-surface row, G3 19, G4 7, G5 21), 24/24 census cites hit, 3 corrections recorded (§2). ZERO builds, ZERO launches; `host/bringup/*` not touched; board untouched; never pushed; own-path add only. Claims==stat: this file alone.
+Era reads: `git show`/grep on working blob at `6b38b53837` (clean detached pre and post — submodule never written). Host reads: `git grep`/`git show HEAD` only; FONT-D working dirt excluded from every sweep and never cited. All 19 paths ls-tree-verified at the pin before citing; all host rows line-numbered from committed HEAD @190533e. Consumer totals: 67 call-site rows mapped (G1 16, G2 4 incl. the 8024FBA8 :166 chain-surface row, G3 19, G4 7, G5 21), 24/24 census cites hit, 3 corrections recorded (§2). ZERO builds, ZERO launches; `host/bringup/*` not touched; board untouched; never pushed; own-path add only. Claims==stat: this file alone.

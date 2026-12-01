@@ -1,6 +1,6 @@
 # P3-RC-INTAKE-1 — R-c reseat intake freshness: hunk map needle-checked vs HEAD, merged seat card (supersession chain + final canary map + pin table), disjointness (zero-build)
 
-Card p3-rc-intake (ZERO-BUILD). HEAD `092b24b` verified same-turn at write; submodule
+Card p3-rc-intake (ZERO-BUILD). HEAD `68f3fe9` verified same-turn at write; submodule
 `external/pso-decomp` gitlink `8369a016f` untouched (era reads inherit pinned cites; no new
 era reads). Salvage: prior lane on this card died pre-landing — path clean-absent,
 `git log --all` / stash / scratch machine-searched this turn, zero partials; complete-from-zero.
@@ -9,15 +9,15 @@ target files (`gx_menu_dl.h`, `gx_menu_driver.cpp`, `preview.sh`, `gx_dl.mk`, `g
 `git status --porcelain` = empty (not in the 13-file v6 dirty set — verified this turn).
 Disc paths never printed; local_assets path-class only; no asset bytes committed.
 
-## 1. Hunk-map verdicts vs HEAD `092b24b` (rc-prep §1 + datum §4, needle-by-needle)
+## 1. Hunk-map verdicts vs HEAD `68f3fe9` (rc-prep §1 + datum §4, needle-by-needle)
 
-**STILL VALID — `gx_menu_dl.h` (281 ln, byte-unchanged since `6b60620`).** :39 `GX_MENU_W` ·
+**STILL VALID — `gx_menu_dl.h` (281 ln, byte-unchanged since `39b3c77`).** :39 `GX_MENU_W` ·
 :47 LISTBS band · :192-193 `GxMenuGlyph` · :281 `#endif /* GX_MENU_DL_H */` (tail anchor ✓).
 Zone bands :195-219/:221-240/:242-279 confirmed — fn sigs land :197/:227/:246 (zone heads are
 comment lines; no re-anchor needed). `grep gx_rc_list` = 0 (dl.h + driver): C/D tables still
 untyped, R-c adds macros at :47 band + ONE tail block before :281.
 
-**STILL VALID — `gx_menu_driver.cpp` (453 ln, byte-unchanged since `6b60620`).** All 21 zone
+**STILL VALID — `gx_menu_driver.cpp` (453 ln, byte-unchanged since `39b3c77`).** All 21 zone
 needles hit: :11-12 `GX_MENU_GVR/GX_MENU_CLUT` names · :57 `#define RB_CANARY_MAX 7` ·
 :70 `rb_fnv` · :77 `load_assets` · :125 `build_ci4_page` · :134 string-swap plant ·
 :179 `drive_str` · :190 `drive_swap` · :195 `unsigned got[16]` · :196 `n > 16` · :212 cells
@@ -29,7 +29,7 @@ red, landed-era) · canary_main sig :239 (zone :238) · :253 switch · :350-352 
 CHECK (`vtxdesc==3 && dl_calls==2 && tris==20 && verts==40`). Z1 `build_ci8_fixture` and
 `g_white1x1` GONE confirmed (0 hits) — rc-prep's replacement map stands.
 
-**DRIFTED — `preview.sh` (now 333 ln; R-d3 `2281750` +5, exactly audit-3's row).** rc-prep's
+**DRIFTED — `preview.sh` (now 333 ln; R-d3 `5c0d750` +5, exactly audit-3's row).** rc-prep's
 preview cites DEAD; audit-3's corrections re-verified at HEAD: menu block :177-211 · names
 comment :180-181 · FON/GVP :185-192 · export :193 · select :212-219 (:215 dump/`gx_menu`) ·
 dispatch :321. **One correction audit-3 missed: whitelist `:52-53` → `:54-55`** (brand-knob's
@@ -104,7 +104,7 @@ all non-menu suite meters · run.sh 14×EXIT=0 · tile-index fnvs + `07D11B37ABD
 (decode-independent).
 
 **Precondition (hard, rc-retype §8.5): a3-fix E1+E2 must land FIRST.** Verified UNMET at
-`092b24b`: :57 still `7` (E1→8), `oldpol` repo-wide 0 hits, :215/:221/:222/:233-235 still
+`68f3fe9`: :57 still `7` (E1→8), `oldpol` repo-wide 0 hits, :215/:221/:222/:233-235 still
 landed-era values. R-c types only against post-E1 HEAD so §8.1 wants describe committed code.
 
 ## 3. Disjointness vs live + queued lanes (per file)
@@ -152,13 +152,13 @@ files never touched; own-path add exactly 1 file; no -A/amend/push; no kanban; S
 identity.
 *Claims==stat: docs/p3-rc-intake-1.md*
 
-## 6. COMMIT-STEP ERRATUM (append-only; landing commit 77ecf4e claimed HEAD 092b24b at "write+commit" — commit-step rev-parse was c9cd661)
+## 6. COMMIT-STEP ERRATUM (append-only; landing commit 022845b claimed HEAD 68f3fe9 at "write+commit" — commit-step rev-parse was bfa03cd)
 
-Honest correction per dd0cf23/cb2e3de/b67a54f precedent (amend forbidden): write-step HEAD
-`092b24b` stands as measured; actual commit parent was `c9cd661`. Drift band
-`092b24b..c9cd661` = 5 commits (repin-426-5 addendum, meter-ledger ERRATA-1/2, 286flip-1,
+Honest correction per 712618b/63c9ca6/e9ff16e precedent (amend forbidden): write-step HEAD
+`68f3fe9` stands as measured; actual commit parent was `bfa03cd`. Drift band
+`68f3fe9..bfa03cd` = 5 commits (repin-426-5 addendum, meter-ledger ERRATA-1/2, 286flip-1,
 t45-intake-1): `git diff --name-only` band = 4 docs files, **zero `host/gx/` files** — every
-§1/§2 needle holds at c9cd661 (re-verified this step: `RB_CANARY_MAX 7` @:57, `oldpol` 0 hits
+§1/§2 needle holds at bfa03cd (re-verified this step: `RB_CANARY_MAX 7` @:57, `oldpol` 0 hits
 repo-wide ⇒ a3-fix-first precondition still UNMET). Consumed-by-band fact: §3 row "286flip"
 now has a landed SHEET (`docs/p3-286flip-1.md`, n286=8 pinned — ledger C1 CLOSED per
 ERRATA-2); it stays a docs-only lane, code disjointness unchanged; downstream hg3 absolutes

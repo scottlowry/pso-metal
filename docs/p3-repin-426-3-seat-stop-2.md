@@ -1,6 +1,6 @@
 # P3-REPIN-426-3 SEAT STOP DATUM 2 — UNTRACKED; batch halted at build event 4 (cap 3), tree left uncommitted
 
-STATE (all same-turn): HEAD 044484c unchanged, submodule detached @8369a016f unchanged, NO commit made,
+STATE (all same-turn): HEAD 1273d4b unchanged, submodule detached @8369a016f unchanged, NO commit made,
 nothing pushed. Working tree carries the applied v6 hunks + fix-forward iterations (file list below).
 
 ## Typed set APPLIED and PROVEN at seat (build-event receipts, real runs)
@@ -10,7 +10,7 @@ nothing pushed. Working tree carries the applied v6 hunks + fix-forward iteratio
 - F3 (host types.h AT_ADDRESS -> weak): PROVEN — boot_spine links+runs (prs_glue.o+prs_support.o weak merge,
   no duplicate symbol), prs_golden_test **16/16 PASS=16** (substrate CHECK unchanged, law holds).
 - F4 (link.mk :119-120 backslash defect, real file = 2 backslashes/line not 4): `make -n -f host/link/link.mk
-  all` rc=0 @seat (was "missing separator" everywhere at 044484c). link.mk full leg NOT executed (blocked:
+  all` rc=0 @seat (was "missing separator" everywhere at 1273d4b). link.mk full leg NOT executed (blocked:
   prs_glue.o leg compiles era prs.cpp under UC flag set -> era dolphin include class below; D= also points at
   sibling 4c1fbbdf by default — seat ran link text-guard sweep only via make -n).
 - F5 (l3-logo must_contains retype) + disclosed compile-support transitives (sheet §7 "seat-compile-exposed

@@ -4,10 +4,10 @@ Card `t_f8g2spec`, 2026-11-28. ZERO-BUILD intake sheet: no `make`, no test binar
 no `host/**` writes, no waiver pin, submodule READ-ONLY (`git show` at pin, no
 checkout), board untouched, never pushed, own-path add only.
 
-Intake (same-turn): pso-metal HEAD `da6433223f4aef1f5eb0d916ee76d8bd92ab4a6e` —
-HEAD advanced during this task (`fb5522a` → `da64332`); re-checked same-turn:
-`git diff --name-only d45497e HEAD -- host/` = **empty**, so every host line below
-(rungprep-2-anchored at `d45497e`) is simultaneously exact at HEAD `da64332`.
+Intake (same-turn): pso-metal HEAD `28d1c604114dc56214fc43de7bca3ae9219345cd` —
+HEAD advanced during this task (`bcf8090` → `28d1c60`); re-checked same-turn:
+`git diff --name-only cffc6f0 HEAD -- host/` = **empty**, so every host line below
+(rungprep-2-anchored at `cffc6f0`) is simultaneously exact at HEAD `28d1c60`.
 Submodule `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`,
 `git status --porcelain` empty (intake AND final, detached clean). All host lines
 re-opened via `git show HEAD:<path>` same-turn; all era lines via
@@ -21,17 +21,17 @@ TAdAgreementBaseGC.cpp:45, TWindowSubStatusDisp_8024FBA8.cpp:166.
 
 ## 0. f8-1 host cites re-anchored at HEAD (rungprep-2 numbers, verified same-turn)
 
-| f8-1 write (tip `9599b35`) | at HEAD `da64332` | proof |
+| f8-1 write (tip `190533e`) | at HEAD `28d1c60` | proof |
 |---|---|---|
 | test census gates `:237/:240` | **`:245` / `:248`** | seam/test uniform shift +8 (rungprep-2 §1); `:245` = "HG3.284d/§9 census exact", `:248` = "HG3.284e ctor store law" — verbatim hits |
 | seam `:141` (x:agree-base-ctor, 287's flip row) | **`:176`** | `TAdAgreementBaseGC::TAdAgreementBaseGC(TObject *parent) { (void)parent; g9_note("x:agree-base-ctor"); }` verbatim |
 | seam `:142` (scroll LIVE stamp) | **`:177`** | `... m_window = p9_scroll_window_stamp(&m_window, a, ...); g9_note("x:scroll-mint");` verbatim |
 | seam `:140` (289's row) | **`:175`** | `void TObject::queue_destruction() { g9_queued_destroy_calls++; ... }` — stale in-source cross-refs at test `:279`/heap_supply `:261` flagged by rungprep-2 §2.5; use `:175` |
-| prelude `:75–:77`, `:79–:80`, `:118` | `:75–:77`, `:79–:81`, `:118` | [=] — but `:118` CONTENT changed: `TLanguage::set_language` stub→REAL at `d45497e` (rungprep-2 §2.4) |
-| heap_supply `:184–:185`, `:234–:236` | same | [=] file not in the `9599b35→d45497e` changed list |
+| prelude `:75–:77`, `:79–:80`, `:118` | `:75–:77`, `:79–:81`, `:118` | [=] — but `:118` CONTENT changed: `TLanguage::set_language` stub→REAL at `cffc6f0` (rungprep-2 §2.4) |
+| heap_supply `:184–:185`, `:234–:236` | same | [=] file not in the `190533e→cffc6f0` changed list |
 
 **New drift disclosed (not covered by rungprep-2, which re-anchors seam/test only):**
-`font_test.cpp` shifted ~+4 at `d45497e` (F7 insertions). f8-1 §3 cites → HEAD:
+`font_test.cpp` shifted ~+4 at `cffc6f0` (F7 insertions). f8-1 §3 cites → HEAD:
 wrapper twins `:1124/:1127` → **`:1128/:1131`** (`draw_menu_text_h` / `draw_menu_font_string_white_h`,
 both under comment `:1127` "wrappers :486-497 + :506"); stream fnv pins `:907–:911` →
 **`:910–:913`** (`F5_JOURNAL_PIN :910`, `F6_STREAM_ASCII 0x53C48C3D1EF2A2F7ull :911`);
@@ -70,7 +70,7 @@ Era side of the store law (row 1/4 payload basis), verbatim at pin:
 
 ### Row 2 — `WindowTextEntry.cpp:198` (small-font branch)
 - **Era cite @pin (verbatim):** `:198` `fully_shown = draw_small_font_string_clipped((f32 *)&pt, text, color, len);` — serving def `8024FBA8.cpp:33` `s32 draw_small_font_string_clipped(f32 *pos, const char *s, u32 color, f32 width) {`, body legs `:61–:68` (`get_small_font_glyph_id` / `get_small_font_glyph_width` / `build_small_font_glyph_quad`).
-- **Carrier state:** same LIVE entries, but ZERO host presence for the small-font render twin (grep §1). F7 SUPPLY landed since f8-1 was written: prelude `:118` `TLanguage::set_language` REAL, `f7_supply_window()` at `hg3_trial_test.cpp:143`, F7a-f legs LIVE (tip `014be17` meters).
+- **Carrier state:** same LIVE entries, but ZERO host presence for the small-font render twin (grep §1). F7 SUPPLY landed since f8-1 was written: prelude `:118` `TLanguage::set_language` REAL, `f7_supply_window()` at `hg3_trial_test.cpp:143`, F7a-f legs LIVE (tip `a270e8c` meters).
 - **Flip candidate: NONE at the F8 seat.** DEFERRED to the F7/F9 seat per f8-1 §4 G2; reason UPDATED — f8-1's "small-font supply absent" is now false (supply exists at HEAD); the surviving blocker is the **render twin** (`:33` body + its quad builder) not landed anywhere on host. Only the `flags&4`-false branch (row 1) is F8.
 - **Ordering gate: neither 284 nor 285** — gated on F9-seat twin landing; rungprep-2 §2 ledger adds no edge either way ("UNCHANGED — no new edge"). 0 G2 build events.
 - **Canary C2 (must trip, lands with the twin):** plant `flags |= 4` on one ride entry → dispatch MUST take the small-font branch in a forked child with no atlas supply → `exit(9)` LOUD (F7f forked-branch grammar, `hg3_trial_test.cpp:462–:470`, named reusable precedent by rungprep-2 §2.6). Silent return = canary fails = gate is decoration.
@@ -98,4 +98,4 @@ Era side of the store law (row 1/4 payload basis), verbatim at pin:
 
 ## 4. Method / honesty
 
-Era reads: `git show 6b38b53837:<path>` only; submodule never checked out/written; final same-turn `git status --porcelain` empty, `rev-parse` = pin. Host reads: `git show HEAD:<path>` only (HEAD `da64332`, host/** byte-identical to `d45497e` — empty `git diff --name-only d45497e HEAD -- host/` same-turn); untracked `build/**` dirt excluded, never read as state. Every host line cited above was needle-hit in the same-turn slice output. Two disclosures beyond task ask: (1) f8-1 G2 table's test/seam numbers were rungprep-1-era — re-anchored in §0; (2) `font_test.cpp` cites in f8-1 §3 are ~+4 stale at HEAD — re-anchored in §0 (rungprep-2 covers seam/test only). Zero builds, zero launches, `gen_waivers`/`make`/gx never run; disc path never printed; no other file edited; board untouched; nothing pushed; claims==stat: exactly this docs file.
+Era reads: `git show 6b38b53837:<path>` only; submodule never checked out/written; final same-turn `git status --porcelain` empty, `rev-parse` = pin. Host reads: `git show HEAD:<path>` only (HEAD `28d1c60`, host/** byte-identical to `cffc6f0` — empty `git diff --name-only cffc6f0 HEAD -- host/` same-turn); untracked `build/**` dirt excluded, never read as state. Every host line cited above was needle-hit in the same-turn slice output. Two disclosures beyond task ask: (1) f8-1 G2 table's test/seam numbers were rungprep-1-era — re-anchored in §0; (2) `font_test.cpp` cites in f8-1 §3 are ~+4 stale at HEAD — re-anchored in §0 (rungprep-2 covers seam/test only). Zero builds, zero launches, `gen_waivers`/`make`/gx never run; disc path never printed; no other file edited; board untouched; nothing pushed; claims==stat: exactly this docs file.

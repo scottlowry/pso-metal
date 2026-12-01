@@ -1,6 +1,6 @@
 # P3-T8-PRESHEET-1 — fade + teardown + pmf-dispatch + scene-swap typed, stacked-after-T7: 32-frame alpha+=8 golden, callback-exactly-once law, flags|=4 order, counted mints case5/6; T8a/T8b/T8c split (2026-11-30)
 
-Zero-build pre-sheet (card t8). Repo HEAD `0e89227` verified same-turn (`git rev-parse`);
+Zero-build pre-sheet (card t8). Repo HEAD `461ac48` verified same-turn (`git rev-parse`);
 submodule `external/pso-decomp` reports detached pin `8369a016f` same-turn (`git submodule
 status`; checkout + gitlink untouched) — **every era cite below is `git show 8369a016f:<path>`
 object-level THIS turn, pin `8369a016f`**. Companion reads in full THIS turn: p3-t5-census-1
@@ -8,7 +8,7 @@ object-level THIS turn, pin `8369a016f`**. Companion reads in full THIS turn: p3
 p3-t4b-presheet-1 (stacked [after-X] quote-anchor grammar), p3-t6-presheet-1 (T6a/T6b split,
 286 gate, meter law `grep -c CHECK − 1`), p3-landplan-1 (env ledger, hunk map, serialization),
 p3-a3-fix-1 (V-bitrep tables §2, file list §1/§2c — owner convicted landed polarity
-2026-11-30, STATUS/README stamps `3cd6b07`). **DISCLOSURE: `docs/p3-t7-presheet-1.md` was
+2026-11-30, STATUS/README stamps `65d4431`). **DISCLOSURE: `docs/p3-t7-presheet-1.md` was
 ABSENT on disk AND at HEAD at authoring (ls + `git log --all` same-turn) — T7 paper lane in
 flight; disjointness asserted at file-class level with intake-verify duty (T6 sheet's own
 absent-sheet precedent), T7's path never touched by this lane.** Host reads `git show HEAD:` +
@@ -170,7 +170,7 @@ working tree = 63/63, T6b/T7 unlanded on disk).
   any future `tl_fade` texel ±0 gate under a fmt-2 TLUT route = **HOLD-a3 loud-SKIP row**
   (brand-knob H5 grammar); on unhold, values come ONLY from `docs/p3-a3-fix-1.md` §2
   V-BITREP tables with `a3-convicted` stamp — never landed values (owner conviction
-  2026-11-30, README/STATUS `3cd6b07`).
+  2026-11-30, README/STATUS `65d4431`).
 - **Zero-pin promise (disjoint, machine-grepped THIS turn):** submodule checkout + gitlink
   @`8369a016f`; seat file set = 4 bringup-lane files ONLY — disjoint from a3-fix file list
   (`host/gx/dl/gx_logo_clut.h`, `host/gx/dl/gx_menu_driver.cpp`, `gx_menu_dl.h` — §1/§2c) BY
@@ -237,7 +237,7 @@ Open questions (incl. T9 inheritance):
 
 Discipline: zero builds, zero launches, zero disc reads; era reads object-level @`8369a016f`
 (pin reported same-turn, checkout + gitlink untouched); host reads `git show HEAD:` at
-`0e89227` + working greps, untracked `build/**` never read; disc paths never printed;
+`461ac48` + working greps, untracked `build/**` never read; disc paths never printed;
 local_assets path-class names only; own-path add exactly docs/p3-t8-presheet-1.md; no -A, no
 amend, no push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t8-presheet-1.md*

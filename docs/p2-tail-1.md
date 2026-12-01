@@ -13,7 +13,7 @@ doc only. Per-TU receipts: `cache/scratch/tl/tl_census.json`.
   to a non-empty `err/` log; every log yields a first `error:` diag.
 - Waiver-header era: `build/waivers/pso_assert_waivers.h` sha256
   `495cc91a5b96…` == pin `host/bringup/waiver-header.sha256` content
-  (re-pinned by apply-6 `b59e8b1`). **These numbers certify the NEW (post-apply-6)
+  (re-pinned by apply-6 `b2f341f`). **These numbers certify the NEW (post-apply-6)
   era** — MA's §3 table (1,259/1,301 H3 sweeps, header `c6b51403`) is the OLD era;
   the tail shape below differs from MA §1 accordingly.
 

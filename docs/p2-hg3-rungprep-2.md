@@ -1,31 +1,31 @@
-# P2-HG3-RUNGPREP-2 — rungprep-1 landing maps re-anchored at tip `d45497e`
+# P2-HG3-RUNGPREP-2 — rungprep-1 landing maps re-anchored at tip `cffc6f0`
 
 Lane `t_rungprep2`, 2026-11-28. ZERO-BUILD sheet: no `make`, no test binary,
 no `host/**` writes, no waiver pin, submodule READ-ONLY (`git show` at pin,
 no checkout), board untouched, never pushed. **Append-only: `docs/p2-hg3-rungprep-1.md`
-is untouched by this sheet and stays as landed at `26f9104`.** This doc carries
-ONE thing rungprep-1 lacks: host `file:line` numbers as of tip `d45497e`.
+is untouched by this sheet and stays as landed at `d9012a9`.** This doc carries
+ONE thing rungprep-1 lacks: host `file:line` numbers as of tip `cffc6f0`.
 
-Intake (same-turn): pso-metal HEAD `014be174eda45f62231b98a3acbebae1b0f1562b`
-(PM-METERS docs-only on top of `d45497e24ce1c047b3456c2daa4610fccfcfec7e` —
-`git diff --name-only d45497e HEAD` = `README.md` + `docs/STATUS.md` ONLY, so
-every host row below verified at `d45497e` is simultaneously exact at HEAD).
+Intake (same-turn): pso-metal HEAD `a270e8c027bdfd2265b1903b660832b47f73d2b8`
+(PM-METERS docs-only on top of `cffc6f024ed175bfc93d88752337d2e18989d1bd` —
+`git diff --name-only cffc6f0 HEAD` = `README.md` + `docs/STATUS.md` ONLY, so
+every host row below verified at `cffc6f0` is simultaneously exact at HEAD).
 Submodule `external/pso-decomp` @ `6b38b538372ce6d9bba71d318709940398ae89d3`,
 `git status --porcelain` empty (final same-turn, detached clean).
-Files d45497e moved (`git diff --name-only 9599b35 d45497e`): 4 docs,
+Files cffc6f0 moved (`git diff --name-only 190533e cffc6f0`): 4 docs,
 `bringup.mk` (+9/−1), `f7_language.cpp`, `font_test.cpp`, `gen_ladder8_walk.py`,
 `hg3_trial_seam.cpp` (+37/−2), `hg3_trial_test.cpp`, `hg3_walk_seam.cpp` (+23/−2),
 `include/f7_seat.h`, `include/ladder9_trial_prelude.h` (+1/−1), `run.sh`.
 
-Method: every rungprep-1 host row re-opened via `git show d45497e:<path>`,
-needle-located by grep, then byte-pair-checked against the `9599b35` blob
+Method: every rungprep-1 host row re-opened via `git show cffc6f0:<path>`,
+needle-located by grep, then byte-pair-checked against the `190533e` blob
 (old line vs new line content equality). **[=]** = hit exactly at cited line ·
 **[→]** = content byte-identical, line shifted · files NOT in the changed list
 above are byte-identical between tips by construction.
 
-## 1. Errata table — rungprep-1 host cites at `9599b35` → `d45497e`
+## 1. Errata table — rungprep-1 host cites at `190533e` → `cffc6f0`
 
-| rungprep-1 row | §/cite | at `9599b35` | at `d45497e` | status |
+| rungprep-1 row | §/cite | at `190533e` | at `cffc6f0` | status |
 |---|---|---|---|---|
 | `host/bringup/ladder7_seam.cpp` ctrl/kbd seams | §1 | :135-137 | :135-137 | [=] verbatim (`controller_stuff` :135, pump call :136, `update_keyboard_input_frame` :137) |
 | `host/bringup/ladder7_seam.cpp` seat comment | §1 | :126 | :126 | [=] "only HG3-286+ probes flip it" |
@@ -60,11 +60,11 @@ Uniform shifts: seam **+35**, test **+8** (below the F7 insertion at new :138-14
 
 **rungprep-1 cites ZERO rows** in `hg3_walk_seam.cpp`, `hg3_walk_test.cpp`,
 `bringup.mk`, `link.mk` (grep of the sheet: no `walk_seam|walk_test|bringup.mk|link.mk`
-hits), so d45497e's +23 in walk_seam and +9 in bringup.mk re-anchor nothing.
+hits), so cffc6f0's +23 in walk_seam and +9 in bringup.mk re-anchor nothing.
 (`link.mk` lives at `host/link/link.mk`, unchanged; its `:15` HELD row belongs to
 `docs/p2-font-f8-1.md`, not this sheet.)
 
-## 2. New-gate audit for `d45497e` (does the F7 supply-window boot change anything for 285-289?)
+## 2. New-gate audit for `cffc6f0` (does the F7 supply-window boot change anything for 285-289?)
 
 1. **285 carrier: NO new gate.** `f7_supply_window()` (call `hg3_trial_test.cpp:143`,
    immediately after the S4 heap boot leg :135; def `f7_language.cpp:137-140`) mints
@@ -72,17 +72,17 @@ hits), so d45497e's +23 in walk_seam and +9 in bringup.mk re-anchor nothing.
    — the era **sys-heap** chain (`memory.cpp:26-54` → `OSAllocFromHeap`, 284b law at
    test :135). `obj_heap` is untouched, so the §9 census 287's canary asserts
    (`g9_stamp_objheap_mints == 9`, `g9_stamp_sys_mints == 33` — stamp-scoped counters,
-   test :243-245) is unpolluted; 284d-284l all PASS at d45497e per the GREEN run.
+   test :243-245) is unpolluted; 284d-284l all PASS at cffc6f0 per the GREEN run.
    The 285 batch target `hg3_heap_supply.cpp:208` zero-block is byte-identical.
 2. **286 deadzone legs: NO impact.** `host/input/**` byte-identical between tips;
-   `pso_input_pump_live` has ZERO new hits in seam/test/walk_seam at d45497e — 286
+   `pso_input_pump_live` has ZERO new hits in seam/test/walk_seam at cffc6f0 — 286
    stays the sole flipper (ladder7_seam.cpp:126 comment intact at :126).
 3. **Positive for pump-driven legs:** the boot window survives golden-walk re-runs —
    each `load_fonts` chain acquires/releases tmp_buf via the verbatim
    `f7_tmp_buf_use_req/release` pair (`f7_language.cpp:143-159`), so 286/287 legs that
    re-run GMS pair-2 under the pump find the window supplied without a re-boot leg.
 4. **287 keyboard-read note:** prelude `:118` `TLanguage::set_language` flipped
-   stub→REAL at d45497e (the prelude's ONLY changed line, outside every rungprep-1
+   stub→REAL at cffc6f0 (the prelude's ONLY changed line, outside every rungprep-1
    cite row). 287's B-law second half reads `controller_input_state.keyboard`
    (era :76), not TLanguage — no gating edge added.
 5. **Stale embedded cross-refs (informational, in-source, NOT edited):**
@@ -120,7 +120,7 @@ HOST column of the maps needed re-anchoring (table §1).
 
 Era reads: `git show <pin>:<path>` only; submodule never checked out/written;
 intake + final same-turn `git status --porcelain` empty, `rev-parse` = pin. Host
-reads: `git show d45497e:<path>` (and `9599b35:<path>` for the byte-pair check) —
+reads: `git show cffc6f0:<path>` (and `190533e:<path>` for the byte-pair check) —
 working tree never read as authority; untracked `build/**` dirt excluded.
 Zero builds, zero test launches, zero `make`/`run.sh`/`gen_waivers`/gx; no waiver
 header touch; no disc path printed (font assets by path-class only); no other file

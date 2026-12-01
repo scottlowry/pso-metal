@@ -1,6 +1,6 @@
 # P2-STITCH APPLY-2 — full-corpus regen receipt (integrator, 2026-11-27 04:4x)
 
-Consumes AT's tail (resolutions-5, ec781c4): every AK-named type (1,602/1,602) now in
+Consumes AT's tail (resolutions-5, 9de4ee6): every AK-named type (1,602/1,602) now in
 the 8+1-source corpus. All steps executed; every rc read from logs, none inferred.
 
 | Gate | Battery-1 (apply-1) | Battery-2 (this) | Delta |

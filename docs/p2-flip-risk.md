@@ -1,6 +1,6 @@
 # P2-AY — Flip-risk ledger closure (data/docs only, zero builds)
 
-Closes AT's three escalations (`docs/p2-tail-verdicts.md` §4.1–4.3 @ ec781c4) against the
+Closes AT's three escalations (`docs/p2-tail-verdicts.md` §4.1–4.3 @ 9de4ee6) against the
 H/G membership oracle (`docs/p1-format-net-disc.md` §1.2–§1.3/§2, `docs/p1-format-saves.md` §2)
 and AK's flag column (`data/census-audit.tsv` — read-only here; this lane produces a NEW file).
 Ledger: [`data/flip-risk-ledger.tsv`](../data/flip-risk-ledger.tsv) — 70 rows + SUMMARY:
@@ -11,7 +11,7 @@ Glossary: `flip-to-RW` = final recommended verdict is RUNTIME-WAIVE (confirm for
 demote if it ever were LOCKED); `lock-now` = LOCKED stands with no census-flag edit.
 
 **Reconstruction honesty note:** AT's 47-row list lived only in `cache/scratch/at/` (pruned;
-never committed — verified against all 3 doc versions ec781c4/1db871b/73231c4). Rule that
+never committed — verified against all 3 doc versions 9de4ee6/9aaa35d/b300974). Rule that
 reproduces 47 exactly: resolutions-5 RW rows declared under `include/pso/network/**` (46)
 + `Ipv6PseudoHeader` (`src/pso/network/NetIpv6.c:714`, the only src-row with a wire-byte
 image semantics). Remaining 10 `src/pso/network/*.c` RW rows are the candidate pool if AT's

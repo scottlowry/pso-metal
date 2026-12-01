@@ -1,7 +1,7 @@
 # P3-RGB5A3-WITNESS-1 — external RGB5A3 oracle leg CLOSED: landed polarity CONTRADICTED (STOP-level datum) (zero-build, 2026-11-30)
 
 Closes `docs/p3-rc-retype-1.md` §7.1 residual #1 (dolphin-emu `DecodeRGB5A3` oracle
-witness, left open by rc-retype §5). HEAD `c7f1ecf` verified same-turn; landed law
+witness, left open by rc-retype §5). HEAD `ba3a7a4` verified same-turn; landed law
 re-read via `git show HEAD:host/gx/dl/gx_logo_clut.h` lines 51-64, byte-identical to
 rc-retype's cite. Submodule gitlink `external/pso-decomp` = `6b38b53837…` (untouched).
 Bank re-hashed THIS turn from untouched `local_assets` bytes, path-class + hashes only.
@@ -18,7 +18,7 @@ Bank re-hashed THIS turn from untouched `local_assets` bytes, path-class + hashe
 
 ## 2. Quoted laws, line-for-line
 
-LANDED `gxh_rgb5a3_rgba8` (`host/gx/dl/gx_logo_clut.h:51-64`, @c7f1ecf):
+LANDED `gxh_rgb5a3_rgba8` (`host/gx/dl/gx_logo_clut.h:51-64`, @ba3a7a4):
 
 ```c
 static inline void gxh_rgb5a3_rgba8(unsigned short v, unsigned char rgba[4]) {

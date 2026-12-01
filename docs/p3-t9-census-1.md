@@ -1,6 +1,6 @@
 # P3-T9-CENSUS-1 — episode/mode-select frontier: TAdSelectGameModeGC era anatomy @pin, supply delta beyond 13, host gap table, T9a-c pricing, footage ask, honest event total (2026-11-30)
 
-Zero-build census (card t9census1). Repo HEAD `0e89227` same-turn (`git rev-parse`; re-verified at
+Zero-build census (card t9census1). Repo HEAD `461ac48` same-turn (`git rev-parse`; re-verified at
 commit step), submodule `external/pso-decomp` detached @`8369a016f` same-turn (`git submodule
 status`). **Every era cite below is `git show 8369a016f:<path>` object-level THIS turn**; old-pin
 `6b38b53837` path-presence reads marked **[old-pin]**, moves marked **[post-v5]**. Companions read
@@ -101,7 +101,7 @@ All N1-N4 + 4 promotions ride the SAME streamed-PRS load grammar as title-supply
 N4 (data-class, §above). Sizes unknown → each arrival is a fmt-discovery event (title-supply §2
 law; out-of-{0x09,0xa08,0x0E} ⇒ census stop-2 ride-along).
 
-## 3. HOST GAP TABLE (@HEAD `0e89227`, `git grep` same-turn)
+## 3. HOST GAP TABLE (@HEAD `461ac48`, `git grep` same-turn)
 
 | Leg | Host state | Evidence |
 |---|---|---|
@@ -131,7 +131,7 @@ button-label bake (N2 rows 6/7) vs any overlaid text; (d) back-color regime + bl
 for T9c gates (same law as t4-presheet H-5 title ask). Rides tonight's §1b ask table as row 3;
 no new staging dir, nothing committed.
 
-## 6. HONEST TOTAL TO "EPISODE SELECT ON SCREEN" (from HEAD `0e89227`, tonight's queue lands)
+## 6. HONEST TOTAL TO "EPISODE SELECT ON SCREEN" (from HEAD `461ac48`, tonight's queue lands)
 
 Assumed tonight: a3-fix seat, 286 flip (inside 286's event), T6a/T6b, T7, T8. Remaining events:
 T9a 2 + T9b 1 + T9c 3 = **6 new seat events**, i.e. ~7 with T8 re-anchor slack, cap-to-cap on
@@ -168,6 +168,6 @@ Open questions:
    audio lane stays counted; owner confirm no footage-audio expectation.
 
 Discipline: zero builds, zero launches; era reads object-level @`8369a016f` (submodule untouched);
-host reads at HEAD `0e89227`; disc paths never printed, local_assets path-class names only, bytes
+host reads at HEAD `461ac48`; disc paths never printed, local_assets path-class names only, bytes
 never committed; no kanban; own-path add exactly one doc; no -A, no amend, no push.
 *Claims==stat: docs/p3-t9-census-1.md*

@@ -2,7 +2,7 @@
 
 Pre-type for the a3-fix seat's R-b lane (§2c wants + §5 canaries + E2 suite intake), per
 rc-retype §8.2/§8.5 ordering (decoder + menu wants land in a3-fix E1; R-c reseats after).
-HEAD `dd0cf23` verified same-turn at write and commit steps. `host/gx/dl/gx_menu_driver.cpp`
+HEAD `712618b` verified same-turn at write and commit steps. `host/gx/dl/gx_menu_driver.cpp`
 **not in the 13-file v6 dirty set** — `git status --porcelain` on the path = empty at HEAD,
 all cites read via `git show HEAD:` (453 lines). Submodule gitlink untouched; zero builds;
 disc paths never printed; local_assets path-class only; paste-not-recompute law: every
@@ -56,7 +56,7 @@ HEAD comments the plant reads: `:233`→red class, `:234`→cream class, `:235`�
 
 3/3 law intact (`:343 trip < 3` → rc=4; green run asserts rc=9 at `:397`).
 
-**RB-CA-6** (trip = ≥3 of T5..T8, `:313-321`; real bytes trip T6/T7/T8 per 04fc1a1
+**RB-CA-6** (trip = ≥3 of T5..T8, `:313-321`; real bytes trip T6/T7/T8 per a6ebb43
 disclosure-2): T5 (92,334) stays SILENT under both laws (plant bg = idx0 = want white —
 law needs only ≥3); T6 (96,334) want white vs plant non-white idx (R: 255 vs 0, ≥1 byte)
 ✓; T7/T8 want `0xBBBBBBFF` vs plant white `0xFFFFFFFF` (R,G,B differ) ✓. trip = 3 ✓,
@@ -79,7 +79,7 @@ stderr says "cream/red cells" — non-asserted prose (spawn_canary `:375` strstr
 
 ## 3. Menu suite post-flip intake — 13/13 cell list with expects
 
-Roster = R-a's 9 + R-b's 4 (04fc1a1 gate law). Post-flip expectation per leg:
+Roster = R-a's 9 + R-b's 4 (a6ebb43 gate law). Post-flip expectation per leg:
 
 | # | leg | driver site | post-flip expect |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Roster = R-a's 9 + R-b's 4 (04fc1a1 gate law). Post-flip expectation per leg:
 × 20 quad-verts… fixed vertex counts in the concrete lists), no color/decode input touches
 any stat. a3-fix §4 STAYS row "geometry/walk/structure" agrees.
 
-Standalone band (04fc1a1 grammar): canaries 1..7 → rc 3,3,3,9,9,9,9; post-E1 add id 8 → 9.
+Standalone band (a6ebb43 grammar): canaries 1..7 → rc 3,3,3,9,9,9,9; post-E1 add id 8 → 9.
 Bogus id above band → rc=2 (`:350-352`, data-driven on `RB_CANARY_MAX`): with max=8 after
 E1, bogus 9 still rc=2 ✓.
 
@@ -168,17 +168,17 @@ add exactly 1 file.
 
 ## 7. Drift disclosure (P3-A3-RB-INTEGRATION-1 ADDENDUM, own-path append-only, ZERO-BUILD)
 
-Honest correction per dd0cf23/cb2e3de/e1166cf precedent (amend forbidden): the commit-step
-receipt (de9061d) claimed "HEAD dd0cf23 verified same-turn write+commit steps" but the
-commit-step rev-parse was `e1166cf` — wave moved mid-turn. Band dd0cf23..e1166cf =
-meter-ledger-1 (295a48b), seq8-restamp (df86b6b), 285flip (199639f), a3-l7p4-errata
-(96cd924), morning-pack §7 intake-fill/addendum (8531728, e1166cf): `git diff --name-only`
+Honest correction per 712618b/63c9ca6/87a7973 precedent (amend forbidden): the commit-step
+receipt (3ba229c) claimed "HEAD 712618b verified same-turn write+commit steps" but the
+commit-step rev-parse was `87a7973` — wave moved mid-turn. Band 712618b..87a7973 =
+meter-ledger-1 (31e274d), seq8-restamp (991c27f), 285flip (229ec69), a3-l7p4-errata
+(9da9c24), morning-pack §7 intake-fill/addendum (7ba6bf5, 87a7973): `git diff --name-only`
 on the band = **zero non-docs files**; driver, gx_logo_clut.h, rc-retype, rb-text, rd-tree
 UNTOUCHED — every §1-§6 cite holds. `docs/p3-a3-fix-1.md` received append-only ERRATA
-(96cd924) at §4 :192 only — 0 deletions verified this step; my paste sources §2c/§8.2 are
+(9da9c24) at §4 :192 only — 0 deletions verified this step; my paste sources §2c/§8.2 are
 above/outside that row and byte-unchanged. Cross-check: §5 row E2-4 was already typed to
 the corrected L7-P4 state (keep-0.500 midpoint 0.4964, TI 0.2625 / CANARY 0.6851,
-STOP-3 NO-FIRE prediction) — coherent with 96cd924, no §2/§3/§5 restatement owed. Second
+STOP-3 NO-FIRE prediction) — coherent with 9da9c24, no §2/§3/§5 restatement owed. Second
 slip: §6 stop-1's "STOP-3" reference in §5-E2-4 reads as fire-condition only; authority is
 now a3-fix §4 :192 restated row (STABLE / NO-FIRE unless >0.005 deviation arms stop-1).
 Meter cross-note: meter-ledger-1 §1 counts "R-c menu 13->14" — my §3 roster is the R-b

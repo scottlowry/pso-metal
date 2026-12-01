@@ -2,9 +2,9 @@
 
 Card t_supplyask (zero-build). Purpose: Scott extracts era files with his own Dolphin tooling and has
 one session tonight — this doc consolidates ALL outstanding owner-supply asks into a single actionable
-sheet. Repo HEAD `6967cfa` at intake, **`96b777f` verified same-turn at commit step — v5 wave landed
-mid-run** (`de7658a` T4-presheet, `7f5ac11`/`96b777f` landplan, `38e8b9e`/`9153ebc` repin: submodule
-gitlink `6b38b53837` → **`8369a016f`** @9153ebc, detached, untouched by this lane). ALL era cites
+sheet. Repo HEAD `e9c9133` at intake, **`b59a841` verified same-turn at commit step — v5 wave landed
+mid-run** (`2ffdbbd` T4-presheet, `c694b46`/`b59a841` landplan, `581c3ea`/`240d895` repin: submodule
+gitlink `6b38b53837` → **`8369a016f`** @240d895, detached, untouched by this lane). ALL era cites
 here and in the source docs below are **@`6b38b53837` (old pin, pre-detach)** — pin-marked per law.
 Sources read THIS turn: p3-supply-gap-1 (12-file ask + goldens + grammar), p3-rc-retype-1 +
 p3-rc-seat-datum-1 (stand-ins, swap-in contract), p3-title-supply-1 (Title_eng.prs ask + receipt

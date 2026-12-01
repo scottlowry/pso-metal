@@ -2,8 +2,8 @@
 
 Card t_menustrings. Submodule `external/pso-decomp` READ-ONLY @`6b38b53837`, every era cite via
 `git show 6b38b53837:<path>` object-level THIS turn (checkout untouched). Host cites at HEAD
-`efbce76` (live this turn; moved from `efd55be` mid-session by sibling lane — all host line numbers
-below re-opened at `efbce76`). Companion: p3-rb-text-1 (LIST-B law, 'PSO EP' worked example),
+`9872fe2` (live this turn; moved from `4d0ed23` mid-session by sibling lane — all host line numbers
+below re-opened at `9872fe2`). Companion: p3-rb-text-1 (LIST-B law, 'PSO EP' worked example),
 p3-rd-tree-1 §acceptance (child word_page (50,310)-(162,406), `"PSO EP"` at (70,330) — rd-tree-1:119-120),
 p3-chrome-colors-1, p3-supply-gap-1 (TextEnglish.pr2 blob). Disc paths never printed.
 
@@ -57,7 +57,7 @@ word-page + window-entry label tables below.
   `TWindowDD.cpp:47-52`: `word_page_label_x=50, _y=290, _width=168; next_word_page_label_x=370,
   _y=290, _width=166` (animation: x slides from hidden pos, `:367/:374`).
 
-## 3. Landed host mechanism serving each (cites @HEAD `efbce76`)
+## 3. Landed host mechanism serving each (cites @HEAD `9872fe2`)
 
 | leg | host fn | cite |
 |---|---|---|

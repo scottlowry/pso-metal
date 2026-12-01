@@ -14,7 +14,7 @@ method fact, CONFIRMED by range scan this turn). There are **zero `.s` files at
 the pin** (find count 0) — so every "two-source" proof here is
 **symbols-row + C-consumer**, the alternative half of the card's rule.
 
-Host statuses are same-turn greps of the COMMITTED tree (`main` @ `5f319d2`,
+Host statuses are same-turn greps of the COMMITTED tree (`main` @ `a5e3dcd`,
 tracked-clean under host/ + docs/; untracked `build/**` only).
 
 Legend: **[C]** = CONFIRMED (both sources opened this turn, cites inline) ·
@@ -24,10 +24,10 @@ anything the pin does not show is marked [O].
 **PM-HG3-OPENQ pass-2 (card `PM-HG3-OPENQ`, 2026-11-28):** all nine pass-1 **[O]**
 rows were re-adjudicated from sources freshly opened this pass — era pin
 `6b38b53837` re-read (no checkout; submodule verified clean at the pin same-turn),
-host rows re-sampled at the current tip `757ffda` (every host line already cited
+host rows re-sampled at the current tip `8ca1f36` (every host line already cited
 in this sheet re-sampled verbatim this pass: prelude :74-76/:100-102, seam
 :137/:140/:142/:143, ladder7 :126/:135/:137, test :212/:237/:259, crt0 :42-43 —
-all unchanged from `5f319d2`). Outcome: **9/9 closed** — every [O] row resolved
+all unchanged from `a5e3dcd`). Outcome: **9/9 closed** — every [O] row resolved
 with C file:line + symbols-row cites, rewritten in place as **[O→RESOLVED]**;
 the allocator gap is resolved to the era call-site census + supply spec in the new
 **§9**. One pass-1-era hand-down is corrected: the R7SEAMS `queue_destruction`
@@ -143,7 +143,7 @@ HG3-275..281; host globals for the W-POOL regime `host/bringup/crt0.c:42-43`
   Pass-1 [O] real-slice-vs-counted — closed to slice.
 - **Font F-gate ordering**: glyph RENDER is out of scope (class (d) — R7SEAMS
   T7-S4; the font lane's F1-F4 landed per `docs/p2-fontq-2.md` /
-  `docs/p2-fontq-3.md` — pass-1 said F4..F8 HELD, corrected at tip `757ffda` —
+  `docs/p2-fontq-3.md` — pass-1 said F4..F8 HELD, corrected at tip `8ca1f36` —
   F5..F8 HELD).
   HG3-284 may prove text STORES only; the draw chain
   (`WindowTextEntry::render` → `draw_small_font_string_clipped` symbols :17166 /
@@ -197,7 +197,7 @@ HG3-275..281; host globals for the W-POOL regime `host/bringup/crt0.c:42-43`
   `scroll_up_line` (`TWindowMessage.cpp:30-43`) is pure float. Live demand per
   284 window: totals in §9. Pass-1 [O] "UNMEASURED, no size stated" — closed.
 - [O→RESOLVED] **Host allocator surface**: `mem_alloc` / era scalar `operator new`
-  still have **zero definitions under `host/**`** (re-grepped at tip `757ffda`;
+  still have **zero definitions under `host/**`** (re-grepped at tip `8ca1f36`;
   F4's `mem_alloc_h` is a test-local calloc twin, `font_test.cpp:385-391`, not an
   era binding) — but the regime is NOT missing: era `memory.cpp` (home of
   xmalloc/xfree/sys_alloc/`init_system_heap_and_global_allocator`,
@@ -676,7 +676,7 @@ NOT match era (era obj_heap is xmalloc-sourced, dynamically spawned).
 
 Every era file:line and symbols.txt row above was opened THIS turn from the
 submodule at `6b38b53837` (grep/awk with line numbers, batched); every host row
-is verbatim from the committed tree `main`@`5f319d2`. Zero builds, zero repo
+is verbatim from the committed tree `main`@`a5e3dcd`. Zero builds, zero repo
 writes outside this file; no disc path printed (font asset named by path-class
 only); submodule never checked out or modified; waiver header untouched; never
 pushed; board untouched. [O] entries are questions, not claims.

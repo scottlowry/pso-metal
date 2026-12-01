@@ -1,8 +1,8 @@
 # P3-RB-TEXT-1 — R-b pre-fabrication: first REAL menu-font text line (era CI4 → landed F2/F5/F6 decode → glyph-quad string) (2026-11-28)
 
-Zero-build authoring sheet (card t_rbspec). Repo tip `efd55be` (live same-turn; R-a fixup).
+Zero-build authoring sheet (card t_rbspec). Repo tip `4d0ed23` (live same-turn; R-a fixup).
 Submodule `external/pso-decomp` READ-ONLY @`6b38b53837`, all era reads via `git show`.
-Host reads at HEAD `efd55be` (`git show efd55be:host/bringup/font_test.cpp` — every cited line
+Host reads at HEAD `4d0ed23` (`git show 4d0ed23:host/bringup/font_test.cpp` — every cited line
 re-opened same-turn). Assets read machine-local from the gitignored `local_assets` class (path-class
 only; bytes never committed; expected colors computed from the SAME bytes the driver will load,
 same-turn — the §4 table is the witness). Companion: docs/p3-rachrome-1.md (R-a grammar laws —
@@ -16,7 +16,7 @@ y 326–414). Quads span x∈[70,136], y∈[330,348]. All §2/§4 numbers use (7
 
 ## 1. Data path — what already lands, what gx_menu binds differently vs R-a
 
-All line numbers verified at HEAD `efd55be` this turn.
+All line numbers verified at HEAD `4d0ed23` this turn.
 
 | leg | landed function | cite @HEAD | produces |
 |---|---|---|---|
@@ -210,7 +210,7 @@ committed), own-path add only, no -A/amend/push, board untouched (card t_rbspec)
 - **CONVICTED-POLARITY STAMP.** This sheet's RGB5A3-derived values — §1 :40-42 bank decode (idx2
   `0x5000`→(164,0,0), idx3 `0x7BBB`→(246,238,222)) and the §4 :143-162 wants built from it (cream
   `0xF6EEDEFF`, red `0xA40000FF`) — ran the now-CONVICTED landed polarity (owner conviction 2026-11-30,
-  "ones on the right" + bitrep scaling). Gate authority: **docs/p3-rc-retype-1.md §8 (ACCEPTED, 7d8e25d)**
+  "ones on the right" + bitrep scaling). Gate authority: **docs/p3-rc-retype-1.md §8 (ACCEPTED, 093289a)**
   + **docs/p3-a3-fix-1.md §2c V-bitrep table** (`0x5000`→(0,0,0,182), `0x7BBB`→(187,187,187,255);
   `0xF6EEDEFF`→`0xBBBBBBFF`, `0xA40000FF`→`0x000000B6`).
 - History kept: §1/§4 tables retained verbatim as landed-era record, not seat input (rc-retype §8 idiom).

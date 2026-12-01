@@ -1,6 +1,6 @@
 # P2-FONT visit-A receipt — legs F1/F2/F3 landed, canaries armed and TRIPPING (t_0f0b6e0c seat work)
 
-Intake verified same-turn: pso-metal main @fb107c1; submodule world `external/pso-decomp`
+Intake verified same-turn: pso-metal main @cd8329d; submodule world `external/pso-decomp`
 detached @6b38b538372ce6d9bba71d318709940398ae89d3, status clean, READ-ONLY all visit
 (zero writes/checkouts inside it). Waiver artifact sha256 **d4382fcd0659357f283e675726c1076338e909550c067513459280025e9f0eee**
 PRE (intake) == POST (final gates) — content pin d4382fcd, certifying the integrator-staged

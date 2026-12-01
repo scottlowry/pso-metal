@@ -1,8 +1,8 @@
 # P3-T7-PRESHEET-1 — title cursor nav + confirm + dispatch, pre-authored zero-build: handle_cursor_input + dispatch switch stacked-after-T6b, double-pump canary lands (T6's deferral), T8 handoff rows priced NONE (2026-11-30)
 
-Zero-build pre-sheet (card t7). Repo HEAD `0e89227` verified same-turn (`git rev-parse`;
-brief said `3894389+` — `3894389` = T6 presheet, confirmed ancestor THIS turn via `git log`;
-`3cd6b07`/`0e89227` = a3-verdict stamps touching ONLY `README.md`+`docs/STATUS.md` — this sheet
+Zero-build pre-sheet (card t7). Repo HEAD `461ac48` verified same-turn (`git rev-parse`;
+brief said `22602ba+` — `22602ba` = T6 presheet, confirmed ancestor THIS turn via `git log`;
+`65d4431`/`461ac48` = a3-verdict stamps touching ONLY `README.md`+`docs/STATUS.md` — this sheet
 cites neither file). v6 fix-forward BUILD SEAT live on `bringup.mk`/`link.mk`/prs-mirrors/waiver
 files (`docs/p3-repin-426-3.md` scope) — **every cite below is in a file v6 does not touch**;
 [post-v6] flag = NONE. Submodule `external/pso-decomp` READ-ONLY detached `8369a016f` same-turn
@@ -127,8 +127,8 @@ Test legs (`hg3_trial_test.cpp`, T1/T6b preamble reuse, walk = `run_game_mode_se
 
 - **Era-order machine-derived (states+cursor at named frames):** fade-in frames w1..w32 menu suspended (§1.4 — `state==0, frame==0` frozen); w33+ menu live; press-leg tables above derived by python from `:62-79`+repeat law THIS turn, seat re-derives, never hand-extends. Note vectors two-source vs promoted slices at landing.
 - **Canaries (each CAN fail; teeth = side-effect delta):** C-1 double-pump (L3, trip=death); C-2 planted-off-by-one delay: expectation vector planted with repeat-first-at-w6 (delay-5 reading) MUST mismatch landed cursor at w6 — CHECK asserts the WENT-SILENT frame stayed still (a delay law that cannot fail is decoration, t4 SG-3 grammar); C-3 planted wrap `> 4` vs era `>= 4`: single-edge DOWN from cursor 3 must land 0 (off-by-one would park 4) — trips on any bounds regression.
-- **Meter delta (machine-counted):** meter = `grep -c "CHECK(" - 1` (audit-3 erratum; HEAD `0e89227` grep = 64 ⇒ 63/63 this turn). T6b intake baseline 66 ⇒ 70 (t6 §3). T7 types **+10 CHECKs (T7-1..8 + C-1 + C-2; C-3 rides T7-2 arm) ⇒ 80/80 (label 81)**; arms may share — landing seat re-counts, receipt states grep figure. `g9_snd` cap/g9_log 512: ≤6 notes/confirm-walk, no overflow.
-- **Zero-pin promise:** submodule checkout + gitlink untouched @`8369a016f`; `host/input/**` ZERO edits (all repeat-law slices landed — roster verified `gen_input_pump.py:107-131`); no `bringup.mk`/`link.mk`/prs-mirror/waiver contact ([post-v6] disjoint by construction, v6 file-list check = intake duty); `gx_dl.mk`/`gx_logo_driver.cpp`/`preview.sh`/gens-outside-ladder9 UNEDITED; L9S2_* rows + composite `c5dbc75d` family untouched; a3-conviction legs: T7 is in the law-free pump/F-chain set (landplan §3, census stop-3) — a3 verdict `3cd6b07` does NOT gate T7.
+- **Meter delta (machine-counted):** meter = `grep -c "CHECK(" - 1` (audit-3 erratum; HEAD `461ac48` grep = 64 ⇒ 63/63 this turn). T6b intake baseline 66 ⇒ 70 (t6 §3). T7 types **+10 CHECKs (T7-1..8 + C-1 + C-2; C-3 rides T7-2 arm) ⇒ 80/80 (label 81)**; arms may share — landing seat re-counts, receipt states grep figure. `g9_snd` cap/g9_log 512: ≤6 notes/confirm-walk, no overflow.
+- **Zero-pin promise:** submodule checkout + gitlink untouched @`8369a016f`; `host/input/**` ZERO edits (all repeat-law slices landed — roster verified `gen_input_pump.py:107-131`); no `bringup.mk`/`link.mk`/prs-mirror/waiver contact ([post-v6] disjoint by construction, v6 file-list check = intake duty); `gx_dl.mk`/`gx_logo_driver.cpp`/`preview.sh`/gens-outside-ladder9 UNEDITED; L9S2_* rows + composite `c5dbc75d` family untouched; a3-conviction legs: T7 is in the law-free pump/F-chain set (landplan §3, census stop-3) — a3 verdict `65d4431` does NOT gate T7.
 - **Suite deltas:** logo/menu/dl/frames suites byte-green UNMOVED (T7 touches bringup files only); ladder7 62/62, hg3_walk 26/26, hg3_input 17/17 UNMOVED (no title mints there, t6 §4); title-walk vectors of T6b tests retarget only where L2 flips counted→REAL (quote-anchored, disclosed).
 
 ## 4. F5→F10 BOUNDARY — T8 HANDOFF ROWS (cite + shape only, priced NONE here)
@@ -168,7 +168,7 @@ Open questions:
 
 Discipline: zero builds, zero launches, zero disc reads; era reads object-level @`8369a016f` (pin
 reported same-turn by submodule status, checkout + gitlink untouched), [old-pin]/[post-T6b]/
-[post-v6] flags applied where marked; host reads `git show HEAD:` at `0e89227` + working greps,
+[post-v6] flags applied where marked; host reads `git show HEAD:` at `461ac48` + working greps,
 untracked `build/**` never read; disc paths never printed; local_assets path-class only; own-path
 add exactly docs/p3-t7-presheet-1.md; no -A, no amend, no push; no kanban; Scott Lowry identity.
 *Claims==stat: docs/p3-t7-presheet-1.md*

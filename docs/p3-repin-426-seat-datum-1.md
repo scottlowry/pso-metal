@@ -14,7 +14,7 @@ files, `git archive` scratch trees only.
 - 758a381f0..8369a016f = 958 files, +8820/−8721 (object-level diffstat). Character: predicate-form
   flips (`x != 0` → `x`, `x == 0` → `!x`) + explicit type/decl spell-outs + TU relocations.
 
-## 2. Dry-run receipt @ tree_8369a016f (full typed edit set: v3 §1a–1h + v2 §4.1–4.5/§5 + v4 §2a–2h + annex §8; 96 typed replacements, 92 applied +4 regex-form in gen_font_statics — every typed old side byte-matched HEAD 3c086e8 exactly once)
+## 2. Dry-run receipt @ tree_8369a016f (full typed edit set: v3 §1a–1h + v2 §4.1–4.5/§5 + v4 §2a–2h + annex §8; 96 typed replacements, 92 applied +4 regex-form in gen_font_statics — every typed old side byte-matched HEAD 8b9f29e exactly once)
 
 | generator | rc @8369a016f | verdict |
 |---|---|---|

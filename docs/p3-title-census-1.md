@@ -1,7 +1,7 @@
 # P3-TITLE-CENSUS-1 — era logo-exit → title-screen chain, host gaps, supply, priced rungs (2026-11-30)
 
-Zero-build census (card t_titlecensus). Repo tip at intake: `817c268` (git log same-turn; task
-brief's "3c068e8" is `3c086e8`, one commit back — both predate this doc, no conflict). Submodule
+Zero-build census (card t_titlecensus). Repo tip at intake: `83b8d13` (git log same-turn; task
+brief's "3c068e8" is `8b9f29e`, one commit back — both predate this doc, no conflict). Submodule
 `external/pso-decomp` READ-ONLY detached @`6b38b53837` (gitlink untouched; every era cite below is
 `git show 6b38b53837:<path>` object-level THIS turn). Tip `8369a016f` locally fetchable THIS turn:
 re-pin v4 band moves/renames flagged inline with **[tip]** (era-symbol names existing at only one
@@ -77,7 +77,7 @@ Dispatcher legs (all cites @pin):
   requester at pin is `request_main_phase(2)` from `src/pso/ui/frontend/EndingSequence.cpp:98`.
   Census lane for "tonight" must ride L1-L10, not the phase-2 shortcut.
 
-## 2. HOST GAP TABLE @HEAD `817c268`
+## 2. HOST GAP TABLE @HEAD `83b8d13`
 
 | Era leg | Host state | Host cite / note |
 |---|---|---|
@@ -90,10 +90,10 @@ Dispatcher legs (all cites @pin):
 | TTitleScene real ctor (children, view override, particles, fade, TItemReverseTechCtrl) | **MISSING** | zero host refs to `TTitleBackground`/`TUnk_804EE470`/`TItemReverseTechCtrl`/`create_particle_controller` (grep same-turn) |
 | `initialize_lobby_title_scene` real (Title_eng.prs load + texlist bind) | **MISSING** | counted `ld:` stub only; `load_streamed_prs_texture` zero host defs (grep same-turn); logo precedent = env-fed supply `host/gx/dl/gx_logo_driver.cpp:656,:701-708` (`GX_LOGO_GVR`/`GX_FRAMES_GVM` fail-closed grammar) |
 | `draw_screen_sprite` / `draw_with_camera` | **MISSING (body)** | symbol appears only as comment/consumer name in `host/bringup/gen_ladder6_slices.py`/`ladder6_test.cpp`; no promoted body repo-wide (grep same-turn) |
-| `TitleBackground.cpp` 8-quad helper + rings/pulse (`draw_rotated_quad`) | **MISSING as era slice**; wire-shape precedent LANDED | logo settled-plate 8-quad native composition `host/gx/dl/gx_logo_driver.cpp` (R-d2, commit `2281750`); `draw_rotated_quad` zero host hits |
+| `TitleBackground.cpp` 8-quad helper + rings/pulse (`draw_rotated_quad`) | **MISSING as era slice**; wire-shape precedent LANDED | logo settled-plate 8-quad native composition `host/gx/dl/gx_logo_driver.cpp` (R-d2, commit `5c0d750`); `draw_rotated_quad` zero host hits |
 | `TTitleMenu` prompt/menu render + start/cursor input | **MISSING** | input pump itself LIVE (HG3-286 flip, `docs/p3-input-live-1.md` §1-2; seam `host/bringup/ladder7_seam.cpp:135-136`), TTitleMenu consumer legs never promoted |
 | `title_texture_entries/sprite_frames/lobby_record_table` data | **MISSING** | pure verbatim tables, no host copy yet |
-| Present/gate grammar | **LANDED** | `host/gx/preview/preview.sh` `menu`/`frames-genuine` subjects; CMPR+CI8/CI4 decode landed (`3d1bf05`, `2281750`); nearest regime accepted (`3c086e8`) |
+| Present/gate grammar | **LANDED** | `host/gx/preview/preview.sh` `menu`/`frames-genuine` subjects; CMPR+CI8/CI4 decode landed (`f2e470d`, `5c0d750`); nearest regime accepted (`8b9f29e`) |
 | 0xA→title phase walk status | **Unlanded by era law**: no phase walk exists — title is a *scene-store walk inside phase 10* gated solely on L8 payload; phase-2 row exists in host table copy but is ending-only era-path | — |
 
 No rung in this census needs a scene class with ZERO host presence worse than stated:
@@ -108,7 +108,7 @@ priced as rungs T3/T4 below, no optimism tax.
 | `f512_midashi_eng.prs` (title banner for mode-select screens, `src/pso/ui/frontend/TAdTitleGC.cpp:21,:40-43`) | NOT needed for TTitleScene itself (TAdTitleGC belongs to TAdMultiChgGameModeGC scene case 11 `:361`) | NO — deferred, do NOT stage tonight | optional; only if we ever walk case 11 |
 | `f256_ad_pic_2.prs`, `f256_backtext.prs`, `f128_ray.prs`, `f512_multiplay.prs` | phase-10 INIT loaders (`TAdBackGC.cpp:90`, `TAdBackTxtGC.cpp:86`, `TAdRayGC.cpp:160`) | NO — **not required**: host walk counts these loader stubs; title pixels come only from `Title_eng` | new ask ONLY when those scenes get draw rungs |
 | `title.adx` (BGM, `TTitleScene.cpp:360`) | audio | out of scope (audio lane) | counted stub sufficient |
-| Font `S18all04.fon` + `b256_menutext01_e.gvp` | **NOT needed for title look** — PRESS START/menu are sprites, no font text on TTitleScene | already PRESENT (p3-supply-gap rows 13-14); R-b landed (`04fc1a1`) | n/a |
+| Font `S18all04.fon` + `b256_menutext01_e.gvp` | **NOT needed for title look** — PRESS START/menu are sprites, no font text on TTitleScene | already PRESENT (p3-supply-gap rows 13-14); R-b landed (`a6ebb43`) | n/a |
 | SystemSaveData payload (not a disc asset) | L8 tail arm | host witness `system_save_payload` NULL (hg3_trial_test.cpp:150); memcard lane `docs/p2-memcard-1.md` proves no-card boot = time-set rest | stand-in mint, T1 |
 
 **Net: exactly ONE new staging item — `Title_eng.prs`** (add to the staging pass; ABSENT today,
@@ -125,8 +125,8 @@ owner image — NEVER on our own decode)
 | **T1** | Title MINTS through real chain: transient non-NULL SystemSaveData stand-in (HG3.281c canary grammar promoted to a golden leg) → apply_settings tail → open_title_scene → change_state machine → `create_mode_scene` case 0 → shell ctor count | `host/bringup/hg3_trial_test.cpp` EDIT only | 1 | era-order note vector matches `TAdTimeSetGC.cpp:885-899` tail sequence + `TAdMultiChgGameModeGC_8023E7A8.cpp:313-317,:336-338` (VERBATIM slices already in tree — meter = notes/counters, two-source vs era file order) | YES — leg text derivable zero-build from landed slice + canary precedent |
 | **T2** | `initialize_lobby_title_scene` REAL supply leg: promote `TTitleScene.cpp:393-402` slice + texlist data tables; feed GVM bytes via fail-closed env on the trial/gx supply grammar (`GX_LOGO_GVR` precedent `gx_logo_driver.cpp:701-708`); parse GVRT directory (count/names/fmt) | `host/bringup/gen_ladder9_trial.py` or new gen slice + `ladder9_trial_prelude.h` E, `hg3_trial_seam.cpp` E, doc | 2 | era-law: 21-name texlist byte-identical vs `git show` of `TTitleScene.cpp:57-79`; archive header parse vs `psoLoadTexture.cpp` GVMH law (p2-oracle); fail-loud on absent env (rc=2 grammar) | PARTIAL — discovery event needed: GVRT fmt codes + palette entries inside real `Title_eng.gvm` (unknown: CI8+TLUT vs CMPR vs C16 — decode laws for all three landed, routing needs the bytes) |
 | **T3** | TTitleScene ctor real (children counted first: TTitleBackground/TTitleMenu/TUnk_804EE470 promoted as ctor+run_task shells; view-override + fade + particles stay counted per first-window §4 rejections) | `hg3_trial_seam.cpp` E, `ladder9_trial_prelude.h` E, `gen_ladder9_trial.py` E, doc | 1-2 | note-vector == era ctor order `TTitleScene.cpp:336-382` line-by-line (store-level, two-source) | YES — slice anchors fixed at pin; ctor order is era law |
-| **T4** | Title DRAW: promote `TitleBackground.cpp:18-52` (8-quad tile law — R-d2 plate machinery shape), `draw_screen_sprite` quad math (`TLobby_80228154.cpp:32-107`, VERBATIM slices via gen), `TTitleMenu::render` records 0xA/0xB-0xE + alpha-wave law (`TTitleMenu.cpp:46-55,:81-123`), `TUnk_804EE470::render` 2 quads; replay rides landed gx_dl QUADS/POS3F32/CLR1U32/TEX0 wire (p3-first-window §1.2); **additive blend (0x20 flag + pulse/rings) stays OPAQUE, disclosed deviation** (B1 precedent, first-window §2) — alpha rides color0 word, no BP decode | `host/gx/dl/` new title driver seat (gx_dl.mk seat, mirror `gx_menu` grammar) + dl.h tables E | 3 | owner-image: `preview.sh` PNG of dump-hook `/tmp/title_dump.ppm` vs footage screenshot of PSO EP1 US title (owner-supplied image, same class as logo acceptance `3c086e8`); era-law: per-quad vertex words byte-derived from promoted tables (builder==concrete two-source, rb/rbcd-plan §3 law) | NO — needs seat (build events) but all table data pre-types from pin |
-| **T5** | On-screen present + eyeball: title on real NSWindow via `frames-genuine` grammar (window-id screencapture + dump-hook byte-diff double gate, R-d precedent) + blink animation leg (frame%120 sine alpha) | `preview.sh` E (one hunk, menu-style block), title driver E | 1-2 | owner eyeball verdict on settled plate (accepted regime = nearest, `3c086e8`); canary: plant wrong texid bind — named ±0 cells MUST trip | NO — seat |
+| **T4** | Title DRAW: promote `TitleBackground.cpp:18-52` (8-quad tile law — R-d2 plate machinery shape), `draw_screen_sprite` quad math (`TLobby_80228154.cpp:32-107`, VERBATIM slices via gen), `TTitleMenu::render` records 0xA/0xB-0xE + alpha-wave law (`TTitleMenu.cpp:46-55,:81-123`), `TUnk_804EE470::render` 2 quads; replay rides landed gx_dl QUADS/POS3F32/CLR1U32/TEX0 wire (p3-first-window §1.2); **additive blend (0x20 flag + pulse/rings) stays OPAQUE, disclosed deviation** (B1 precedent, first-window §2) — alpha rides color0 word, no BP decode | `host/gx/dl/` new title driver seat (gx_dl.mk seat, mirror `gx_menu` grammar) + dl.h tables E | 3 | owner-image: `preview.sh` PNG of dump-hook `/tmp/title_dump.ppm` vs footage screenshot of PSO EP1 US title (owner-supplied image, same class as logo acceptance `8b9f29e`); era-law: per-quad vertex words byte-derived from promoted tables (builder==concrete two-source, rb/rbcd-plan §3 law) | NO — needs seat (build events) but all table data pre-types from pin |
+| **T5** | On-screen present + eyeball: title on real NSWindow via `frames-genuine` grammar (window-id screencapture + dump-hook byte-diff double gate, R-d precedent) + blink animation leg (frame%120 sine alpha) | `preview.sh` E (one hunk, menu-style block), title driver E | 1-2 | owner eyeball verdict on settled plate (accepted regime = nearest, `8b9f29e`); canary: plant wrong texid bind — named ±0 cells MUST trip | NO — seat |
 
 Total ≤ 9-10 events, all serial, disjoint-ish: T1/T3 touch bringup seam files, T4/T5 touch
 `host/gx/dl/**` + preview.sh — no collision with the in-flight R-c/R-d4 gx_menu surface (rc-prep §1
