@@ -138,3 +138,32 @@ Discipline: zero builds/launches; stdlib python on untouched `local_assets` byte
 hashes only, bytes never committed; disc paths never printed; no tracked file edited; submodule
 read-only @`6b38b53837`; no kanban; own-path add exactly one file; no -A, no amend, no push.
 *Claims==stat: docs/p3-a3-impact-1.md*
+
+## ERRATA (2026-11-30, L7P4-refix authority)
+
+Authority: `docs/p3-l7p4-refix-1.md` §1–§2 + §6/§8 (RC-L7P4-1 discharge). Append-only — all
+originals above stand verbatim, unedited; this section restates/flags by cite, never rewrites.
+
+1. **RESTATED — §2 "FLIPS — 1 gate threshold leg" L7-P4 XC + L rows (original :59–61).**
+   Those numbers (XC `0.1866/0.4821`, L `0.2416/0.6187`) are UNNORMALIZED PROXY form
+   (adjacent RGB-MAD/255, shuffle denominator absent — the §2 parenthetical's own formula),
+   NOT the gate metric. Identity proven: proxy = ratio × (own shuffled baseline)/255 —
+   `0.6851 × 179.4686/255 = 0.4821` ✓ (proxy FLAT reproductions 122.9456/255, 157.7768/255
+   exact 4dp). Real L7-P4 ratio metric under V-bitrep: **TI 0.2625 / FLAT canary 0.6851 —
+   BOTH hold at 0.500** (margins −47.5% / +37.0%). **"leg FAILS/teeth-lost under XC only":
+   SUPERSEDED — canary STABLE**; floor 0.500 kept, re-derived as owner board tile-pair
+   midpoint 0.4964 (p2-oracle §3/§5); law-sensitivity of the RATIO is only −4.4%.
+2. **FLAGGED UNVERIFIED — §2 XF row (original :60, "XF 0.2477/0.6990").** NOT reproducible
+   from fixture bytes under any tested form (proxy 0.1865/0.4819; ratio 0.2625/0.6850;
+   4-ch 0.2342/0.7644 — l7p4-refix §8). Original left as-is, not edited.
+3. **FLAGGED UNVERIFIED — §3 item 1 (original :85, "177/256 bank entries bit15=1").**
+   Discrepancy vs 187/69 (witness §4 bank split + l7p4-refix §0 grounding, both 187/69
+   exact). Original left as-is, not edited.
+4. **NOTE — §4 L7-P4 bullet (original :113–114, "XC kills the canary floor at 0.4821
+   proxy").** Inherits item 1: kill claim SUPERSEDED; no extra owner-eyeball gate-design
+   rung owed on this axis.
+
+Machine-listed touched rows (originals untouched, annotate-only): :59–61 restated, :60-XF
+flagged, :85 flagged, :113–114 noted = **4 rows**. Append-only; zero builds; HEAD `dd0cf23`
+same-turn; no -A/amend/push; no kanban; Scott Lowry identity.
+*Claims==stat: docs/p3-a3-impact-1.md (ERRATA append)*

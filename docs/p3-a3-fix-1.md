@@ -245,3 +245,25 @@ path-class + hashes only, bytes never committed; disc paths never printed; submo
 object-level @`6b38b53837`, checkout untouched; no host file edited; HEAD `74af6c0`
 same-turn; no -A/amend/push, no kanban; own-path add exactly this file.
 *Claims==stat: docs/p3-a3-fix-1.md*
+
+## ERRATA (2026-11-30, L7P4-refix authority)
+
+Authority: `docs/p3-l7p4-refix-1.md` §6 (intake-row fold, exact §7:221–222) + §8 (cite-line
+flag). Append-only — originals stand verbatim. **This sheet remains the a3-fix seat
+authority; NO other change.**
+
+1. **RESTATED — §4 STOP-3 row (original :192, "L7-P4 coherence metrics | 0.0804/0.1599-class
+   | re-measure | verdict expected stable; STOP-3").** L7-P4 re-measure resolved:
+   **STABLE — STOP-3 NO-FIRE** (l7p4-refix §6: "verdict STABLE under the instrument metric;
+   STOP-3 does not fire — a proxy-space margin flip has no gate consequence"). **E2 predicted
+   L7-P4 print under committed V-bitrep: TI 0.2625 / CANARY 0.6851** (l7p4-refix §6; 4-dp
+   agreement expected, deviation >0.005 on either leg ⇒ l7p4-refix stop-1 arms its §4
+   fallback; c_flat <0.500 or c_ti ≥0.500 under committed decoder ⇒ STOP-3 grammar fires).
+2. **CITE-LINE CORRECTION (same row :192, old column).** "0.0804/0.1599-class" are **L8-P4**
+   values cited for the L7-P4 row (l7p4-refix §8); the row's re-measure call is still
+   discharged by item 1 — no re-derivation owed here.
+
+Machine-listed touched rows (originals untouched, annotate-only): :192 restated + cite-line
+note = **1 row**. Append-only; zero builds; HEAD `dd0cf23` same-turn; no -A/amend/push; no
+kanban; Scott Lowry identity.
+*Claims==stat: docs/p3-a3-fix-1.md (ERRATA append)*
