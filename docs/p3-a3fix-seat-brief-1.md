@@ -184,6 +184,8 @@ is BROKEN upstream ⇒ **STOP-and-escalate to Scott — do NOT retype pins, do N
 All other §1 commands were executed this turn at `6c4dbda` and passed (band `2897ed4..6c4dbda`
 non-docs = EMPTY; all needles ==1; oldpol 0; trio rows present; driver 42/1780/md5-match).
 
+**DRIFT DISCLOSURE (commit step, honest correction per 63c9ca6/87a7973 grammar; amend forbidden):** receipt commit `fe104dc` stat = 2 files — my own-path add staged ONLY this doc, but a sibling lane's pre-staged `docs/p3-t6a-seat-brief-1.md` sat in the shared index and rode the commit. Claims==stat for this doc stands (190 lines here); t6a file content untouched by this lane, flagged for its owner/integrator.
+
 Discipline (this brief lane): zero builds; pre-check greps via `git show HEAD:` only; working tree
 never read; own-path add exactly 1 file; no -A/amend/push; no kanban; Scott Lowry identity;
 submodule untouched @`8369a016f`; disc paths never printed.
