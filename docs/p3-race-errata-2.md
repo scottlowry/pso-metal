@@ -29,6 +29,15 @@ lanes; this doc is the integrator adjudication and the authoritative landing-sha
   `docs/p3-t78-postland-1.md` = `67efe13` (authoritative — pre-deletion copy inside `930b86c`
   is superseded by 1 insertion/2 deletions drift, final content governs).
 
+## Incident 3 (appended 16:06, same wave) — `215d524` (P3-T6B-ARM-1)
+
+- Claims line: `docs/p3-t6b-arm-1.md (1 file)`. Stat: 2 files — also swept sibling-staged
+  `docs/p3-t8-arm-1.md` (52L card). Disclosed by the t6b lane itself at `281f4a5`
+  (own-path append; sibling staged docs/p3-t6a-arm-1.md left untouched).
+- Adjudication: content legitimate; landing shas — `docs/p3-t6b-arm-1.md` = `215d524`
+  (+`281f4a5` append), `docs/p3-t8-arm-1.md` = `215d524` (swept; latest own-path commit
+  governs if the t8 lane later revises). Tracker `7b8cd6c` carries the same verdict.
+
 ## Law reaffirmation for the wave
 
 Every lane commit from here must be `git add -- own-path && git commit -m MSG -- own-path`;
