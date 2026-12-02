@@ -54,7 +54,7 @@ static int g_total, g_fail;
  * :1626-1635: env path, no fallback) + seat read helper :1248-1254.
  * Path-class only — bytes machine-local, never committed, paths never
  * printed (asset identity = the F0/f7 fnv+size pins below). */
-#define RB_CANARY_MAX 7                     /* rbcd-plan H6 bands: 1-5 R-a, 6-7 R-b */
+#define RB_CANARY_MAX 8                     /* rbcd-plan H6 bands: 1-5 R-a, 6-7 R-b, 8 CA-A3-2 (a3-fix §5) */
 #define RB_FON_LEN   650880ull              /* font_test.cpp:220-221 F0 pin  */
 #define RB_FON_FNV   0x9FC7883109C94D02ull
 #define RB_GVP_LEN   48ull                  /* f7_pins font_test.cpp:1271    */
@@ -212,27 +212,27 @@ static int sample_exact(const unsigned *xs, const unsigned *ys,
 static const unsigned g_xs[11]  = { 71,  70,  80,  81,  92,  96, 115, 126,  52, 170, 10};
 static const unsigned g_ys[11]  = {335, 335, 330, 335, 334, 334, 334, 335, 312, 370, 10};
 static const unsigned g_want[11] = {
-    PACK(246,238,222,255),   /* T1 (71,335)  P  stem  tx1 ty5  idx3 cream      */
+    PACK(187,187,187,255),   /* T1 (71,335)  P  stem  tx1 ty5  idx3 gray       */
     PACK(255,255,255,255),   /* T2 (70,335)  P  tx0 ty5        idx0 WHITE      */
     PACK(255,255,255,255),   /* T3 (80,330)  P  bg    tx10 ty0 idx0            */
     PACK(255,255,255,255),   /* T4 (81,335)  S  tx0 ty5        idx0 WHITE      */
     PACK(255,255,255,255),   /* T5 (92,334)  O  tx0 ty4        idx0 WHITE      */
     PACK(255,255,255,255),   /* T6 (96,334)  O  hole  tx4 ty4  idx0            */
-    PACK(246,238,222,255),   /* T7 (115,334) E  stem  tx1 ty4  idx3 cream      */
-    PACK(246,238,222,255),   /* T8 (126,335) P2 stem  tx1 ty5  idx3 cream      */
+    PACK(187,187,187,255),   /* T7 (115,334) E  stem  tx1 ty4  idx3 gray       */
+    PACK(187,187,187,255),   /* T8 (126,335) P2 stem  tx1 ty5  idx3 gray       */
     PACK(255,255,255,255),   /* C1 (52,312)  top cap   — R-a carried           */
     PACK(0,0,0,255),         /* C2 (170,370) interior  — R-a carried           */
     PACK(3,7,11,255),        /* C3 (10,10)   clear     — R-a carried           */
 };
 
 /* RB-CA-7 trip cells (mirror scan with the era-twin pack law dst[1]=(b&3)|((b*4)&0x30):
- * 170 px differ under the S/O slot-source swap; these 3 are black/cream/red cells): */
+ * 170 px differ under the S/O slot-source swap; these 3 are gray/alpha-0/black@182 cells): */
 static const unsigned g_ca7_xs[3] = { 84, 89, 95};
 static const unsigned g_ca7_ys[3] = {332,332,332};
 static const unsigned g_ca7_want[3] = {
-    PACK(246,238,222,255),   /* (84,332) S tx3 ty2 idx3 cream -> plant red   */
-    PACK(0,0,0,255),         /* (89,332) S tx8 ty2 idx1 black -> plant cream */
-    PACK(164,0,0,255),       /* (95,332) O tx3 ty2 idx2 red   -> plant cream */
+    PACK(187,187,187,255),   /* (84,332) S tx3 ty2 idx3 gray -> plant red    */
+    PACK(0,0,0,0),           /* (89,332) S tx8 ty2 idx1 alpha-0 -> plant gray */
+    PACK(0,0,0,182),         /* (95,332) O tx3 ty2 idx2 black@182 -> plant gray */
 };
 
 /* ---------------- canary children (GX_MENU_CANARY=1..7) ------------------ */
@@ -344,7 +344,24 @@ static int canary_main(int n) {
                 fprintf(stderr, "gx_menu RB-CA-7: slot-source swap PRESENTED CORRECT — ±0 gate has NO teeth\n");
                 return 4;
             }
-            fprintf(stderr, "gx_menu RB-CA-7 TRIPPED: S/O slot-source swap misdecoded %d/3 cream/red S/O-region cells\n", trip);
+            fprintf(stderr, "gx_menu RB-CA-7 TRIPPED: S/O slot-source swap misdecoded %d/3 gray/alpha-0/black@182 S/O-region cells\n", trip);
+            return 9;
+        }
+        case 8: { /* CA-A3-2 (a3-fix §5): T1 cell (idx3 = 0x7BBB, T1 stem gray)
+                   * decoded via the OLD-POLARITY snapshot — reproduces the
+                   * landed 0xF6EEDEFF cream value; the inequality vs the new
+                   * want 0xBBBBBBFF (V-bitrep) is exactly the tooth (U3
+                   * grammar: REJECTED verdict printed). */
+            unsigned char rgba[4];
+            gxh_rgb5a3_rgba8_oldpol(0x7BBBu, rgba);
+            unsigned old_want = PACK(rgba[0], rgba[1], rgba[2], rgba[3]);
+            unsigned new_want = PACK(187, 187, 187, 255);
+            if (old_want == new_want) {
+                fprintf(stderr, "gx_menu CA-A3-2: oldpol reproduces the NEW want — gate has no teeth\n");
+                return 4;
+            }
+            fprintf(stderr, "gx_menu CA-A3-2 REJECTED: oldpol T1 cell = %08X != new want %08X (V-bitrep)\n",
+                    old_want, new_want);
             return 9;
         }
         default:   /* H6: data-driven bounds — one message serves every rung band */
@@ -395,6 +412,7 @@ int main(void) {
     spawn_canary(5, 9, "CH-2 TRIPPED");
     spawn_canary(6, 9, "RB-CA-6 TRIPPED");
     spawn_canary(7, 9, "RB-CA-7 TRIPPED");
+    spawn_canary(8, 9, "CA-A3-2 REJECTED");
 
     if (pso_bringup_install() != 0) return 2;
     OSInit();
@@ -433,7 +451,7 @@ int main(void) {
     if (getenv("GX_DL_DEBUG")) gxh_dl_dump("/tmp/menu_dump.ppm");
 
     int bad = sample_exact(g_xs, g_ys, g_want, 11);
-    CHECK(bad == 0, "R-b ±0 readback: 11/11 exact — 8 T cells on REAL CI4/RGB5A3 decode (stems cream idx3, bg/hole/AA-white idx0) + 3 R-a carried (cap white, interior black, clear)");
+    CHECK(bad == 0, "R-b ±0 readback: 11/11 exact — 8 T cells (3 gray stems + 5 white) on REAL CI4/RGB5A3 decode + 3 R-a carried (cap white, interior black, clear)");
     gx_dl_note_verify(bad < 0 ? 1 : bad, 11);
 
     const GxDlStats *s = gx_dl_stats();

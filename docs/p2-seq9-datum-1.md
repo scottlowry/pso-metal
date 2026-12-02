@@ -178,7 +178,7 @@ U2 black-field canary REJECTED (0.29% white / R-dom 2857), U3 old-law canary REJ
 (R:B 8.29) — both canaries still trip only their planted endpoint wrongness; RB/menu
 legs 13/13 PASS (CI4/CI8 chrome path, zero CMPR callsites — grep-enumerated); AV-1
 stand-in 10/10; fixture 13/13; run_dl rc=0; genuine 13/13; frames 24/24; frames+exit
-37/37; chrome-decoded fnv `924D6BE10A84FFE4` = future R-c CI8 gate value, not CMPR.
+37/37; chrome-decoded fnv `A88C5A36FCE92E31` = future R-c CI8 gate value, not CMPR.
 Forward-looking recipe shas re-pinned in docs/p3-repin-425-2.md (step 5, stop #16)
 and docs/p3-repin-426-1.md (step 5); living-doc citations errata-appended (tail,
 append-only) in docs/p2-seq-1.md, docs/p2-seq8fix-1.md, docs/p2-oracle-1.md,

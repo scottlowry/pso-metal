@@ -121,13 +121,13 @@ word tables/cells carry byte-identically) — chrome + `"PSO EP"` text at (70,33
 inside the child interior). Draw order = era `:757-762` sequence; no Z-buffer (Z1: order IS the
 stack — now load-bearing, disclosed). 1:1 cap/tile law makes texel targets rect-independent,
 so expected colors reuse the SAME asset math as rb-text §4 / rc-slice §5 (sinbd×hyouji_a
-decode anchors `C9EA0308B3E522F4`/`34A90D91CE9B171B`; PACK=0xRRGGBBAA):
+decode anchors `40A37C89BD9DC619`/`8A580ADF570EF35B`; PACK=0xRRGGBBAA):
 
 - **D-P parent chrome (NEW cells, ±0):** (16,16)→(0,17,17) TL; (624,16)→(0,238,255) TR;
   (16,464)→(156,189,189) BL; (624,464)→(0,119,136) BR; (320,16)→(0,51,51) top tile;
   (320,464)→(0,17,17) bottom tile.
 - **Child: 13 G-cells carried** (rc-slice §5, byte-identical words) + **8 T-cells carried**
-  (rb-text §4: cream 0xF6EEDEFF / red 0xA40000FF / white holes) = 27 ±0 cells total.
+  (rb-text §4, machine-counted at a3-fix seat: 3 gray stems 0xBBBBBBFF / 5 white holes 0xFFFFFFFF) = 27 ±0 cells total.
 - **Stacking witness:** (16,16) was CLEAR (3,7,11) in every R-a/R-b frame → parent exists;
   child G-C1 (66,326) sits over parent interior → child after parent. R-b C3/clear cell dies
   (full-screen parent); R-b C1 (52,312) moves (2,2)=unknown-texel → replaced by G-C1 set.
