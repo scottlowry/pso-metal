@@ -112,3 +112,7 @@ Stale rows in the pack's baseline block (superseded by the stop-datum; pack cont
 - "In-flight state" — RC-RESEAT-1 landed as STOP-PARTIAL, not as a clean reseat; reseat NOT landed; do NOT dispatch R-c' against `2082ffb`.
 
 Claims==stat: docs/p3-dispatch-pack-2.md (1 file, append-only errata block).
+
+---
+
+**P3-SQ-FIRE-5 (2026-12-02) — baseline dirt-shape refresh (zero-build, append-only).** Re-verified at fire time (HEAD `51b8e58`, sibling lanes live mid-lane). The baseline line "Untracked: 5 build/ dirs + scratch/ + docs/p3-bkt6a-reaudit-1.md (in-flight)" is stale — bkt6a-reaudit-1.md committed at 854a225. Live `??` = 6 lines (5 build/ dirs `build/bringup/` `build/gxdl/` `build/gxwindow/` `build/input/` `build/vi_branch/` + `scratch/`), no sibling docs untracked at fire time — `git status --porcelain` re-checked same-turn. Sibling lanes in-flight mid-lane (`docs/p3-t2-fixprep-1.md` staged — sibling, NEVER staged/touched by this lane). 3 M trio unchanged (R-c' payload, NEVER read/staged/touched). Landed text never rewritten; successor stamp only.
