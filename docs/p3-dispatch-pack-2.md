@@ -96,3 +96,19 @@ Zero-build: no make/ninja/run.sh/preview/binary, no `build/` writes by this lane
 ## Lane log (appended at commit time)
 
 **P3-DISPATCH-PACK-2 commit-step note (2026-12-02):** this file was staged mid-lane and may be swept into sibling docs-only commits by concurrent lanes sharing the index — the sibling lanes race the shared index with plain commits; this lane never stages beyond this file and never amends. Content is verified byte-identical to this lane's authored file via `git show HEAD:docs/p3-dispatch-pack-2.md` after commit. Claims==stat: docs/p3-dispatch-pack-2.md (1 file).
+
+---
+
+## ERRATA — P3-DISPATCH-PACK-2 commit-step sweep + R-c stop-datum (2026-12-02, append-only, ZERO-BUILD)
+
+Landed text untouched. Two live events landed mid-lane:
+
+1. **Sweep into 579217b (P3-RC-RESEAT-1 STOP — PARTIAL).** The staged pack file was swept into sibling commit `579217b` mid-lane (shared-index race). Committed blob verified byte-identical to the authored file: `git show HEAD:docs/p3-dispatch-pack-2.md | diff - docs/p3-dispatch-pack-2.md` → clean (30258 B). Sibling commit is not amended (no-amend law). This commit re-lands the pack as an append-only errata stamp with `claims==stat` = 1 file.
+2. **R-c stop-datum `579217b` landed (P3-RC-RESEAT-1 STOP — PARTIAL):** reseat NOT landed — CA-R3 canary fails after re-anchor; menu **18/19** — only FAIL leg CA-R3 (rc=4 want 9, "PRESENTED CORRECT — gate has NO teeth"); 24/24 exact readback PASS; 0 MISMATCH rows; stats vtxdesc_cmds=3 dl_calls=3 verts=100 tris=50 verify_failures=0; page-fnv A88C5A36FCE92E31 PASS; non-menu delta-zero (dl rc=0, logo 13/13, logo-genuine 13/13, frames-genuine 24/24, run_window.sh rc=0, run.sh rc=0 15 EXIT=0/14 distinct legs). CA-R3 plant is structurally toothless under the landed segment law (segment records texgen at call time; plant fills slot 0 AFTER LIST-C records texgen=0) — engine/canary design gap, NOT a want error. Trio left dirty (R-c' payload + retype edits); NOT committed.
+
+Stale rows in the pack's baseline block (superseded by the stop-datum; pack content otherwise stands):
+- "R-c' NOT seated — `^P3-RC-RESEAT-1` anchored subject grep EMPTY" — stale; the anchored subject grep now returns 1 (the STOP-PARTIAL commit). T2 rung stays PARKED regardless (reseat NOT landed — CA-R3 fails; no clean R-c' landing carrying the rcprime §1 gate rows).
+- "Dirty-state expectation" — live shape: 3 M trio (R-c' payload + retype edits) + 5 build/ dirs + scratch/ + in-flight untracked sibling docs (`docs/p3-t2-wakeprep-1.md`, `docs/p3-rc2-retype-1.md`; `docs/p3-bkt6a-reaudit-1.md` gone — swept; `docs/p3-mergeday-precode-1.md` TRACKED via 0801757).
+- "In-flight state" — RC-RESEAT-1 landed as STOP-PARTIAL, not as a clean reseat; reseat NOT landed; do NOT dispatch R-c' against `2082ffb`.
+
+Claims==stat: docs/p3-dispatch-pack-2.md (1 file, append-only errata block).
