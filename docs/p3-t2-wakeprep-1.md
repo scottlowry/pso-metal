@@ -144,3 +144,24 @@ Driver 42/41 UNMOVED · hg3 64/63 Δ0 · trio-capture STABLE · waiver 93f0e5fa 
 ## §9 — Discipline + stamp
 
 Zero-build: no make/ninja/run.sh/preview/binary. Committed reads only (`git show HEAD:` / `git ls-tree` / `git status --porcelain`); working tree never read as source; sibling trio NEVER read/staged/touched; in-flight sibling docs cited read-only, never staged or touched; submodule gitlink `8369a016f` untouched, checkout never touched; own-path add exactly `docs/p3-t2-wakeprep-1.md`; no -A/amend/push/kanban; disc paths never printed; local_assets path-class only; Scott Lowry identity. Claims==stat: docs/p3-t2-wakeprep-1.md (1 file).
+
+---
+
+## T2-CHAIN-1 stamp (2026-12-02, append-only, ZERO-BUILD)
+
+**Authority chain (cited, not re-derived; all shas ancestor-of-HEAD same-turn):** this doc wakeprep `1bade09` (`docs/p3-t2-wakeprep-1.md`) · fixprep `dcf8300` (`docs/p3-t2-fixprep-1.md` — FIX rows 3/5/7/8/9 + EV-2 diff table) · dispatch-pack-2 refresh stamp `034fe1c` (`docs/p3-dispatch-pack-2.md` — landed, baseline dirt-shape refresh, fire-time HEAD `51b8e58`) · `b21b669` P3-RC-RESEAT-2 (landed — reseat seat). All verified ancestor same-turn (`git merge-base --is-ancestor` → YES).
+
+**Fixed read-order for the T2 seat (at landing HEAD, after this stamp):**
+1. **This doc §2 paste-ready GOAL** (dispatch-gate inline — do NOT paste before the gate rows are met) + §3 VERIFY-NOW block + §4 conditional rows (LANDED → dispatch T2 / STOPPED AGAIN → T2 PARKED).
+2. **`docs/p3-t2-fixprep-1.md` §1 FIX rows 3/5/7/8/9** (pre-typed authority for T2's E1 — rows READY, no BLOCKED, no trio targets) + **§2 EV-2 diff table** (line 3 RETYPES to `update_menu_cursor()`; 7/8 body lines SURVIVE).
+3. **Cited sheets by path, in order:** `docs/p3-t2-seat-brief-1.md` (`49c7d30` — authority; SEAT 4 T2 FULL, E1+E2 typ2/cap4, HARD CAP 50 min, PARTIAL-at-cap) → `docs/p3-t2-hunkretype-1.md` (`8ced82e` — SUPERSEDES t2-arm card `25ed29d`; refresh `4464d77` historical) → `docs/p3-t2-presheet-1.md` (§9 merged law — sole T2 authority on conflict; §9.1/§9.2 corrected texts verbatim) → `docs/p3-t2-consolidate-1.md` (`acaa1ca` — post-landing consolidation) → `docs/p3-meter-ledger-1.md` ERRATA-7 (post-reseat meter values) → mkfix-card `58816c2` (CARD-READY-FOR — absorbed INTO T2's event, ONE-FOR-ONE bringup.mk lines 65-66, never standalone).
+
+**Contradiction adjudication vs live HEAD (`58385b6`, post-`b21b669` landing — disclose, never rewrite landed text):**
+- *Dirt/untracked state* — BOTH docs (wakeprep §8/row 21-22 at write-step `de3f8d3`; fixprep §4 at write-step `0ebe301`) cite 3 M dirty trio files + 6 untracked (5 build/ dirs + `scratch/`) + 0 staged. Live HEAD reads **0 M** (trio committed via `b21b669` — `gx_menu_dl.h` blob `d90e6643`, `gx_menu_driver.cpp` blob `03545b9d`, `preview.sh` blob `20404df3` — never read the working tree as source) + **6 untracked** (5 build/ dirs + `scratch/`). STALE-BY-LANDING — expected, disclose not fix.
+- *Meters* — wakeprep's baked post-reseat values vs live HEAD: RB_CANARY_MAX **12** @`:57` ✓ · CHECK file-grep **9** ✓ · spawn_canary **13 lines / 12 calls** ✓ (12 calls via `grep -oE 'spawn_canary\([0-9]'`) · A88C5A36FCE92E31 **≥1** ✓ (live 2) · `gx_menu_driver.cpp` lines: wakeprep says **615**, live is **616** (file ends `... return 0;\n}\n`) — off by one, disclose not retype · menu preview **19/19** (landed commit message `b21b669`: "19/19 + run.sh rc=0") · driver 42/41 ✓ · hg3 64/63 ✓ · waiver `93f0e5fa` ✓ · gitlink `8369a016f` ✓.
+- *Needles (fixprep §1/§3 vs live HEAD)* — presheet doc unchanged between `0ebe301` and HEAD (`git diff 0ebe301..HEAD -- docs/p3-t2-presheet-1.md` = 0); needles hold: row 3 `n > 0x200000` count 1 ✓ · row 5 `not a GVMH archive` count 1 ✓ · row 7 anchor `uint64_t hf = t2_fnv1a64(b, n);` sheet 2 ✓ · row 8 anchor `unsigned long hdr = b[4]` sheet 2 ✓ · row 9 T2-S1/S2 needles (exact §3.2-hunk strings) 1 each ✓ · `bound-by-name == 21` 1 ✓ · prs_support.cpp `s32 pso_bringup_run_prs` count 1 ✓ · `title_scene_instance` host/** grep 0 ✓ (EV-4 gap real — T2 ADDS the def; T3 drops its own). Fixprep's "3 M trio NOT committed" citation is stale-by-landing; its needle state is valid at live HEAD.
+- *Dispatch-gate observation (not re-derived)* — `b21b669` (P3-RC-RESEAT-2) message carries `19/19` + `run.sh rc=0` but NOT `verify_failures=0` verbatim. Wakeprep §3 landing-message gate (rcprime §1) requires all three gate rows; per §5 row 4 the seat must NOT dispatch on an unproven message — this is disclosed for the T2 seat, not adjudicated here. T2 dispatch remains PARKED-until-gate; this stamp is paper-only and is NOT a go/no-go.
+
+**Seat-intake:** both docs present at HEAD and self-named — `docs/p3-t2-wakeprep-1.md` (`1bade09`, `# P3-T2-WAKEPREP-1 — T2 wake-fire prep`) and `docs/p3-t2-fixprep-1.md` (`dcf8300`, `# P3-T2-FIXPREP-1 — T2 FIX rows 3/5/7/8/9 pre-typed`); this stamp is the chain-1 append.
+
+*Claims==stat: docs/p3-t2-wakeprep-1.md (1 file, append-only).*
