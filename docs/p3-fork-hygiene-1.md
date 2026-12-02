@@ -69,3 +69,7 @@ Note for Scott: the 7 closed-PR head branches are already absent from `refs/head
 - No commits/pushes/deletes/merges/comments/reviews anywhere; no checkout-state changes; no config writes; no `-A` adds; no amend.
 - pso-metal working tree untouched (dirty trio `host/gx/dl/gx_menu_dl.h`, `host/gx/dl/gx_menu_driver.cpp`, `host/gx/preview/preview.sh` left as-is, never staged/touched; untracked sibling docs left alone).
 - No kanban. No disc paths printed.
+
+---
+
+*Claims==stat: docs/p3-fork-hygiene-1.md (1 file) — P3-SQ-FIRE-0 (2026-12-02): CITE-ROT fix — audit row `43b4e86` (wave5 audit §1, CITE-ROT: claims line absent at commit). Append-only trailer stamp; landed text never rewritten.*
