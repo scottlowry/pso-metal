@@ -63,3 +63,9 @@ T3/BK/T6a/T4-synth/T5-synth (chain-gated, wake-prepped); full-look title and
 genuine capture (Title_eng-gated); owner eyeball (post-queue review);
 pin bump (#432/#433 land-or-die); T9c mode-select (post-chain,
 definition-pending, owner-supply gated).
+
+---
+## STATUS-REFRESH-2 (2026-12-02, easy-tier mechanical stamp; verified at HEAD e6ee12a)
+- P3-T2-SEAT-1 LANDED 305c9e4: title supply leg in tree (era-verbatim initialize_lobby_title_scene slice + GVM/PRS loader, synthetic receipts two-source green). Independent audit: T2-CLAIMS-VERIFIED (92546f0).
+- T3 (title ladder wiring) typed-in-payload, mid-verification — not yet landed; rows above saying 'T2 in flight' are stale-by-landing.
+- Era-asset gate narrowed: Title_eng.prs/.gvm now CONSUMABLE as-is (loader decodes PRS streams) — file drop only, zero host code pending.
