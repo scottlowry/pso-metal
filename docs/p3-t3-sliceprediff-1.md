@@ -129,7 +129,7 @@ All six §2.1 SRC dict paths verified present at `8369a016f` (`src/pso/ui/fronte
 
 **T2 wakeprep `1bade09`:** `git show 1bade09:docs/p3-t2-wakeprep-1.md` — **0 hits** for `title_scene_instance` / `EV-4` / `def` / `first-lander`. The wakeprep does NOT re-state the def row itself; ownership is inherited from landplan EV-4 / filemap / T2 brief §9.2 / t23 §3. Honest read: the wakeprep doc does not own the def row in its own text — the EV-4 law is owned by the chain (landplan + filemap + T2 brief), and the arm card §2a + EV-4 row already bind T3 to drop the row.
 
-**fixprep (in flight):** subject grep across all refs — `git log --all --oneline | grep -i fixprep` → **0 hits**; doc absent (`docs/p3-*fixprep*` — 0 hits). **ABSENT.** No wakeprep/fixprep row carries the def; do not cite a fixprep sha.
+**fixprep (in flight):** subject grep across all refs — `git log --all --oneline | grep -i fixprep` → 0 fixprep commits (the single hit, `81a98bb`'s own message, LISTS `p3-t2-fixprep-1.md` as an in-flight untracked sibling doc). On disk: `docs/p3-t2-fixprep-1.md` — **ABSENT** (0 hits). **ABSENT.** No fixprep sha exists; do not cite one. (The in-flight doc name appears in a sibling commit message only; it is not present on disk and is not read/touched by this lane.)
 
 **T3's own def row (§2.1 emit_data tts, `TTitleScene *title_scene_instance;`):** **DROPPED** at T3 intake. Exact new text for the keep row (post-drop):
 ```python
