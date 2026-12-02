@@ -148,3 +148,8 @@ is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
 ## License
 
 MIT (matching upstream pso-decomp). Game content is never included.
+
+---
+**P3-ERRATA-STAMP-2 (2026-12-02) — README stop-datum omission.** Roadmap line 131 ("the typed trio sits uncommitted at this HEAD (R-c dispatching)") is true but omits the landed stop-datum.
+Corrected: trigger `2082ffb` P3-RD-MULTIBIND-1 LANDED; stop-datum `0d27f31` P3-MULTIBIND-STOP-1 (menu 17/19, 7 MISMATCH rows ±0 chrome-region, sheet-dispute NOT a regression, R-c' NOT seated, no want-retype, no 19/19 PASS row) — do not quote 19/19 PASS as current truth.
+Re-check: `git log -1 --grep '^P3-MULTIBIND-STOP-1' HEAD` → `0d27f31`; `git status --porcelain` → 3 M trio only.
