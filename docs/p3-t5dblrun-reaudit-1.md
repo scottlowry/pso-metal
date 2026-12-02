@@ -173,3 +173,16 @@ Everything else in §1–§6 (trigger rows 1–6, cite-ledger rows 1–24, gate 
 verified above. Verdict unchanged: **NEEDS-STAMP**. Card NOT edited; no GO flips; no dispatch.
 
 *Claims==stat: docs/p3-t5dblrun-reaudit-1.md (1 file)*
+
+---
+
+## 8. Race disclosure (append-only; honesty close-out)
+
+Commit `7b8f2cc` (P3-T5DBLRUN-REAUDIT-1-APPEND) swept a sibling-owned, in-flight untracked doc
+`docs/p3-postland-anchor-1.md` (149 lines) into its stat — the sibling lane staged that file in the shared index
+between this lane's `git add` and `git commit` (race-errata-2 class, same pattern as `521b458`/`8d96e57`). My
+pathspec add was exactly `docs/p3-t5dblrun-reaudit-1.md`; the sweep was not performed by this lane. No rewrite/amend
+(raced commits are not rewritten per race-errata-2). The sibling's content is legitimate and stands as landed; this
+lane neither edited nor removed it. The in-flight sibling docs `p3-t2-wakeprep-1.md`, `p3-runbook-precheck-1.md`,
+`p3-title-naming-evidence-1.md`, `p3-dispatch-pack-2.md` remained untouched. Claims==stat law: this file's own
+pathspec was clean; the sibling file's presence is a race, not a claim.
