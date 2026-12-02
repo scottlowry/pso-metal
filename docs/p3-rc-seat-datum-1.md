@@ -17,7 +17,7 @@ our own decode". Zero of 3 build events consumed; tree untouched; submodule obje
 1. BRANCH INVERSION. Landed: `v&0x8000 → {r,g,b = nibbles (v>>8),(v>>4),v &0xF ×17; a=(v>>12)&7
    → 0 or ×255/7}`; `else → {r,g,b = (v>>10),(v>>5),v &31 ×255/31; a=255}`. Sheet §1a text:
    "bit15=1 → RGB555 … a=255; bit15=0 → RGBA444" — exact inverse.
-2. LANDED CODE IS GATE-TRUTH AT HEAD. Font bank `b256_menutext01_e.GVP` entry3 = 0x7BBB:
+2. LANDED CODE WAS GATE-TRUTH AT HEAD (pre-E1 era; SUPERSEDED by rc-retype §8 ACCEPTED, V-bitrep landed 3f453c7 — oldpol snapshot stays for the pinned CMPR trio + CA-A3-2 exemption). Font bank `b256_menutext01_e.GVP` entry3 = 0x7BBB:
    landed → (246,238,222,255) = driver :215 T1/T7/T8 cream want (R-b 13/13 green, owner-accepted
    text line); sheet-port → (187,187,187,255) — would flip all 8 T cells + CA-7 red leg
    (0x5000 → landed (164,0,0,255) = :235 want; sheet-port (0,0,0,182)). V5 genuine logo
@@ -42,7 +42,7 @@ our own decode". Zero of 3 build events consumed; tree untouched; submodule obje
   STOP by card law. Adjudicating GC hardware RGB5A3 branch order is an ORACLE question
   (dolphin DecodeRGB5A3 witness), not a seat edit.
 
-## 3. Candidate L0 cell values under the LANDED expand (lane-computed; retype ONLY after
+## 3. Candidate L0 cell values under the LANDED expand (landed-era record; SUPERSEDED by rc-retype §8.1 V-bitrep + 3f453c7; retype ONLY after
 sheet/oracle adjudication) — texel idx from §5 (all confirmed), PACK = RGBA:
 
 | cell | texel | idx | landed PACK | sheet §5 (sheet-port) |
