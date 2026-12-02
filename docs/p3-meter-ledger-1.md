@@ -380,3 +380,24 @@ Re-check: `git show HEAD:README.md | grep -c "menu preview 14/14"` → ≥1; `gi
 
 ---
 **P3-L2-STAMP-5 (2026-12-02) — row 5 collapse pointer (§7 AMEND-FOLD).** Stamp already fired pre-landing as P3-ERRATA-STAMP-5 `95b7364` (menu-preview 13/13->14/14 + scope-conflation) — collapse to one-line pointer, no re-append. Trio now COMMITTED (b21b669, 0 M); landing facts: 19/19 + run.sh rc=0; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L. Re-check: `git status --porcelain -- host/ | grep -c '^ M'` -> 0.
+
+---
+
+**P3-T2L-STAMP-6 (2026-12-02) — T2-landing errata stamp (append-only, zero-build, own-path explicit pathspec; committed reads only — host/ working tree never read/staged/touched, T3 seat stopped-as-payload per 1057347; submodule gitlink 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Re-verified at HEAD `d3145e7` (305c9e4 P3-T2-SEAT-1 in history; T3 seat STOPPED per 1057347). No landed text rewritten.
+
+1. **T2 rows — stale.**
+   stale: §10 "**T2:** hg3 **63 (label 64) Δ0** … FIX rows 3/5/7/8/9 before E1 … — TRUTH" + §11 "**T2** — trigger = R-c' landing … Line 3: Parked behind R-c'; FIX rows 3/5/7/8/9 before E1; EV-4 tts def-add; EV-1/2 re-anchor at HEAD ≥ 240d895"
+   corrected: T2 LANDED at 305c9e4 — FIX rows 3/5/7/8/9 landed (0x100000 cap; PRS magic-sniff; synth opt-in refuse; expected=min(21,count); banner+receipts); EV-4 tts def-add landed (gen :461-462); EV-1/2 re-anchor landed; vectors :118/:395 byte-ident (landing receipt); hg3 64 label / 63 truth Δ0 (T2 zero CHECKs) stands; title suite 0 stands; menu 19/19 stands.
+   re-check: `git grep -c 'title_scene_instance' HEAD -- host/ | wc -l` → 1; `git show HEAD:host/bringup/hg3_trial_test.cpp | grep -c 'CHECK('` → 64.
+
+2. **T3 rows — stale.**
+   stale: §10 "**T3:** hg3 **68 label / 67 truth** — STALE-BY-LANDING (live 64/63) … menu 19/19 (unchanged by T3) — STALE-BY-LANDING" + §11 "**T3** — trigger = T2 landing … Line 3: Parked behind T2; landplan's 66/67-3-new-CHECKs is ERRATA; g9_log 512 at BK wake"
+   corrected: trigger = T2 landing — MET at 305c9e4; the meter values (hg3 68/67; g9_log 512) remain EXPECTED-AT-LANDING (T3 unlanded — live 64/63; live 256). "Parked behind T2" is stale; T3 is no longer trigger-blocked — but the T3 seat is STOPPED per 1057347 (H1-H10+R1-R3 typed, UNVERIFIED; T-d+battery+land NOT run; resume = finish T-d, battery, ONE P3-T3-SEAT-1 commit).
+   re-check: `git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -c 'g9_log\\[256\\]'` → 1; `git log --format=%s | grep -c '^P3-T3-SEAT-1 '` → 0.
+
+3. **T4-synth row — stale.**
+   stale: §10 "T4 stop-1 fires today (T2/T3 unlanded) — intake §5 :137-138 — TRUTH. title surface absent (ls-tree 0; GX_TITLE_SYNTHETIC 0 lines; no gx_title_driver.cpp/gx_title_dl.h) — t4 arm §1 :8-9 — TRUTH."
+   corrected: T2 landed (stop-1's T2 half satisfied; T3 half still fires — stop-1 NOT cleared); `GX_TITLE_SYNTHETIC` == 2 lines (landed T2 loader); ls-tree 0 / gx_title_driver.cpp absent / gx_title_dl.h absent / k4 == 0 all STILL true.
+   re-check: `git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/` → 2; `git ls-tree HEAD host/gx/dl/ | grep -c title` → 0.
+
+Claims==stat: docs/p3-meter-ledger-1.md (1 file).
