@@ -153,3 +153,8 @@ MIT (matching upstream pso-decomp). Game content is never included.
 **P3-ERRATA-STAMP-2 (2026-12-02) — README stop-datum omission.** Roadmap line 131 ("the typed trio sits uncommitted at this HEAD (R-c dispatching)") is true but omits the landed stop-datum.
 Corrected: trigger `2082ffb` P3-RD-MULTIBIND-1 LANDED; stop-datum `0d27f31` P3-MULTIBIND-STOP-1 (menu 17/19, 7 MISMATCH rows ±0 chrome-region, sheet-dispute NOT a regression, R-c' NOT seated, no want-retype, no 19/19 PASS row) — do not quote 19/19 PASS as current truth.
 Re-check: `git log -1 --grep '^P3-MULTIBIND-STOP-1' HEAD` → `0d27f31`; `git status --porcelain` → 3 M trio only.
+
+---
+**P3-ERRATA-STAMP-6 (2026-12-02) — README ownership flag (NOT a content fix).** README.md (and docs/STATUS.md) were sibling-owned R-c seat-lane payload at `c84a08b` intake; committed by the public-status lane (`8b19ede`), later re-dirtied by the R-c lane, now clean — integrator must confirm the R-c lane's disposition of the README/STATUS dirt (revert/discard); this stamp is a flag only.
+Corrected fact: file is clean at HEAD (`git status --porcelain` shows no M for README.md); ownership ambiguity unresolved — no content claim here is authoritative on disposition.
+Re-check: `git log --oneline -1 -- README.md` → `8b19ede`; `git status --porcelain -- README.md` → empty.
