@@ -189,3 +189,24 @@ From `docs/p3-t3-arm-1.md` §5 (seat law from brief §1: 1 event / cap 2, HARD C
 **CARD-READY-FOR (T2→T3 wake, trigger only).** Pre-inked — trigger (T2 landing) not landed at write-step HEAD `eecbe33`; the card is complete for the trigger. No PARTIAL rows — the card is complete; the trigger is what is unlanded. T3 PARKED until T2 lands; re-arm at T2 landing.
 
 *Claims==stat: docs/p3-t3-wakeprep-1.md (1 file). Submodule gitlink `8369a016f…` held; 0 M live; untracked = 5 build/ dirs + scratch/ (shape only); in-flight sibling docs untouched; no -A/amend/push/kanban/builds; disc paths never printed; local_assets path-class only; Scott Lowry identity.*
+
+---
+
+**P3-T2L-STAMP-2 (2026-12-02) — T2-landing errata stamp (append-only, zero-build, own-path explicit pathspec; committed reads only — host/ working tree never read/staged/touched, T3 seat stopped-as-payload per 1057347; submodule gitlink 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Re-verified at HEAD `d3145e7` (305c9e4 P3-T2-SEAT-1 in history; T3 seat STOPPED per 1057347 — 6 host/ files dirty as payload). No landed text rewritten.
+
+1. **T2 intake rows — stale.**
+   stale: §1 header note "tts 0 / g9_t2_ 0 / title_scene_instance 0 refs" + §1 row 14 "T2 intake rows (tts == 0 / g9_t2_ == 0 / title_scene_instance refs == 0 / anchored `^P3-T2-SEAT` == 0) | 0 / 0 / 0 / 0 — live committed | PASS — T2 UNLANDED (trigger unmet; T3 PARKED)"
+   corrected: T2 LANDED at 305c9e4 — tts ≥ 1 (4 lines: SRC :62 + slice_fn/keep :160-168 + guard :443); g9_t2_ ≥ 1 (14 lines: seam 12 + prelude 2); title_scene_instance ≥ 1 (1 file, 4 lines); anchored `^P3-T2-SEAT-1` == 1 (305c9e4b8fdf…). EV-4 link gap CLOSED (T2's added def row: `keep(*emit_data(\"tts\", [\"TTitleScene *title_scene_instance;\"]))` + gen :461-462).
+   re-check: `git grep -c 'title_scene_instance' HEAD -- host/` → 1 file; `git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -cF 'g9_t2_'` → 12.
+
+2. **VERIFY-NOW tip-position + tts expectation — stale.**
+   stale: §3 "git log -1 --format=%s | grep -c '^P3-T2-SEAT' # expect 1 — T2's landing commit" + "git show HEAD:host/bringup/gen_ladder9_trial.py | grep -c '\"tts\"' # expect 1 (T2's own \"tts\" def row)"
+   corrected: tip-position trap — live tip is `d3145e7` (P3-TITLE-SUBJ-PRECHECK-1), so `git log -1` reads 0; the anchored rev-list form returns 305c9e4b8fdf…. tts grep count is 4 (semantic ≥1, NOT ==1). Do NOT read the tip-position gate as the T2-landed proof.
+   re-check: `git rev-list -1 --grep='^P3-T2-SEAT-1' HEAD` → 305c9e4b8fdf…; `git show HEAD:host/bringup/gen_ladder9_trial.py | grep -c '\"tts\"'` → 4.
+
+3. **T2-unlanded state / verdict — stale.**
+   stale: §5 abort row 1 "T2 unlanded/stopped (§3 rows 2–6 fail…)" + §7 "T3 trigger UNLANDED: \"tts\" == 0, g9_t2_ == 0, title_scene_instance refs in host/ == 0 (EV-4 link gap live) — T2 seat unrun; T3 PARKED behind T2" + §8 "CARD-READY-FOR (T2→T3 wake, trigger only). Pre-inked — trigger (T2 landing) not landed at write-step HEAD `eecbe33`"
+   corrected: trigger LANDED at 305c9e4 — §4a's dispatch condition is MET, BUT the T3 seat is STOPPED mid-hunks per 1057347 (H1-H10+R1-R3 typed, UNVERIFIED; T-d+battery+land NOT run; 6 host/ files dirty as payload) — the wake must RESUME the stopped seat (finish T-d, battery, ONE P3-T3-SEAT-1 commit), NOT dispatch a fresh T3. g9_log[256] == 1 / [512] == 0 stands (T3 unlanded).
+   re-check: `git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -c 'g9_log\\[256\\]'` → 1; `git log --format=%s | grep -c '^P3-T3-SEAT-1 '` → 0.
+
+Claims==stat: docs/p3-t3-wakeprep-1.md (1 file).
