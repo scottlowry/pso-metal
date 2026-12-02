@@ -193,3 +193,8 @@ This guardrail applies to: R-c' (17/19, rc=4), RD-MULTIBIND (the host engine fix
 **Verdict: PREVIEW-EXITCODE-ERRATA-READY.** The errata is documented, the fix is pre-typed (one-line-hunk per leg, byte-count-neutral alternative included), the re-witness rows are enumerated honestly, and the guardrail is confirmed. **No ship code lands from this lane** — preview.sh is the in-flight R-c' payload path; the hunk rides the next preview.sh-touching seat event (BK preferred), with run.sh rc=0 same-run.
 
 *Claims==stat: docs/p3-preview-exitcode-1.md (1 file).*
+
+---
+**P3-L2-STAMP-10 (2026-12-02) — preview-exitcode-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :3 ("sibling in-flight R-c' trio ... uncommitted") / :124 ("preview.sh is the in-flight R-c' payload path (M, +9 lines, uncommitted)") / :146 (17/19 rc=4 run — historical errata subject).
+Corrected: trio COMMITTED via P3-RC-RESEAT-2 `b21b669` (preview.sh 342L, chrome-supply hunk +9, 0 M); the 17/19 driver-rc=4 errata subject was the engine-landing shape — superseded by 19/19 + run.sh rc=0 at b21b669. preview.sh is no longer a live payload path.
+Re-check: `git show HEAD:host/gx/preview/preview.sh | wc -l` -> 342; `git status --porcelain -- host/` -> empty.
