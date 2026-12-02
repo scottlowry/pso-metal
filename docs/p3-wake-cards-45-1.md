@@ -224,3 +224,9 @@ Re-check: `git status --porcelain -- host/ | grep -c '^ M'` -> 0; `git log -1 --
 - R-c' retired (DONE at b21b669); trio-dirt premises retired; T2 PARKED-until-Rc rows retired.
 
 Landed text never rewritten; append-only. No seats dispatched by this lane. Identity: Scott Lowry <Scott@ScottLowry.net>. Claims==stat: docs/p3-wake-cards-45-1.md (1 file).
+---
+## WAKE-CARDS-REFRESH-2 (2026-12-02, easy-tier mechanical stamp; verified at HEAD e6ee12a)
+1. Fleet RE-TIERED per Scott: 12 subs — easy 6x Qwen3.6-35B-A3B-oQ4e-mtp:coder (4 m5u + 2 m3u, command-list lanes only) | medium 4x Inkling-2-Mini (m5u) | hard 2x ThinkingCap-Qwen3.8-Flash-Next-oQ4e-mtp:think-1m (m3u, adjudication/audit). keep-N watchdog CAP now 12.
+2. T3 card state: seat STOPPED mid-hunks (1057347 stop-datum; 6 host/ files dirty as PAYLOAD — H1-H10+R1-R3 typed UNVERIFIED); WAKE = RESUME payload (finish T-d per td-presheet PRE-TYPED + battery + ONE P3-T3-SEAT-1 commit), NOT fresh dispatch.
+3. T2 LANDED 305c9e4; audit T2-CLAIMS-VERIFIED 92546f0; supply-status-3 4e655b6: A1 = file-drop-only gate now.
+4. Pin-bump posture: BUMP-HOLDS-STILL (openset-3 0eeaa9d); bump-with-433-wait stands.
