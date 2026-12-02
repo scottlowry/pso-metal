@@ -191,6 +191,15 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
       exit 3
     fi
     export GX_MENU_FON="$RB_FON"; export GX_MENU_GVP="$RB_GVP"
+    RB_GVR="$LOGO_ASSETS/sinbd.gvr"
+    RB_CLUT="$LOGO_ASSETS/hyouji_a.gvp"
+    if [ ! -f "$RB_GVR" ] || [ ! -f "$RB_CLUT" ]; then
+      log "menu UNAVAILABLE: R-c chrome supply not present (subject is conditional on local_assets by design since P3-R-c)"
+      echo "  Land sinbd.gvr + hyouji_a.gvp in host/bringup/local_assets (gitignored — fnv+dims receipts only)." >&2
+      echo "  (exit 3; not a render failure)" >&2
+      exit 3
+    fi
+    export GX_MENU_GVR="$RB_GVR"; export GX_MENU_CLUT="$RB_CLUT"
     PREF_OK=0
     if [ "${PREVIEW_FORCE_NO_TCC:-0}" != 1 ] && [ -x "$WINLIST" ]; then
       for PROBE_ID in $("$WINLIST" --all 2>/dev/null | head -5 | cut -d'|' -f1); do
