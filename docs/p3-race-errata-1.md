@@ -23,3 +23,10 @@ intake-pack-1 = d8d730f; title-debt-census-1 = owner's own commit when it lands,
 this disclosure; mergeday-precode-1 = still untracked live lane work, unassigned by design.
 Sibling lanes disclosed in-commit; content byte-identical; no rewrite. Re-check:
 git show --stat cda1128 4ac2e7f d8d730f 99b5295.
+
+## APPEND 2026-12-02 (integrator) — reseat-seat sweep, third incident on record
+
+579217b (P3-RC-RESEAT STOP datum) bare-committed mid-lane and swept sibling docs/p3-dispatch-pack-2.md;
+its message line "explicit pathspec" is FALSE for that commit — disclosure rides fc6dd13, which is the
+authoritative own-path landing of dispatch-pack-2 (latest-own-path law). No rewrite. Trio payload state
+unchanged by the sweep (docs only). Re-check: git show --stat 579217b fc6dd13.
