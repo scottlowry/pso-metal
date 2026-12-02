@@ -150,3 +150,26 @@ P3-T5-DBLRUN-REAUDIT-1 stamp (append-only, zero-build, HEAD b692adf):
 ```
 
 *Claims==stat: docs/p3-t5dblrun-reaudit-1.md (1 file)*
+
+---
+
+## 7. UNWALKED / DEFERRED rows (honesty close-out, append-only)
+
+Rows NOT machine-walked this turn — marked UNWALKED, never inferred from a passing cite:
+
+1. **Trio-capture pins** `c5dbc75d…/18011 B · d5ede9bb…/29799 B · 0da56e92…/12082 B` + screen/canvas fnvs
+   (`0x40CAE59E0D47FF9C` / `0xFC6DDD859FC8C462`) — zero-move promise only; NOT re-derived this turn
+   (era/object-level, not machine-checkable from this lane). Carried as pins, not as verified values.
+2. **Presheet §2 per-leg era rows** (L1–L6 acceptance legs vs era pin `8369a016f`) — NOT re-derived;
+   the card cites only the N=121 protocol constants + six-anchor frame set (f=0→127/30→255/60→127/90→0/119→120
+   + wrap f=120≡f=0), which STAND.
+3. **Eyeball-pack §1 frame-set B body** — only the §1 frame-set header + §5 two-independent-images rule
+   verified; the per-frame invocation body (§1/§3) NOT re-derived.
+4. **H-B class engine shift** — reused, not re-derived: `5e3e2fe` (P3-T4SYNTH-PRECHECK-1) already proved
+   H-B anchor SHIFT `:96-102 → :107-110` (gxh_dl_draw_plate, engine landed 2082ffb, symbol+signature STANDS).
+   Consistent with this turn's HEAD grep (decl at `:107`, gx_dl.h); not re-derived here.
+
+Everything else in §1–§6 (trigger rows 1–6, cite-ledger rows 1–24, gate legs, ledger T5 rows) IS walked and
+verified above. Verdict unchanged: **NEEDS-STAMP**. Card NOT edited; no GO flips; no dispatch.
+
+*Claims==stat: docs/p3-t5dblrun-reaudit-1.md (1 file)*
