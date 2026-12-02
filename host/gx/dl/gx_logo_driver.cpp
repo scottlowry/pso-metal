@@ -917,6 +917,13 @@ int main(void) {
      * vs its row-shuffled baseline: correct TI 8x4 decode of real art lands
      * ~0.3, the planted WRONG-decode CANARY (same pixels expanded FLAT —
      * the pre-fix behavior, the owner's "random lines") must land >=0.5.
+     * Band law (RC-L7P4-1 re-derivation, docs/p3-l7p4-refix-1.md §2): the 0.500
+     * floor is the owner-verified board tile-pair midpoint (TI 0.2763 / FLAT
+     * 0.7164, docs/p2-oracle-1.md §5) under THIS normalized ratio metric and is
+     * palette-LAW-STABLE: V-bitrep moves TI->0.2625 / canary->0.6851 (margins
+     * -47.5% / +37.0%). The 0.4821 "teeth loss" (docs/p3-a3-impact-1.md §2) was
+     * the UNNORMALIZED proxy (adjacent MAD/255, no shuffle denominator) — not
+     * this instrument; floor holds, do NOT re-tune on proxy numbers.
      * Gate can fail both ways: PASS requires tiled-metric < 0.5 AND
      * canary-metric >= 0.5. Both printed. Fixture regime (no genuine blob)
      * SKIPS the metric but keeps the count (era regime = 13 legs). */
