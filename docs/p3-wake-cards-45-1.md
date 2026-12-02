@@ -180,3 +180,7 @@ git show HEAD:host/gx/dl/gx_logo_driver.cpp | grep -cF 'void controller_stuff(vo
 - **Drift watch:** HEAD 88edd5c at write step; re-resolve same-turn at commit step and record both. Submodule `8369a016f` held; checkout untouched; committed reads only.
 
 *Claims==stat: docs/p3-wake-cards-45-1.md (1 file)*
+
+---
+
+**P3-SQ-FIRE-6 (2026-12-02) — §1a row 41 refresh (zero-build, append-only).** Re-verified at fire time (HEAD `51b8e58`, sibling lanes live mid-lane). Line 41's "live 8 — 5 build/ + scratch/ + sibling docs + this card" is stale on the sibling-docs + this-card composition. Live `??` = 6 lines (5 build/ dirs `build/bringup/` `build/gxdl/` `build/gxwindow/` `build/input/` `build/vi_branch/` + `scratch/`), no sibling docs untracked at fire time — `git status --porcelain` re-checked same-turn. Sibling lanes in-flight mid-lane (`docs/p3-t2-fixprep-1.md` staged — sibling, NEVER staged/touched by this lane). 3 M trio unchanged (R-c' payload, never read/staged/touched). Landed text never rewritten; successor stamp only.
