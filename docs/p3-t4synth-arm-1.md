@@ -137,3 +137,6 @@ Claims==stat: docs/p3-t4synth-arm-1.md (1 file).
 ---
 
 **P3-SQ-FIRE-2 (2026-12-02) — §8 landed-text refresh (zero-build, append-only).** Re-verified at fire time (HEAD `51b8e58`, sibling lanes live mid-lane). The §8 landed text (line 88 VERIFY-NOW block "+ live sibling docs" tail and line 117 prior-state "?? = 5 build/ dirs + scratch/ + sibling docs") is stale on the sibling-docs tail. Live `??` = 6 lines (5 build/ dirs `build/bringup/` `build/gxdl/` `build/gxwindow/` `build/input/` `build/vi_branch/` + `scratch/`), no sibling docs untracked at fire time — `git status --porcelain` re-checked same-turn. Sibling lanes in-flight mid-lane (`docs/p3-t2-fixprep-1.md` staged — sibling, NEVER staged/touched by this lane). 3 M trio unchanged (R-c' payload, never read/staged/touched). Landed text never rewritten; successor stamp only. Dispatch gate unchanged (P2/P3/P4/B4 UNSATISFIED); T4-synth stays PARKED.
+
+---
+**P3-L2-STAMP-4 (2026-12-02) — row 4 collapse pointer (§7 AMEND-FOLD).** Stamp already fired pre-landing as P3-ERRATA-STAMP-7 `064b0e7` + P3-T4SYNTH-STAMP-1 `b692adf` — collapse to one-line pointer, no re-append. Trio now COMMITTED (b21b669, 0 M); landing facts: 19/19 + run.sh rc=0; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L. Re-check: `git status --porcelain -- host/ | grep -c '^ M'` -> 0.
