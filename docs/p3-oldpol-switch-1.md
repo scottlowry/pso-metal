@@ -220,3 +220,20 @@ Invariant idx0 (`0xFFFF` → (255,255,255,255)) under BOTH states — 15/16 menu
 Discipline: ZERO-BUILD (no make/ninja/run.sh/preview/binary/build/ writes by this lane; python stdlib only on the committed TLUT bytes — the six-cell cross-check was a sanity confirm of the pair-render numbers, not a re-derivation); repo reads `git show HEAD:<path>`; submodule gitlink `8369a016f` untouched; committed reads only; disc paths never printed; local_assets path-class only, bytes never committed; no -A/amend/push/kanban/builds; Scott Lowry identity; own-path add exactly this file.
 
 *Claims==stat: docs/p3-oldpol-switch-1.md*
+
+---
+
+## ERRATA — P3-OLDPOL-STAMP-1 (dated 2026-12-02, append-only, ZERO-BUILD)
+
+Post-2082ffb stamp fire (authority: docs/p3-oldpol-reaudit-1.md @ c3ed698; intake f261291). Every underlying fact re-verified at current HEAD c3ed698 via `git show HEAD:` committed reads only — working tree never read as source; 3 dirty trio files (gx_menu_dl.h / gx_menu_driver.cpp / preview.sh) NEVER read/staged/touched; docs/p3-mergeday-precode-1.md NEVER staged; submodule gitlink `8369a016f` ls-tree same-turn; no -A/amend/push/kanban/builds; Scott Lowry identity; own-path add exactly this file. Landed text never rewritten — this block is the only change. All 8 queued stamp lines FIRED.
+
+1. **§5 meter table, menu legs row:** `14/14 PASS (post-E2, incl. id-8 CA-A3-2)` → `17/19 PASS (post-2082ffb P3-RD-MULTIBIND-1: 13 builders/fnv + 4 canary spawns + 1 ±0 readback + 1 stats law; 7 MISMATCH rows; verify_failures=1)` — NOT re-pinned to 19/19 (sibling sheet-dispute @ 0d27f31; R-c NOT seated).
+2. **§5 meter table, canaries row:** `8 forked children, all pass` → `8 forked children (committed ids 1..8, RB_CANARY_MAX 8 @:57 count==1, roster 1..8); 2082ffb receipt counts 4 canary spawns; NOT all pass` — do NOT claim "all pass".
+3. **§5 meter table, menu UNSET row:** `14/14 MUST NOT MOVE under UNSET` → re-pin against post-engine committed law (`vtxdesc_cmds==3 && dl_calls==2 && clrpos_flushes==0 && tris_emitted==20 && verts_decoded==40 && frames_presented==1 && verify_failures==0` — committed :461-464, count==1 at HEAD), NOT the engine commit's report line (dl_calls==3 / verts==100 / tris==50) — the two disagree (sheet-dispute @ 0d27f31).
+4. **§2.2 static-pointer site:** `~:112` → `:113` (`gxh_tlut_rgba8` anchor, count==1 at HEAD; static `gxh_fmt2_decode` pointer inserted just before it; fmt==2 branch :135-140 byte-identical; oldpol :59-71; new-law :73-87; canary direct oldpol calls :272-273 count==2).
+5. **§2.3 menu env-read site:** memcmps cite `:423-446` → `:427-445` (R-a :435-437 = built_a/built_b memcmp CHECKs; R-b :444-445 = built_bs memcmp CHECK — grep-verified at HEAD; region boundaries :426-447); page fnv cite `:447-452` → `:446-447` (rb_fnv CHECK :446-447, count==1). ±0 readback :454 OK; stats CHECK :461-464 OK.
+6. **§2.3 logo env-read site:** first render-path use of `g_host_tlut_banks[0].fmt` → `:813` (card said :806 — :806 is the L7-T1 era-CLUT block start; :813 is the first actual .fmt use, count==3 at HEAD: :813/:828/:934); L7-C1E golden-fidelity cite `:806-822` → `:821-822` (CHECK at :821-822; region :806-822 retained as the leg span). L7-C2E :831-833 OK; L7-P1/P2/P3 :875/:900/:913 OK; L7-P4 :985-989 OK (CHECK :985-987); dump-hook :1780 OK; final return :1786 OK; T6a :90 + include block :16-21 OK; 42 naive CHECK( OK.
+7. **§2.5 R-c zone note:** engine landing 2082ffb (P3-RD-MULTIBIND-1) did NOT touch gx_menu_driver.cpp — 2082ffb touched only gx_dl.c/gx_dl.h/gx_dl_metal.m (gx_dl.h now 138L); menu driver last committed at aad13b8/3f453c7 (post-E2); R-c remains unlanded (filemap row 1, 3 dirty trio files uncommitted) — do NOT dispatch R-c against 2082ffb.
+8. **§4 cite list:** add 2082ffb (P3-RD-MULTIBIND-1) + 0d27f31 (stop-datum) as post-intake engine landings (intake f261291 → current c3ed698); menu receipt 17/19 (not 19/19); R-c NOT seated; existing cites (pair-render f3fef5e + 6dc785e; filemap 282a817; wake-cards b4f8aed; e1-shift 7600a02) all present at HEAD.
+
+*Claims==stat: docs/p3-oldpol-switch-1.md (1 file, append-only errata block)*
