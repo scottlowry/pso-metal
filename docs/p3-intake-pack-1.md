@@ -136,3 +136,9 @@ Ordered by blocking-ness. All asks OPEN/ABSENT unless marked.
 ## 7. Discipline + stamp
 
 Zero-build: no make/ninja/run.sh/preview/binary. Committed reads only. Submodule checkout + gitlink untouched. No -A/amend/push/kanban. Sibling docs cited read-only, never staged or touched. The 3 dirty trio files are R-c' payload — NEVER read as source, never staged, never committed by this lane. Disc paths never printed; local_assets path-class only. No staged content left behind. Identity: Scott Lowry <Scott@ScottLowry.net>. Claims==stat: docs/p3-intake-pack-1.md (1 file).
+
+---
+
+## 8. Lane log (appended at commit time)
+
+**P3-INTAKE-PACK-1 commit-step note (2026-12-02):** this file was staged mid-lane and swept into sibling commit `b0ecfb4` (STATUS errata) and later `cda1128` (T3-ARM errata) — the concurrent sibling lanes race the shared index with plain commits that sweep any staged content; neither sibling commit is mine to amend (no amend law). The committed blob is verified byte-identical to the file this lane authored (138 lines, `diff` clean). This commit lands the honest stamp: content landed; attribution disclosed here and in the commit message. Claims==stat: docs/p3-intake-pack-1.md (1 file).
