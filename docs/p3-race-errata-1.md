@@ -14,3 +14,12 @@ consolidation.
 Discipline: zero builds; submodule untouched @8369a016f; own-path add exactly 1 file; no -A, no
 amend, no push (this doc), no kanban; Scott Lowry identity; disc paths never printed.
 Claims==stat: docs/p3-race-errata-1.md
+
+## APPEND 2026-12-02 (integrator) — wave-3 race, second incident on record
+
+docs/p3-intake-pack-1.md swept into cda1128 (STAMP-3) and 4ac2e7f (intake-pack message rode sibling
+census file); b0ecfb4 reset-cleaned, re-landed as 99b5295. Authoritative landings (latest own-path):
+intake-pack-1 = d8d730f; title-debt-census-1 = owner's own commit when it lands, else 4ac2e7f with
+this disclosure; mergeday-precode-1 = still untracked live lane work, unassigned by design.
+Sibling lanes disclosed in-commit; content byte-identical; no rewrite. Re-check:
+git show --stat cda1128 4ac2e7f d8d730f 99b5295.
