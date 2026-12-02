@@ -118,3 +118,8 @@ git status --porcelain | grep '^??'                                           # 
 - **T5 is downstream (row 9):** this card's dispatch arms T5 only after T4 lands — T5 trigger per `docs/p3-t5-arm-1.md` (k4 receipt + SG-3 golden + title surface present).
 
 Cites ancestor-of-write-HEAD `73e3e83` verified same-turn: `718b545` `c797bc0` `2d1398b` `765c2b6` `3818bf5` `4cdf20b` `1cc22a8` `2897ed4` `69aa327` YES; `93f0e5fa` = waiver-LAW value, never ancestor-claimed. Discipline: no -A, no amend, no push, no kanban, no builds; Scott Lowry identity; committed reads via `git show HEAD:` only; working tree never read as source; submodule gitlink `8369a016f` verified same-turn, checkout untouched; disc paths never printed; local_assets path-class only; sibling docs (p3-t45-post-land-recheck-1.md, p3-t2-arm-1, p3-rc-arm-1, p3-bk-arm-1, p3-t6a-arm-1) stayed out, cited read-only. Claims==stat: docs/p3-t4synth-arm-1.md (1 file)
+
+---
+**P3-ERRATA-STAMP-7 (2026-12-02) — t4synth-arm §4 P-gates note.** §4 line 60's "R-c landed — RB_CANARY_MAX 12" P1–P4 gate is unsatisfied (live RB 8).
+Corrected: trigger `2082ffb` P3-RD-MULTIBIND-1 LANDED but the reseat did NOT land — stop-datum `0d27f31` P3-MULTIBIND-STOP-1 (menu 17/19, 7 MISMATCH rows ±0 chrome-region, sheet-dispute NOT a regression, R-c' NOT seated, no want-retype, no 19/19 PASS row); card honestly parks — do NOT dispatch on this card until P1–P4 flip GO.
+Re-check: `git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -n "RB_CANARY_MAX"` → 8 @:57; `git log -1 --grep '^P3-MULTIBIND-STOP-1' HEAD` → `0d27f31`.
