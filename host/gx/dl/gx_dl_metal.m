@@ -24,7 +24,14 @@ static CAMetalLayer           *g_layer;
 static id<MTLCommandBuffer>    g_last_cb;
 static id<CAMetalDrawable>     g_last_drawable;
 static id<MTLRenderPipelineState> g_pso;
-static id<MTLTexture>          g_tex;
+/* P3-MULTIBIND-1: generation-keyed texture store (per-frame ring, 8 slots).
+ * Slots survive across frames — the L9 hold loop re-presents 61 times with
+ * the G1 bind, so a frame N texture must stay valid in frame N+1. Slots are
+ * overwritten when a new generation in the next frame rebinds the same index;
+ * the per-frame generation counter resets at the gx_dl_present boundary. */
+#define MAX_TEXGEN 8
+static id<MTLTexture>          g_tex_store[MAX_TEXGEN];
+static id<MTLTexture>          g_tex;   /* last-bound (diagnostics/roundtrip only) */
 static id<MTLSamplerState>     g_smp;
 static id<MTLSamplerState>     g_smp_lin;    /* P3-SEQ9 R-d1: era LINEAR/LINEAR */
 static id<MTLSamplerState>     g_smp_use;    /* selected by GX_DL_FILTER        */
@@ -218,15 +225,17 @@ int gxh_dl_open(unsigned width, unsigned height) {
     }
 }
 
-void gxh_dl_set_texture(unsigned w, unsigned h, const unsigned char *rgba8) {
+void gxh_dl_set_texture(unsigned w, unsigned h, const unsigned char *rgba8, unsigned gen) {
     @autoreleasepool {
+        if (gen >= MAX_TEXGEN) { fprintf(stderr, "gxh_dl: gen %u out of ring — fail-loud\n", gen); return; }
         MTLTextureDescriptor *td = [MTLTextureDescriptor
             texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
                                          width:w height:h mipmapped:NO];
         td.usage = MTLTextureUsageShaderRead;
-        g_tex = [g_device newTextureWithDescriptor:td];
-        [g_tex replaceRegion:MTLRegionMake3D(0, 0, 0, w, h, 1)
+        g_tex_store[gen] = [g_device newTextureWithDescriptor:td];
+        [g_tex_store[gen] replaceRegion:MTLRegionMake3D(0, 0, 0, w, h, 1)
                  mipmapLevel:0 withBytes:rgba8 bytesPerRow:w * 4];
+        g_tex = g_tex_store[gen];   /* last-bound (diagnostics only) */
         if (getenv("GX_DL_TEXP")) {   /* upload roundtrip verify */
             unsigned char rb[64];
             [g_tex getBytes:rb bytesPerRow:w * 4
@@ -238,7 +247,16 @@ void gxh_dl_set_texture(unsigned w, unsigned h, const unsigned char *rgba8) {
     }
 }
 
+/* P3-MULTIBIND-1: one pass descriptor per present (FIRST segment's clear —
+ * later segments draw LoadActionLoad-style onto the SAME drawable: no later
+ * pass, no re-clear — pass N must never wipe pass N-1). One pass, ONE
+ * present, ONE g_last_drawable per present (sampling is end-of-present).
+ * The segment loop mirrors the proven gxh_dl_draw_plate pattern: per-segment
+ * setFragmentTexture + drawPrimitives over the merged batch. */
+typedef struct GxhSegment { unsigned vstart, nverts, texgen; } GxhSegment;
+
 int gxh_dl_draw(const float *vc, unsigned nverts,
+                const GxhSegment *segs, unsigned nsegs,
                 double r, double g, double b, double a) {
     @autoreleasepool {
         if (!g_layer || !g_pso || !g_tex) return 3;
@@ -246,7 +264,7 @@ int gxh_dl_draw(const float *vc, unsigned nverts,
         if (!d) { fprintf(stderr, "gxh_dl: nextDrawable nil\n"); return 5; }
         MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor new];
         rpd.colorAttachments[0].texture     = d.texture;
-        rpd.colorAttachments[0].loadAction  = MTLLoadActionClear;
+        rpd.colorAttachments[0].loadAction  = MTLLoadActionClear;   /* FIRST segment: clear */
         rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
         rpd.colorAttachments[0].clearColor  = MTLClearColorMake(r, g, b, a);
 
@@ -254,15 +272,24 @@ int gxh_dl_draw(const float *vc, unsigned nverts,
         id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rpd];
         if (!enc) return 3;
         [enc setRenderPipelineState:g_pso];
-        [enc setFragmentTexture:g_tex atIndex:0];
-        [enc setFragmentSamplerState:g_smp_use atIndex:0];  /* R-d1 regime select */
         if (nverts) {
             id<MTLBuffer> vb = [g_device newBufferWithBytes:vc
                 length:nverts * 8 * sizeof(float)
                options:MTLResourceStorageModeShared];
             [enc setVertexBuffer:vb offset:0 atIndex:0];
-            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0
-                    vertexCount:nverts];
+        }
+        for (unsigned i = 0; i < nsegs; i++) {
+            if (segs[i].nverts == 0) continue;
+            unsigned texgen = segs[i].texgen;
+            if (texgen >= MAX_TEXGEN || !g_tex_store[texgen]) {
+                fprintf(stderr, "gxh_dl: segment %u: no texture for gen %u — fail-loud\n", i, texgen);
+                return 3;
+            }
+            /* LATER segments: LoadActionLoad semantics — same pass, no clear */
+            [enc setFragmentTexture:g_tex_store[texgen] atIndex:0];
+            [enc setFragmentSamplerState:g_smp_use atIndex:0];  /* R-d1 regime select */
+            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:segs[i].vstart
+                    vertexCount:segs[i].nverts];
         }
         [enc endEncoding];
         [d present];
@@ -557,5 +584,6 @@ void gxh_dl_close(void) {
         g_layer = nil; g_last_cb = nil; g_last_drawable = nil;
         g_pso = nil; g_tex = nil; g_smp = nil;
         g_smp_lin = nil; g_smp_use = nil; g_pso_plate = nil;
+        for (unsigned i = 0; i < MAX_TEXGEN; i++) g_tex_store[i] = nil;
     }
 }

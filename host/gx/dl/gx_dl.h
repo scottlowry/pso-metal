@@ -73,14 +73,22 @@ void  gx_dl_viewport(f32 l, f32 t, f32 w, f32 h);
 /* clear color for the frame (GXSetCopyClear analogue on this path) */
 void  gx_dl_clear_color(GXColor c);
 
+/* P3-MULTIBIND-1: per-display-list-call segment table entry.
+ * texgen = bind generation at call time (per-frame ring, 8 slots). */
+typedef struct GxhSegment { unsigned vstart, nverts, texgen; } GxhSegment;
+
 /* ---- host Metal backend (gx_dl_metal.m; W's gx_metal.m pattern, extended
  *      with a textured-quad pipeline — host/gx top level is W-closed, so the
  *      proven window/readback code is duplicated here, not refactored). ---- */
 int   gxh_dl_open(unsigned w, unsigned h);
 void  gxh_dl_close(void);
-void  gxh_dl_set_texture(unsigned w, unsigned h, const unsigned char *rgba8);
-/* draw the accumulated triangle batch over the clear, present. 0 ok. */
-int   gxh_dl_draw(const float *vc, unsigned nverts, /* 8 floats/v: ndc2 clr4 uv2 */
+/* P3-MULTIBIND-1: gen = per-frame bind generation (0..7); >7 fails loud. */
+void  gxh_dl_set_texture(unsigned w, unsigned h, const unsigned char *rgba8, unsigned gen);
+/* draw the accumulated triangle batch over the clear, present, looping
+ * segments in order (FIRST segment: pass LoadActionClear; later segments:
+ * same pass, LoadActionLoad semantics — no re-clear). 0 ok. */
+int   gxh_dl_draw(const float *vc, unsigned nverts,
+                  const GxhSegment *segs, unsigned nsegs,
                   double r, double g, double b, double a);
 /* wait GPU; sample (x,y) points, compare to expected rgba (±2/255).
  * returns bitmask of failed points (0 = all match). */
