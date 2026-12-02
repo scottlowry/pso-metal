@@ -253,3 +253,24 @@ Receipt-message grammar per stamp commit: `P3-LANDING-ERRATA-STAMP-1 (docs only,
 **PREP-READY — NO APPENDS.** All literals recorded (§2), stamps pre-typed (§3), verification greps exact (§4), runbook ordered (§5). **Do NOT dispatch R-c' against 2082ffb** — the engine landed with the gates NOT met (menu 17/19, 7 MISMATCH rows, verify_failures=1, CA-R3 not a true-teeth witness; see docs/p3-multibind-stop-1.md). The six named docs are stale-by-landing; the stamp commits are the only legal way to correct them, one file per commit, after the trigger fires. No build, no push, no kanban, no appends to sibling docs.
 
 *Claims==stat: docs/p3-landing-errata-prep-1.md (1 file)*
+
+## §7 — AMEND-FOLD (2026-12-02) — RUNBOOK-AMEND-1/2 folded from precheck f721b02
+
+Source: `docs/p3-runbook-precheck-1.md` @ `f721b02` (RUNBOOK-AMEND-1/2 + §5 per-row verdicts). Append-only fold; landed text untouched. Fired-stamp shas re-verified same-turn as ancestors of HEAD `2c6f58e` (git merge-base --is-ancestor).
+
+### Corrected §4 grep #6 pattern (verbatim, RUNBOOK-AMEND-1 — replaces the dead gate-row pattern)
+```bash
+git log -1 --format=%B 2082ffb | grep -E '19/19 PASS|verify_failures=0|run\.sh:? ?rc=0' | grep -vE 'NOT met|Honesty rows|gx_dl:'
+```
+(The old pattern `19/19 PASS|verify_failures=0|run.sh rc=0` false-matches the honesty row "19/19 PASS NOT met; verify_failures=0 NOT met" and the gx_dl receipt line "verify_failures=0 — PASS (delta-zero)", and never matches the engine's colon-form `run.sh: rc=0`.)
+
+### Corrected expectation line (RUNBOOK-AMEND-2)
+"expect run.sh rc=0 present (colon form); expect 19/19 PASS and menu-stats verify_failures=0 MISSING (honest 17/19, verify_failures=1)" — at 2082ffb expect exactly ONE matching line (the run.sh row, colon form); rows 1/2 MISSING. At RC-RESEAT-1 landing (healthy doc): expect all 3 rows (19/19 PASS on the menu line, verify_failures=0 on the menu stats line, run.sh rc=0 colon or space form).
+
+### Per-row collapse pointers (stamps already fired — skip or collapse to one-line pointer; do NOT re-append §3.3/§3.4/§3.5/§3.7)
+- Row 3 (docs/p3-t3-arm-1.md, §3.3): fired **P3-ERRATA-STAMP-3 = cda1128** — collapse to one-line pointer; no re-append.
+- Row 4 (docs/p3-t4synth-arm-1.md, §3.4): fired **P3-ERRATA-STAMP-7 = 064b0e7** + **P3-T4SYNTH-STAMP-1 = b692adf** — collapse to one-line pointer; no re-append.
+- Row 5 (docs/p3-meter-ledger-1.md, §3.5): fired **P3-ERRATA-STAMP-5 = 95b7364** — collapse to one-line pointer; no re-append.
+- Row 14 (docs/p3-supply-ask-consol-2.md, §3.7): fired **P3-ERRATA-STAMP-4 = 87ff5d5** — collapse to one-line pointer; no re-append.
+
+Landing-day typing consumes this doc directly: apply the corrected grep #6 pattern + expectation above; rows 3/4/5/14 are already stamped (pointers only); rows 1/2/6–13 unchanged per precheck §5.
