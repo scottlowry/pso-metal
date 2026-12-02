@@ -26,8 +26,8 @@ census `gx_logo_driver.cpp:656→:663`, `:701-708→:708-715`; t1 `strcmp :152�
 rd4 landed deltas (strip forced 10→11, pitch 3→4 gap-27, SEQ8FIX :483-496); datum peek
 `:661-664→:668-671`; rc-prep preview.sh +5 family (menu block **:177-211**, export **:193**,
 select :212-219, dispatch :321, names comment :180-181); repin `gen_input_pump.py` →
-`host/input/gen_input_pump.py`. RGB5A3 witness parked: gate law STAYS landed, rc-retype
-SEAT-READY unmodified — owner discriminator (a3-impact §3 footage pixels) pending.
+`host/input/gen_input_pump.py`. RGB5A3 owner-convicted 2026-11-30; V-bitrep landed 3f453c7
+(E1) + aad13b8 (E2); rc-retype §8 ACCEPTED — R-c reseat blueprint in rc-retype §8.2.
 
 ## 1. Per-file hunk map across the remaining queue
 
