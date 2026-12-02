@@ -99,3 +99,8 @@ untouched. No push. No builds left running.
 
 *Claims==stat: docs/p3-rc-reseat-datum-2.md (1 file). Evidence greps above
 verbatim from /tmp/rc_preview_menu2.log + driver-iter1.out 18:59:37 run.*
+
+---
+**P3-L2-STAMP-8 (2026-12-02) — rc-reseat-datum-2 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :6-8 ("ALIVE UNCOMMITTED" trio @006053b) / :65-66 ("19/19 + driver rc=0; landing subject P3-RC-RESEAT-1" — subject actually P3-RC-RESEAT-2).
+Corrected: trio COMMITTED via P3-RC-RESEAT-2 `b21b669` (CA-11 hunk — plant binds glyph texture after LIST-C; 19/19 + run.sh rc=0); landing subject is `P3-RC-RESEAT-2`, not P3-RC-RESEAT-1; 0 M; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L.
+Re-check: `git log -1 --format=%s b21b669` -> P3-RC-RESEAT-2; `git status --porcelain -- host/` -> empty.
