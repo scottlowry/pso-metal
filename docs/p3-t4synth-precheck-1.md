@@ -156,3 +156,29 @@ SATISFIED-SINCE. Card at 69857c5 needs only a stamp: (a) P1 SATISFIED-SINCE @f82
 anchor SHIFT :96-102 → :107-110; (c) §8 "??" shape stale (5 build dirs + scratch/); (d) §5 fnv
 literal-command py3 bug noted — expected golden STANDS. NO retype of the dispatch GOAL paragraph,
 §4 gate, or §5/§6 rows. T4-synth stays PARKED behind T6a; do NOT dispatch against HEAD `f261291`.
+
+---
+
+**P3-T2L-STAMP-4 (2026-12-02) — T2-landing errata stamp (append-only, zero-build, own-path explicit pathspec; committed reads only — host/ working tree never read/staged/touched, T3 seat stopped-as-payload per 1057347; submodule gitlink 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Re-verified at HEAD `d3145e7` (305c9e4 P3-T2-SEAT-1 in history). No landed text rewritten.
+
+1. **P2 row — stale.**
+   stale: §1 P2 row "zero `P3-T2-SEAT-1` / `P3-T3-SEAT-1` subjects; `tts` / `g9_t2_` / `title_scene_instance` == 0 | UNSATISFIED — unchanged (T3 seat UNLANDED)"
+   corrected: T2 LANDED at 305c9e4 — `^P3-T2-SEAT-1` == 1; tts ≥ 1 (4 lines); g9_t2_ ≥ 1 (14 lines: seam 12 + prelude 2); title_scene_instance ≥ 1 (1 file, 4 lines); T3 still UNLANDED (hg3 63/64; g9_log 256; `^P3-T3-SEAT-1` == 0 — seat STOPPED per 1057347). P2's T2 half MET; T3 half unmet.
+   re-check: `git rev-list -1 --grep='^P3-T2-SEAT-1' HEAD` → 305c9e4b8fdf…; `git grep -c 'title_scene_instance' HEAD -- host/ | wc -l` → 1.
+
+2. **B4 row — stale.**
+   stale: §1 B4 row "title surface absent (ls-tree title == 0; mk `title:` == 0; preview.sh title == 0; `GX_TITLE_SYNTHETIC` == 0; `GX_TITLE_EXIT`/`GX_TITLE_SLICES` == 0; k4 == 0) | UNSATISFIED — unchanged"
+   corrected: `GX_TITLE_SYNTHETIC` == 2 lines (landed loader); `GX_TITLE_GVM` == 6 lines; `GX_TITLE_SLICES` == 0 / `GX_TITLE_EXIT` == 0 (still absent — T4/T5 env law not landed); ls-tree title == 0 / mk `title:` == 0 / preview.sh title == 0 / k4 == 0 STILL true.
+   re-check: `git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/` → 2; `git grep -c 'GX_TITLE_SLICES' HEAD -- host/` → 0.
+
+3. **stop-10 + H-B rows — stale.**
+   stale: §1 stop-10 row "GX_TITLE_SYNTHETIC == 0; receipts law unchanged | STANDS" + §2b H-B row "absent; no title files anywhere in HEAD (`git grep GX_TITLE_*` == 0; ls-tree title == 0) | STANDS"
+   corrected: `git grep -c 'GX_TITLE_' HEAD -- host/` → 8 lines (1 file: hg3_trial_seam.cpp — T2's landed loader); ls-tree title == 0 stands (gx_title_dl.h/gx_title_driver.cpp absent — T4-absent claim unchanged).
+   re-check: `git grep -c 'GX_TITLE_' HEAD -- host/` → 8; `git ls-tree HEAD host/gx/dl/ | grep -c title` → 0.
+
+4. **2e B2 row — stale.**
+   stale: §2e "B2 UNSATISFIED (T2/T3 seats — hg3 63/64, g9_log 256, 0 T3 markers)"
+   corrected: T2 landed; T3 unlanded (hg3 63 truth/64 label; g9_log 256; 0 T3 markers — `g9_part_ids`/`x:chr-sel-reset`/`HG3.282` == 0). B2's T2 half MET; T3 half unmet.
+   re-check: `git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -c 'g9_part_ids\\|x:chr-sel-reset\\|HG3.282'` → 0.
+
+Claims==stat: docs/p3-t4synth-precheck-1.md (1 file).
