@@ -146,3 +146,24 @@ git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/                                  
 - **T5 is downstream (row 9):** this card's dispatch arms T5 only after T4 lands — T5 trigger per `docs/p3-t5-arm-1.md` (k4 receipt + SG-3 golden + title surface present).
 
 Cites ancestor-of-write-HEAD `9c517b6` verified same-turn: `69857c5` `5e3e2fe` `b692adf` `140749d` `1bade09` `dcf8300` `9c517b6` `b21b669` `f82e564` `2082ffb` `0d27f31` `579217b` `5e3e2fe` YES; `93f0e5fa` = waiver-LAW value, never ancestor-claimed. Discipline: no -A, no amend, no push, no kanban, no builds; Scott Lowry identity; committed reads via `git show HEAD:` only; working tree never read as source; submodule gitlink `8369a016f` verified same-turn, checkout untouched; disc paths never printed; local_assets path-class only; sibling docs cited read-only, never staged or touched; in-flight untracked sibling docs untouched. Claims==stat: docs/p3-t4synth-wakeprep-1.md (1 file).
+
+---
+
+**P3-T2L-STAMP-3 (2026-12-02) — T2-landing errata stamp (append-only, zero-build, own-path explicit pathspec; committed reads only — host/ working tree never read/staged/touched, T3 seat stopped-as-payload per 1057347; submodule gitlink 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Re-verified at HEAD `d3145e7` (305c9e4 P3-T2-SEAT-1 in history; T3 seat STOPPED per 1057347). No landed text rewritten.
+
+1. **T2-in-flight state — stale.**
+   stale: header "T2/T3 in-flight: `^P3-T2-SEAT-1` == 0 and `^P3-T3-SEAT-1` == 0 at write step" + §1 P2 row "hg3 truth 63 / label 64; g9_log[256] @:28 (cap 256, NOT 512); `^P3-T2-SEAT-1` == 0, `^P3-T3-SEAT-1` == 0 | UNSATISFIED — in flight" + §5 "T2/T3/BK/T6a/T4-synth ALL UNLANDED (anchored greps == 0)"
+   corrected: T2 LANDED at 305c9e4 (`^P3-T2-SEAT-1` == 1; tts ≥ 1; g9_t2_ ≥ 1; title_scene_instance ≥ 1); T3 still UNLANDED (hg3 64/63; g9_log 256; `^P3-T3-SEAT-1` == 0 — seat STOPPED per 1057347). P2's T2 half MET; T3 half unmet — T4-synth stays PARKED behind T3 (+ T6a).
+   re-check: `git rev-list -1 --grep='^P3-T2-SEAT-1' HEAD` → 305c9e4b8fdf…; `git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -c 'g9_log\\[256\\]'` → 1.
+
+2. **GX_TITLE_SYNTHETIC == 0 rows — stale.**
+   stale: §1 P4 row "`GX_TITLE_SYNTHETIC` == 0" + §1 B4 row "title surface absent (ls-tree title == 0; mk `title:` == 0; preview.sh title == 0; `GX_TITLE_SYNTHETIC` == 0); k4 == 0 | UNSATISFIED — unchanged"
+   corrected: `GX_TITLE_SYNTHETIC` == 2 lines in hg3_trial_seam.cpp (T2's landed loader: synth opt-in refuse + receipt); ls-tree title == 0 / mk `title:` == 0 / preview.sh title == 0 / k4 == 0 all STILL true (T4/T5 files absent — T4-absent claim unchanged).
+   re-check: `git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/` → 2; `git ls-tree HEAD host/gx/dl/ | grep -c title` → 0.
+
+3. **VERIFY-NOW T2 expectation — stale.**
+   stale: §3 "git log --all --grep='^P3-T2-SEAT-1' --oneline | wc -l # expect 1 at wake (live 0 — EXPECTED-AT-LANDING)" + "git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/ # expect 0 (live 0 — VERIFY-NOW-PASSED)"
+   corrected: T2 landed — live 1 (305c9e4b8fdf…); `GX_TITLE_SYNTHETIC` live == 2 lines (T2's loader landed — the "expect 0" is the pre-T2 T4-absent precondition, no longer valid for the host/ tree; the T4-absent claim is about gx_title files, which remain absent).
+   re-check: `git log --all --grep='^P3-T2-SEAT-1' --oneline | wc -l` → 1; `git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/` → 2.
+
+Claims==stat: docs/p3-t4synth-wakeprep-1.md (1 file).
