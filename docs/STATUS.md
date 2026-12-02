@@ -223,3 +223,8 @@ game content, no internal process vocabulary.*
 - **Dispatch readiness.** a3-fix LANDED; R-c (`10ee3ac`) in flight; T2 (`25ed29d`) fires at R-c landing; T3 (`abb0be2`/`9e69f49`) parked behind T2.
 - **Title milestone band.** Honest estimate — R-c ~25 min (in flight) + T2 ~50 min; zero-further-stops assumption, each further stop ≈ +50 min (not re-derived; re-check at R-c landing HEAD).
 - **Owner asks UNCHANGED** — `docs/p3-supply-ask-1.md` §SUPPLY-CURRENT.
+
+---
+**P3-ERRATA-STAMP-1 (2026-12-02) — STATUS §9/§10 trigger-not-landed claim is FALSE.** §9 line 213 ("trigger RD-MULTIBIND-1 not landed"; "menu 13→14" band wording) and §10 line 221 ("trigger RD-MULTIBIND-1 not landed at this HEAD (anchored subject grep EMPTY)") are stale.
+Corrected: trigger LANDED — `2082ffb` P3-RD-MULTIBIND-1 (engine hunks gx_dl.c / gx_dl_metal.m / gx_dl.h); stop-datum landed `0d27f31` P3-MULTIBIND-STOP-1 (menu 17/19, 7 MISMATCH rows ±0 chrome-region, sheet-dispute NOT a regression, R-c' NOT seated, no want-retype, no 19/19 PASS row — do not quote 19/19 PASS as current truth; §9's "menu 13→14" band wording is also stale vs the 17/19 datum).
+Re-check: `git log -1 --grep '^P3-RD-MULTIBIND-1' HEAD` → `2082ffb`; `git log -1 --grep '^P3-MULTIBIND-STOP-1' HEAD` → `0d27f31`.
