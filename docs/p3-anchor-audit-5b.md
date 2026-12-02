@@ -118,3 +118,8 @@ Baseline flags (from -5): 2 YES / 26 NO. Verdicts use **CONFIRMED** (cite/needle
 **AUDIT-5-COMPLETE.** The §3a NOT-YET-AUDITED list is fully re-verified at post-E2 HEAD `3ca51a3` (3ca51a3 = P3-E1-WITNESS-1, docs-only, zero host/ code delta). E1+E2 are LANDED (3f453c7 + aad13b8 — RB_CANARY_MAX 8, menu 471L, spawn 9/8, oldpol 4 clut / 3 menu, driver 1787L 42/41, 0.4964 still 0, A88C5A36 still 0). The one genuine gap carried by -5 (post-E2 re-verification) is closed by this pass. No doc in the §3a list remains un-verified; remaining items are wake-time duties named in §5. No dispatch authorized by this doc.
 
 Discipline: zero builds/launches; local_assets path-class + hashes only, bytes never committed; era reads object-level @pin, submodule untouched; disc paths never printed; own-path add exactly docs/p3-anchor-audit-5b.md; no -A, no amend, no push; no kanban; Scott Lowry identity; Claims==stat: docs/p3-anchor-audit-5b.md (1 file)
+
+---
+**P3-L2-STAMP-12 (2026-12-02) — anchor-audit-5b landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :17 ("menu A88C5A36 | 0 | CONFIRMED (R-c unlanded)") / :47 ("t2-arm §1 rows 2-5 R-c-landing gates all UNMET (RC-RESEAT=0, 12=0, CHECK=8, A88C5A36=0)").
+Corrected: gates MET at P3-RC-RESEAT-2 `b21b669` — RC-RESEAT=1, RB_CANARY_MAX 12 @:57, CHECK 9, spawn 13/12, A88C5A36 = 2 (>=1), driver 616L; menu 19/19 LANDED-TRUTH; trio committed (0 M).
+Re-check: `git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -c 'A88C5A36FCE92E31'` -> 2; `git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -c 'CHECK('` -> 9.
