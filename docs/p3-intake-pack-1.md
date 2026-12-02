@@ -142,3 +142,56 @@ Zero-build: no make/ninja/run.sh/preview/binary. Committed reads only. Submodule
 ## 8. Lane log (appended at commit time)
 
 **P3-INTAKE-PACK-1 commit-step note (2026-12-02):** this file was staged mid-lane and swept into sibling commit `b0ecfb4` (STATUS errata) and later `cda1128` (T3-ARM errata) — the concurrent sibling lanes race the shared index with plain commits that sweep any staged content; neither sibling commit is mine to amend (no amend law). The committed blob is verified byte-identical to the file this lane authored (138 lines, `diff` clean). This commit lands the honest stamp: content landed; attribution disclosed here and in the commit message. Claims==stat: docs/p3-intake-pack-1.md (1 file).
+
+---
+
+## 9. INTAKE-REFRESH block (P3-INTAKE-REFRESH-1, 2026-12-02)
+
+**HEAD (re-resolved same-turn):** `2c6f58e` (P3-T5DBLRUN-REAUDIT-1-DISCLOSE, 2026-12-02, docs-only). Pack rows were authored at `f261291`; the band f261291..2c6f58e is docs-only sibling commits (host/ committed-tree delta EMPTY; trio + engine files untouched by this lane).
+
+### (1) Queue-state deltas as of now — one re-verify command per row
+
+| Row | Now | Re-verify |
+|---|---|---|
+| HEAD | `2c6f58e` (2c6f58e) | `git rev-parse HEAD` |
+| gitlink `external/pso-decomp` | `8369a016f` — HELD | `git ls-tree HEAD external/pso-decomp` (expect `160000 commit 8369a016f…`) |
+| waiver | `93f0e5fa` | `git show HEAD:host/bringup/waiver-header.sha256 \| cut -c1-8` (expect `93f0e5fa`) |
+| dirt | 3 M trio (`gx_menu_dl.h` / `gx_menu_driver.cpp` / `preview.sh`) + 6 untracked (`build/bringup`, `build/gxdl`, `build/gxwindow`, `build/input`, `build/vi_branch`, `scratch`) — staged EMPTY | `git status --porcelain && git diff --cached --name-only` (expect ` M`×3 + 6 untracked + 0 staged) |
+| engine P3-RD-MULTIBIND-1 | LANDED `2082ffb` | `git log -1 --format=%h --grep '^P3-RD-MULTIBIND-1'` (expect `2082ffb`) |
+| R-c' / RC-RESEAT-1 | **STOP — PARTIAL, NOT SEATED** — `579217b` (menu 18/19; sole FAIL CA-R3/CA-11; 24/24 exact readback; 0 MISMATCH; stats green; run.sh rc=0; trio left dirty uncommitted) | `git log -1 --format='%h %s' --grep '^P3-RC-RESEAT-1'` (expect `579217b`) |
+| rc2-retype | WANT-side adjudication LANDED `aef5e5e` (LIST-D geometry era-true, STAYS; 7 want rows retyped) | `git log -1 --format=%h --grep '^P3-RC2-RETYPE'` (expect `aef5e5e`) |
+| CA-R3 adjudication | **IN FLIGHT — no commit, no doc**: subject grep `^P3-CAR3` / `car3` EMPTY; `docs/p3-car3-adjudicate-1.md` ABSENT (not untracked, not landed) | `git log --oneline --grep='car3'` + `ls docs/p3-car3-adjudicate-1.md` (both EMPTY/ABSENT) — do not fabricate a verdict |
+| t2-wakeprep | `1bade09` LANDED (P3-T2-WAKEPREP-1, T2 PARKED, GOAL paste-ready) | `git log -1 --format=%h --grep '^P3-T2-WAKEPREP-1'` (expect `1bade09`) |
+| runbook-precheck | `f721b02` LANDED (P3-RUNBOOK-PRECHECK-1 — RUNBOOK-AMEND-1/2 numbered, NEEDS-TYPING before runbook fires; runbook does NOT fire now — RC-RESEAT-1 not a landing) | `git log -1 --format=%h --grep '^P3-RUNBOOK-PRECHECK-1'` (expect `f721b02`) |
+| wave5-audit | `743c113` LANDED (P3-WAVE5-AUDIT-1 — SQ1-SQ10 queue queued, fire nothing) | `git log -1 --format=%h --grep '^P3-WAVE5-AUDIT-1'` (expect `743c113`) |
+| t5dblrun reaudit | `3aab964` + `7b8f2cc` (APPEND) + `2c6f58e` (DISCLOSE) — landed, verdict NEEDS-STAMP (cites OK; trigger false; gates FAIL; no GO flips) | `git log -1 --format=%h --grep '^P3-T5DBLRUN-REAUDIT-1'` (expect `2c6f58e`) |
+| public-status-3 | `49ebf71` LANDED (P3-PUBLIC-STATUS-3, README+STATUS) | `git log -1 --format=%h --grep '^P3-PUBLIC-STATUS-3'` (expect `49ebf71`) |
+| t6a arm | `877ce8e` (P3-T6A-ARM-1, OLDER than pack rows — superseded by `ca78ba8` FULL card §2; NOT newer; do not re-read as live) | `git log -1 --format=%h --grep '^P3-T6A-ARM-1'` (expect `877ce8e`) |
+| menu CHECK / spawn / RB_CANARY_MAX | live HEAD (committed, pre-R-c' state): 8 / 9 / 8 @:57 — NOT the post-R-c' 19/19-9/12 values (those are EXPECTED-AT-LANDING only) | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'CHECK('` (expect 8) · `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'spawn_canary('` (expect 9) · `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| sed -n '57p'` (expect `#define RB_CANARY_MAX 8`) |
+| hg3 / driver / g9_log | hg3 label 64 (truth 63); driver 42; g9_log[256] present @`hg3_trial_seam.cpp:28` | `git show HEAD:host/bringup/hg3_trial_test.cpp \| grep -c 'CHECK('` (expect 64) · `git show HEAD:host/gx/dl/gx_logo_driver.cpp \| grep -c 'CHECK('` (expect 42) · `git show HEAD:host/bringup/hg3_trial_seam.cpp \| grep -n 'g9_log\[256\]'` (expect match) |
+| A88C5A36FCE92E31 | 0 (pre-R-c') | `git show HEAD:host/gx/dl/gx_menu_driver.cpp \| grep -c 'A88C5A36FCE92E31'` (expect 0) |
+| title surface | EMPTY | `git ls-tree HEAD host/gx/dl/ \| grep -i title` + `git grep -n 'GX_TITLE_SYNTHETIC' HEAD -- host/` (expect EMPTY) |
+| synth pair | 2 files present | `ls host/bringup/local_assets/ \| grep -i 'title_synth'` (expect 2) |
+| T2 / T3 / BK subjects | EMPTY (T2/T3/BK unlanded) | `git log --oneline --grep='^P3-T2-SEAT-1$'` / `--grep='^P3-T3-SEAT-1$'` / `--grep='^P3-BRANDKNOB-LAND-1'` (expect EMPTY) |
+| pin bump | HELD | `gh pr view 432 --json state,mergeable` + `gh pr view 433 --json state,mergeable` (expect OPEN/MERGEABLE) |
+
+### (2) Corrected legal-now column (at `2c6f58e`)
+
+- **Reseat-v2 is the ONLY legal-now seat-side action** — and only as a reseat re-dispatch decision AFTER the car3 adjudication lands/is ruled. CA-R3 adjudication is IN FLIGHT (no commit, no doc); the trio remains dirty-and-disputed. **Nothing else is seat-legal**: T2 PARKED (t2-wakeprep 1bade09 — do NOT dispatch), T3/BK/T6a/T4-synth/T4-full/T5/owner-eyeball/pin-bump all PARKED/HELD per chain. Paper-only legal actions: (a) disposition the 7-cell sheet-dispute (no blind re-type, no trio edit); (b) BK/T6a paper re-arm reads; (c) T4-synth paper pre-check re-grep (gate stays unmet); (d) T2/T3 paper re-arm reads.
+- **No seat dispatch is legal at `2c6f58e`.** Chain remains parked at R-c-prime/MULTIBIND (SEAT blocker) + CA-R3 adjudication pending. No GO fabricated.
+
+### (3) Supersede-list — pack rows this block overrides
+
+- §1 baseline HEAD row (`f261291…`) — superseded by `2c6f58e`.
+- §1 recent-subjects line — superseded by the refresh block's deltas (f721b02, 743c113, 3aab964..2c6f58e, 1bade09, 49ebf71, 579217b, aef5e5e).
+- §2 row 4 R-c-prime legal-now cell — superseded: reseat-v2 pending car3 card; do NOT dispatch R-c' against 2082ffb as before; the 579217b STOP-PARTIAL datum (18/19, CA-R3 only) supersedes the 17/19 stop-datum.
+- §2 row 5 T2 legal-now cell — superseded: T2 remains PARKED per 1bade09 (T2 PARKED; GOAL paste-ready; do NOT dispatch).
+- §2.1 item 1 — superseded: reseat disposition is now "pending car3 card", not "first action".
+- §2.1 verdict line ("NO seat dispatch legal at f261291") — superseded: NO seat dispatch legal at 2c6f58e (same conclusion, updated HEAD).
+- §3 meter rows (menu 8 / spawn 9 / RB_CANARY_MAX 8 / hg3 64/63 / driver 42 / A88C5A36 0 / g9_log 256) — superseded by the same-turn re-verify values (unchanged numerically; only the HEAD-relative framing updates).
+- §6 re-verify commands — superseded by the refresh-block table (same commands, updated expectations/HEAD).
+- Rows 8 (T6a) — `877ce8e` is NOT newer than the pack; it is superseded by `ca78ba8` FULL card §2 — no re-read as live.
+
+### Discipline / stamp
+
+Zero-build: no make/ninja/run.sh/preview/binary. Committed reads only; trio + in-flight sibling docs (p3-car3-adjudicate-1.md, p3-t2-fixprep-1.md, p3-t3-sliceprediff-1.md, p3-postland-anchor-1.md) NEVER read/staged/touched. Explicit-pathspec add+commit of this file only; no -A/amend/push/kanban; submodule gitlink 8369a016f untouched; no staged content left behind. Identity: Scott Lowry <Scott@ScottLowry.net>. Claims==stat: docs/p3-intake-pack-1.md (1 file).
