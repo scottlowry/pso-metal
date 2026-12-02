@@ -75,3 +75,8 @@ After R-c' lands, [WAKE-Rc-LANDED] GOAL in `docs/p3-wake-cards-45-1.md` @ `b4f8a
 - **Drift watch:** HEAD `f8ee877` at write step; re-resolve same-turn at commit step and record both. Submodule `8369a016f` held; checkout untouched; committed reads only.
 
 *Claims==stat: docs/p3-rcprime-card-1.md (1 file)*
+
+---
+**P3-L2-STAMP-1 (2026-12-02) — rcprime-card-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :3 (trigger NOT landed) / :16 (live f8ee877) / :26 ("no commit — EXPECTED-AT-LANDING") / :37 (RB_CANARY_MAX 8 / CHECK 8 / spawn 9-8 / A88C5A36=0 / 17-19) / :63 ("No T2 dispatch is authorized at this HEAD") / :70/:72/:75 (f8ee877 drift watch).
+Corrected: RC-RESEAT-2 `b21b669` LANDED (CA-11 hunk; 19/19 + run.sh rc=0) — trio COMMITTED (0 M); menu 19/19 LANDED-TRUTH; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13 lines/12 calls; A88C5A36FCE92E31 >=1 (2); driver 616L; preview.sh 342L. Trigger rows SUPERSEDED — the card's trigger-gated rows are now verifiable-and-MET (19/19 + verify_failures=0 + run.sh rc=0 all carried by b21b669); do not re-type the gate rows at the seat.
+Re-check: `git log -1 --format=%h --grep '^P3-RC-RESEAT-2'` -> b21b669; `git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '57p'` -> RB_CANARY_MAX 12.
