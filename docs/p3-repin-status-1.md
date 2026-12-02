@@ -1,0 +1,13 @@
+# P3-REPIN-STATUS-1 — re-pin recipe status card (ZERO-BUILD, consumes p3-band-delta-2.md + p3-433-census-1.md by cite; no re-derivation)
+
+**Lane:** pso-metal zero-build re-pin status lane. Submodule gitlink untouched (`8369a016f5f2ca900945c77e2c43a31989e13975`); checkout untouched; object-level reads only. No build, no run.sh, no make. Identity: Scott Lowry <Scott@ScottLowry.net>. Claims==stat: docs/p3-repin-status-1.md (1 file).
+
+- **Verdict: HOLD** — do NOT re-pin to `4792e06d5a2878e41f5b0eb36f13f3dbf20128c5` (band tip). GO_REPIN-SAFE-SET is NOT warranted: band-delta-2 §4 confirms maximal-width churn across the anchor surface (20/26 overlap files touched; both anchor homes — TObject.cpp, render_util.cpp — #430-touched; 37/53 linked-input units move; 15 queued-sheet cited blobs moved; #432 and #433 OPEN, base == tip, 5 content conflicts incl. TObject.cpp). No safe subset exists in the band.
+- **Tip / band** — origin/master tip `4792e06d5a`; band `8369a016f..4792e06d5a` = 5 commits (da80bba99 #430, 18f1dbc14d #431, d44ffc834/6b6be080c README, 4792e06d5 LICENSE); 1329 files, +20,672/−19,211; linked_units.txt/splits.txt 0 changed lines.
+- **Movers driving HOLD** — TObject.cpp (2-line literal retype; 4 sig anchors count=1 at :280/:506/:572/:641; also #432 hard-conflict anchor) and render_util.cpp (−1 net line, set_cull_none :38→:37; also #432∩#433 overlap); plus the 15 distinct queued-sheet cited blobs and the +326-line `controller_input_state` line-shift (pin :46364 → tip :46690). All line-cited rows stale at tip.
+- **Reopen condition** — v7/v8 seat batch green at 8369a016f first → #432/#433 land-or-die → bump ONCE to the post-merge tip with full run.sh, never concurrent with the seat lane, never to an intermediate tip.
+- **Seat-state constraint (one row)** — build seat BUSY while the modified code files stay dirty (git status: `host/gx/dl/gx_menu_dl.h`, `host/gx/dl/gx_menu_driver.cpp`, `host/gx/preview/preview.sh` + untracked build/ and scratch/ payloads — 3 modified files in this tree, treated as the live seat payload set); any pin bump defers to seat-clear per merge-event SOP — never bounce intermediate tips.
+
+**Errata (carried, not re-written):** p2-rd-input-1.md cites `controller_input_state` at symbols.txt:46358 — stale even at pin (correct: :46364 pin / :46690 tip). render_util.cpp set_cull_none :39→:37 errata row stands at tip (:38 pin → :37 tip). p3-repin-431-1 §2 per-generator input-move table (4/4, 6/10, 4/4, 11/13, 4/4, 6/8) — cited here, not re-derived.
+
+Discipline: no build/test/run.sh; explicit-pathspec add; no `-A`; no amend; no push; no kanban; sibling docs and the dirty code files untouched; gitlink untouched.
