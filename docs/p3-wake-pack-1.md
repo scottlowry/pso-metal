@@ -104,13 +104,13 @@ git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'PACK(246,238,222,255)'  
 git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'PACK(0,0,0,255)'         # expect 2 — :234 edit is LINE-CITE-driven, string NOT unique
 git show HEAD:host/gx/dl/gx_menu_driver.cpp | grep -cF 'PACK(164,0,0,255)'       # expect 1 (:235)
 git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '215p;221p;222p;233p;234p;235p;436p'   # eyeball vs rb-integration §1 table
-git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '51,64p'         # rgb5a3 body (:51 def; OLD polarity while pre-E1)
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '51,64p'         # rgb5a3 body (:73 def; V-bitrep post-E1, landed 3f453c7)
 git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '116p'           # expect gxh_rgb5a3_rgba8(v, rgba);  (fmt-2 callsite)
 git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '134,143p'       # ti8x4 law block
 git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '193,194p'       # expect gxh_rgb565_rgba8 pair (CMPR rgb565-only)
-git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '249,250p'       # expect gxh_rgb5a3_rgba8(c0/c1, pal[..]) le5a3 callsites
+git show HEAD:host/gx/dl/gx_logo_clut.h | sed -n '249,250p'       # expect `gxh_rgb5a3_rgba8_oldpol(c0/c1, pal[..])` le5a3 callsites; oldpol-pinned exemption (L9-U3 le5a3 canary receipt EXONERATED byte-for-byte)
 # (5) oldpol 0-hits (E1 unlanded)
-git grep -c rgb5a3_rgba8_oldpol HEAD -- host/ || echo 0           # expect 0 (docs-only until E1)
+git grep -c rgb5a3_rgba8_oldpol HEAD -- host/ || echo 0           # expect ≥3 (E1 landed; oldpol-pinned exemption: L9-U3 le5a3 canary receipt EXONERATED byte-for-byte)
 # (6) typed needles in driver — every count must be 1
 for n in 'must land >=0.5.' '* Gate can fail both ways' 'static unsigned canary_flat' \
          'double c_ti = coh(got' 'double c_flat = coh(canary_flat' 'threshold 0.500; noise ~1.0' \
