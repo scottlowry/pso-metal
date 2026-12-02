@@ -237,3 +237,8 @@ IS landed and is cited for the phantom-name correction (§3). Sibling `docs/p3-b
   build dirs + scratch/ (6th, flagged); bringup.mk :308/:320 = ladder5 tex guard block (NOT prs_glue).
 
 *Claims==stat: docs/p3-t78-readjudicate-1.md*
+
+---
+**P3-L2-STAMP-11 (2026-12-02) — t78-readjudicate-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :18 ("R-c NOT landed at live HEAD") / :45-46 (menu printf 13/13 proxy — now 19/19) / :221 ("M host/gx/dl/gx_menu_dl.h (+149, uncommitted)").
+Corrected: R-c' reseat LANDED — P3-RC-RESEAT-2 `b21b669` (19/19 + run.sh rc=0; trio committed; 0 M; menu 19/19 LANDED-TRUTH; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L).
+Re-check: `git log -1 --format=%h --grep '^P3-RC-RESEAT-2'` -> b21b669.
