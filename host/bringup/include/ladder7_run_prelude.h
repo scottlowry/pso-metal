@@ -143,7 +143,8 @@ extern const s32 PSO_MAIN_PHASE_TABLE_ROWS; /* = 22, guard-verified vs era block
 /* S7 host copy (GENERATED data; 18 pointers = 9 pairs, era TLogo.cpp:39-49) */
 extern void (*logo_load_callback_table[18])(void);
 /* S4/S5/S6 walk-side decls (bodies: walk glue REAL slices / seam counted) */
-struct TLobby { static void clear_callback_and_reset_keyboard(); };  /* ONLY member still era-qualified at tip (_Scenes.cpp:461/:468/:472) */
+struct TLobby { static void clear_callback_and_reset_keyboard();
+                static void reset_counter(); };  /* reset_counter [T2]: era TLobby static, host counted stub (hg3_trial_seam; §3.2 rider g9_t2_inner[6]) */
 void wait_ready_loop(void);  void call_funcs_reverse(void *table, unsigned int size);  /* LB-2 seam / S6 REAL slice @TFontSmallTask.cpp:251 */
 void reset_keyboard_state(void);  void invoke_callback(void);  void noop(void);  /* era empty def TCharSaveSequence.cpp:78 */
 /* init_sound_mode DROPPED from carrier: era free decl int init_sound_mode(); @tip SoundRequests.h:36, visible via prelude :63 include */

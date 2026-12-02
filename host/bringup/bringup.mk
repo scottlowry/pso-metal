@@ -62,8 +62,8 @@ $(OUT) $(GEN) $(BIN):
 
 # Waiver discipline (P2-Y adjustment, deviation D8): build/** is integrator-
 # owned with a staged waiver-stitch pending — gen_waivers.py must NOT run
-# from this lane. The committed build/waivers/pso_assert_waivers.h (99
-# ILP32-targeted LAYOUT_ASSERT waivers + keep-flags) is force-included
+# from this lane. The committed build/waivers/pso_assert_waivers.h (2924
+# ILP32-targeted LAYOUT_ASSERT waivers over 1549 RUNTIME-WAIVE types + keep-flags) is force-included
 # AS-IS via COMMON -include; this stamp now only VERIFIED-gates it
 # (fail-closed if the committed header changed from the integrator-approved sha).
 $(OUT)/waiver.stamp: $(REPO)/build/waivers/pso_assert_waivers.h | $(OUT)
@@ -585,6 +585,7 @@ $(BIN)/hg3_trial_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o
                        $(INPUT_OBJS) \
                        $(OUT)/memory.o $(OUT)/theap_era.o $(OUT)/hg3_heap_supply.o \
                        $(OUT)/f7_language.o \
+                       $(GEN)/prs_glue.o $(OUT)/prs_support.o \
                        $(GEN)/ladder9_trial_glue.o $(OUT)/hg3_trial_seam.o $(OUT)/hg3_trial_test.o | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^ -lm
 

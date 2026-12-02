@@ -42,6 +42,14 @@ int g9_title_ctor, g9_title_parent_is_tl_01, g9_timeset_ctor, g9_timeset_parent_
 int g9_scroll_ctor, g9_scroll_args[2];
 int g9_change_state_calls, g9_change_state_last;
 int g9_tail_calls[6];
+/* T2 pair-23 inner era legs — SILENT counters (receipt-metered, §4-G1; the strict
+ * g9_note vectors hg3_trial_test.cpp:118/:395 stay byte-identical: exactly ONE note
+ * per pair-23 load firing, same tag). */
+int g9_t2_inner[8];            /* n23-1..8, §1 vector order, monotonic per firing */
+int g9_t2_prs_rc = -1;         /* last load_streamed_prs_texture return (era s32) */
+int g9_t2_row_fire[4];         /* lobby_load_callback_table rows :91-94, forward */
+unsigned g9_title_bound = 0;   /* GVRT names bound into title_texture_entries */
+unsigned g9_title_fmt[21];     /* dir fmt words BE, recorded NOT decoded (bytes-discovery, §5) */
 const void *g9_loud_mode;
 int g9_area_pending;                        /* is_area_transfer_pending backing (era-zero default 0; S10 abort-branch canary arms 1) */
 
@@ -133,7 +141,90 @@ P9_LD(20, "ld:kbd.load_resources")      P9_RL(20, "rl:kbd.free_resources")   /* 
 P9_LD(21, "ld:quest.alloc_buffer")      P9_RL(21, "rl:chrsel.free_singleton2") /* quest-VM trap watch (ROSTER §6.4) */
 P9_LD(22, "ld:drawline.load")           P9_RL(22, "rl:drawline.free")
 /* lobby table rows 0..6 -> pair indices 23..29 */
-P9_LD(23, "ld:lobby.init_title_scene")   P9_RL(23, "rl:lobby.destroy_global")
+/* H3b [T2] — §9.1 CORRECTED body (replaces P9_LD(23,...) instantiation; FIX rows 3/5/7/8/9). */
+P9_RL(23, "rl:lobby.destroy_global")   /* release half STAYS counted (census T2 = load leg) */
+void p9_slot_ld_23(void) { g9_ld[23]++; g9_slot_calls[23]++; g9_note("ld:lobby.init_title_scene");
+                           initialize_lobby_title_scene(); }
+static u64 t2_fnv1a64(const u8 *d, unsigned long n) {   /* local clone of p2an grammar; no cross-TU dep */
+    u64 h = 0xcbf29ce484222325ull;
+    for (unsigned long i = 0; i < n; i++) { h ^= d[i]; h *= 0x100000001b3ull; }
+    return h;
+}
+/* era :91-94 inner-table carriers (silent) — era-named defs for the emitted glue table: */
+void load_title_menu_resources(void)  { g9_t2_row_fire[0]++; } void free_title_menu_resources(void) {}
+void clear_lobby_global_flags(void)   { g9_t2_row_fire[1]++; } void free_lobby_global_flags(void) {}
+void load_title_texture_resources(void) {}                     /* row 2 = era EMPTY load/free_title_texture_resources
+                                                                  (TitleTextures.cpp:55-56) — VERBATIM no-ops */
+void free_title_texture_resources(void) {}
+void load_title_background_resources(void) { g9_t2_row_fire[3]++; } void free_title_background_resources(void) {}
+/* T2 counted-stub riders (§3.2): */
+void update_menu_cursor(void) { g9_t2_inner[1]++; }            /* tip bare-call; F7 REAL impl stays f7_lobby_update_menu_cursor */
+void TLobby::reset_counter(void) { g9_t2_inner[6]++; }
+void set_current_floor_area(s32) { g9_t2_inner[7]++; }
+
+extern "C" s32 pso_bringup_run_prs(u8 *out, u8 *in, s32 cap); /* landed host prs decoder —
+    host/bringup/prs_support.cpp:7 (needle `s32 pso_bringup_run_prs`, count 1 @HEAD); rc = output
+    byte count, -1 = era error (prs.cpp tail `return size;` / `return -1;` @pin) */
+
+s32 load_streamed_prs_texture(const char *name, NJS_TEXLIST *texlist) {
+    g9_t2_inner[4]++;
+    const char *env = getenv("GX_TITLE_GVM");
+    if (!env) { g9_t2_prs_rc = 0; return 0; }                 /* row 1 AGREE — era :42-44 absent */
+    FILE *f = fopen(env, "rb");
+    if (!f) { fprintf(stderr, "trial: GX_TITLE_GVM set but unreadable\n"); exit(2); }  /* row 2 */
+    fseek(f, 0, SEEK_END); unsigned long n = (unsigned long)ftell(f); fseek(f, 0, SEEK_SET);
+    if (n < 0x3C || n > 0x100000) {                           /* §9-F3 row 3 FIX: cap 0x200000→0x100000
+        * (era budget — supply §1: decompressed size budget 0x100000; a staged Title_eng.gvm
+        * bigger than 1 MiB contradicts era law and must be flagged, not absorbed;
+        * pin TObjPlayer_8023E480.cpp:46 / tip PrsTextureLoad.cpp:46 `buf = alloc(0x100000);`).
+        * n<0x3C floor KEPT (landplan row 3: header+1 record). */
+        fprintf(stderr, "trial: GX_TITLE_GVM bad size\n"); fclose(f); exit(2); }
+    u8 *b = (u8 *)malloc(n);                                  /* supply-side malloc, never the era cache heap */
+    if (!b || fread(b, 1, n, f) != n) { fprintf(stderr, "trial: GX_TITLE_GVM short read\n"); free(b); fclose(f); exit(2); }  /* row 4 */
+    fclose(f);
+    if (memcmp(b, "GVMH", 4)) {                               /* §9-F5 row 5 FIX: PRS magic-sniff branch —
+        * supply §5: GVMH at 0 -> parse directly; else PRS stream -> decompress via landed host
+        * prs decoder first (era-wrapper equivalence); rc=2 only if PRS decode also fails */
+        u8 *d = (u8 *)malloc(0x100000);                       /* era budget; wrapper (void)cap = era
+            * trust regime (prs_support.cpp:8-9) — host flags, never absorbs */
+        s32 dn = d ? pso_bringup_run_prs(d, b, 0x100000) : -1;
+        free(b);
+        if (dn <= 0 || (unsigned long)dn > 0x100000 || memcmp(d, "GVMH", 4)) {
+            fprintf(stderr, "trial: GX_TITLE_GVM neither GVMH nor PRS-decodable to GVMH\n"); free(d); exit(2); }
+        b = d; n = (unsigned long)dn;
+    }
+    const char *bn = strrchr(env, '/'); bn = bn ? bn + 1 : env;   /* path never printed */
+    const int synth = (strncmp(bn, "Title_eng.", 10) != 0);       /* §9-F8 row 8 FIX: era-named basename =
+        * genuine; else explicit opt-in REQUIRED — absent => synthetic path refuses (no silent fallback) */
+    if (synth && !getenv("GX_TITLE_SYNTHETIC")) {
+        fprintf(stderr, "trial: non-era-named supply and GX_TITLE_SYNTHETIC unset — refuse\n"); free(b); exit(2); }
+    unsigned long hdr = b[4] | (b[5] << 8) | (b[6] << 16) | ((unsigned long)b[7] << 24);
+    unsigned flags = (b[8] << 8) | b[9], count = (b[10] << 8) | b[11];
+    unsigned long off = hdr + 8; unsigned bound = 0;
+    for (unsigned k = 0; k < count; k++) {                    /* row 6 AGREE — landed walk clone (frames_walk_gvm :257) */
+        const u8 *de = b + 0xC + (size_t)0x26 * k;
+        char nm[0x1D]; memcpy(nm, de + 2, 0x1C); nm[0x1C] = 0;
+        unsigned fmt = (de[0x1E] << 8) | de[0x1F];
+        for (unsigned t = 0; t < texlist->nbTexture; t++)
+            if (!strcmp(texlist->textures[t].filename, nm)) { g9_title_fmt[t] = fmt; bound++; }
+        if (off + 0x10 > n || memcmp(b + off, "GVRT", 4)) {   /* landed law clone (frames_walk_gvm :269-271): chunk
+            * header = GVRT magic + size word AT off+4; size word at off read the magic = garbage (presheet
+            §9.1 walk-line correction at seat, same regime as §9-F3/5/7/8/9) */
+            fprintf(stderr, "trial: GX_TITLE_GVM chunk-stream desync at 0x%lX\n", off); free(b); exit(2); }
+        off += (unsigned long)(b[off+4] | (b[off+5] << 8) | (b[off+6] << 16) | ((unsigned long)b[off+7] << 24)) + 8;
+    }
+    const unsigned expected = count < 21u ? count : 21u;      /* §9-F7 row 7 FIX — §9.4: real->21, synth->1 */
+    if (bound != expected || (!synth && bound != 21u)) {      /* real->21 else stop-6 fail-loud; synth->1 + banner */
+        fprintf(stderr, "trial: G4 fail — bound %u expected %u\n", bound, expected); free(b); exit(2); }
+    uint64_t hf = t2_fnv1a64(b, n);
+    if (synth) printf("  SYNTHETIC title supply — NOT era art\n");   /* §9-F9 row 9: supply §4 VERBATIM */
+    printf("  T2-S1 supply receipt:%s archive %lu bytes fnv1a64 = 0x%016llX (path withheld; bytes never committed)\n",
+           synth ? " [SYNTHETIC]" : "", n, (unsigned long long)hf);
+    printf("  T2-S2 walk receipt:%s hdr 0x%lX flags 0x%04X count %u, bound-by-name %u/%u (expected %u), walk end 0x%lX%s\n",
+           synth ? " [SYNTHETIC]" : "", hdr, flags, count, bound, (unsigned)texlist->nbTexture, expected, off,
+           off == n ? " == file end" : " != FILE END");
+    g9_title_bound = bound; g9_t2_prs_rc = 1; free(b); return 1;
+}
 P9_LD(24, "ld:tex.midashi")              P9_RL(24, "rl:tex.midashi_free")
 P9_LD(25, "ld:tex.player_tex")           P9_RL(25, "rl:tex.player_tex_free")
 P9_LD(26, "ld:tex.select_gamen")         P9_RL(26, "rl:tex.select_gamen_free")

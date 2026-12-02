@@ -133,6 +133,39 @@ extern s32 card_load_sequence_state;             /* era data def VERBATIM (:66) 
 s32 get_card_load_sequence_state(void);          /* W4 (v7b): era CardLoadSequenceState.h:6 — free accessor decl;
                                                  * REAL def sliced verbatim into the glue (CardLoadSequenceState.cpp:5-7) */
 extern char pso_system_card_filename[0x20];      /* era data def VERBATIM (:85) */
+/* ---- T2 title supply carriers (docs/p3-t2-presheet-1.md §2.2). Era defs VERBATIM via gen
+ * glue from TTitleScene.cpp: title_texture_entries[21] :57-79, title_texture_list :81,
+ * lobby_load_callback_table[4] :90-95, title_texture_filename_table :213-215,
+ * lobby_title_texture_list :221. [tip] :56/:203 + TAdMultiChgGameModeGC_Scenes.cpp:131 +
+ * PrsTextureLoad.cpp:37. ---- */
+#include "f7_seat.h"                               /* F7Language/f7_current_language (D-F7-2 carrier set; guard-safe in seam TU which includes it too) */
+/* T2 LP64 carriers (F7 D-F7-2 precedent; NO era include: hg3 TUs parse era NinjaTypes.h
+ * LAYOUT_ASSERTs red under the port types.h rebind — assert-policy §4):
+ * era GinjaMaterialState.h:48 NJS_TEXNAME (LP64: filename stays char*) +
+ * era NinjaTypes.h @8369a016f:14-17 NJS_TEXLIST, field names/order era-true. */
+struct NJS_TEXNAME { char *filename; u32 attr; union { u32 texaddr; u32 texture; u32 global_index; }; };
+struct NJS_TEXLIST { NJS_TEXNAME *textures; u32 nbTexture; };
+struct TitleTextureFilenameTable { const char *archive[5]; }; /* era TitleSceneTables.h — seat re-anchored exact def */
+extern NJS_TEXNAME title_texture_entries[21];
+extern NJS_TEXLIST title_texture_list;
+extern const TitleTextureFilenameTable title_texture_filename_table;
+extern NJS_TEXLIST *lobby_title_texture_list;
+struct LobbyLoadCallback { void (*load)(void); void (*release)(void); };  /* era decl :86-89 (struct read at seat) */
+extern LobbyLoadCallback lobby_load_callback_table[4];
+void initialize_lobby_title_scene(void);        /* REAL slice [T2] — era :393-402 */
+s32 load_streamed_prs_texture(const char *name, NJS_TEXLIST *texlist);  /* host def seam; era route TObjPlayer_8023E480.cpp:37-52 [tip] PrsTextureLoad.cpp:37 */
+/* language index carrier: era current_language (include/pso/ui/Language.h:12); host maps to
+ * f7_current_language (f7_language.cpp:360, .bss era-zero JAPANESE; ENGLISH armed by F7 golden
+ * leg :556) — §6 Q1 accepted: CI default picks "Title" (era :42-44 absent branch). */
+#define current_language (f7_current_language)
+/* T2 counted-stub riders (§3.2 silent-rider law; seam defs bump g9_t2_inner[1]/[6]/[7]): */
+void update_menu_cursor(void);                  /* tip bare-call form (EV-2 retype; f7_lobby_update_menu_cursor is the F7 REAL impl) */
+void set_current_floor_area(s32);               /* era TLobby_800F8AA8 route; host counted stub */
+/* era lobby_load_callback_table[4] inner carriers (silent; row 2 = era EMPTY pair, TitleTextures.cpp:55-56): */
+void load_title_menu_resources(void);      void free_title_menu_resources(void);
+void clear_lobby_global_flags(void);       void free_lobby_global_flags(void);
+void load_title_texture_resources(void);   void free_title_texture_resources(void);
+void load_title_background_resources(void);void free_title_background_resources(void);
 
 /* ---- generated-table slot counters (defs hg3_trial_seam.cpp; pair indices
  * 0..22 = game_mode_select_scene_callbacks rows, 23..29 = lobby table rows;

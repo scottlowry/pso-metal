@@ -59,6 +59,7 @@ SRC = {
     "plr":   F("src/pso/ui/frontend/CardLoadSequenceState.cpp"),
     "chs":   F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_CardSequence.cpp"),
     "chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp"),
+    "tts":   F("src/pso/ui/frontend/TTitleScene.cpp"),
 }
 
 def lines(path):
@@ -106,6 +107,41 @@ DATA_801FBF54 = [
     "s32 card_load_sequence_state;",
     'char pso_system_card_filename[0x20] = "PSO_SYSTEM";',
 ]
+# T2 title supply era data (docs/p3-t2-presheet-1.md §2.1/§9.2; pin :57-79/:90-95/:213-215)
+DATA_TTS_TEXLIST_NAMES = [
+    '    {(char *)"f256_ad", 0, 0},',
+    '    {(char *)"f256_psotitle", 0, 0},',
+    '    {(char *)"f256_psotitle02", 0, 0},',
+    '    {(char *)"f256_titlealpha01", 0, 0},',
+    '    {(char *)"f256_titlealpha02", 0, 0},',
+    '    {(char *)"f256_titlealpha03", 0, 0},',
+    '    {(char *)"f256_titlealpha04", 0, 0},',
+    '    {(char *)"f256_titlealpha05", 0, 0},',
+    '    {(char *)"f256_titlealpha06", 0, 0},',
+    '    {(char *)"f256_titlealpha07", 0, 0},',
+    '    {(char *)"f256_titlealpha08", 0, 0},',
+    '    {(char *)"f512_mahoujin", 0, 0},',
+    '    {(char *)"f512_mahoujin_b", 0, 0},',
+    '    {(char *)"s256_1st_title01", 0, 0},',
+    '    {(char *)"s256_1st_title02", 0, 0},',
+    '    {(char *)"s256_1st_title03", 0, 0},',
+    '    {(char *)"s256_1st_title04", 0, 0},',
+    '    {(char *)"s256_1st_title05", 0, 0},',
+    '    {(char *)"s256_1st_title06", 0, 0},',
+    '    {(char *)"s256_1st_title07", 0, 0},',
+    '    {(char *)"s256_1st_title08", 0, 0},',
+]
+DATA_TTS_FILE_TABLE = [
+    "const TitleTextureFilenameTable title_texture_filename_table = {",
+    '    {"Title", "Title_eng", "Title_eng", "Title_eng", "Title_eng"},',
+]
+DATA_TTS_LOBBY_TABLE = [
+    "LobbyLoadCallback lobby_load_callback_table[4] = {",
+    "    {load_title_menu_resources, free_title_menu_resources},",
+    "    {clear_lobby_global_flags, free_lobby_global_flags},",
+    "    {load_title_texture_resources, free_title_texture_resources},",
+    "    {load_title_background_resources, free_title_background_resources},",
+]
 def emit_data(src, want):
     L = [l.rstrip("\n") for l in lines(SRC[src])]
     out = []
@@ -118,6 +154,18 @@ def emit_data(src, want):
 DATA_BLOCKS = [("mfcg", "era globals :86-95 shape (mode defaults 29/29 — WHAT-GREEN)", emit_data("mfcg", DATA_MFCG_88_95)),
                ("mfcg", "camera pose statics (:97-100)", emit_data("mfcg", DATA_MFCG_99_100)),
                ("chs",  "save-payload + card-state globals (O1: system_save_payload stays era-zero NULL)", emit_data("chs", DATA_801FBF54))]
+
+# ---------------- T2: title supply leg (docs/p3-t2-presheet-1.md §1, §9.2 rows) -----
+keep("initialize_lobby_title_scene  [T2]",
+     *slice_fn("tts", "void initialize_lobby_title_scene(void) {",
+               ["    title_scene_instance = NULL;",
+                "    update_menu_cursor();",   # [post-v5] EV-2 RETYPE: tip bare call (pin TLobby:: DEAD at tip)
+                "    TitleTextureFilenameTable names = title_texture_filename_table;",
+                "    lobby_title_texture_list = &title_texture_list;",
+                "    load_streamed_prs_texture(names.archive[current_language], &title_texture_list);",
+                "    run_load_callback_table(lobby_load_callback_table, sizeof(lobby_load_callback_table));",
+                "    TLobby::reset_counter();",
+                "    set_current_floor_area(0);"]), "tts")
 
 # ---------------- HG3-275 S8: run_load_callback_table (forward walker) -------
 keep("run_load_callback_table  [S8]",
@@ -381,6 +429,37 @@ for src, note, rows in DATA_BLOCKS:
     for txt, ln in rows:
         body += f"{txt}  /* :{ln} */\n"
     body += "\n"
+
+# ---- T2 title supply data (docs/p3-t2-presheet-1.md §2.1/§9.2): every era line byte-guarded
+# count==1 (emit_data law); only block closers are synthetic (era '};' not unique). ----
+TTS_DECL_TEX  = "NJS_TEXNAME title_texture_entries[21] = {"
+TTS_ENTRY_FNAME = '    {"Title", "Title_eng", "Title_eng", "Title_eng", "Title_eng"},'
+TTS_CLOSE_SYN = "};"
+for _w in ([TTS_DECL_TEX] + DATA_TTS_TEXLIST_NAMES + DATA_TTS_FILE_TABLE
+           + DATA_TTS_LOBBY_TABLE
+           + ['__declspec(section ".data") NJS_TEXLIST title_texture_list = {title_texture_entries, 21};',
+              "NJS_TEXLIST *lobby_title_texture_list;"]
+           + ["TTitleScene *title_scene_instance;"]):
+    if [l.rstrip("\n") for l in lines(SRC["tts"])].count(_w) != 1:
+        sys.exit(f"GUARD: {SRC['tts']}: T2 data line count != 1: {_w!r}")
+body += ("/* ---- T2 title_texture_entries[21] — era :57-79 VERBATIM (decl + 21 names byte-guarded; closer synthetic) ---- */\n"
+         + TTS_DECL_TEX + "\n")
+for _w in DATA_TTS_TEXLIST_NAMES:
+    body += _w + "\n"
+body += TTS_CLOSE_SYN + "\n\n"
+body += ("/* ---- T2 title_texture_list + lobby_title_texture_list — era :81/:210 defs VERBATIM ---- */\n"
+         '__declspec(section ".data") NJS_TEXLIST title_texture_list = {title_texture_entries, 21};\n'
+         "NJS_TEXLIST *lobby_title_texture_list;\n\n")
+body += ("/* ---- T2 title_texture_filename_table — era :203-205 VERBATIM (closer synthetic) ---- */\n"
+         "const TitleTextureFilenameTable title_texture_filename_table = {\n"
+         + TTS_ENTRY_FNAME + "\n" + TTS_CLOSE_SYN + "\n\n")
+body += ("/* ---- T2 lobby_load_callback_table[4] — era :83-88 VERBATIM (closer synthetic) ---- */\n"
+         "LobbyLoadCallback lobby_load_callback_table[4] = {\n")
+for _w in DATA_TTS_LOBBY_TABLE[1:]:
+    body += _w + "\n"
+body += TTS_CLOSE_SYN + "\n\n"
+body += ("/* ---- T2 EV-4 title_scene_instance def (pin :219 / tip :208) — T2 OWNS; T3 drops its row ---- */\n"
+         "TTitleScene *title_scene_instance;\n\n")
 
 body += (f"/* ---- GENERATED host copy: game_mode_select_scene_callbacks (23 pairs,\n"
          f" * era text @{SRC['mfcg'].split('/src/')[-1]}:{gms_ln}, two-source byte-validated).\n"
