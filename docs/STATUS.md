@@ -1,22 +1,24 @@
-# STATUS — pso-metal snapshot (2026-11-30; §6 refresh 2026-12-01 GOVERNS — it supersedes header/§1/README status and queue claims where they conflict)
+# STATUS — pso-metal snapshot (2026-12-02; §10 refresh 2026-12-02 GOVERNS — it supersedes header/§1/README status and queue claims where they conflict)
 
 Current truth era: parse battery **apply-8** (`docs/p2-stitch-apply8.md`,
 measured at the pre-v5 pin `6b38b53837`), decomp input pinned at
 **`8369a016f`** — the #426–#429 band (v5 seam set `581c3ea` + gitlink detach
 `240d895`; read-only, bring-your-own). Waiver header `93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0`
 verified equal to its pin `host/bringup/waiver-header.sha256` by same-turn
-read (the at-pin regen `93f0e5fa…` ruled CORRECT-BY-LAW per v6 §5; carries in the v6 seat commit).
-**Current HEAD is red at make, pending the v6 fix-forward batch:** upstream
-#424 (`107f6233c`; v6 §2 root-cause correction — earlier notes blamed #429) moved
-the sole `0x80001800` window literal out of `prs.cpp` into
-`include/pso/system/prs.h`, so the D3 `prs_glue` guard
-(`host/bringup/bringup.mk:81`, "expected exactly 1") fails loud at make; a
-typed D3+body-sweep sheet lands at the next seat event with the full battery
-(`docs/p3-repin-426-2-seat-stop-1.md`). Suite meters below are the last
-actual green receipts at pre-v5 HEADs `bf5785c`/`ba3a7a4`; counts that
-cannot re-run until green are marked stale. Every number cites its ledger
-line; where the receipt predates apply-8 the era is named. Consistency
-audit: `docs/p2-public-audit-1.md`.
+read (the at-pin regen `93f0e5fa…` ruled CORRECT-BY-LAW per v6 §5; landed inside seat-5
+`f82e564`).
+**Current HEAD is green** — seat-5 landed `f82e564` (merged v7–v11 batch; integrator-verified
+`run.sh` rc=0, receipt `c639659`; the v6 typed D3+body-sweep fix-forward rode inside it); a3-fix
+E1+E2 landed since (`3f453c7`/`aad13b8`; `run.sh` rc=0 same-run, TI 0.2625 / CANARY 0.6851, menu
+preview 14/14 incl. id-8 CA-A3-2 canary — leg-count held 13/13). Upstream #424 (`107f6233c`; v6 §2
+root-cause correction — earlier notes blamed #429) moved the sole `0x80001800` window literal out
+of `prs.cpp` into `include/pso/system/prs.h` — the D3 `prs_glue` guard
+(`host/bringup/bringup.mk:81`, "expected exactly 1") passes at HEAD; the typed D3+body-sweep sheet
+landed inside seat-5 `f82e564` (`docs/p3-repin-426-2-seat-stop-1.md` is historical). Suite meters
+below are the last actual green receipts at pre-v5 HEADs `bf5785c`/`ba3a7a4` plus the post-E2
+receipts @`aad13b8`; counts that cannot re-run until green are marked stale — none are at HEAD
+(`run.sh` rc=0 at `aad13b8`). Every number cites its ledger line; where the receipt predates
+apply-8 the era is named. Consistency audit: `docs/p2-public-audit-1.md`.
 
 ## 1. Meters
 
@@ -25,13 +27,13 @@ audit: `docs/p2-public-audit-1.md`.
 | true-LP64 parse (official `make -C build parse-lp64`) | **1,167 PASS / 513 FAIL** of 1,680 (69.5%) | `docs/p2-stitch-apply8.md:24` |
 | arm64_32 legacy parse anchor | **1,605 / 1,680**; regression floor 1,605 (`python3 tools/parse_gate.py`) | `docs/p2-stitch-apply7.md:47`; gate on disk `tools/parse_gate.py:34` |
 | rebind collateral (regressions vs control battery) | **empty set** | `docs/p2-stitch-apply7.md:48`, `docs/p2-apply7-recensus.md:37` |
-| executing suites (`bash host/bringup/run.sh`) | **rc=0, FAIL=0 suite-wide** @`ba3a7a4`: hg3_trial **63/63** · ladder7 62/62 · hg3_walk 26/26 · hg3_input 17/17 · HG1 29/29 · HG2 270/270 · prs 16/16 — **stale-due-to-red**: current HEAD red-at-make (header), last 575/575 sum predates T1's +3 | `ba3a7a4` receipt; design `docs/p3-t1-presheet-1.md`; @cffc6f0 sum superseded |
+| executing suites (`bash host/bringup/run.sh`) | **rc=0, FAIL=0 suite-wide** @`ba3a7a4` and at HEAD `aad13b8` (run.sh rc=0 same-run, 15 EXIT=0 greps = 14 suite legs + 1 pre-existing run_input.sh dup echo; seat-5 `f82e564` receipt `c639659`; a3-fix E1+E2 `3f453c7`/`aad13b8`): hg3_trial **63/63** truth / 64 label · ladder7 62/62 · hg3_walk 26/26 · hg3_input 17/17 · HG1 29/29 · HG2 270/270 · prs 16/16 — last 575/575 sum predates T1's +3 | `ba3a7a4` receipt; design `docs/p3-t1-presheet-1.md`; @cffc6f0 sum superseded |
 | frame-loop test binary | **43/43 PASS** (28 PLAY-1 + 15 PLAY-2) | `docs/p2-ladder7-play2.md:29` |
 | display-list replay | **210/210** samples, verify_failures=0 | `docs/p2-stitch-apply7.md:56` |
-| logo window gates | genuine **13/13** + fixture **13/13** + AV-1 10/10 + frames+exit **37/37** + settled pair nearest **25/25** / linear **25/25** (`bf5785c`, pre-v5 — stale-due-to-red); **NEAREST settled-plate owner-accepted** | `bf5785c` receipt, `docs/p3-seq9-drawgap-1.md` §7, `docs/p2-oracle-1.md` §5 |
-| RGB5A3 polarity | **OWNER-CONVICTED 2026-11-30** (witness pair-renders + BB screenshot): landed `gxh_rgb5a3_rgba8` polarity wrong; V-bitrep = gate-truth; a3-fix seats ahead of R-c (`docs/p3-rc-retype-1.md` §8) — audit-4 adds: `docs/p3-rb-text-1.md` §4 + `p3-chrome-colors-1.md` (0xFFF→**24**) need stamp on next touch | `docs/p3-rgb5a3-witness-1.md`, `docs/p3-a3-fix-1.md`, `docs/p3-anchor-audit-4.md` |
+| logo window gates | genuine **13/13** + fixture **13/13** + AV-1 10/10 + frames+exit **37/37** + settled pair nearest **25/25** / linear **25/25** (`bf5785c`, pre-v5 — receipts; post-E2 @`aad13b8`: genuine 13/13 PASS TI 0.2625 / CANARY 0.6851, menu preview 14/14 incl. id-8 CA-A3-2 canary rc=9 — leg-count held 13/13); **NEAREST settled-plate owner-accepted** | `bf5785c` receipt, `docs/p3-seq9-drawgap-1.md` §7, `docs/p2-oracle-1.md` §5 |
+| RGB5A3 polarity | **OWNER-CONVICTED 2026-11-30** (witness pair-renders + BB screenshot): landed `gxh_rgb5a3_rgba8` polarity wrong; V-bitrep = gate-truth; **a3-fix LANDED** (E1 `3f453c7`: menu RB_CANARY_MAX 7→8 @:57 + case-8 CA-A3-2 rc=9 + :454 wording; E2 `aad13b8`: driver :919 comment-only insert, TI 0.2625 / CANARY 0.6851, deviation 0.000 < 0.005) — R-c armed (arm card `10ee3ac`); `docs/p3-rc-retype-1.md` §8 — audit-4 adds: `docs/p3-rb-text-1.md` §4 + `p3-chrome-colors-1.md` (0xFFF→**24**) need stamp on next touch | `docs/p3-rgb5a3-witness-1.md`, `docs/p3-a3-fix-1.md`, `docs/p3-anchor-audit-4.md` |
 | first-link boot slice | **8/8 receipts** (Mach-O) | `docs/p2-stitch-apply7.md:60` |
-| waiver machine | **2,946 / 3,333** asserts over **1,549** types (pre-v5 pin; at-pin regen **2,924 / 3,468 / 1,549** ruled CORRECT-BY-LAW v6 §5 — carries with the v6 seat commit) | `docs/p2-stitch-apply7.md:51`; `docs/p3-repin-426-3.md` §5 |
+| waiver machine | **2,946 / 3,333** asserts over **1,549** types (pre-v5 pin; at-pin regen **2,924 / 3,468 / 1,549** ruled CORRECT-BY-LAW v6 §5 — landed inside seat-5 `f82e564`; pinned `93f0e5faa9713ca0757104cc04f4a35c40b7e010161bc3f05a7b4527b131c2c0` (`host/bringup/waiver-header.sha256`, verified same-turn at HEAD)) | `docs/p2-stitch-apply7.md:51`; `docs/p3-repin-426-3.md` §5 |
 | big-endian hazard index | 629 files carry ≥1 hazard (of 3,814 scanned) | `docs/be-index-summary.md` §intro |
 
 Honesty law (see `AGENTS.md` §3): parse-clean means *compilable*, never
@@ -203,13 +205,21 @@ game content, no internal process vocabulary.*
 - **Pin state.** Upstream #432 still OPEN, unchanged head, master tip `4792e06d5a` unmoved (TRACK-2, `402405e`); decomp pin HELD @`8369a016f` (gitlink re-verified this turn). On terminal state: bump once, straight to the then-current tip, post-seat per census law (§6).
 - **Owner asks UNCHANGED** — `docs/p3-supply-ask-1.md` §SUPPLY-CURRENT.
 
-## 9. Status refresh — 2026-12-01 late afternoon (post-seat-5; GOVERNS over §8 currency; all cites verified ancestors of `4cdf20b` this turn)
+## 9. Status refresh — 2026-12-01 late afternoon (post-seat-5; historical, superseded by §10 — all cites verified ancestors of `4cdf20b` this turn)
 
 - **Chain position.** 5 re-pin seats burned through — v6 stop datum, v7 stop-3 (`e367f59`), v8 stop-1 (`9c2bf21`), v9 stop-1 (`807c1c5`), v10/v11 combined stop-1 (`62ac249`) — 4 drift classes closed by machine sweep + independent audit (closure CONFIRM `c2aa2eb`; instrument audit 0 toothless legs `8226626`; token-visibility v11 sheet `6ede866` SEAT-READY YES).
 - **Batch landed.** Seat-5 landed the merged v7–v11 batch `f82e564` (34 files, +407/−194): probe v4 GREEN (CLOSURE 78 missing=0; leg-4c glue rc=0; zero nm leaks), integrator-verified `run.sh` rc=0 (receipt `c639659`); waiver `93f0e5fa` in tree (was `d4382fcd`); 13-dirty baseline committed → 0-M rows; pump manifest regen landed; ERRATA-6 (`00d449e`) CONFIRMED zero-deviation 7/7.
-- **A3-fix in flight.** Decoder-law flip (RGB5A3 polarity; E1 menu `RB_CANARY_MAX` 7→8; E2 rung) is RUNNING now (~14:45 PST start, m3u) — not merely queued; arm card `9f67daf`+`4917411`; RB_CANARY_MAX still 7 (pre-a3-fix snapshot); driver 42/41; menu 13/13; hg3 64/63; g9_log 256; A88C5A36==0; 0.4964==0.
-- **Then R-c → T2 → title.** R-c chrome seat (menu 13→14, RB_CANARY_MAX→12, arm card `10ee3ac`) fires at a3-fix landing; T2 (brief `49c7d30` + consolidate `c4024e3`, arm card `25ed29d`) fires at R-c landing; title walkable after T2.
-- **Title milestone band: ~16:30–17:30 local (2026-12-01)** — re-stated honestly: a3-fix started ~14:45 (45-min cap), R-c ~25 min, T2 ~50 min, zero-further-stops assumption, each further stop adds ≈ +50 min (seat-5's earlier ~16:00–16:30 band is stale).
-- **Dispatch readiness.** a3-fix (`9f67daf`+`4917411`), R-c (`10ee3ac`), T2 (`25ed29d`), T3 (`abb0be2`/`9e69f49`, T-d pre-typed `b6bc58c`/`c1cfd28`), T6a (`4d1be61`), T6b (`6c16996`), T7/T8 (`0382da6`), T9a/T9b (`334e77e`), wake rows reconciled (`6e4163c`, `3370734`).
-- **Pin / upstream.** Decomp pin HELD @`8369a016f` (gitlink re-verified this turn); upstream #432 still OPEN (`abe861c` — MERGEABLE, head `908a104e50`, master tip `4792e06d5a` unmoved; zero upstream writes); bump-once law unchanged (§6).
+- **A3-fix LANDED.** Decoder-law flip (RGB5A3 polarity; E1 menu `RB_CANARY_MAX` 7→8; E2 driver rung) — E1 `3f453c7` + E2 `aad13b8` (run.sh rc=0 same-run; logo-genuine preview 13/13 TI 0.2625 / CANARY 0.6851, deviation 0.000 < 0.005; menu preview 14/14 incl. id-8 CA-A3-2 canary rc=9 — leg-count held 13/13); arm card `9f67daf`+`4917411`; RB_CANARY_MAX 8 (roster 1..8, case-8 CA-A3-2); driver 42 naive / 41 call-site, 1787 lines; menu 13/13 (leg-count); hg3 64/63; g9_log 256; A88C5A36==0; 0.4964==0 (STOP-3 values in comments: TI 0.2625 / CANARY 0.6851).
+- **Then R-c → T2 → title.** R-c chrome seat (menu 13→14, RB_CANARY_MAX 8→12, arm card `10ee3ac`) is in flight at this HEAD (typed trio uncommitted; trigger RD-MULTIBIND-1 not landed); T2 (brief `49c7d30` + consolidate `c4024e3`, arm card `25ed29d`) fires at R-c landing; title walkable after T2.
+- **Title milestone band: honest estimate — R-c ~25 min (in flight), T2 ~50 min, zero-further-stops assumption, each further stop adds ≈ +50 min** (the ~16:30–17:30 band is stale post-E2; re-stated 2026-12-02).
+- **Dispatch readiness.** a3-fix LANDED (`9f67daf`+`4917411` cards; E1 `3f453c7` + E2 `aad13b8`), R-c (`10ee3ac`), T2 (`25ed29d`), T3 (`abb0be2`/`9e69f49`, T-d pre-typed `b6bc58c`/`c1cfd28`), T6a (`4d1be61`), T6b (`6c16996`), T7/T8 (`0382da6`), T9a/T9b (`334e77e`), wake rows reconciled (`6e4163c`, `3370734`).
+- **Pin / upstream.** Decomp pin HELD @`8369a016f` (gitlink re-verified this turn); upstream #432 + #433 both OPEN, heads moved since the census (#432 `600df0d1` 23 commits/73 files; #433 `7821aaa2` retitled, 39 commits/1129 files, both MERGEABLE/CI-pass, 26-file overlap) — census verdict HOLD-STILL-STRONGER (`docs/p3-433-census-1.md`, superseded-prescreen per `docs/p3-openset-prescreen-2.md`); bump-once law unchanged (§6).
+- **Owner asks UNCHANGED** — `docs/p3-supply-ask-1.md` §SUPPLY-CURRENT.
+
+## 10. Status refresh — 2026-12-02 (post-a3-fix, post-#433-census; GOVERNS over §9 currency)
+
+- **Chain position.** a3-fix **LANDED** (E1 `3f453c7` + E2 `aad13b8`, 2026-12-01): menu RB_CANARY_MAX 7→8 @:57 (roster 1..8, case-8 CA-A3-2 rc=9, :454 wording "8 T cells (3 gray stems + 5 white)"), driver :919 comment-only insert (1780→1787, CHECK naive 42 / call-site 41), logo-genuine preview 13/13 PASS (TI 0.2625 / CANARY 0.6851, deviation 0.000 < 0.005), menu preview 14/14 PASS (13 pre-existing legs + id-8 CA-A3-2 canary — leg-count held 13/13), run.sh rc=0 same-run (15 EXIT=0 greps = 14 suite legs + 1 pre-existing run_input.sh dup echo). **R-c chrome seat IN FLIGHT** — typed trio uncommitted at this HEAD (`host/gx/dl/gx_menu_dl.h` / `host/gx/dl/gx_menu_driver.cpp` / `host/gx/preview/preview.sh`); trigger RD-MULTIBIND-1 not landed at this HEAD (anchored subject grep EMPTY); arm card `10ee3ac`. T2 fires at R-c landing. Meters at HEAD (committed reads): hg3 64 label / 63 truth (T3 unlanded), g9_log 256 @:28, driver 42 naive / 1787 lines, menu 471 lines / spawn_canary 9 (8 calls) / CHECK 8 (7 real), A88C5A36==0 (R-c unlanded), 0.4964==0 (STOP-3 values in comments: TI 0.2625 / CANARY 0.6851), GX_LOGO_BRAND==0 (BK unlanded), waiver `93f0e5fa…` (`host/bringup/waiver-header.sha256`, verified same-turn), gitlink `8369a016f` (held).
+- **Pin / upstream.** Decomp pin **HELD @`8369a016f`** (gitlink re-verified same-turn). Upstream **#432** (`600df0d1` — 23 commits, 73 files, MERGEABLE, CI match-gate pass, 6-file anchor overlap incl TObject.cpp/render_util.cpp) and **#433** (`7821aaa2` — retitled `middleware/` + `.c` re-home, 39 commits, 1,129 files, MERGEABLE, CI match-gate pass, 60/94 anchor-touched, 26-file #432∩#433 overlap, 5 conflict files file-level still present) both OPEN — pin stays HELD; **census verdict HOLD-STILL-STRONGER** (`docs/p3-433-census-1.md`), strengthened by the delta and superseded-prescreen per `docs/p3-openset-prescreen-2.md` (the census's 17 path-dead rows + rename figures are stale at the new head — re-author at the seat, not here). Bump gated on land-or-die + seat batch; the band-delta census (`docs/p3-band-delta-2.md`) concurs: HOLD, do not re-pin.
+- **Dispatch readiness.** a3-fix LANDED; R-c (`10ee3ac`) in flight; T2 (`25ed29d`) fires at R-c landing; T3 (`abb0be2`/`9e69f49`) parked behind T2.
+- **Title milestone band.** Honest estimate — R-c ~25 min (in flight) + T2 ~50 min; zero-further-stops assumption, each further stop ≈ +50 min (not re-derived; re-check at R-c landing HEAD).
 - **Owner asks UNCHANGED** — `docs/p3-supply-ask-1.md` §SUPPLY-CURRENT.
