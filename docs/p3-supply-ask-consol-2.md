@@ -118,3 +118,8 @@ Note: the 7 `epi_*_synth.gvm` + 7 `epi_*_synth.slices.json` + `epi_addrawlinetas
 ZERO-BUILD — no make/ninja/run.sh/preview.sh launches; stdlib python reads only; local_assets read-only (filename listing + fnv/dims only, never hashed for verdicts beyond section E, bytes never committed). Submodule `external/pso-decomp` detached @`8369a016f` (ls-tree same-turn, checkout untouched). Disc paths never printed; local_assets path-class names only. Own-path add exactly this one file; no -A, no amend, no push, no kanban, no builds, no writes outside this doc. Scott Lowry identity. Claims==stat: docs/p3-supply-ask-consol-2.md (1 file).
 
 Sources read IN FULL (committed, `git show HEAD:<path>`, this turn): docs/p3-supply-ask-consol-1.md (f3fcfe6), docs/p3-title-supply-1.md (1f9856f), docs/p3-landplan-1.md §1.1 (bytes gate), docs/p3-t4-synth-presheet-2.md (SG-1/SEAT-READY/blockers).
+
+---
+**P3-ERRATA-STAMP-4 (2026-12-02) — supply-ask 6-M-to-3-M.** Line 5 claims "6 sibling-owned M files (gx_dl.c / gx_dl.h / gx_dl_metal.m / gx_menu_dl.h / gx_menu_driver.cpp / preview.sh — the live build seat's R-c payload)" — stale.
+Corrected: live = 3 M trio only (host/gx/dl/gx_menu_dl.h / host/gx/dl/gx_menu_driver.cpp / host/gx/preview/preview.sh); engine files gx_dl.c / gx_dl.h / gx_dl_metal.m committed by `2082ffb` P3-RD-MULTIBIND-1; README/STATUS committed by `8b19ede`.
+Re-check: `git status --porcelain | grep -c '^ M'` → 3; `git log -1 --grep '^P3-RD-MULTIBIND-1' HEAD` → `2082ffb`.
