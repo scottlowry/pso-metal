@@ -377,3 +377,6 @@ Discipline: zero builds; submodule checkout+gitlink untouched @8369a016f; workin
 **P3-ERRATA-STAMP-5 (2026-12-02) — menu-preview 13/13→14/14 + scope-conflation.** §8 line 296 ("menu preview HEAD: **13/13** (pre-R-c)") and §9 line 310 ("menu **13/13 HEAD / 14/14 / 17/19** — ERRATA (13/13 pre-R-c; 14/14 = pre-R-c-era errata, wake :29/:107/:118 …)") are stale/conflated.
 Corrected: 14/14 is the landed pre-R-c truth post-E2 (`aad13b8`; README/STATUS §10) — NOT an erratum; what is ERRATA is the post-R-c 14/14 arithmetic (13 legs + 1 chrome-page CHECK = 14/14), which this ledger supersedes with 19/19; 13/13 is the pre-E2 value (13/13 leg-count holds, preview 14/14).
 Re-check: `git show HEAD:README.md | grep -c "menu preview 14/14"` → ≥1; `git show HEAD:docs/STATUS.md | grep -c "menu preview 14/14"` → ≥1; `git log -1 --grep '^P3-A3FIX-E2' HEAD` → `aad13b8`.
+
+---
+**P3-L2-STAMP-5 (2026-12-02) — row 5 collapse pointer (§7 AMEND-FOLD).** Stamp already fired pre-landing as P3-ERRATA-STAMP-5 `95b7364` (menu-preview 13/13->14/14 + scope-conflation) — collapse to one-line pointer, no re-append. Trio now COMMITTED (b21b669, 0 M); landing facts: 19/19 + run.sh rc=0; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L. Re-check: `git status --porcelain -- host/ | grep -c '^ M'` -> 0.
