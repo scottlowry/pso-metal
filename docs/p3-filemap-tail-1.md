@@ -236,3 +236,8 @@ Hard-order constraints on rows 8-9:
 - **Verdict: FILEMAP-TAIL-COMPLETE** — 3/3 NOT-READY rows closed; the three named queue-state flags remain explicitly named and cited (none are filemap defects). The BK→T4→T5 legs ride a complete collision map.
 
 *Claims==stat: docs/p3-filemap-tail-1.md*
+
+---
+**P3-L2-STAMP-13 (2026-12-02) — filemap-tail-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :13 ("471L; RB_CANARY_MAX 8 @:57; naive CHECK 8 / call-site 7; roster 1..8; no A88C5A36") / :198 ("R-c unlanded RB_CANARY_MAX 8") / :235 ("R-c 12-canary / T2 / T3 cap 512 + truth 67" as still-open flags).
+Corrected: driver 616L; RB_CANARY_MAX 12 @:57; CHECK 9 (naive 9); spawn 13/12; roster 1..12; A88C5A36 = 2; R-c 12-canary gate MET (b21b669); trio committed (0 M); T4/T5/T2 remain unlanded (T3 unlanded: cap 256 / label 64 / truth 63).
+Re-check: `git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '57p'` -> RB_CANARY_MAX 12; `git show HEAD:host/gx/dl/gx_menu_driver.cpp | wc -l` -> 616.
