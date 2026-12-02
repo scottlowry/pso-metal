@@ -268,3 +268,107 @@ Discipline: zero builds; submodule checkout+gitlink untouched @`8369a016f`; work
 | pump manifest `host/input/input_slices.sha256` | present @HEAD; path-tip = `f82e564` | regen committed in `f82e564` | CONFIRMED |
 
 **Verdict: ERRATA-5 §A Δ0 predictions 7/7 CONFIRMED at landed state `b14dbad`; zero deviations.** Unlanded-at-HEAD evidence: canary 7 ⇒ pre-a3-fix AND pre-R-c (R-c lands final 12); hg3 63/64 ⇒ pre-T3/pre-T-d; g9_log 256 ⇒ pre-T3. Claims==stat: docs/p3-meter-ledger-1.md
+
+## ERRATA-7 (2026-12-02) — P3-METER-LEDGER-1 consolidated per-seat truth table (ZERO-BUILD append)
+
+Intake HEAD `73e3e83` (re-resolved same-turn at write). Machine-extracted via `git show HEAD:<path>` over the 7 queued seat docs (§7) — no working-tree reads as source (live sibling trio `M host/gx/dl/gx_menu_dl.h` / `M host/gx/dl/gx_menu_driver.cpp` / `M host/gx/preview/preview.sh` = R-c' seat payload; never read, never staged). Submodule `external/pso-decomp` gitlink `8369a016f` ls-tree verified same-turn, checkout untouched. Discipline: zero builds; committed reads only; own-path append-only exactly docs/p3-meter-ledger-1.md; no -A/amend/push/kanban; Scott Lowry identity; disc paths never printed. Prior rows retained-but-stale where this section supersedes them — this section governs intake decisions for the six queued seats.
+
+### 7. Source docs machine-read (all at `73e3e83`)
+
+| # | doc | role |
+|---|---|---|
+| 1 | docs/p3-rcprime-card-1.md | R-c' reseat card (gates + baseline) |
+| 2 | docs/p3-wake-cards-45-1.md | 4 wake cards (R-c→T2→T3→BK→T6a) + errata §5 |
+| 3 | docs/p3-t4-arm-1.md | T4 synth-subset card |
+| 4 | docs/p3-t5-arm-1.md | T5 capture trigger |
+| 5 | docs/p3-t45-intake-1.md | k4 meter + freshness + footage map |
+| 6 | docs/p3-landplan-1.md | baseline battery + per-lane gate meter |
+| 7 | docs/p3-multibind-blast-1.md | engine-riding subjects + battery |
+
+### 8. Intake grep truth (machine-verified at `73e3e83` this turn)
+
+- `run.sh` script echo lines `EXIT=0`: **14** (`grep -c`); printed lines: **15** (`hg3_input` double-echoes via `run_input.sh:15`); **14 distinct legs** (boot_spine · prs_golden_test · ladder_test · ladder3–6 · ladder7 · hg1 · hg2 · hg3_walk · hg3_trial · hg3_input · font_test).
+- driver `gx_logo_driver.cpp`: naive **42** / call-site **41** (both re-verified).
+- hg3_trial_test.cpp: label **64** / truth **63** (re-verified).
+- `gx_menu_driver.cpp:57` RB_CANARY_MAX: **8** live (post-R-c' target **12**); CHECK file-grep **8** (target **9**); `spawn_canary(` **9 lines / 8 calls** (target **13 lines / 12 calls**); A88C5A36FCE92E31 **0** (target **≥1**).
+- `hg3_trial_seam.cpp` g9_log cap: **256** (T3 flip target **512**).
+- waiver header: **93f0e5fa** (re-verified). gitlink: **8369a016f…**. trio-capture grep `c5dbc75d|d5ede9bb|0da56e92`: **4**.
+- menu preview HEAD: **13/13** (pre-R-c); post-R-c' target **19/19**; stats target `dl_calls=3 verts=100 tris=50 vtxdesc=3 clrpos_flushes=0 frames_presented=1 verify_failures=0`.
+- gx_dl battery: `frames=30 vtxdesc_cmds=30 dl_calls=15 verts=120 tris=60 presented=30`.
+
+### 9. Per-seat truth table (governing value · source · status)
+
+Statuses: **TRUTH** = live at intake HEAD. **ERRATA** = superseded — do NOT use. **STALE-BY-LANDING** = pre-landing value, expected to move at the named landing — do not quote as truth.
+
+**R-c-prime (R-c' / RD-MULTIBIND-1):**
+- menu preview **19/19** (`== gx_menu R-a+R-b+R-c: 19/19 PASS ==`) — rcprime §1 :31; blast §6 :268; task truth — STALE-BY-LANDING
+- menu stats post-R-c' — blast §1 :39-40 / §6 :268 — STALE-BY-LANDING
+- RB_CANARY_MAX **12 @:57** — rcprime §2 :45; wake §1a :28; blast §6 :269; task truth — STALE-BY-LANDING (live 8)
+- menu CHECK file-grep **9** — rcprime §2 :45; wake §1a :29 — STALE-BY-LANDING (live 8)
+- spawn_canary **13 lines / 12 calls** (ids 1–12; ids 9–12 = CA-R1..4) — rcprime §2 :45; wake §1a :30 — STALE-BY-LANDING (live 9/8)
+- A88C5A36FCE92E31 **≥1** (chrome-page CHECK) — rcprime §1 :31; wake §1a :31 — STALE-BY-LANDING (live 0)
+- menu **13/13 HEAD / 14/14 / 17/19** — ERRATA (13/13 pre-R-c; 14/14 = pre-R-c-era errata, wake :29/:107/:118 + landplan :224/:225 + intake :138; 17/19 = datum §1 pre-fix, rcprime :7/:37) — superseded by 19/19
+- driver **42 / 41 UNMOVED** — rcprime :22-23; wake :33-34; landplan :216 — TRUTH
+- hg3 **64 / 63 UNMOVED** — rcprime :24-25; wake :35-36; intake :32; landplan :213 — TRUTH
+- run.sh **rc=0 + 15 printed EXIT=0 / 14 legs** — blast :169/:292; task truth — TRUTH
+- trio-capture pins `c5dbc75d…/18011 B` · `d5ede9bb…/29799 B` · `0da56e92…/12082 B` STABLE — rcprime :21; wake :37; landplan :216 — TRUTH
+- waiver **93f0e5fa** — rcprime :20; wake :38 — TRUTH
+- gitlink **8369a016f…** — rcprime :19; wake :39 — TRUTH
+- pre-fix baseline `RB_CANARY_MAX 8 @:57` · `CHECK 8` · `spawn 9/8` · `A88C5A36 == 0` · `17/19 + verify_failures=1` · `14 MISMATCH all-FFFFFFFF` · `CA-9..12 rc 9/9/9/2` — rcprime :37 — STALE-BY-LANDING (informational, not gates)
+
+**T2:** hg3 **63 (label 64) Δ0** — wake §2 :72-73; landplan :222 — TRUTH. menu **19/19** post-R-c' — STALE-BY-LANDING (landplan :222 "13" is ERRATA at intake). title suite **0**; zero-pin-move promise; vectors :118/:395 byte-identical — landplan :222 — TRUTH. waiver **93f0e5fa** / gitlink **8369a016f…** / trio-capture STABLE — TRUTH. FIX rows 3/5/7/8/9 before E1 (oversize 0x100000; PRS branch; bind expected min(21, matches); refuse synthetic w/o GX_TITLE_SYNTHETIC=1; receipt line `SYNTHETIC title supply — NOT era art`) — landplan §2 — TRUTH.
+
+**T3:** hg3 **68 label / 67 truth** — TD-FOLD-2 `ee048ac` (single HG3.282 block, 4 CHECKs = +4, anchor :441, needle==1 @:443; seat verify = `grep -c 'PRE-TYPED'` == 1) — wake §2 :80/:167; wake §2a :99-101 — STALE-BY-LANDING (live 64/63). **66/67 (3 new CHECKs)** — ERRATA (landplan :223; intake :138) — do NOT re-type. g9_log **256→512** (H6) — wake §2a :99; t4 arm :11; wake §3a :139 — STALE-BY-LANDING (live 256). menu 19/19 (unchanged by T3) — STALE-BY-LANDING. driver 42/41 UNMOVED — TRUTH. waiver/gitlink/trio-capture — TRUTH.
+
+**BK:** driver **42** UNMOVED (stop-7) — wake §3a :108 — TRUTH. fixture/genuine **13/13 · 13/13**; frames **24/24**; frames+exit **37/37** (non-sega: 37/37 + 7 SKIPPED lines); settled **25/25 ALL brands** — wake §3a :118; landplan :215 — TRUTH. hg3 **68 label / 67 truth** — wake §3a :100-101 — STALE-BY-LANDING. RB_CANARY_MAX **12** — wake §3a :102 — STALE-BY-LANDING. A88C5A36 **≥1** (chrome-page CHECK) — wake §3a :107 — STALE-BY-LANDING (live 0). menu **14/14 post-R-c** — ERRATA (pre-R-c era; post-R-c truth 19/19) — wake :118. run.sh **rc=0 + 14 legs** (printed 15) — TRUTH. waiver **93f0e5fa** / gitlink **8369a016f…** — wake §3a :113-114 — TRUTH. bkt6a-hunkretype `1cc22a8` — 43 BK rows / 20 driver spans +7 re-typed at seat; 2 STALE (authoring-time 13-M rows); needle-not-line — wake §3a :154 — TRUTH.
+
+**T6a:** driver **42 / 41 Δ0** — wake §4a :136-137 — TRUTH. hg3 **68 label / 67 truth** — wake §4a :138 — STALE-BY-LANDING. g9_log cap **512** — wake §4a :139 — STALE-BY-LANDING. menu **14/14 unchanged** — ERRATA (post-R-c' truth 19/19) — wake §4b :158. zero canary ids / hg3 Δ0 (zero CHECKs) — wake §4b :158 — TRUTH. bringup.mk INPUT mirror live :30-32/:417-418 (trio +1/+3) — wake §4a :142 — TRUTH. waiver/gitlink — TRUTH.
+
+**T4-synth (T4):** hg3 **68 / 67** (T3 lands first) — landplan :225 "66" ERRATA. k4 **T4 +5 → 5** (SG-1, SG-2, SG-3, SG-4 partial, SG-5; canaries planted trips, not denominators) — intake §3 :89 — TRUTH (proposed machine count; supersedes landplan "est 10-20"). T4b → **13** (SG-R1..R5 5 + HOLD-a3 i/ii/iii 3 loud-SKIP CHECKs) — intake §3 :90 — TRUTH. T5 → **14 or 15** (blink ±0 + planted wrong-texid canary; terminal pinned at T5 landing receipt) — intake §3 :91 — TRUTH. title subject gate est "10-20" — ERRATA (landplan :225; intake §3 :89 supersedes). title_synth inputs **2** (`title_synth.gvm` + `title_synth.slices.json`); fnv `0xFC1F1EB79CB71A66` (65606 B) — t4 arm :34; t5 arm :34 — TRUTH (present). RB_CANARY_MAX **7** (t4 arm :22) — ERRATA (live 8; post-R-c' 12). menu **14** (landplan :225) — ERRATA (post-R-c' truth 19/19). N≥121 (frame%120 + wrap; wave anchors f=0→127/30→255/60→127/90→0/119→120) — intake §4 :116-117; t5 arm :3 — TRUTH. T4 stop-1 fires today (T2/T3 unlanded) — intake §5 :137-138 — TRUTH. title surface absent (ls-tree 0; GX_TITLE_SYNTHETIC 0 lines; no gx_title_driver.cpp/gx_title_dl.h) — t4 arm §1 :8-9 — TRUTH.
+
+**T5 (no card — ledger only):** k4 **11/12 receipt-pin** (B4/OQ-1; figure from receipt, never paper) — t5 arm :10 — STALE-BY-LANDING. SG-3 golden **fnv1a64 color0-stream f=0..120 + per-anchor emission-list fnvs f=0/30/60/90/119/120** — t5 arm :11 — STALE-BY-LANDING. title suite **14 or 15** — intake §3 :91 — TRUTH (proposed). title +1-2 — landplan :226 — TRUTH (consistent). title surface absent — intake §1 :32-33 — TRUTH.
+
+**Shared/global:** run.sh 14 legs / 15 printed EXIT=0 — blast :169/:292; task truth — TRUTH. composite/capture/canvas `c5dbc75d…/18011 B` · `d5ede9bb…/29799 B` · `0da56e92…/12082 B` — TRUTH. driver 42/41 — TRUTH. hg3 64/63 baseline — TRUTH. AV-1 10/10 (landplan baseline run.sh-style) vs 13/13 (blast §6 battery preview-subject) — TRUTH (two scopes; do not conflate) — landplan :215; blast :277. ladder7 62/62 · hg3_walk 26/26 · hg3_input 17/17 · HG1 29/29 · HG2 270/270 · prs 16/16 · link 8/8 · logo fixture 13/13 · logo-genuine 13/13 · frames 24/24 · frames+exit 37/37 · settled 25/25 nearest + 25/25 linear — TRUTH (landplan :213-217).
+
+### 10. Adjudication rules applied (where docs conflict)
+
+1. **Menu preview count** — 13/13 (HEAD) / 14/14 (wake :29/:107/:118, BK gate :118, landplan :224/:225, intake :138) / 17/19 (datum §1, rcprime :7/:37) are all pre-R-c-era values. **Post-R-c truth = 19/19** (13+4 spawns+1 CHECK) — governs. Wake-cards' "8 = 13/13 legs + 1 chrome-page CHECK = 14/14 legs" arithmetic is ERRATA; CHECK file-grep 9 is the post-R-c' gate value.
+2. **hg3 post-T3** — landplan/intake "66 (label 67; 3 new CHECKs)" is ERRATA; TD-FOLD-2 `ee048ac` governs: **68 label / 67 truth, 4 CHECKs**, single HG3.282 block, anchor :441, needle==1 @:443, seat verify = PRE-TYPED==1 (wake §5 E-4; ERRATA-5-ADD §8).
+3. **run.sh EXIT=0 count** — blast §4.6/§6 "14 EXIT=0" is script-grep truth; **printed = 15** (hg3_input double-echo via `run_input.sh:15`); 14 distinct legs. Task truth governs.
+4. **RB_CANARY_MAX** — t4 arm :22 "7" is ERRATA (stale authoring-time baseline); live 8; post-R-c' = 12 @:57 (task truth + rcprime + blast + wake §1a).
+5. **k4 title suite** — landplan "est 10-20" is ERRATA; intake §3 machine count governs: T4 → 5, T4b → 13, T5 → 14 or 15 (terminal pinned at T5 landing receipt). Note: ERRATA-4 §D above pins T4 at "11 or 12" (01508f3 §6 OQ-1) — that is a different (receipt-pin) figure; both are EXPECTED, not receipts — do not conflate; integrator to pick one at T4 receipt.
+6. **trio-capture pins** — STABLE; not a hard gate in landing messages (E-6); stability declared by receipt docs.
+
+### 11. 3-line intake cards per queued seat (governing meter row set, verbatim)
+
+**R-c-prime (R-c' / RD-MULTIBIND-1)** — trigger not landed; gates: `19/19 PASS` · `verify_failures=0` · `run.sh rc=0` (rcprime §1).
+Line 2: `RB_CANARY_MAX 12 @:57` · `CHECK file-grep 9` · `spawn 13 lines/12 calls` · `A88C5A36FCE92E31 ≥1` · stats `dl_calls=3 verts=100 tris=50 vtxdesc=3 verify_failures=0`.
+Line 3: driver 42/41 UNMOVED · hg3 64/63 UNMOVED · trio-capture pins STABLE · waiver 93f0e5fa · gitlink 8369a016f. Live baseline (8/8/9/0/17-19) is stale — never quote as truth.
+
+**T2** — trigger = R-c' landing; hg3 63 (label 64) Δ0; menu 19/19 post-R-c'; title suite 0.
+Line 2: E1+E2 typ2/cap4; vectors :118/:395 byte-identical; zero-pin-move promise; waiver 93f0e5fa; trio-capture STABLE.
+Line 3: Parked behind R-c'; FIX rows 3/5/7/8/9 before E1; EV-4 tts def-add; EV-1/2 re-anchor at HEAD ≥ 240d895.
+
+**T3** — trigger = T2 landing; hg3 68 label / 67 truth (TD-FOLD-2: 4 CHECKs, single HG3.282 block, anchor :441, needle==1 @:443); g9_log 256→512 (H6).
+Line 2: menu 19/19 (unchanged by T3); driver 42/41 Δ0; waiver 93f0e5fa; trio-capture STABLE; PRE-TYPED==1 @:441 seat verify.
+Line 3: Parked behind T2; landplan's 66/67-3-new-CHECKs is ERRATA; g9_log 512 at BK wake (queue violation if seen early).
+
+**BK** — trigger = T3 landing; fixture/genuine 13/13 · 13/13 · frames 24/24 · frames+exit 37/37 (+7 SKIPPED non-sega) · settled 25/25 ALL brands · driver CHECK 42 · menu 19/19 · hg3 68/67 · run.sh rc=0 + 14 legs (printed 15).
+Line 2: RB_CANARY_MAX 12 · A88C5A36 ≥1 · g9_log cap 512 · waiver 93f0e5fa · gitlink 8369a016f.
+Line 3: menu 14/14 row is ERRATA (pre-R-c era); bkt6a-hunkretype 1cc22a8 (43 BK rows, 20 spans +7 re-typed at seat); 0.4964 MUST-NOT-FIRE (4-gate fingerprint (a)-(d)); needle-not-line at seat.
+
+**T6a** — trigger = BK landing; driver 42/41 Δ0; hg3 68 label (67 truth); g9_log 512; menu 19/19 (unchanged).
+Line 2: zero canary ids; plumbing only (A1–A5 gx_dl.mk + A6 wrapper :90 + NEW include; title: NEVER; bringup.mk mirror-only; host/input/** ZERO edits); flag-0 ⇒ byte-identical l6_note vector.
+Line 3: bringup.mk INPUT mirror live :30-32/:417-418 (trio +1/+3); waiver 93f0e5fa; gitlink 8369a016f; menu 14/14 unchanged row is ERRATA.
+
+**T4-synth (T4)** — trigger = T2+T3 landing (T4 stop-1 fires today); hg3 68/67 (not 66); menu 19/19; title suite +5 → 5.
+Line 2: title_synth inputs present (2: `title_synth.gvm` + `.slices.json`; fnv `0xFC1F1EB79CB71A66`; 65606 B); N≥121 (frame%120 + wrap; wave anchors f=0→127/30→255/60→127/90→0/119→120); SG-1..5 synth-side; T4b → 13; T5 → 14 or 15.
+Line 3: k4 T4 → 5 (intake §3; landplan est 10-20 and "66" are ERRATA); SG-4/SG-R4 genuine-only (synth fail-loud); title surface absent (ls-tree 0); waiver 93f0e5fa; gitlink 8369a016f.
+
+### 12. Counts + verdict
+
+- **Docs machine-read:** 7/7. **Meter rows:** 40+ (§9; every meter claim in the 7 docs has a row or an ERRATA marker).
+- **TRUTH:** ~24 rows · **ERRATA:** ~6 rows (menu 14/14 family; hg3 66/67; landplan k4 est; t4 RB_CANARY_MAX 7; landplan menu 14 at T4/T5; AV-1 scope-conflation note) · **STALE-BY-LANDING:** ~12 rows.
+- **Verdict:** **METER-LEDGER-READY** — one per-seat truth table; seats never re-derive drifted numbers. No seat is dispatched by this doc; it is an intake artifact. Every EXPECTED-AT-LANDING row is stated as such, never fabricated.
+
+Discipline: zero builds; submodule checkout+gitlink untouched @8369a016f; working tree never read; no kanban; Scott Lowry identity; own-path append-only exactly docs/p3-meter-ledger-1.md; no -A/amend/push; disc paths never printed; local_assets path-class only. Claims==stat: docs/p3-meter-ledger-1.md
