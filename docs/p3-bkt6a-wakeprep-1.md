@@ -311,3 +311,19 @@ git status --porcelain | grep -c '^ M'                                          
 Zero-build: no make/ninja/run.sh/preview/binary, no `build/` writes by this lane. Committed reads only (`git show HEAD:` / `git ls-tree` / `git grep HEAD` / `git log` / `git status --porcelain`); working tree never read as source; in-flight sibling docs (`docs/p3-t3-wakeprep-1.md`, `docs/p3-432-delta-1.md`) cited read-only, never staged or touched; submodule gitlink `8369a016f` untouched, checkout never touched; own-path add exactly `docs/p3-bkt6a-wakeprep-1.md`; no -A/amend/push/kanban; disc paths never printed; local_assets path-class only; Scott Lowry identity. Claims==stat: docs/p3-bkt6a-wakeprep-1.md (1 file).
 
 *Note — T3 wake-prep (`docs/p3-t3-wakeprep-1.md`) is UNTRACKED at write-step HEAD and is NOT landed (subject grep `^P3-T3-WAKEPREP` == 0). This lane does not depend on it landing; it was read read-only as the format precedent per the task directive. The T3 wake-prep's baked values are cited as a cross-check, never as authority for this lane's BK/T6a rows.*
+
+---
+
+**P3-T2L-STAMP-5 (2026-12-02) — T2-landing errata stamp (append-only, zero-build, own-path explicit pathspec; committed reads only — host/ working tree never read/staged/touched, T3 seat stopped-as-payload per 1057347; submodule gitlink 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Re-verified at HEAD `d3145e7` (305c9e4 P3-T2-SEAT-1 in history; T3 seat STOPPED per 1057347). No landed text rewritten.
+
+1. **T2 seat RUNNING — stale.**
+   stale: #2 disclosures "T2 seat is RUNNING (anchored `^P3-T2-SEAT-1` == 0 — not landed)" + §1g prior state "**T2 RUNNING** (`^P3-T2-SEAT-1` == 0): T3 stays PARKED behind T2; BK stays PARKED behind T3"
+   corrected: T2 LANDED at 305c9e4 — T3 is no longer trigger-blocked; T3 unlanded (hg3 64/63; g9_log 256; `^P3-T3-SEAT-1` == 0 — seat STOPPED per 1057347); BK stays PARKED behind T3 (trigger = T3 landing, still unmet).
+   re-check: `git rev-list -1 --grep='^P3-T2-SEAT-1' HEAD` → 305c9e4b8fdf…; `git log --format=%s | grep -c '^P3-T3-SEAT-1 '` → 0.
+
+2. **Row 22 T2-unlanded detail — stale.**
+   stale: §1a row 22 "anchored `^P3-T3-SEAT-1` | 0 | **UNADJUDICATED** — trigger unlanded (T3 PARKED behind T2; T2 seat RUNNING)"
+   corrected: T2 landed at 305c9e4; row 22's T3-trigger half is still UNADJUDICATED (`^P3-T3-SEAT-1` == 0; T3 unlanded) — the "T2 seat RUNNING" detail is stale. P11/P12 rows verified NOT stale (INPUT trio text :30-32/:417-418 present VERBATIM; `pso_input_pump_live` == 0 — both unchanged by T2's landing).
+   re-check: `git show HEAD:host/bringup/bringup.mk | grep -n 'INPUT       :='` → :30; `git grep -n 'pso_input_pump_live' HEAD -- host/gx` → 0.
+
+Claims==stat: docs/p3-bkt6a-wakeprep-1.md (1 file).
