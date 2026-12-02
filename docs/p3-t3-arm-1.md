@@ -117,3 +117,6 @@ git show HEAD:host/bringup/bringup.mk | grep -cF '$(GEN)/ladder9_trial_glue.o $(
 **P3-ERRATA-STAMP-3 (2026-12-02) — t3-arm E-3/§6 5-M-to-3-M.** Errata E-3 line 11, §6 line 105 and the claims line (line 114, "now **5 M** live") claim "5 M sibling-owned seat-lane payload" — stale.
 Corrected: live = 3 M trio only (host/gx/dl/gx_menu_dl.h / host/gx/dl/gx_menu_driver.cpp / host/gx/preview/preview.sh); engine files gx_dl.c / gx_dl.h / gx_dl_metal.m committed by `2082ffb` P3-RD-MULTIBIND-1; commit-message "now 8 sibling-owned M live" is also stale (README/STATUS committed by `8b19ede`).
 Re-check: `git status --porcelain | grep -c '^ M'` → 3; `git log -1 --grep '^P3-RD-MULTIBIND-1' HEAD` → `2082ffb`.
+
+---
+**P3-L2-STAMP-3 (2026-12-02) — row 3 collapse pointer (§7 AMEND-FOLD).** Stamp already fired pre-landing as P3-ERRATA-STAMP-3 `cda1128` (E-3/§6 5-M-to-3-M) — collapse to one-line pointer, no re-append. Trio now COMMITTED (b21b669, 0 M); landing facts: 19/19 + run.sh rc=0; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L. Re-check: `git status --porcelain -- host/ | grep -c '^ M'` -> 0.
