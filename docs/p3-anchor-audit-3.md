@@ -71,8 +71,8 @@ consumable by R-d lanes: YES, zero discovery.
 ## docs/p3-rc-retype-1.md
 
 Coverage: 8 decode-anchor slots + 26 §5 cell slots (13 RGB + 13 α) + 7 propagation rows + 3
-clut cites (`gx_logo_clut.h:51-64` rgb5a3 body — byte-exact at HEAD incl. `}` at :64;
-`:103-104` BE-u16 carrier; `:134-143` ti8x4 def at :134) + goldens (machine-local class; re-hashed
+clut cites (`gx_logo_clut.h:73-86` rgb5a3 body — byte-exact at HEAD incl. `}` at :86;
+`:120-126` BE-u16 carrier; `:157-166` ti8x4 def at :157) + goldens (machine-local class; re-hashed
 MATCH at authoring, rc-prep §3 concordant). Coverage claim **independently recounted: rc-slice §1a
 has exactly 8 value slots, §5 exactly 13×(RGB,α)=26 → 34; 33 DEAD + 1 unchanged (pal[0]) ✓**.
 §4 propagation vs rd-tree §3: **complete** (2 fnvs L124 + 6 D-P cells + 13-G row L129; T-cell
@@ -81,8 +81,8 @@ gx_menu_driver.cpp:215/:235 — unchanged ✓). No errata.
 
 Post-landing status: `docs/p3-rgb5a3-witness-1.md` (2b1f969) CLOSED §7.1 open leg — external
 consensus CONTRADICTS landed branch polarity (sheet-port right on branch, wrong on scaling) but
-witness §6 rules gate law STAYS landed until owner adjudicates, "rc-retype needs NO edit,
-SEAT-READY flag unmodified".
+witness §6 rules — owner CONVICTED 2026-11-30 (witness pair-renders); V-bitrep landed 3f453c7 (E1) + aad13b8 (E2):
+"rc-retype §8 ACCEPTED; SEAT-READY per rc-retype §8.2".
 
 **Seat-ready: YES** (unchanged; escalation flag: owner RGB5A3 ruling pending — a seat/oracle
 event if landed is convicted, not a paper edit).
@@ -162,7 +162,7 @@ lane order, not anchor debt).
 | doc | seat lane | verdict |
 |---|---|---|
 | p3-repin-426-2 | re-pin seat (6b38b53837→8369a016f) | **GO — zero discovery** (all 8 anchor units re-verified; tip unmoved) |
-| p3-rc-retype-1 | R-c seat | **GO — zero discovery** (owner RGB5A3 escalation parked; gate law = landed) |
+| p3-rc-retype-1 | R-c seat | **GO — zero discovery** (owner RGB5A3 escalation parked; gate law = V-bitrep, landed 3f453c7; rc-retype §8 ACCEPTED) |
 | p3-rc-slice-1 + p3-rc-prep-1 | R-c seat | **GO with 8 preview.sh +5 corrections + 1 loose clut cite** (no re-opening needed beyond listed rows) |
 | p3-rc-seat-datum-1 §4 | R-c seat | **GO** (1 cosmetic drift: peek :668-671) |
 | p3-title-census-1 | T3/T4/T5 pre-author | **GO with 2 driver-cite corrections**; T2 carries its own 1 discovery event (staging/bytes, doc-declared) |
