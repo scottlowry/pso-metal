@@ -39,9 +39,9 @@ E1 inventory anchors (rb-integration §5) @HEAD: `gx_menu_driver.cpp` `:57`
 `#define RB_CANARY_MAX 7` ✓; `:215/:221/:222` cream `PACK(246,238,222,255)` ✓; `:233` cream ✓;
 `:234` `PACK(0,0,0,255)` ✓ (string count==2 in file — line-cite-driven edit, not string-unique);
 `:235` `PACK(164,0,0,255)` ✓; `:436` ±0 CHECK wording ✓. `gx_logo_clut.h`: rgb5a3 body
-:51-64 ✓, fmt-2 callsite :116 ✓, ti8x4 law :134-143 ✓, CMPR-rgb565-only :193-194 ✓, le5a3
-oldpol callsites :249-250 ✓. `rgb5a3_rgba8_oldpol` repo-wide = 0 hits ⇒ E1 unlanded (expected —
-seat pending); a3-fix-first precondition for R-c consistent.
+:73-86 ✓ (V-bitrep), fmt-2 callsite :139 ✓, ti8x4 law :157-166 ✓, CMPR-rgb565-only :216-217 ✓, le5a3
+oldpol callsites :272-273 ✓. `rgb5a3_rgba8_oldpol` repo-wide = 7 hits (clut.h 4: fn def :59 + 2 callsites :272-273 + 1 comment :54; driver CA-A3-2 +3) ⇒ E1 LANDED (3f453c7) —
+oldpol-pinned exemption: L9-U3 le5a3 canary receipt EXONERATED byte-for-byte (oldpol-pinning is the exoneration); a3-fix-first precondition for R-c discharged.
 
 ## 2 — Expected meter deltas, intake→landing (a3-fix §4: values move, leg counts NEVER)
 
