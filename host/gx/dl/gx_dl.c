@@ -76,6 +76,31 @@ static u32   g_vcn;                 /* vertex count in emitted batch         */
 static float g_scratch[MAX_VERTS * 8];  /* raw decoded stream (pre-expand)   */
 static f32   g_vp_l, g_vp_t, g_vp_w = 640, g_vp_h = 480;
 
+/* ---- P3-MULTIBIND-1: per-frame segment table + bind-generation ring ----
+ * Per display-list call: one {vstart, nverts, texgen} entry, texgen = bind
+ * generation at call time. Segments + the generation counter reset at the
+ * gx_dl_present boundary (the frame boundary the seat adds) — NOT in
+ * gx_dl_fifo_reset (menu never calls it) and NOT before the draw (would
+ * clear segments before use). g_st / g_vcn / frames_presented are NEVER
+ * reset here. More than 8 generations per frame is fail-loud, not a wrap. */
+#define MAX_SEGMENTS 8
+#define MAX_TEXGEN   8
+static GxhSegment g_seg[MAX_SEGMENTS];
+static u32   g_seg_n = 0;
+static u32   g_texgen = 0;      /* bind generation in effect (slot index, persists across frames) */
+static u32   g_gen_count = 0;   /* generations issued this frame (fail-loud ring) */
+
+static void seg_record(u32 vstart, u32 texgen) {
+    if (g_seg_n >= MAX_SEGMENTS) {
+        fprintf(stderr, "gx_dl: more than %u segments in one frame — fail-loud\n", MAX_SEGMENTS);
+        exit(3);
+    }
+    g_seg[g_seg_n].vstart = vstart;
+    g_seg[g_seg_n].nverts = g_vcn - vstart;
+    g_seg[g_seg_n].texgen = texgen;
+    g_seg_n++;
+}
+
 void gx_dl_viewport(f32 l, f32 t, f32 w, f32 h) { g_vp_l=l; g_vp_t=t; g_vp_w=w; g_vp_h=h; }
 void gx_dl_set_vtx_desc(u32 attr, u32 type) {
     int s = vat_slot(attr);
@@ -268,11 +293,19 @@ void gx_dl_call_display_list(const void *list, u32 nbytes) {
     if (((uintptr_t)list & 0x1F) != 0) { fprintf(stderr, "gx_dl: DL not 32B aligned\n"); exit(3); }
     if ((nbytes & 0x1F) != 0) { fprintf(stderr, "gx_dl: DL size not 32B aligned\n"); exit(3); }
     g_st.dl_calls++;
+    /* P3-MULTIBIND-1: per-call segment {vstart, nverts, texgen} */
+    u32 vstart = g_vcn, texgen = g_texgen;
     run_words((const u32 *)list, nbytes / 4, 1, 0);
+    seg_record(vstart, texgen);
 }
 
 void gx_dl_flush(void) {
+    /* P3-MULTIBIND-1: the whole FIFO drain is ONE segment (single-bind
+     * subjects degenerate to exactly one segment — byte-identical). */
+    u32 vstart = g_vcn, texgen = g_texgen;
     run_words(g_fifo, g_fifo_n, 0, 0);   /* decode only; present() draws      */
+    if (g_vcn == vstart) return;         /* empty drain: no batch, no segment */
+    seg_record(vstart, texgen);
 }
 
 /* clear color the backend uses on next draw */
@@ -280,7 +313,15 @@ static GXColor g_clear = {0, 0, 0, 0};
 void gx_dl_clear_color(GXColor c) { g_clear = c; }
 
 void gx_dl_set_texture(unsigned w, unsigned h, const unsigned char *rgba8) {
-    gxh_dl_set_texture(w, h, rgba8);
+    /* P3-MULTIBIND-1: bind generation ring — >8 generations per frame is
+     * fail-loud, not a wrap (the ring resets at the gx_dl_present boundary). */
+    if (g_gen_count >= MAX_TEXGEN) {
+        fprintf(stderr, "gx_dl: more than %u texture generations in one frame — fail-loud\n", MAX_TEXGEN);
+        exit(3);
+    }
+    gxh_dl_set_texture(w, h, rgba8, g_gen_count);
+    g_texgen = g_gen_count;
+    g_gen_count++;
 }
 
 /* ---------------- init / backend glue ------------------------------------- */
@@ -306,14 +347,26 @@ int gx_dl_boot(void) {           /* driver calls after pso_bringup_install()  */
 
 /* draw hook needs the clear color — route through one internal call */
 int gx_dl_present(void) {
+    /* P3-MULTIBIND-1: snapshot the segment table at the frame boundary,
+     * draw, then reset the table + ring for the next frame. g_st, g_vcn and
+     * frames_presented are NEVER reset here (stats law is per-process
+     * cumulative; gx_dl_fifo_reset remains the only g_vcn reset). */
+    GxhSegment segs[MAX_SEGMENTS];
+    u32 nsegs = g_seg_n;
+    for (u32 i = 0; i < nsegs; i++) segs[i] = g_seg[i];
     if (getenv("GX_DL_DEBUG") && g_st.frames_presented == 0) {
         for (u32 i = 0; i < g_vcn; i++)
             printf("  vert%u: ndc(%.3f,%.3f) rgba(%.2f,%.2f,%.2f,%.2f) uv(%.3f,%.3f)\n",
                    i, g_vc[i*8], g_vc[i*8+1], g_vc[i*8+2], g_vc[i*8+3], g_vc[i*8+4],
                    g_vc[i*8+5], g_vc[i*8+6], g_vc[i*8+7]);
     }
-    int rc = gxh_dl_draw(g_vc, g_vcn, g_clear.r/255.0, g_clear.g/255.0,
+    int rc = gxh_dl_draw(g_vc, g_vcn, segs, nsegs, g_clear.r/255.0, g_clear.g/255.0,
                          g_clear.b/255.0, 1.0);
+    g_seg_n = 0;
+    g_gen_count = 0;
+    /* g_texgen persists across frames: the bind survives the frame boundary
+     * (era GXSetTexObj persists) — the L9 hold loop re-presents 61 times with
+     * the G1 bind. Slots persist too; a new frame's binds reuse slots 0..N. */
     if (rc == 0) g_st.frames_presented++;
     return rc;
 }
