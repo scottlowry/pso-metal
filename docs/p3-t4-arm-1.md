@@ -35,3 +35,14 @@ git grep -c 'GX_TITLE_SYNTHETIC' HEAD -- host/                            # expe
 3. SG-1 cleared row: seat still re-extracts era per ps2 §1.1 tip ranges (P9; ps2 §1 SG-1 CLEARED @`8369a016f`, all tip ranges typed) — any §1.1 range != table => STOP that slice, pin-flag (stop-11), never type around.
 
 Cites ancestor-of-write-HEAD `4cdf20b` verified same-turn: `f82e564` `765c2b6` `2d1398b` `3818bf5` `718b545` `c797bc0` `9e937b8` `73a430e` `49c7d30` `abb0be2` `acaa1ca` YES; `93f0e5fa` = waiver-LAW value, never ancestor-claimed. Discipline: no -A, no amend, no push, no kanban, no builds; Scott Lowry identity; committed reads via `git show HEAD:` only; working tree never read as source; submodule gitlink `8369a016f` verified same-turn, checkout untouched; disc paths never printed; local_assets path-class only; live sibling docs (p3-t45-post-land-recheck-1.md m3u lane, p3-t2-arm-1, p3-rc-arm-1) stayed out, cited read-only. Claims==stat: docs/p3-t4-arm-1.md (1 file)
+
+## 5. Wake-time stamp block (P3-T4ARM-STAMP-1, 2026-12-02, append-only)
+
+Re-verified at HEAD `b692adf` (zero-build, committed reads via `git show HEAD:` / `git grep HEAD` / `git ls-tree HEAD` / `git status --porcelain` only; 3 dirty trio files never read/staged/touched):
+
+- **Row 1 — dirt 0-M claim BROKEN.** `acaa1ca` 0-M law stale: live = 3 M sibling-owned R-c' trio payload (`gx_menu_dl.h` / `gx_menu_driver.cpp` / `preview.sh`) — never read/staged/touched by this lane. Wake must expect 3 M + untracked `build/` ×5 + `scratch/`, never re-apply 0-M.
+- **Row 2 — RB_CANARY_MAX @:57 SHIFT.** 7 → 8 (a3-fix `3f453c7`; roster 1..8; sweep2 correction; `#define RB_CANARY_MAX 8` @`host/gx/dl/gx_menu_driver.cpp`:57). R-c expects 12 at wake (A88C5A36 0, roster 1..12 — R-c unlanded).
+- **Row 3 — pointer gate.** `docs/p3-t45-post-land-recheck-1.md` present + self-named (ABSENT abort extinguished); verdict **POINTER-ACTIVE / SEAT-READY: NO** (T4-G1/G2/G3/G4 NOT MET: RB_CANARY_MAX 8 ≠ 12; P3-T2/P3-T3 subjects 0; g9_log 256 @:28; hg3 truth 63/label 64). Do NOT dispatch; wait/route to m3u lane.
+- **Row 4 — T2/T3 unlanded, card PARKED.** `git log --format=%s | grep -m1 -E '^P3-T2-SEAT-1 '`/`^P3-T3-SEAT-1 '` both 0 hits; g9_log 256 @:28; hg3 truth 63/label 64. Abort row 1 FIRES; card stays PARKED; re-arm at T2+T3 landing.
+
+*Claims==stat: docs/p3-t4-arm-1.md (1 file). Discipline: zero builds, no binaries, no -A/amend/push, no kanban, submodule gitlink `8369a016f…` untouched, disc paths never printed; identity Scott Lowry <Scott@ScottLowry.net>.*
