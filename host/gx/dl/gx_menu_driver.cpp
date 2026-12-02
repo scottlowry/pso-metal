@@ -54,7 +54,7 @@ static int g_total, g_fail;
  * :1626-1635: env path, no fallback) + seat read helper :1248-1254.
  * Path-class only — bytes machine-local, never committed, paths never
  * printed (asset identity = the F0/f7 fnv+size pins below). */
-#define RB_CANARY_MAX 8                     /* rbcd-plan H6 bands: 1-5 R-a, 6-7 R-b, 8 CA-A3-2 (a3-fix §5) */
+#define RB_CANARY_MAX 12                    /* rbcd-plan H6 bands: 1-5 R-a, 6-7 R-b, 8 CA-A3-2 (a3-fix §5), 9-12 CA-R1..4 (rc-intake §2 GO-4) */
 #define RB_FON_LEN   650880ull              /* font_test.cpp:220-221 F0 pin  */
 #define RB_FON_FNV   0x9FC7883109C94D02ull
 #define RB_GVP_LEN   48ull                  /* f7_pins font_test.cpp:1271    */
@@ -66,6 +66,34 @@ static unsigned char g_gvp[48];
 static unsigned char g_bank[32];            /* raw fmt-2 C16 payload @+0x10 (RB-D2) */
 static unsigned char g_ci4_page[RB_PAGE_BYTES];
 static unsigned char g_font_rgba[256 * 256 * 4];
+
+/* P3-R-c chrome supply (rc-slice §1a/§4; rc-intake §2 H8 pins GX_MENU_GVR/
+ * GX_MENU_CLUT; fail-loud parse — CA-R4 teeth on the fmt-low==9 leg; golden
+ * fnvs are rc-intake MUST-NOT rows). */
+#define RB_GVR_LEN    65552ull                /* sinbd.gvr whole file (0x10010)     */
+#define RB_GVR_FNV    0x580CC3F5451A3EDCull   /* p2-oracle §3 golden                */
+#define RB_CLUT_LEN   528ull                  /* hyouji_a.gvp whole file (0x210)    */
+#define RB_CLUT_FNV   0x7818A36ACF96C1EBull   /* p2-oracle §3 golden                */
+#define RB_PAGE_FNV   0xA88C5A36FCE92E31ull   /* rc-retype §8.1 V-bitrep 256² page pin */
+static unsigned char g_gvr[65552];            /* CI8 256x256 TI8x4 payload @+0x10   */
+static unsigned char g_clut[528];             /* fmt-2 RGB5A3 CI8 TLUT payload @+0x10 */
+static unsigned char g_rgba[256 * 256 * 4];   /* host CPU expand (row-major out)    */
+
+static int parse_gvr(const unsigned char *g) {   /* rc-prep §1: BE-u32 fmt @+8 low==9; w/h BE-u16 @+C/+E */
+    unsigned fmt = ((unsigned)g[8] << 24) | ((unsigned)g[9] << 16) | ((unsigned)g[10] << 8) | g[11];
+    unsigned w = ((unsigned)g[12] << 8) | g[13], h = ((unsigned)g[14] << 8) | g[15];
+    if (!(g[0] == 'G' && g[1] == 'V' && g[2] == 'R' && g[3] == 'T')) return -1;
+    if ((fmt & 0xFFu) != 9u) return -1;          /* CA-R4 tooth: C4 low-8 class rejects loud */
+    if (w != 256u || h != 256u) return -1;
+    return 0;
+}
+static int parse_gvp(const unsigned char *g) {   /* GVPL: fmt BE-u16 @+8 == 2; count BE-u32 @+C == 0x100 */
+    unsigned fmt = ((unsigned)g[8] << 8) | g[9];
+    unsigned cnt = ((unsigned)g[12] << 24) | ((unsigned)g[13] << 16) | ((unsigned)g[14] << 8) | g[15];
+    if (!(g[0] == 'G' && g[1] == 'V' && g[2] == 'P' && g[3] == 'L')) return -1;
+    if (fmt != 2u || cnt != 0x100u) return -1;
+    return 0;
+}
 
 static unsigned long long rb_fnv(const void *p, size_t n) {   /* fnv1a64 (F0/F2 law) */
     const unsigned char *b = (const unsigned char *)p;
@@ -92,6 +120,27 @@ static int load_assets(void) {
     if (got != RB_GVP_LEN || rb_fnv(g_gvp, got) != RB_GVP_FNV) {
         fprintf(stderr, "gx_menu R-b FAIL-CLOSED: GVP size/fnv != f7 pin\n"); return -1; }
     memcpy(g_bank, g_gvp + 0x10, 32);
+    const char *gvrp = getenv("GX_MENU_GVR"), *clp = getenv("GX_MENU_CLUT");
+    if (!gvrp || !clp) {
+        fprintf(stderr, "gx_menu R-c FAIL-CLOSED: GX_MENU_GVR/GX_MENU_CLUT unset — "
+                        "local_assets chrome supply required, no fallback by design\n");
+        return -1;
+    }
+    f = fopen(gvrp, "rb");
+    if (!f) { fprintf(stderr, "gx_menu R-c FAIL-CLOSED: cannot open GX_MENU_GVR asset\n"); return -1; }
+    got = fread(g_gvr, 1, sizeof g_gvr, f); fclose(f);
+    if (got != RB_GVR_LEN || rb_fnv(g_gvr, got) != RB_GVR_FNV) {
+        fprintf(stderr, "gx_menu R-c FAIL-CLOSED: GVR size/fnv != sinbd golden\n"); return -1; }
+    if (parse_gvr(g_gvr) != 0) {
+        fprintf(stderr, "gx_menu R-c FAIL-LOUD: GVRT desc reject (fmt-low != 9 or dims != 256x256)\n"); return -1; }
+    f = fopen(clp, "rb");
+    if (!f) { fprintf(stderr, "gx_menu R-c FAIL-CLOSED: cannot open GX_MENU_CLUT asset\n"); return -1; }
+    got = fread(g_clut, 1, sizeof g_clut, f); fclose(f);
+    if (got != RB_CLUT_LEN || rb_fnv(g_clut, got) != RB_CLUT_FNV) {
+        fprintf(stderr, "gx_menu R-c FAIL-CLOSED: CLUT size/fnv != hyouji_a golden\n"); return -1; }
+    if (parse_gvp(g_clut) != 0) {
+        fprintf(stderr, "gx_menu R-c FAIL-LOUD: GVPL desc reject (fmt != 2 or entries != 256)\n"); return -1; }
+    gxh_pal8_clut_expand_ti8x4(g_clut + 0x10, 2, g_gvr + 0x10, g_rgba, 256, 256);
     return 0;
 }
 
@@ -186,14 +235,31 @@ static void drive_str(const u32 *str) {   /* rbcd-plan H1: one CI4 bind, two vde
     gx_dl_present();
     gxh_dl_flush();
 }
-static void drive(void)       { drive_str(gx_menu_list_b_str); }
 static void drive_swap(void)  { drive_str(g_str_swap); }
+
+/* P3-R-c green drive (rc-slice §3 last-bind coherence law): ONE chrome bind
+ * covers LIST-C + LIST-D in the same batch; the R-b font rebind starts the
+ * text batch; flush/present once. LIST-A call dies from the green path
+ * (arrays stay as canary/two-source fixture — rc-prep §1 Z1). bind_after=1
+ * plants CA-R3 (bind moved after the LIST-C call). */
+static void drive_rc(const u32 *lc, const u32 *ld, int bind_after) {
+    if (!bind_after) gx_dl_set_texture(256, 256, g_rgba);      /* REAL sinbd x hyouji_a expand */
+    gx_dl_set_vtx_desc(GX_DL_VA_TEX0, GX_DL_DIRECT);           /* 6 w/v slice */
+    gx_dl_call_display_list(lc, GX_MENU_LISTC_WORDS * 4u);     /* chrome 9-slice */
+    if (bind_after) gx_dl_set_texture(256, 256, g_font_rgba);    /* CA-R3 plant: glyph bind moved after LIST-C — gen 0 filled with the glyph texture (bind-order coherence leg) */
+    gx_dl_call_display_list(ld, GX_MENU_LISTD_WORDS * 4u);     /* interior, SAME bind */
+    gx_dl_set_texture(256, 256, g_font_rgba);                  /* R-b glyph rebind = new batch */
+    gx_dl_call_display_list(gx_menu_list_b_str, GX_MENU_LISTBS_WORDS * 4u);
+    gx_dl_flush();
+    gx_dl_present();
+    gxh_dl_flush();
+}
 
 /* ±0 sample gate: exact packed-RGBA equality (no tolerance used). */
 static int sample_exact(const unsigned *xs, const unsigned *ys,
                         const unsigned *want, int n) {
-    unsigned got[16];
-    if (n > 16 || gxh_dl_sample(xs, ys, got, n) != 0) return -1;
+    unsigned got[32];
+    if (n > 32 || gxh_dl_sample(xs, ys, got, n) != 0) return -1;
     int bad = 0;
     for (int i = 0; i < n; i++) {
         if (got[i] != want[i]) {
@@ -209,9 +275,11 @@ static int sample_exact(const unsigned *xs, const unsigned *ys,
  * (python mirror of the same pack/expand/RGB5A3 laws — the sheet §4 table was
  * authored from an older row-5 byte quote: T2/T4/T5 read idx0 WHITE, not the
  * quoted red/cream. Disclosure in receipt; sheet's cell NAMES/coords kept). */
-static const unsigned g_xs[11]  = { 71,  70,  80,  81,  92,  96, 115, 126,  52, 170, 10};
-static const unsigned g_ys[11]  = {335, 335, 330, 335, 334, 334, 334, 335, 312, 370, 10};
-static const unsigned g_want[11] = {
+static const unsigned g_xs[24]  = { 71,  70,  80,  81,  92,  96, 115, 126,  52, 170, 10,
+    66, 146,  66, 146,  98,  98,  66, 146,  98, 122, 106,  59, 106};
+static const unsigned g_ys[24]  = {335, 335, 330, 335, 334, 334, 334, 335, 312, 370, 10,
+    326, 326, 390, 390, 326, 390, 358, 358, 358, 326, 363, 324, 387};
+static const unsigned g_want[24] = {
     PACK(187,187,187,255),   /* T1 (71,335)  P  stem  tx1 ty5  idx3 gray       */
     PACK(255,255,255,255),   /* T2 (70,335)  P  tx0 ty5        idx0 WHITE      */
     PACK(255,255,255,255),   /* T3 (80,330)  P  bg    tx10 ty0 idx0            */
@@ -220,9 +288,25 @@ static const unsigned g_want[11] = {
     PACK(255,255,255,255),   /* T6 (96,334)  O  hole  tx4 ty4  idx0            */
     PACK(187,187,187,255),   /* T7 (115,334) E  stem  tx1 ty4  idx3 gray       */
     PACK(187,187,187,255),   /* T8 (126,335) P2 stem  tx1 ty5  idx3 gray       */
-    PACK(255,255,255,255),   /* C1 (52,312)  top cap   — R-a carried           */
-    PACK(0,0,0,255),         /* C2 (170,370) interior  — R-a carried           */
+    PACK(140,255,66,255),   /* C1 (52,312)  chrome carry PACK 0x00778800 — R-c promoted (rc-retype §8.1) */
+    PACK(3,7,11,255),        /* C2 (170,370) outside new rect (50,310)-(162,406) — clears (datum §4 / prep §6.3) */
     PACK(3,7,11,255),        /* C3 (10,10)   clear     — R-a carried           */
+    /* P3-R-c 13 chrome G cells (rc-slice §5 coords; V-bitrep RGB/α from
+     * rc-retype §8.1 SOLE authority — α byte IS the expanded texel alpha,
+     * blend stays opaque per rc-slice §2; teeth: G-C1 != G-C2, G-C5 != G-C7): */
+    PACK(0,119,136,0),       /* G-C1  TL corner  (66,326)  texel(16,16) idx 0x6011 */
+    PACK(0,238,255,219),     /* G-C2  TR corner  (146,326) texel(80,16) idx 0x60EF */
+    PACK(0,34,34,219),       /* G-C3  BL corner  (66,390)  texel(16,80) idx 0xCEF7 */
+    PACK(0,49,49,255),       /* G-C4  BR corner  (146,390) texel(80,80) idx 0x0078 */
+    PACK(0,51,51,182),       /* G-C5  top edge   (98,326)  texel(48,16) idx 0x5033 */
+    PACK(0,119,136,0),       /* G-C6  bottom edge(98,390)  texel(48,80) idx 0x6011 */
+    PACK(0,51,51,182),       /* G-C7  left edge  (66,358)  texel(16,48) idx 0xCEF7 */
+    PACK(17,187,221,219),    /* G-C8  right edge (146,358) texel(80,48) idx 0x0078 */
+    PACK(0,119,136,0),       /* G-C9  mid band   (98,358)  texel(48,48) idx 0x0078 */
+    PACK(0,51,51,182),       /* G-C10 top tail   (122,326) texel(40,16) idx 0x5033 */
+    PACK(0,119,136,0),       /* G-D11 body       (106,363) texel(58,105) idx 0x0078 */
+    PACK(0,119,136,0),       /* G-D12 header     (59,324)  texel(239,14) idx 0x0078 */
+    PACK(0,119,136,0),       /* G-D13 int-bottom (106,387) texel(58,157) idx 0x0078 */
 };
 
 /* RB-CA-7 trip cells (mirror scan with the era-twin pack law dst[1]=(b&3)|((b*4)&0x30):
@@ -364,6 +448,61 @@ static int canary_main(int n) {
                     old_want, new_want);
             return 9;
         }
+        case 9: { /* CA-R1 (rc-slice §5): TL<->TR u-word swap (quads 0<->1) —
+                   * G-C1/G-C2 corners deviate under EITHER polarity law. */
+            static __attribute__((aligned(32))) u32 lc[GX_MENU_LISTC_WORDS];
+            memcpy(lc, gx_rc_list_c, sizeof lc);
+            for (int v = 0; v < 4; v++) {
+                u32 t = lc[1 + v * 6 + 4];
+                lc[1 + v * 6 + 4] = lc[1 + (4 + v) * 6 + 4];
+                lc[1 + (4 + v) * 6 + 4] = t;
+            }
+            drive_rc(lc, gx_rc_list_d, 0);
+            unsigned xs[2] = { g_xs[11], g_xs[12] }, ys[2] = { g_ys[11], g_ys[12] }, got[2];
+            if (gxh_dl_sample(xs, ys, got, 2) != 0) return 6;
+            if (got[0] == g_want[11] && got[1] == g_want[12]) { fprintf(stderr, "gx_menu CA-R1: TL<->TR u-swap PRESENTED CORRECT — ±0 gate has NO teeth\n"); return 4; }
+            fprintf(stderr, "gx_menu CA-R1 TRIPPED: TL<->TR u-word swap — corner cells read %08X/%08X != want %08X/%08X\n", got[0], got[1], g_want[11], g_want[12]);
+            return 9;
+        }
+        case 10: { /* CA-R2 (rc-slice §5): top-edge tile (quad 2) <-> left-edge
+                    * cap (quad 8) v-span swap (C<->E band) — G-C5/G-C7 deviate. */
+            static __attribute__((aligned(32))) u32 lc[GX_MENU_LISTC_WORDS];
+            memcpy(lc, gx_rc_list_c, sizeof lc);
+            for (int v = 0; v < 4; v++) {
+                u32 t = lc[1 + (8 + v) * 6 + 5];
+                lc[1 + (8 + v) * 6 + 5] = lc[1 + (32 + v) * 6 + 5];
+                lc[1 + (32 + v) * 6 + 5] = t;
+            }
+            drive_rc(lc, gx_rc_list_d, 0);
+            unsigned xs[2] = { g_xs[15], g_xs[17] }, ys[2] = { g_ys[15], g_ys[17] }, got[2];
+            if (gxh_dl_sample(xs, ys, got, 2) != 0) return 6;
+            if (got[0] == g_want[15] && got[1] == g_want[17]) { fprintf(stderr, "gx_menu CA-R2: C<->E v-span swap PRESENTED CORRECT — ±0 gate has NO teeth\n"); return 4; }
+            fprintf(stderr, "gx_menu CA-R2 TRIPPED: top-tile<->left-cap v-span swap — edge cells read %08X/%08X != want %08X/%08X\n", got[0], got[1], g_want[15], g_want[17]);
+            return 9;
+        }
+        case 11: { /* CA-R3 (rc-slice §5): chrome bind REPLACED by the glyph bind AFTER the LIST-C call —
+                    * chrome segment records gen 0, which the plant fills with the glyph texture
+                    * (bind-order coherence leg; chrome cells read the wrong generation). */
+            drive_rc(gx_rc_list_c, gx_rc_list_d, 1);
+            unsigned got[1];
+            if (gxh_dl_sample(&g_xs[12], &g_ys[12], got, 1) != 0) {
+                fprintf(stderr, "gx_menu CA-R3 TRIPPED: bind-after-LIST-C — chrome sample leg died (residue regime)\n");
+                return 9;
+            }
+            if (got[0] == g_want[12]) { fprintf(stderr, "gx_menu CA-R3: bind-after-LIST-C PRESENTED CORRECT — ±0 gate has NO teeth\n"); return 4; }
+            fprintf(stderr, "gx_menu CA-R3 TRIPPED: CI8 bind after LIST-C — G-C2 reads %08X != want %08X (glyph texture in gen 0)\n", got[0], g_want[12]);
+            return 9;
+        }
+        case 12: { /* CA-R4 (rc-slice §5): GVRT fmt-low poke 9->8 (C4 class,
+                    * TextureEnglish-first-GVRT shape per §1a census) — parse MUST
+                    * fail loud, never a silent flat raster. rc 2 + teeth-guard 4. */
+            unsigned char hdr[16];
+            memcpy(hdr, g_gvr, 16);
+            hdr[11] = 0x08u;
+            if (parse_gvr(hdr) == 0) { fprintf(stderr, "gx_menu CA-R4: fmt-poked GVRT ACCEPTED — parse gate has NO teeth\n"); return 4; }
+            fprintf(stderr, "gx_menu CA-R4 REJECTED: GVRT fmt-low 9->8 parse reject (fail-loud, no silent flat raster)\n");
+            return 2;
+        }
         default:   /* H6: data-driven bounds — one message serves every rung band */
             fprintf(stderr, "gx_menu: bad GX_MENU_CANARY=%d (1..%d)\n", n, RB_CANARY_MAX);
             return 2;
@@ -413,6 +552,10 @@ int main(void) {
     spawn_canary(6, 9, "RB-CA-6 TRIPPED");
     spawn_canary(7, 9, "RB-CA-7 TRIPPED");
     spawn_canary(8, 9, "CA-A3-2 REJECTED");
+    spawn_canary(9, 9, "CA-R1 TRIPPED");
+    spawn_canary(10, 9, "CA-R2 TRIPPED");
+    spawn_canary(11, 9, "CA-R3 TRIPPED");
+    spawn_canary(12, 2, "CA-R4 REJECTED");
 
     if (pso_bringup_install() != 0) return 2;
     OSInit();
@@ -445,26 +588,28 @@ int main(void) {
           "LIST-B-STR builder(g_pso_ep) == sheet §2 concrete array, 512 B byte-for-byte (two-source word table)");
     CHECK(rb_fnv(g_ci4_page, sizeof g_ci4_page) == 0x718A773131A3473Dull,
           "driver-built CI4 page (P/S/O/E slots) fnv == same-turn python mirror of the F2 upload/pack/offset law (two-source CPU-side)");
+    CHECK(rb_fnv(g_rgba, sizeof g_rgba) == RB_PAGE_FNV,
+          "R-c two-source chrome-page fnv == sinbd x hyouji_a TI8x4 expand vs rc-retype §8.1 V-bitrep python mirror pin A88C5A36FCE92E31 (two-source CPU-side)");
 
-    drive();
+    drive_rc(gx_rc_list_c, gx_rc_list_d, 0);
 
     if (getenv("GX_DL_DEBUG")) gxh_dl_dump("/tmp/menu_dump.ppm");
 
-    int bad = sample_exact(g_xs, g_ys, g_want, 11);
-    CHECK(bad == 0, "R-b ±0 readback: 11/11 exact — 8 T cells (3 gray stems + 5 white) on REAL CI4/RGB5A3 decode + 3 R-a carried (cap white, interior black, clear)");
-    gx_dl_note_verify(bad < 0 ? 1 : bad, 11);
+    int bad = sample_exact(g_xs, g_ys, g_want, 24);
+    CHECK(bad == 0, "R-c ±0 readback: 24/24 exact — 13 chrome G cells (9-slice corners/edges/interior, REAL CI8 x V-bitrep RGB5A3) + 8 T cells (3 gray stems + 5 white) + 3 carried (C1 chrome carry 0x00778800, C2 outside-rect clear, C3 clear)");
+    gx_dl_note_verify(bad < 0 ? 1 : bad, 24);
 
     const GxDlStats *s = gx_dl_stats();
     printf("gx_menu: vtxdesc_cmds=%u dl_calls=%u clrpos_flushes=%u verts=%u tris=%u presented=%u verify_failures=%u\n",
            s->vtxdesc_cmds, s->dl_calls, s->clrpos_flushes, s->verts_decoded,
            s->tris_emitted, s->frames_presented, s->verify_failures);
-    CHECK(s->vtxdesc_cmds == 3 && s->dl_calls == 2 && s->clrpos_flushes == 0
-          && s->tris_emitted == 20 && s->verts_decoded == 40
+    CHECK(s->vtxdesc_cmds == 3 && s->dl_calls == 3 && s->clrpos_flushes == 0
+          && s->tris_emitted == 50 && s->verts_decoded == 100
           && s->frames_presented == 1 && s->verify_failures == 0,
-          "R-b stats law (rb §4 / rbcd-plan §3): vtxdesc_cmds==3, dl_calls==2, clrpos_flushes==0 (no 0x98 swallow), tris_emitted==20 (fan 2 + bands 8 + 5 quads x 2), verts==40, 1 frame, 0 verify failures");
+          "R-c stats law (rc-prep §4 SETTLED / datum §4 frozen): vtxdesc_cmds==3 (one per list-header vdesc C/D/str, gx_dl.c:255 semantics), dl_calls==3 (LIST-A dead from green drive), clrpos_flushes==0 (no 0x98 swallow), tris_emitted==50 (chrome 32 + interior 8 + text 10; 4 degenerate zero-area included), verts==100 (64+16+20), 1 frame, 0 verify failures");
 
     gxh_dl_close();
-    printf("== gx_menu R-a+R-b: %d/%d PASS ==\n", g_total - g_fail, g_total);
+    printf("== gx_menu R-a+R-b+R-c: %d/%d PASS ==\n", g_total - g_fail, g_total);
     if (g_fail) return 4;
     printf("gx_menu: PASS — FIRST REAL MENU-FONT TEXT LINE: era CI4 TI8x8 page (S18all04.fon) x fmt-2 RGB5A3 bank (b256_menutext01_e.GVP), \"PSO EP\" at (70,330) z=-2.0f, zero new C in the replay\n");
     return 0;
