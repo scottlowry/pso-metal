@@ -112,3 +112,8 @@ git show HEAD:host/bringup/bringup.mk | grep -cF '$(GEN)/ladder9_trial_glue.o $(
 **CARD-READY-FOR (T2→T3 wake, trigger only).** Pre-inked — trigger (T2 landing) not landed at write-step HEAD `4826366`; the card is complete for the trigger. No PARTIAL rows — the card is complete; the trigger is what is unlanded. T3 PARKED until T2 lands; re-arm at T2 landing.
 
 *Claims==stat: docs/p3-t3-arm-1.md (1 file) — 3 sibling-owned modified code files at intake (gx_menu_dl.h / gx_menu_driver.cpp / preview.sh) now **5 M** live (gx_dl.c / gx_dl.h added by the R-c lane): host/gx/dl/gx_dl.c · host/gx/dl/gx_dl.h · host/gx/dl/gx_menu_dl.h · host/gx/dl/gx_menu_driver.cpp · host/gx/preview/preview.sh — never read/staged/touched by this lane; submodule gitlink `8369a016f…` held; sibling docs stayed out (cited read-only); no -A/amend/push/kanban/builds; Scott Lowry identity.*
+
+---
+**P3-ERRATA-STAMP-3 (2026-12-02) — t3-arm E-3/§6 5-M-to-3-M.** Errata E-3 line 11, §6 line 105 and the claims line (line 114, "now **5 M** live") claim "5 M sibling-owned seat-lane payload" — stale.
+Corrected: live = 3 M trio only (host/gx/dl/gx_menu_dl.h / host/gx/dl/gx_menu_driver.cpp / host/gx/preview/preview.sh); engine files gx_dl.c / gx_dl.h / gx_dl_metal.m committed by `2082ffb` P3-RD-MULTIBIND-1; commit-message "now 8 sibling-owned M live" is also stale (README/STATUS committed by `8b19ede`).
+Re-check: `git status --porcelain | grep -c '^ M'` → 3; `git log -1 --grep '^P3-RD-MULTIBIND-1' HEAD` → `2082ffb`.
