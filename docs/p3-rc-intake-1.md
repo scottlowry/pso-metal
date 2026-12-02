@@ -38,8 +38,8 @@ presence + export, exit-3 grammar) — datum §4's `:185-193` cite holds at HEAD
 
 **STILL VALID — `gx_dl.mk` (142 ln): menu :33, deps :99-101, link :104-106; R-c zero hunks.**
 **STILL VALID — `gx_logo_clut.h`: `gxh_pal8_clut_expand_ti8x4` def @:134** (rc-prep anchor);
-:51-64 rgb5a3 body still landed polarity, :249-250 still plain call — `oldpol` snapshot absent
-repo-wide (`git log --all -S oldpol` empty) ⇒ a3-fix E1 NOT landed (see §2 preconditions).
+:73-86 rgb5a3 body is V-bitrep (landed 3f453c7), :272-273 le5a3 calls → `gxh_rgb5a3_rgba8_oldpol`; `oldpol` snapshot PRESENT (clut.h 4 hits: fn def :59 + 2 callsites :272-273 + 1 comment :54; driver CA-A3-2 +3) ⇒ a3-fix E1 LANDED (3f453c7) —
+oldpol-pinned exemption: L9-U3 le5a3 canary receipt EXONERATED byte-for-byte (oldpol-pinning is the exoneration) (see §2 preconditions).
 **STILL VALID — H9 font_test.cpp spot**: :220 `FON_EXPECT_LEN 650880ull`, :1271 GVP pin
 `BD4DD1C8E5D4569E`, :1626 loader getenv grammar — exact this turn.
 
