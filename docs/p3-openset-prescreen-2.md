@@ -56,3 +56,23 @@
 4. **Anchor-surface touch count (60/94 for #433) is computed on old-path `previous_filename` + old-path filename intersection** — renamed files counted once by old path; files renamed to `middleware/` paths are not double-counted.
 5. **#433's title is retitled** — any downstream citation of the old title ("libs/<library>") is stale.
 6. **`gh pr diff 433` fails (HTTP 406, >300 files)** — #433's file list came from the files API (paginated ×12), not from `gh pr diff`. #432's list came from `gh pr diff --name-only` (73 files, under cap).
+
+## 5. Re-bind note — 2026-12-02 (P3-OPENSEET-REBIND-3, freshness bookkeeping, NOT a gate change)
+
+**Scope/lane:** ZERO-BUILD, read-only `gh` (list/view/api only), append-only; no landed rows rewritten; pin `8369a016f` untouched; no bump, no adoption. **Freshness bookkeeping, not a gate change:** the bump recipe consumes the fetch-tip-at-seat-time (`git ls-remote origin refs/heads/master` at seat, never a fixed sha) — these rows are freshness bookkeeping only and change nothing about the held pin.
+
+### Current heads (live, this turn — `gh pr view` + `gh api pulls/{n}`)
+
+- **#432** (Elias843, `-sym` static initializers): headRefOid `600df0d16cae897c1eaee839504b10a25ce11324` — **UNCHANGED** since the prescreen/precode rows; **OPEN** · mergeable **MERGEABLE** · state OPEN · base `4792e06d5a2878e41f5b0eb36f13f3dbf20128c5` (== tip) · 23 commits · 73 files · `match-gate` **PASS** (run 46885000908) · updated 2026-12-02T12:53:51Z.
+- **#433** (Elias843, middleware re-org, **retitled**): headRefOid `a033e672b6beb6f70c91265a62bf5edf447989ef` — **UNCHANGED since the precode re-bind** (7821aaa2→a033e672 force-push was consumed by `docs/p3-mergeday-precode-1.md` (0801757); no new movement since). **OPEN** · mergeable **MERGEABLE** · state OPEN · base `4792e06d5a2878e41f5b0eb36f13f3dbf20128c5` (== tip) · 39 commits · **1,130 files** · +13,623/−13,577 · updated 2026-12-02T17:41:57Z · **CI NOT YET REPORTED** (`gh pr checks 433` → "no checks reported on the 'middleware-libs' branch"). Title: "Move each middleware library into its own folder under middleware/ and build it with its own flags".
+
+### Overlap count delta vs prior rows
+
+- **#432∩#433 overlap:** prior rows = **26 files** (prescreen @7821aaa2, unchanged count vs census; precode inherits 26/26 as stale/inherited, composition unverified). **No fresh count at this head** — the conditional re-pull (files API + intersect vs the census's 26-file set) was **SKIPPED** because #433 head == `a033e672…` (unchanged since the precode re-bind, per the task gate). Carry 26 as **last-known, composition unverified** at this head.
+- **#433 anchor-surface touches (of 94):** prior rows = **60/94** (prescreen @7821aaa2). **UNVERIFIED at a033e672** — the precode doc inherits it flagged as possibly shifted in the force-push (1129→1130 files, 39 commits, 4 new commits 002b571a/ac57991b/230d526c/a033e672).
+- **#432 anchor-surface touches (of 94):** **6 files** (prescreen @600df0d1 — head unchanged, still current; 6 incl. `src/pso/system/task/TObject.cpp` + `src/pso/render/render_util.cpp`, the two census-named anchor overlap files).
+- **5 merge-tree conflict files:** all 5 (`config/GPOE8P/psov3/linked_units.txt`, `docs/architecture.md`, `src/pso/enemy/wolf/TObjEneBm5Wolf.cpp`, `src/pso/map/CsnQuery.cpp`, `src/pso/system/task/TObject.cpp`) remain present in both diffs at their current heads (presence inherited from the prescreen/precode; file-level presence in the #433 force-push is contents-API-verified at a033e672 per precode §3); line-level `merge-tree` re-run remains impossible this lane. Treat as **unverified, never resolved**.
+
+### Verdict
+
+**HOLD premise STANDS** — both PRs remain OPEN/MERGEABLE, #433's `middleware/` + `.c` re-home still re-homes the era paths the pinbump machinery cites, and the 5-conflict/anchor-touch shape is unchanged in substance; pin `8369a016f` stays HELD. No gate change; no bump; freshness bookkeeping only.
