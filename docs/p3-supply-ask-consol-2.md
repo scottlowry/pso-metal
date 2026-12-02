@@ -123,3 +123,6 @@ Sources read IN FULL (committed, `git show HEAD:<path>`, this turn): docs/p3-sup
 **P3-ERRATA-STAMP-4 (2026-12-02) — supply-ask 6-M-to-3-M.** Line 5 claims "6 sibling-owned M files (gx_dl.c / gx_dl.h / gx_dl_metal.m / gx_menu_dl.h / gx_menu_driver.cpp / preview.sh — the live build seat's R-c payload)" — stale.
 Corrected: live = 3 M trio only (host/gx/dl/gx_menu_dl.h / host/gx/dl/gx_menu_driver.cpp / host/gx/preview/preview.sh); engine files gx_dl.c / gx_dl.h / gx_dl_metal.m committed by `2082ffb` P3-RD-MULTIBIND-1; README/STATUS committed by `8b19ede`.
 Re-check: `git status --porcelain | grep -c '^ M'` → 3; `git log -1 --grep '^P3-RD-MULTIBIND-1' HEAD` → `2082ffb`.
+
+---
+**P3-L2-STAMP-14 (2026-12-02) — row 14 collapse pointer (§7 AMEND-FOLD).** Stamp already fired pre-landing as P3-ERRATA-STAMP-4 `87ff5d5` (6-M-to-3-M) — collapse to one-line pointer, no re-append. Trio now COMMITTED (b21b669, 0 M); landing facts: 19/19 + run.sh rc=0; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L. Re-check: `git status --porcelain -- host/ | grep -c '^ M'` -> 0.
