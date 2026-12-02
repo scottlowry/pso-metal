@@ -228,3 +228,8 @@ game content, no internal process vocabulary.*
 **P3-ERRATA-STAMP-1 (2026-12-02) — STATUS §9/§10 trigger-not-landed claim is FALSE.** §9 line 213 ("trigger RD-MULTIBIND-1 not landed"; "menu 13→14" band wording) and §10 line 221 ("trigger RD-MULTIBIND-1 not landed at this HEAD (anchored subject grep EMPTY)") are stale.
 Corrected: trigger LANDED — `2082ffb` P3-RD-MULTIBIND-1 (engine hunks gx_dl.c / gx_dl_metal.m / gx_dl.h); stop-datum landed `0d27f31` P3-MULTIBIND-STOP-1 (menu 17/19, 7 MISMATCH rows ±0 chrome-region, sheet-dispute NOT a regression, R-c' NOT seated, no want-retype, no 19/19 PASS row — do not quote 19/19 PASS as current truth; §9's "menu 13→14" band wording is also stale vs the 17/19 datum).
 Re-check: `git log -1 --grep '^P3-RD-MULTIBIND-1' HEAD` → `2082ffb`; `git log -1 --grep '^P3-MULTIBIND-STOP-1' HEAD` → `0d27f31`.
+
+---
+**P3-ERRATA-STAMP-6 (2026-12-02) — STATUS ownership flag (NOT a content fix).** docs/STATUS.md (and README.md) were sibling-owned R-c seat-lane payload at `c84a08b` intake; committed by the public-status lane (`8b19ede`), later re-dirtied by the R-c lane, now clean — integrator must confirm the R-c lane's disposition of the README/STATUS dirt (revert/discard); this stamp is a flag only.
+Corrected fact: file is clean at HEAD (`git status --porcelain` shows no M for docs/STATUS.md); ownership ambiguity unresolved — no content claim here is authoritative on disposition.
+Re-check: `git log --oneline -1 -- docs/STATUS.md` → `8b19ede`; `git status --porcelain -- docs/STATUS.md` → empty.
