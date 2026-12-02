@@ -108,3 +108,7 @@ rows hold. No dispatch may occur at this HEAD.
 captures, no disc reads, no kanban; explicit-pathspec add; no -A/amend/push; disc paths never
 printed; local_assets path-class + fnv/dims only; sibling docs cited read-only, never staged or
 touched; submodule gitlink `8369a016f` held; identity Scott Lowry <Scott@ScottLowry.net>.*
+
+---
+
+**P3-SQ-FIRE-1 (2026-12-02) — §4 queued stamp line 1 refresh (zero-build, append-only).** Re-verified at fire time (HEAD `51b8e58`, sibling lanes live mid-lane). The queued stamp line 1 ("Wake must expect 3 M + untracked build/+scratch/ (+ sibling untracked doc)") is stale on its "+ sibling untracked doc" clause. Live shape at fire time: 3 M trio (`host/gx/dl/gx_menu_dl.h`, `host/gx/dl/gx_menu_driver.cpp`, `host/gx/preview/preview.sh` — R-c' payload, NEVER read/staged/touched) + 6 untracked lines (5 build/ dirs `build/bringup/` `build/gxdl/` `build/gxwindow/` `build/input/` `build/vi_branch/` + `scratch/`) — `git status --porcelain` re-checked same-turn. No sibling docs untracked at fire time (sibling lanes in-flight mid-lane: `docs/p3-t2-fixprep-1.md` staged — sibling, NEVER staged/touched by this lane). Wake must expect exactly this shape, never the pre-landing 7-line composition. Landed text never rewritten; successor stamp only.
