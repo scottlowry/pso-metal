@@ -41,7 +41,7 @@ FAIL R-c stats law (rc-prep §4 SETTLED / datum §4 frozen): … 0 verify failur
 
 All line numbers at committed HEAD `41a13c1` (= f8ee877 byte-identical). Quoted verbatim from `git show HEAD:host/gx/preview/preview.sh`.
 
-### Leg A — iter_window (window subject; dispatch :321 `window) iter_window $i`)
+### Leg A — iter_window (window subject; dispatch :320 `window) iter_window $i`)
 
 | line | quoted text | role |
 |---|---|---|
@@ -50,7 +50,7 @@ All line numbers at committed HEAD `41a13c1` (= f8ee877 byte-identical). Quoted 
 
 `rc` is the artifact leg (screencapture rc=1 on miss, loud-zero at :245); `drc` (gx_window's own exit code) is logged and dropped. Window leg marked-skip grammar (:245-246, loud-zero → +1) is preserved and unaffected by the fix.
 
-### Leg B — iter_dump (dl, logo, logo-genuine; dispatch :321 `*) iter_dump $i`)
+### Leg B — iter_dump (dl, logo, logo-genuine; dispatch :322 `*) iter_dump $i`)
 
 | line | quoted text | role |
 |---|---|---|
