@@ -277,3 +277,8 @@ pass covers them); host cites machine-counted same-turn (`git show HEAD:` CHECK 
 disc paths never printed, local_assets path-class names only; own-path add exactly this doc;
 no -A, no amend, no push; no kanban.
 Claims==stat: docs/p3-landplan-1.md
+
+---
+**P3-L2-STAMP-6 (2026-12-02) — landplan-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :212-217 (baseline menu 13/13, pre-R-c era) / :224 (R-c row menu 14 — ERRATA) / :225 (T4 row menu 14 — ERRATA) / :222 (T2 row menu 13 — ERRATA at intake).
+Corrected: RC-RESEAT-2 `b21b669` LANDED (CA-11 hunk; 19/19 + run.sh rc=0) — trio COMMITTED (0 M); menu 19/19 LANDED-TRUTH; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13 lines/12 calls; A88C5A36FCE92E31 >=1 (2); driver 616L; preview.sh 342L. Menu rows 13/13/14/14 are all ERRATA — post-R-c truth 19/19 (13 builders/fnv + 4 spawns + 1 CHECK). hg3 64 label / 63 truth unchanged (T3 unlanded, cap 256); EV-7 (:258-260) still stands.
+Re-check: `git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '57p'` -> RB_CANARY_MAX 12; `git status --porcelain -- host/ | grep -c '^ M'` -> 0.
