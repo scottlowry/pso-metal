@@ -75,3 +75,75 @@ Per-doc verdict at cd35f36fff (all verified object-level this turn):
 ZERO-BUILD: no make/ninja/run.sh/preview/binary; python stdlib + object-level git reads + gh (read-only) only. No tracked file edited except this doc. No `-A`, no amend, no push, no kanban. Submodule checkout + gitlink untouched (ls-tree verified same-turn: `160000 commit 8369a016f…`). Disc paths never printed; local_assets path-class only. Identity: Scott Lowry <Scott@ScottLowry.net>. Claims==stat: docs/p3-432-delta-1.md (1 file).
 
 **Dirt disclosure (write-step HEAD `95d44b90`):** staged `docs/p3-t4b-reaudit-1.md` (sibling, in-flight, NOT touched by this lane); `host/` trio paths show CLEAN (`git status --porcelain -- host/` = empty this turn — trio not dirty at write; the R-c' seat may still be in flight); untracked `build/` ×5 + `scratch/` left alone; nothing staged by this lane. Sibling staged doc left in index as found — explicit-pathspec add of this doc only.
+
+## 7. P3-SHIFT-STAMP-1 — dated sheet-shift stamp block (ZERO-BUILD, read-only, pre-type; fires at bump-landing)
+
+**Stamp date:** 2026-12-02
+**Firing condition (EVERY row below):** on gitlink move to `cd35f36fff`-or-later — i.e. at the bump-with-433-wait seat-clear, when the gitlink moves to then-current tip. NO row fires now: pin `8369a016f` stays HELD; bump defers to seat-clear (single bump, never intermediate tips). Current-pin form = valid today; post-bump successor = post-#432 value.
+**Verification:** every row verified object-level this turn via `git -C /Users/scott/Hermes/pso-decomp/pso-decomp show 8369a016f:<path>` vs `cd35f36fff:<path>` (READ-ONLY; no checkout/merge/move; disc paths never printed). Inherited from §5 sheet-shift table — not re-derived.
+
+### 7.1 DEAD literal needles — T3-era (TTitleScene.cpp)
+
+| # | era cite (current-pin form) | pin `8369a016f` @ :361 | post-bump successor `cd35f36fff` @ :362 | verified |
+|---|---|---|---|---|
+| 1 | `create_particle_controller(&v, 0x1E3, 1)` — `    transition_children[0] = create_particle_controller(&v, 0x1E3, 1);` | `    transition_children[0] = create_particle_controller(&v, 0x1E3, 1);` (count==1) | `    transition_children[0] = create_particle_controller(&v, 483, 1);` (literal retyped 0x1E3→483; line :362) | object-level both shas this turn |
+
+| # | era cite (current-pin form) | pin `8369a016f` @ :334 | post-bump successor `cd35f36fff` @ :335 | verified |
+|---|---|---|---|---|
+| 2 | `attract_timeout = 0x4B0;` — `        attract_timeout = 0x4B0;` | `        attract_timeout = 0x4B0;` (count==1) | `        attract_timeout = 1200;` (literal retyped 0x4B0→1200; line :335) | object-level both shas this turn |
+
+### 7.2 splits.txt line shift — TTitleLogo unit lookup (config/GPOE8P/psov3/splits.txt)
+
+| era cite (current-pin form) | pin `8369a016f` | post-bump successor `cd35f36fff` | verified |
+|---|---|---|---|
+| `pso/ui/TitleTextures.cpp:` unit header line (TTitleLogo family owner; TTitleScene.cpp includes pso/ui/TTitleLogo.h) | **:8031** (`pso/ui/TitleTextures.cpp:`) | **:8018** (`pso/ui/TitleTextures.cpp:` — −13; same line text) | object-level both shas this turn |
+
+### 7.3 +1-line line shifts — T3-era (content byte-identical at tip; only the line number moves)
+
+TTitleScene.cpp pin body `:377-385` → tip `:378-386` (`void initialize_lobby_title_scene(void) {` … `set_current_floor_area(0);`) — verified byte-identical content.
+TTitleScene.cpp slice/keep rows (pin → tip):
+- :208 → :209 (`TTitleScene *title_scene_instance;`)
+- :209 → :210 (`int lobby_game_mode_state;`)
+- :321 → :322 (`TTitleScene::TTitleScene(TObject *parent) : TObject(parent) {`)
+- :323 → :324 (`    title_scene_instance = this;`)
+- :334 → :335 — **DEAD needle #2, see §7.1** (content NOT byte-identical: `0x4B0`→`1200`)
+- :338 → :339 (`    title_layer = new TTitleBackground(this);`)
+- :339 → :340 (`    transition_controller = new TTitleMenu(this);`)
+- :340 → :341 (`    overlay_layer = new TTitleLogo(tl_clipout);`)
+- :345 → :346 (`    TAdMultiChgGameModeGC::apply_bgm_col_ctrl("title.adx");`)
+- :361 → :362 — **DEAD needle #1, see §7.1** (content NOT byte-identical: `0x1E3`→`483`)
+- :365 → :366 (`    new TScreenFadeIn(tl_fade, destroy_download_server);`)
+- :366 → :367 (`    TItemReverseTechCtrl::create(this);`)
+- :388 → :389 (`void clear_multi_chr_select_slot_chosen() { multi_chr_select_slot_chosen = 0; }`)
+
+TTitleMenu.cpp:
+- :144 → :145 (`TTitleMenu::TTitleMenu(TObject *parent) : TObject(parent) {`)
+
+TTitleBackground.cpp:
+- :147 → :148 (`TTitleBackground::TTitleBackground(TTitleScene *scene) : TObject((TObject *)scene) {`)
+
+TAdMultiPlyChrSelectGC.cpp:
+- :110 → :111 (`s32 multi_chr_select_slot_chosen;`)
+
+TAdMultiChgGameModeGC_Scenes.cpp:
+- :192 → :193 (`void TAdMultiChgGameModeGC::apply_bgm_col_ctrl(const char *name) {`)
+
+### 7.4 SURVIVE — no-action rows (carried as explicit no-action; do NOT retype)
+
+| era cite (current-pin form) | pin `8369a016f` | tip `cd35f36fff` | verdict |
+|---|---|---|---|
+| `src/pso/player/PrsTextureLoad.cpp:46` — `    buf = alloc(0x100000);` | :46 (count==1) | :46 (count==1, byte-identical) | SURVIVES — no action |
+| `src/pso/system/prs.cpp:83` — `        return -1;` | :83 (count==1) | :83 (count==1, byte-identical) | SURVIVES — no action |
+| `src/pso/system/prs.cpp:91` — `    return size;` | :91 (count==1) | :91 (count==1, byte-identical) | SURVIVES — no action |
+| `src/pso/ui/TitleTextures.cpp:51-53` (TTitleLogo ctor, body) | :51-53 | :51-53 (byte-identical) | SURVIVES — no action |
+| `src/pso/ui/keyboard/SystemBootInit.cpp:123` — `int get_video_standard() {` | :123 (count==1) | :123 (count==1, byte-identical) | SURVIVES — no action |
+| `include/pso/ui/TTitleLogo.h:12` — `    TObject *owner;` | :12 (count==1) | :12 (count==1, byte-identical) | SURVIVES — no action |
+| `include/pso/ui/frontend/TTitleScene.h:31/:33` — `    s32 pad_28;` / `    s32 pad_30;` | :31/:33 | :31/:33 (byte-identical) | SURVIVES — no action |
+
+### 7.5 GATE — item-7 guard re-verification (UNVERIFIED, seat-time; explicit GATE, never green this lane)
+
+| # | item | current-pin form | post-bump requirement | verdict |
+|---|---|---|---|---|
+| G1 | item-7 guard re-verification (band-delta-2 §3 guard rows: 37/53 #430, 15/53 #431) — the `-sym on` rebuild changes every object's layout; NOT certifiable zero-build this lane | band-delta-2 §3 guard rows @ `8369a016f` | **Re-verify at the post-#432 head (`cd35f36fff`-or-later) at seat-clear** — 37/53 (#430) and 15/53 (#431) guard rows must hold; any drift → retype, stop-5 law | **UNVERIFIED — seat-time GATE. Do NOT treat as green; do NOT bump past it.** |
+
+**Stamp discipline:** single-file (this doc); no other doc edited — sibling docs (`p3-t3-sliceprediff-1.md`, `p3-t2-fixprep-1.md`, `p3-rd-tree-1.md`, supply docs) get their stamps at bump-landing per seat-time law, never now. No -A/amend/push/kanban. Claims==stat: docs/p3-432-delta-1.md (1 file).
