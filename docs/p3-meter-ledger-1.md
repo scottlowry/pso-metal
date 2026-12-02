@@ -372,3 +372,8 @@ Line 3: k4 T4 → 5 (intake §3; landplan est 10-20 and "66" are ERRATA); SG-4/S
 - **Verdict:** **METER-LEDGER-READY** — one per-seat truth table; seats never re-derive drifted numbers. No seat is dispatched by this doc; it is an intake artifact. Every EXPECTED-AT-LANDING row is stated as such, never fabricated.
 
 Discipline: zero builds; submodule checkout+gitlink untouched @8369a016f; working tree never read; no kanban; Scott Lowry identity; own-path append-only exactly docs/p3-meter-ledger-1.md; no -A/amend/push; disc paths never printed; local_assets path-class only. Claims==stat: docs/p3-meter-ledger-1.md
+
+---
+**P3-ERRATA-STAMP-5 (2026-12-02) — menu-preview 13/13→14/14 + scope-conflation.** §8 line 296 ("menu preview HEAD: **13/13** (pre-R-c)") and §9 line 310 ("menu **13/13 HEAD / 14/14 / 17/19** — ERRATA (13/13 pre-R-c; 14/14 = pre-R-c-era errata, wake :29/:107/:118 …)") are stale/conflated.
+Corrected: 14/14 is the landed pre-R-c truth post-E2 (`aad13b8`; README/STATUS §10) — NOT an erratum; what is ERRATA is the post-R-c 14/14 arithmetic (13 legs + 1 chrome-page CHECK = 14/14), which this ledger supersedes with 19/19; 13/13 is the pre-E2 value (13/13 leg-count holds, preview 14/14).
+Re-check: `git show HEAD:README.md | grep -c "menu preview 14/14"` → ≥1; `git show HEAD:docs/STATUS.md | grep -c "menu preview 14/14"` → ≥1; `git log -1 --grep '^P3-A3FIX-E2' HEAD` → `aad13b8`.
