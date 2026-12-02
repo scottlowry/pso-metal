@@ -328,3 +328,8 @@ collision STOP.
 
 *Claims==stat: docs/p3-multibind-blast-1.md (1 file). Evidence: all §1–§6 cites are `git show HEAD:`
 reads at f8ee877 this turn; counts re-verified by grep (14 EXIT=0, 4 binaries, 7 legs).*
+
+---
+**P3-L2-STAMP-7 (2026-12-02) — multibind-blast-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :4 (HEAD f8ee877) / :113 ("13/13 PASS -> 19/19 post-R-c'" — now landed) / :267 (HEAD 13/13 PASS quote — superseded) / :269 (RB_CANARY_MAX 12 — now live) / :329-330 (f8ee877 evidence — historical).
+Corrected: engine landed `2082ffb` (honest 17/19, sheet-dispute); RC-RESEAT-2 `b21b669` LANDED — 19/19 + run.sh rc=0, trio committed, 0 M; RB_CANARY_MAX 12 live; driver 616L; preview.sh 342L.
+Re-check: `git log -1 --format=%h --grep '^P3-RC-RESEAT-2'` -> b21b669; `git show HEAD:host/gx/dl/gx_menu_driver.cpp | sed -n '57p'` -> RB_CANARY_MAX 12.
