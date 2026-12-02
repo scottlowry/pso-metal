@@ -181,3 +181,8 @@ None of the above is applied by this lane. The arm card is current; no stamp is 
 ---
 
 *Claims==stat: docs/p3-t3-sliceprediff-1.md (1 file). Submodule gitlink `8369a016f…` held; era repo ZERO writes; 3 dirty trio files + staged sibling `docs/p3-intake-pack-1.md` NEVER read/staged/touched (left as found); in-flight sibling docs untouched; no -A/amend/push/kanban/builds; Scott Lowry identity.*
+---
+## P3-T2L-STAMP-7 (2026-12-02, fired from deleg_a52b569a REMAINING-DOCS list; verified at HEAD e6ee12a)
+1. §1 header note / line 48 'T2 intake rows all 0' — SUPERSEDED: T2 LANDED 305c9e4 (^P3-T2-SEAT-1 == 1); tts 4 lines; title_scene_instance def 1 in gen. Re-check: git show HEAD:host/bringup/gen_ladder9_trial.py | grep -cF '"tts"'.
+2. line 50 'EV-4 link gap live' — CLOSED: def emitted by T2 (gen:462); T3 drops its own def row per wakeprep 8bbe068 §2. Re-check: git grep -c "TTitleScene *title_scene_instance;" HEAD -- host/bringup/gen_ladder9_trial.py.
+3. EV-4 def-drop row stays governing at T3 resume (never double-define).
