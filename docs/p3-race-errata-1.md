@@ -38,3 +38,10 @@ sibling disclosed in its own delivery); authoritative sliceprediff landing = 0eb
 7b8f2cc (T5DBLRUN-APPEND) carried docs/p3-postland-anchor-1.md; authoritative = bf7151f disclosure
 commit (own-path). All content byte-identical per sibling disclosures; no rewrite. Re-check:
 git show --stat 51b8e58 0ebe301 bf7151f.
+
+## APPEND 3 (2026-12-02, integrator) — sixth sweep row
+
+38477ed (P3-WAKECARDS-REFRESH-1) swept sibling dispatch-pack-3's initial staged blob
+(claims 1 file, stat 2). Sibling lane self-resolved: authoritative pack-3 landing = 802e71d
+with in-message disclosure; sibling commit not amended. Content legitimate both sides;
+no rewrite. Re-check: git show --stat 38477ed 802e71d.
