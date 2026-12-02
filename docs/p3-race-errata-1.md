@@ -30,3 +30,11 @@ git show --stat cda1128 4ac2e7f d8d730f 99b5295.
 its message line "explicit pathspec" is FALSE for that commit — disclosure rides fc6dd13, which is the
 authoritative own-path landing of dispatch-pack-2 (latest-own-path law). No rewrite. Trio payload state
 unchanged by the sweep (docs only). Re-check: git show --stat 579217b fc6dd13.
+
+## APPEND 2026-12-02 (integrator) — fourth + fifth sweep rows
+
+51b8e58 (P3-CAR3-ADJUDICATE-1) carried docs/p3-t3-sliceprediff-1.md bulk (claims 1 file, stat 2 —
+sibling disclosed in its own delivery); authoritative sliceprediff landing = 0ebe301 (latest own-path).
+7b8f2cc (T5DBLRUN-APPEND) carried docs/p3-postland-anchor-1.md; authoritative = bf7151f disclosure
+commit (own-path). All content byte-identical per sibling disclosures; no rewrite. Re-check:
+git show --stat 51b8e58 0ebe301 bf7151f.
