@@ -73,3 +73,8 @@ the trio's own drive law.
 - CA-R3 trips because of the moved bind (not interior overdraw) — NOT verified; the canary
   currently trips on the interior overdraw (G-C1 reads header texel 00778800 != want
   001111DB).
+
+---
+**P3-L2-STAMP-9 (2026-12-02) — multibind-stop-1 landing-errata stamp (append-only, zero-build, own-path explicit pathspec; trio committed b21b669, 0 M; submodule 8369a016f untouched; no -A/amend/push/kanban; Scott Lowry identity).** Stale lines :1 ("R-c' NOT seated") / :10 ("menu is 17/19 with 7 MISMATCH rows") / :65 ("R-c' reseat NOT dispatched").
+Corrected: R-c' reseat LANDED — P3-RC-RESEAT-2 `b21b669` (CA-11 hunk; 19/19 + run.sh rc=0; trio committed; 0 M; menu 19/19 LANDED-TRUTH; RB_CANARY_MAX 12 @:57; CHECK 9; spawn 13/12; A88C5A36 >=1 (2); driver 616L; preview.sh 342L). The 17/19 sheet-dispute record stays the canonical post-engine-landing record — it is history, not the current verdict.
+Re-check: `git log -1 --format=%s --grep '^P3-RC-RESEAT-2'` -> P3-RC-RESEAT-2.
