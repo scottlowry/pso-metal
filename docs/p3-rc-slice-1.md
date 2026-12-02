@@ -33,11 +33,11 @@ Supply pair for R-c now: `sinbd.gvr` payload (real CI8 indices) × `hyouji_a.gvp
 (real RGB5A3 CI8 TLUT) through the landed `gxh_pal8_clut_expand_ti8x4(lut, 2, idx, rgba, 256,
 256)` — same loader grammar the logo driver's genuine V5-S2 run already uses (fopen env path,
 bytes never committed). Decode anchors THIS turn (python port of the C law, stdlib only):
-RGB5A3 law per `gx_logo_clut.h` (`gxh_rgb5a3_rgba8`: bit15=1 → RGB555 bits14..10/9..5/4..0
-×255/31 a=255; bit15=0 → RGBA444 nibles ×17, a3=(v>>12)&7 → 0 or ×255/7; BE-u16 carrier):
-pal[0]=(255,255,255,255), pal[255]=(0,0,0,255), 187 opaque / 69 alpha<255, 244 distinct.
-Bank RGBA8 fnv `C9EA0308B3E522F4`; decoded texel-box 0..96×0..96 rgba fnv
-`34A90D91CE9B171B`; full 256² decoded page rgba fnv `924D6BE10A84FFE4`.
+RGB5A3 law per `gx_logo_clut.h` (`gxh_rgb5a3_rgba8`: bit15=1 → RGB555 opaque `(v<<3)|(v>>2)`;
+bit15=0 → RGBA444 `(v<<4)|v`, α=`(a<<5)|(a<<2)|(a>>1)`; BE-u16 carrier) — V-bitrep, landed 3f453c7;
+anchors recomputed in rc-retype §8.1 (bank `40A37C89BD9DC619` / box `8A580ADF570EF35B` / page `A88C5A36FCE92E31`); pal[0]=(255,255,255,255), pal[255]=(0,0,0,255), 187 opaque / 69 alpha<255, 245 distinct.
+Bank RGBA8 fnv `40A37C89BD9DC619`; decoded texel-box 0..96×0..96 rgba fnv `8A580ADF570EF35B`;
+full 256² decoded page rgba fnv `A88C5A36FCE92E31`.
 
 ## 1b. Era 9-slice law, verbatim (TWindowBase.cpp:645-748)
 
@@ -202,12 +202,12 @@ Cell = screen px center; texel via TI8x4 law; expected = texel RGB × tint RGB (
 
 | cell | screen px | texel (u,v) | idx | expected RGB | texel α |
 |---|---|---|---|---|---|
-| G-C1 TL-corner | (66,326) | (16,16) | 2 | (0,17,17) | 218 |
-| G-C2 TR-corner | (146,326) | (80,16) | 45 | (0,238,255) | 218 |
+| G-C1 TL-corner | (66,326) | (16,16) | 2 | (0,17,17) | 219 |
+| G-C2 TR-corner | (146,326) | (80,16) | 45 | (0,238,255) | 219 |
 | G-C3 BL-corner | (66,390) | (16,80) | 3 | (156,189,189) | 255 |
 | G-C4 BR-corner | (146,390) | (80,80) | 1 | (0,119,136) | 0 |
 | G-C5 top-edge | (98,326) | (48,16) | 8 | (0,51,51) | 182 |
-| G-C6 bottom-edge | (98,390) | (48,80) | 2 | (0,17,17) | 218 |
+| G-C6 bottom-edge | (98,390) | (48,80) | 2 | (0,17,17) | 219 |
 | G-C7 left-edge | (66,358) | (16,48) | 3 | (156,189,189) | 255 |
 | G-C8 right-edge | (146,358) | (80,48) | 1 | (0,119,136) | 0 |
 | G-C9 mid-band | (98,358) | (48,48) | 1 | (0,119,136) | 0 |
