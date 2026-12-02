@@ -47,8 +47,16 @@ static inline void gxh_pal8_clut_expand(const unsigned char *idx, unsigned char 
  * a DIFFERENT law from the signed TLUT entries. Era semantics per
  * docs/p2-oracle-1.md §1/§3 + endpoint census (0x0 black / 0xFFFF white /
  * 0x100 nettle green / 0xEF08 berry RGBA444). The CI8/TLUT signboard path
- * is human-verified under THIS law — CMPRBE must not be applied to it. */
-static inline void gxh_rgb5a3_rgba8(unsigned short v, unsigned char rgba[4]) {
+ * is human-verified under THIS law — CMPRBE must not be applied to it.
+ * (p3-a3-fix-1 §1b, 2026-12-01: polarity FLIPPED to V-BITREP — bit15=1
+ * RGB555 opaque / bit15=0 RGBA444, owner conviction 2026-11-30. The landed
+ * pre-correction polarity is preserved verbatim below as
+ * gxh_rgb5a3_rgba8_oldpol, pinned for the planted CMPR le5a3 canary.) */
+/* OLD-POLARITY SNAPSHOT (p3-a3-fix-1 §1a): the landed pre-correction unpacker,
+ * kept verbatim so the planted CMPR le5a3 canary reproduces its owner-footage-
+ * convicted numerics (R-dom 2857 / R:B 8.29, seq9 §7) byte-identically across
+ * the flip. */
+static inline void gxh_rgb5a3_rgba8_oldpol(unsigned short v, unsigned char rgba[4]) {
     if (v & 0x8000) {
         unsigned a = (v >> 12) & 7;
         rgba[0] = (unsigned char)(((v >> 8) & 0xF) * 17);
@@ -60,6 +68,20 @@ static inline void gxh_rgb5a3_rgba8(unsigned short v, unsigned char rgba[4]) {
         rgba[1] = (unsigned char)(((v >> 5) & 0x1F) * 255 / 31);
         rgba[2] = (unsigned char)((v & 0x1F) * 255 / 31);
         rgba[3] = 255;
+    }
+}
+static inline void gxh_rgb5a3_rgba8(unsigned short v, unsigned char rgba[4]) {
+    if (v & 0x8000) {                                          /* 1RRRRRGGGGGBBBBB: RGB555 opaque */
+        rgba[0] = (unsigned char)((((v >> 10) & 0x1F) << 3) | (((v >> 10) & 0x1F) >> 2));
+        rgba[1] = (unsigned char)((((v >> 5) & 0x1F) << 3) | (((v >> 5) & 0x1F) >> 2));
+        rgba[2] = (unsigned char)(((v & 0x1F) << 3) | ((v & 0x1F) >> 2));
+        rgba[3] = 255;
+    } else {                                                   /* 0AAARRRRGGGGBBBB: RGBA444 */
+        unsigned a = (v >> 12) & 7;
+        rgba[0] = (unsigned char)((((v >> 8) & 0xF) << 4) | ((v >> 8) & 0xF));
+        rgba[1] = (unsigned char)((((v >> 4) & 0xF) << 4) | ((v >> 4) & 0xF));
+        rgba[2] = (unsigned char)(((v & 0xF) << 4) | (v & 0xF));
+        rgba[3] = (unsigned char)((a << 5) | (a << 2) | (a >> 1));
     }
 }
 
@@ -111,7 +133,8 @@ static inline void gxh_tlut_rgba8(const void *lut, unsigned fmt,
         rgba[2] = (unsigned char)((v & 0x1F) << 3);
         rgba[3] = 255;
     } else if (fmt == 2) {    /* RGB5A3 (GXTL_RGB5A3, GXEnum.h:785) — shared
-                               * decoder leg (P2-ORCL 555/444 fix; witnesses
+                               * decoder leg (p3-a3-fix-1 §1b V-bitrep:
+                               * bit15=1 RGB555 / bit15=0 RGBA444; witnesses
                                * in gxh_rgb5a3_rgba8). */
         gxh_rgb5a3_rgba8(v, rgba);
     }
@@ -246,8 +269,8 @@ static inline void gxh_cmpr_block_rgba8_le5a3_canary(const unsigned char *blk,
     unsigned short c0 = (unsigned short)(blk[0] | (blk[1] << 8));
     unsigned short c1 = (unsigned short)(blk[2] | (blk[3] << 8));
     unsigned char pal[4][4];
-    gxh_rgb5a3_rgba8(c0, pal[0]);
-    gxh_rgb5a3_rgba8(c1, pal[1]);
+    gxh_rgb5a3_rgba8_oldpol(c0, pal[0]);
+    gxh_rgb5a3_rgba8_oldpol(c1, pal[1]);
     if (c0 > c1) {
         for (int i = 0; i < 4; i++) {
             pal[2][i] = (unsigned char)((2 * pal[0][i] + pal[1][i]) / 3);

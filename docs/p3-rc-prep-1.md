@@ -113,7 +113,7 @@ LIST-C `0x84004000` → 64 v → 16 q → **32 tris** (degenerate row-2 4 q INCL
 | vtxdesc_cmds | plan §3 says 2 (one per batch); rc §3 snippet emits 1 (text shares chrome desc) — LANE-TYPED, assert what the drive emits | 1-or-2 |
 | cells ±0 | 13 G (rc §5 G-C1..C10+G-D11..13) + 8 T carry (landed :212-222) + 3 C carry (:223-225; C2 fate open, §6) = 21–24 | >16 ⇒ bump `got[16]`→`got[32]` @:195/196 |
 | invariants | clrpos_flushes==0, frames_presented==1, verify_failures==0 | carried |
-| two-source | R-b's 4 CHECKs (:417/:419/:426/:428) + chrome-decoded 256² fnv vs python mirror (rc §1a `924D6BE10A84FFE4` on stand-ins) | +1 |
+| two-source | R-b's 4 CHECKs (:417/:419/:426/:428) + chrome-decoded 256² fnv vs python mirror (rc §1a `A88C5A36FCE92E31` on stand-ins) | +1 |
 
 Canary roster n=8..11 (rc §5), rc values per landed trip grammar:
 `CA-R1` TL↔TR quad u-words → G-C1/G-C2 ±0 trip → **rc 9** (CH-1 class); `CA-R2` C↔E band
