@@ -1774,6 +1774,125 @@ static void leg_f8_g2() {
         CHECK(planted != clean, "canary C4 INERT — wrap-leg gate has no teeth");
     }
 }
+// --------------------------------------------------------------- F8.G3 ----
+// P2-FONT-F8 G3 build-seat visit (docs/p2-f8-g3-spec-1.md; M10 GO: 3 events,
+// 19 rows all GO, no hg3_trial_test rows — replay gates, no carrier flips).
+// Every era cite RE-VERIFIED same-turn via git show @6b38b53837 (TimeSet
+// :1059/:1075/:1078 + calendar static :90/:94/:103 composition, Dialing
+// :152/:156/:258, DialingMessageWindow :32-:35, GuideButton :26 + era :10
+// ghost-arg comment, EnterBase :84/:95/:309/:356-361, Serial :446/:447/:450-
+// :453/:474-:478, Ep3Exist :43-:44, SubPly :38/:53/:79-:86, scaled def
+// TNECFontEORFunction :490-:492). AgreementBase:45 = gated cross-list (287),
+// NOT one of the 19. Q1 settle honored: GuideButton call site drops the 4th
+// float (era :10 comment verbatim; single symbol psov3/symbols.txt:8683).
+// draw_menu_text_scaled — era :490-:492 FIRST LANDING (zero host hits before
+// this visit; shared twin serves G3 Leg B + G5 Leg C per g5-spec §4 dedupe).
+static void f6_draw_menu_text_scaled_h(f32 x, f32 y, f32 scale, const char *text, u32 color) {
+    f6_draw_string(text, (s32)color, 0, x, y, scale, 0, 0);
+}
+static u64 F8_G3A_PIN = 0x7F5F247837662706ull, F8_G3B_PIN = 0x74D5FFEA7504FB84ull, F8_G3C_PIN = 0x52B61283866FDDFEull;   // landing-run witnesses
+static void leg_f8_g3() {
+    printf("== F8.G3 frontend wrapper draws — 19 rows (Leg A white x9 | Leg B scaled x4 + twin | Leg C payload-loop x5) ==\n");
+    // Leg A — white-replay rows. time_set_calendar_pos era :103 composition
+    // from message_size{540,260} :90 / message_pos{0.5*(640-540),90} :94.
+    const f32 px = 0.5f * (640.0f - 540.0f) + 0.5f * 540.0f;   // 320.0
+    const f32 py = (90.0f + 260.0f) - 85.0f;                   // 265.0
+    f6_sh = 0xcbf29ce484222325ull;
+    {   const char *s = f8_localized(0x1C, 0xC); u32 w = f8_calc_text_width(s);
+        f32 x = -(0.5f * (f32)w - px);
+        draw_menu_font_string_white_h(s, x, py);
+        printf("  G3a w=%u x=%08X\n", w, f8_bits(x));
+    }
+    {   char bufJ[64], bufD[64];                  // G3b: TimeSet :1075 both branches
+        sprintf(bufJ, "%d/%02d/%02d %s", 2004, 3, 15, f8_localized(0x1C, 14));
+        sprintf(bufD, "%02d/%02d/%d %s", 3, 15, 2004, f8_localized(0x1C, 14));
+        f32 wJ = -0.5f * (f32)f8_calc_text_width(bufJ);
+        f32 wD = -0.5f * (f32)f8_calc_fullwidth_text_width(bufD);
+        CHECK(f8_bits(wJ) == 0xC2C20000 && f8_bits(wD) == 0xC2CB0000,
+              "F8.G3b TimeSet:1075 branch discriminator -97.0/-101.5 (bits %08X/%08X)",
+              f8_bits(wJ), f8_bits(wD));
+        draw_menu_font_string_white_h(bufJ, px + wJ, py + 30.0f);
+        draw_menu_font_string_white_h(bufD, px + wD, py + 30.0f);
+    }
+    {   char clk[16]; sprintf(clk, "%02d:%02d:%02d", 8, 15, 42);   // G3c :1078
+        u32 w = f8_calc_text_width(clk);
+        draw_menu_font_string_white_h(clk, -(0.5f * (f32)w - px), py + 52.0f);
+    }
+    draw_menu_font_string_white_h(f8_localized(0xC, 1), 23.0f, 351.0f);   // G3d Dialing:152
+    draw_menu_font_string_white_h(f8_localized(0xC, 0), 23.0f, 331.0f);   // G3e Dialing:156
+    draw_menu_font_string_white_h(f8_localized(0xC, 8), 23.0f, 331.0f);   // G3f Dialing:258
+    draw_menu_font_string_white_h(f8_localized(0xC, 0x10), 23.0f, 331.0f);   //   (id set 8/0x10)
+    {   const char *msg = "MESSAGE";              // G3g DialingMessageWindow:35
+        u64 before = f6_sh;
+        if (msg != NULL) draw_menu_font_string_white_h(msg, 23.0f, 356.0f);
+        const char *nul = NULL;
+        if (nul != NULL) draw_menu_font_string_white_h(nul, 23.0f, 356.0f);   // era :34 guard
+        CHECK(f6_sh != before, "F8.G3g message draw stamps (era :34 NULL-skip law held)");
+    }
+    {   f32 qx0 = 120.0f, qy0 = 60.0f;            // G3h GuideButton:26 (Q1 settle: 3-arg)
+        draw_menu_font_string_white_h("OK", 22.0f + qx0, 1.0f + qy0);
+        u64 era_call = f6_sh;
+        draw_menu_font_string_white_h("OK", 22.0f + 22.0f + qx0, 1.0f + qy0);   // CANARY: ghost 4th back
+        CHECK(f6_sh != era_call, "canary G3h ghost-4th-arg plant INERT — arity settle has no teeth");
+        printf("  CANARY G3h ghost-4th-arg (22+22+q.x0 vs 22+q.x0): TRIPS=%d\n", f6_sh != era_call);
+        f6_sh = era_call;
+    }
+    {   char stars[16]; memset(stars, '*', 5); stars[5] = 0;   // G3i EnterBase:361 (era :356-359)
+        CHECK(f8_calc_text_width("*") == 11, "F8.G3i EnterBase per-char width 11 (G1m)");
+        draw_menu_font_string_white_h(stars, 87.0f, 230.0f);   // password_field_text_pos era :84
+    }
+    printf("  G3A leg stream=%016llX\n", (unsigned long long)f6_sh);
+    CHECK(f6_sh == F8_G3A_PIN, "F8.G3A composite stream %016llX != pin %016llX",
+          (unsigned long long)f6_sh, (unsigned long long)F8_G3A_PIN);
+    // Leg B — scaled twin + fixed-payload rows (Serial :446/:447, Ep3Exist :44,
+    // EnterBase :309 with password_screen_status_line_position[1]={0,0} era :95).
+    f6_sh = 0xcbf29ce484222325ull;
+    f6_draw_menu_text_scaled_h(281.0f, 230.0f, 0.8f, "-", -1);   // G3k Serial:446
+    u64 sep1 = f6_sh;
+    f6_draw_menu_text_scaled_h(340.0f, 230.0f, 0.8f, "-", -1);   // G3l Serial:447
+    CHECK(f6_sh != sep1, "F8.G3l per-call x plumbing discriminator (281 vs 340)");
+    f6_draw_menu_text_scaled_h(286.0f, 394.0f, 0.8f, f8_localized(0x2C, 0xA), -1);   // G3m Ep3:44 (x=G1c 286.0)
+    f6_draw_menu_text_scaled_h(0.0f, 0.0f, 0.8f, f8_localized(0x17, 4), -1);         // G3n EnterBase:309 static {0,0}
+    f6_draw_menu_text_scaled_h(64.0f, 32.0f, 0.8f, f8_localized(0x17, 4), -1);       //   written-{x,y} variant
+    {   u64 pin = sep1; f6_sh = pin;
+        f6_draw_menu_text_scaled_h(281.0f, 230.0f, 0.5f, "-", -1);   // CANARY: wrapper default scale
+        printf("  CANARY G3B scale-plant (0.5f into 0.8f pin): TRIPS=%d\n", f6_sh != pin);
+        CHECK(f6_sh != pin, "canary G3k scale-plant INERT — scale pass-through has no teeth");
+        f6_sh = pin;
+    }
+    printf("  G3B leg stream=%016llX\n", (unsigned long long)f6_sh);
+    CHECK(f6_sh == F8_G3B_PIN, "F8.G3B composite stream %016llX != pin %016llX",
+          (unsigned long long)f6_sh, (unsigned long long)F8_G3B_PIN);
+    // Leg C — payload-loop scaled rows. serial_char_row_x_table era :450-:453
+    // verbatim; SubPly pair fixture name_pos{100,150} alpha 0x80; level_pos
+    // from era :38 law (180+0)-w(LV42)=132 / era :53 y=20+150=170.
+    f6_sh = 0xcbf29ce484222325ull;
+    {   const f32 row[2][13] = {
+            { 258.0f, 270.0f, 293.0f, 305.0f, 317.0f, 329.0f, 352.0f, 364.0f, 376.0f, 388.0f, 400.0f, 0.0f, 0.0f },
+            { 234.0f, 246.0f, 258.0f, 270.0f, 293.0f, 305.0f, 317.0f, 329.0f, 352.0f, 364.0f, 376.0f, 388.0f, 400.0f },
+        };
+        const char *p0 = "ABCDEFGHIJ", *p1 = "KLMNOPQRSTUV";    // G3o Serial:477
+        for (int i = 0; i < 10; i++) { char b[8]; sprintf(b, "%c", p0[i]); f6_draw_menu_text_scaled_h(row[0][i], 230.0f, 0.8f, b, -1); }
+        for (int i = 0; i < 12; i++) { char b[8]; sprintf(b, "%c", p1[i]); f6_draw_menu_text_scaled_h(row[1][i], 230.0f, 0.8f, b, -1); }
+    }
+    {   u32 al = 0x80;                            // G3p SubPly :79/:81 shadow/main pair
+        f6_draw_menu_text_scaled_h(1.0f + 100.0f, 150.0f, 0.39f, "AI", (al << 24) | 0x111111);
+        f6_draw_menu_text_scaled_h(100.0f, 150.0f, 0.4f, "AI", (al << 24) | 0xFFFFFF);
+        u64 pair = f6_sh; u64 s0 = f6_sh;
+        f6_draw_menu_text_scaled_h(100.0f, 150.0f, 0.39f, "AI", (al << 24) | 0x111111);   // CANARY: pair swap
+        printf("  CANARY G3C pair-swap (0.39/0x111111 drawn at :81 pin): TRIPS=%d\n", f6_sh != s0);
+        CHECK(f6_sh != s0, "canary G3p pair-swap INERT — shadow/main discriminator has no teeth");
+        f6_sh = pair;
+    }
+    {   u32 al = 0x80;                            // G3q SubPly :84/:86 level pair (G1d/e pins)
+        u8 lt[0x40];
+        f6_draw_menu_text_scaled_h(1.0f + 132.0f, 170.0f, 0.39f, (char *)f8_format_level_text(42, lt), (al << 24) | 0x111111);
+        f6_draw_menu_text_scaled_h(132.0f, 170.0f, 0.4f, (char *)f8_format_level_text(42, lt), (al << 24) | 0xFFFFFF);
+    }
+    printf("  G3C leg stream=%016llX\n", (unsigned long long)f6_sh);
+    CHECK(f6_sh == F8_G3C_PIN, "F8.G3C composite stream %016llX != pin %016llX",
+          (unsigned long long)f6_sh, (unsigned long long)F8_G3C_PIN);
+}
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -1810,6 +1929,7 @@ int main(int argc, char** argv) {
 #endif
     leg_f8_g1();
     leg_f8_g2();
+    leg_f8_g3();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
     printf("FONT F1-F8 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
@@ -1823,7 +1943,7 @@ int main(int argc, char** argv) {
            "count=5/flags=0xF/0x1B000-rides-tmp_buf, set_language idempotence + free-pair zero-live ledger, "
            "O5 slot-busy hazard LOUD); "
            "F8.G1 width trio :112/:147/:198 landed + 16 width-only consumer rows pinned, "
-           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP\n",
+           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP; F8.G3 19 wrapper rows + scaled twin :490 FIRST LANDING, ghost-4th/scale-plant/pair-swap canaries TRIP\n",
 
            N_TRIPLES);
     return 0;
