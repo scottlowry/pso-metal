@@ -19,6 +19,7 @@
 #include "ladder6_tex_prelude.h"       /* consumer chain (V1/V2 world)       */
 #include "ladder6_gx_prelude.h"        /* begin_gx_frame world               */
 #include "ladder6_logo_prelude.h"      /* rung-4 glue (V4 world)             */
+#include "pso_input.h"                 /* T6a pump face (read-only; flag-0)   */
 
 /* AE's state-exit global (ladder3 defined its own copy; this binary owns it
  * here — the request_main_phase slice writes exactly these two fields). */
@@ -87,7 +88,11 @@ extern "C" int VIGetNextField(void) { return 0; }
 /* Leg-1 seams (LOGO-2): era homes rung4 rows 3-9, counted, pixel-free. */
 void activate_camera_mode(s32 mode) { g_cam_mode = mode; l6_note(LC_ACT_CAM_MODE); }
 void set_active_camera_pose(Vec *a, Vec *b) { g_pose_a = *a; g_pose_b = *b; l6_note(LC_SET_POSE); }
-void controller_stuff(void) { l6_note(LC_CTRL_STUFF); }
+void controller_stuff(void) { l6_note(LC_CTRL_STUFF); if (pso_input_pump_live) pso_input_pump_frame(); }
+/* Deviation IN0-3 (disclosed, same posture as vi_branch_driver.c:47-49 and the
+ * input seat's own test TU): camera_ctrl_instance host def = NULL (era pre-camera
+ * truth); the pump glue reader face derefs ONLY under a NULL check — never taken. */
+TCameraCtrl *camera_ctrl_instance;
 void update_keyboard_input_frame(void) { l6_note(LC_KBD_FRAME); }
 void process_async_file_reads(void) { l6_note(LC_ASYNC); }
 void update_sound_request_slots(void) { l6_note(LC_SOUND); }

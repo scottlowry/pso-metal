@@ -7,6 +7,9 @@ BUILD_DIR := $(REPO)/build
 GXDIR     := $(REPO)/host/gx
 DLDIR     := $(GXDIR)/dl
 BRINGUP   := $(REPO)/host/bringup
+INPUT       := $(REPO)/host/input
+INPUT_OUT   := $(BUILD_DIR)/input
+INPUT_OBJS  := $(INPUT_OUT)/input_state.o $(INPUT_OUT)/gen/input_pump_glue.o
 DECOMP_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))../../../external/pso-decomp)
 COMPAT    := $(REPO)/compat/pso_metal_compat.h
 WAIVER_HDR  := $(BUILD_DIR)/waivers/pso_assert_waivers.h
@@ -39,7 +42,7 @@ menu: $(BIN)/gx_menu
 # ladder6 (docs/p2-njs-repin-1.md §6: .cpp TUs ONLY).
 BRINGUB ?= $(BUILD_DIR)/bringup
 NJS6 := -I$(REPO)/compat/njs -I$(DECOMP_ROOT)/libs/dolphin/include
-L6CXXFLAGS := -std=c++17 -g $(COMMON) -I$(BRINGUP) -I$(BRINGUP)/include -I$(GXDIR) -I$(DLDIR) \
+L6CXXFLAGS := -std=c++17 -g $(COMMON) -I$(BRINGUP) -I$(BRINGUP)/include -I$(GXDIR) -I$(DLDIR) -I$(REPO)/host/input/include \
               $(NJS6) -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src -target $(LINK_TARGET)
 L6DEPS := $(DECOMP_ROOT)/src/pso/ui/keyboard/SystemBootInit.cpp \
           $(DECOMP_ROOT)/src/pso/ui/TLogo.cpp $(DECOMP_ROOT)/src/pso/render/gjSystem.c
@@ -48,6 +51,9 @@ $(BUILD_DIR)/bringup/.ba-stamp: $(BRINGUP)/bringup.mk $(BRINGUP)/gen_ladder6_sli
         $(BRINGUP)/ladder6_test.cpp $(BRINGUP)/include/ladder6_tex_prelude.h | $(OUT)
 	@$(MAKE) --no-print-directory -C $(BRINGUP) -f bringup.mk all
 	@touch $@
+
+$(INPUT_OBJS):
+	@$(MAKE) --no-print-directory -C $(INPUT) -f input.mk $@
 
 $(OUT)/gen: | $(OUT)
 	@mkdir -p $@
@@ -81,13 +87,13 @@ LOGOBJS  := $(OUT)/gx_logo_driver.o $(OUT)/gen/ladder6_logo_glue.o $(OUT)/gen/la
             $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o
 
 $(BIN)/gx_logo: $(LOGOBJS) $(BUILD_DIR)/bringup/.ba-stamp | $(BIN)
-	clang -target $(LINK_TARGET) -o $@ $(LOGOBJS) $(BRINGOBJS) $(FRAMEWORKS)
+	clang -target $(LINK_TARGET) -o $@ $(LOGOBJS) $(BRINGOBJS) $(INPUT_OBJS) $(FRAMEWORKS)
 
 $(BIN)/gx_logo_av1: $(OUT)/gx_logo_driver_av1.o $(OUT)/gen/ladder6_logo_glue.o \
         $(OUT)/gen/ladder6_gx_glue.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o \
         $(BUILD_DIR)/bringup/.ba-stamp | $(BIN)
 	clang -target $(LINK_TARGET) -o $@ $(OUT)/gx_logo_driver_av1.o $(OUT)/gen/ladder6_logo_glue.o \
-	  $(OUT)/gen/ladder6_gx_glue.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o $(BRINGOBJS) $(FRAMEWORKS)
+	  $(OUT)/gen/ladder6_gx_glue.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o $(BRINGOBJS) $(INPUT_OBJS) $(FRAMEWORKS)
 
 # ---- P3-R-A gx_menu (docs/p3-rachrome-1.md §6): clone of the logo rule minus
 # the ladder6 objs — pure host BE32 word tables, era-CLUT supply NOT needed
