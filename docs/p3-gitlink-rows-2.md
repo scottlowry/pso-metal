@@ -10,7 +10,7 @@
 - `git grep -E '1c467e8cf6' HEAD` → **2** in `docs/p3-eb-land-1.md` (integrator land note) + **10** in `docs/p3-wake-cards-refresh-6.md` (sibling lane already re-anchored @ new era).
 - Each row re-read via `git show HEAD:<file> | sed -n '<line>p'`; line numbers stable (ERA bump did not touch these docs).
 
-**HEADs observed:** write-step `1040c237cd3bd1dc1c7a00f5188904d2402a3abd` · commit-step `1040c237cd3bd1dc1c7a00f5188904d2402a3abd` (unchanged this session).
+**HEADs observed:** write-step `1040c237cd3bd1dc1c7a00f5188904d2402a3abd` · commit-step `88859c221aa9af3b2441121cbea257fd6f99cb85` (sibling `P3-SREF4-FIX` landed mid-session; gitlink + all measured lines stable across both). Commit `fb880ea`, FILES-CHANGED = `docs/p3-gitlink-rows-2.md` only.
 
 **Flip rule:** FLIPPED = row asserts the *current* gitlink/era pin = `8369a016f` as a present-tense state claim (pin moved → claim false). FURTHER-STALE = row cites `8369a016f` as a *live era anchor* (file:line @pin, `git show 8369a016f:<path>`, pin-body ranges, object-level "EXACT at pin") — anchor moved to `1c467e8cf6`; re-verification blocked (submodule read-only, never checked out). HOLDS = row cites `8369a016f` as a *historical* fact (past band, past verification record, git ancestry, pin-drift table, same-turn discipline boilerplate) — unaffected by the pin move.
 
