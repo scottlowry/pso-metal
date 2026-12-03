@@ -96,9 +96,57 @@ struct TAdTimeSetGC : TObject {
     void load_scene_resources();                 /* GMS row 8 pair — COUNTED (era body EMPTY at pin, roster §2) */
     void free_scene_resources();
 };
+/* ---- S16 TTitleScene family (docs/p3-t3-presheet-1.md §2.3 + §7 E5; era decls
+ * include/pso/ui/frontend/TTitleScene.h:28-40 @8369a016f, TTitleMenu.h:22-28,
+ * TTitleBackground.h:10-16, TTitleLogo.h:8/:12 [successor of PIN-ONLY TUnk_804EE470]).
+ * ctor REAL VERBATIM slice (glue); heavy legs counted (seam). SEAT CORRECTION disclosed:
+ * member names follow era header pad_28/pad_30 + TObject *transition_children[3]
+ * (sheet carrier's m_28/m_30/TParticleCtrl* were paraphrase; era text wins). ---- */
+struct TTitleMenu; struct TTitleBackground; struct TTitleLogo;
 struct TTitleScene : TObject {
-    TTitleScene(TObject *parent);                /* COUNTED shell — (d) S16 asset+input heavy (HG3-282 stretch; O1 never reaches it) */
+    TTitleScene(TObject *parent);               /* REAL VERBATIM slice TTitleScene.cpp:321-367 [S16] */
+    TTitleBackground *title_layer;              /* era member names/shape per header cites above */
+    TTitleLogo *overlay_layer;
+    TTitleMenu *transition_controller;
+    s32 pad_28; TObject *auxiliary_window; s32 pad_30, attract_tick, attract_timeout;
+    u32 transition_flags; TObject *transition_children[3];
 };
+extern TTitleScene *title_scene_instance;       /* def LANDED by T2 (EV-4 first-lander; t2 §9.2); T3 extern only */
+extern int lobby_game_mode_state;               /* era data VERBATIM def via glue (:209) */
+extern s32 multi_chr_select_slot_chosen;        /* era data VERBATIM def via glue (TAdMultiPlyChrSelectGC.cpp:110 [tip]) */
+void clear_multi_chr_select_slot_chosen();      /* REAL VERBATIM :404 */
+int get_video_standard();                       /* REAL VERBATIM SystemBootInit.cpp:120-122 */
+struct NJS_ARGB { f32 a, r, g, b; };            /* era NinjaTypes member shape (fields the slice touches) */
+typedef Vec NJS_POINT3;                         /* era NinjaTypes.h:27 */
+struct TTitleMenu : TObject {                   /* ctor REAL VERBATIM slice; render/run_task COUNTED (T4/T5) */
+    TTitleMenu(TObject *parent);
+    void run_task(); void render();             /* COUNTED externs */
+    TObject *owner; s32 cursor, state; NJS_ARGB color; s32 frame;
+};
+struct TTitleBackground : TObject {             /* ctor REAL VERBATIM slice; render/run_task COUNTED (T4) */
+    TTitleBackground(TTitleScene *scene);
+    void run_task(); void render();
+    TTitleScene *scene;
+};
+struct TTitleLogo : TObject {                   /* ctor REAL VERBATIM slice (TitleTextures.cpp:51-53); render/run_task COUNTED (T4); [tip] successor of PIN-ONLY TUnk_804EE470 — E5(a): era-real TObject *owner member, no cast-punned slot */
+    TTitleLogo(TObject *parent);
+    void run_task(); void render();
+    TObject *owner;
+};
+struct TAdMultiPlyChrSelectGC { static void reset_slot_selections(); };  /* COUNTED — chr-select lane (TAdChrSelPlyPlateGC.cpp:204-212 arrays+chain) */
+struct TObjEneDolmOlm { static void reset_count(); };                    /* COUNTED — enemy lane (lbl_805D69E8 def not in-file) */
+struct CameraViewParams {                     /* carrier: members the era block :361-373 writes; begin_override COUNTED (TCameraCtrl.cpp:992 render-adjacent) */
+    struct { struct { f32 center_x, center_y; } projection; f32 viewport_width, viewport_height; } screen;
+    struct { f32 x0, y0, x1, y1; } scissor;
+    f32 view_scale[2];
+    s32 begin_override();
+};
+struct TScreenFadeIn {                        /* COUNTED (fade stays counted, census T3) */
+    TScreenFadeIn(TObject *parent, void (*callback)(TObject *));
+};
+struct TItemReverseTechCtrl { static TItemReverseTechCtrl *create(TObject *parent); };  /* COUNTED */
+TParticleCtrl *create_particle_controller(const Vec *pos, s32 id, s32 use_self);  /* COUNTED; era decl TParticleCtrl.h:126 */
+void destroy_download_server(TObject *fade);  /* E5(c) free-fn form @tip (era :222 def; address taken at ctor :380 [tip :365 leg]); SILENT stub seam */
 struct TWindowCtrlMain {                          /* HG3-284 flipped (was COUNTED shell): ctor mints the era root chain (TWindowCtrlMain.cpp:429/:432/:437 law, obj_heap regime TObject.cpp:221-223) — controllers :440-446 stay (c) COUNTED (p9_winctrl_stamp) */
     TWindowCtrlMain();
 };
@@ -197,13 +245,14 @@ extern int g9_sin_arg, g9_cos_arg, g9_light_n;
 extern int g9_bgm_calls, g9_bgm_never_selected;  /* apply_bgm_col_ctrl fires (must stay 0 across in-span creates) */
 extern int g9_queued_destroy_calls, g9_runsls_calls, g9_noop_calls;
 extern int g9_probe_slot, g9_probe_and_check, g9_check_status, g9_find_file, g9_poll_memcard;
-extern int g9_title_ctor, g9_title_parent_is_tl_01, g9_timeset_ctor, g9_timeset_parent_is_tl_01;
+extern int g9_timeset_ctor, g9_timeset_parent_is_tl_01;   /* T3: title pair RETIRED — witnesses retarget to era stores (§2.4) */
+extern int g9_part_ids[3], g9_part_n; extern f32 g9_part_pos_z, g9_view[10]; extern int g9_view_n; extern void *g9_fade_parent, *g9_fade_cb; extern int g9_bgm_title_adx;
 extern int g9_scroll_ctor, g9_scroll_args[2];
 extern int g9_change_state_calls, g9_change_state_last;
 extern int g9_tail_calls[6];                     /* set_language, gain, cue_gain, init_sound_mode, unload, load (S15 non-NULL tail) */
 extern int g9_area_pending;                      /* is_area_transfer_pending backing (era-zero 0; S10 abort-branch canary arms 1) */
 void g9_note(const char *tag);                   /* separate witness log (g9_log/g9_log_n; the g8/LC7 vectors stay untouched) */
-extern const char *g9_log[256]; extern int g9_log_n;
+extern const char *g9_log[512]; extern int g9_log_n;   /* [T3 H6] cap flip w/ seam :28 */
 extern const void *g9_loud_mode;                 /* mode value at the last loud arm (test-set naming optional) */
 
 /* ---- HG3-284 heap supply S1-S4 + handle stamp (defs hg3_heap_supply.cpp;

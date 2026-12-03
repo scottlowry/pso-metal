@@ -60,6 +60,11 @@ SRC = {
     "chs":   F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_CardSequence.cpp"),
     "chs2":  F("src/pso/ui/frontend/TAdSinglePlyChrSelectGC_GlobalState.cpp"),
     "tts":   F("src/pso/ui/frontend/TTitleScene.cpp"),
+    "tbg":   F("src/pso/ui/frontend/TTitleBackground.cpp"),
+    "tmenu": F("src/pso/ui/TTitleMenu.cpp"),
+    "ttex":  F("src/pso/ui/TitleTextures.cpp"),
+    "sbi":   F("src/pso/ui/keyboard/SystemBootInit.cpp"),
+    "mply":  F("src/pso/ui/frontend/TAdMultiPlyChrSelectGC.cpp"),
 }
 
 def lines(path):
@@ -153,7 +158,9 @@ def emit_data(src, want):
     return out
 DATA_BLOCKS = [("mfcg", "era globals :86-95 shape (mode defaults 29/29 — WHAT-GREEN)", emit_data("mfcg", DATA_MFCG_88_95)),
                ("mfcg", "camera pose statics (:97-100)", emit_data("mfcg", DATA_MFCG_99_100)),
-               ("chs",  "save-payload + card-state globals (O1: system_save_payload stays era-zero NULL)", emit_data("chs", DATA_801FBF54))]
+               ("chs",  "save-payload + card-state globals (O1: system_save_payload stays era-zero NULL)", emit_data("chs", DATA_801FBF54)),
+               ("tts",  "S16 lobby_game_mode_state def (:209) [T3]", emit_data("tts", ["int lobby_game_mode_state;"])),
+               ("mply", "S16 multi_chr_select_slot_chosen def (:110) [T3]", emit_data("mply", ["s32 multi_chr_select_slot_chosen;"]))]
 
 # ---------------- T2: title supply leg (docs/p3-t2-presheet-1.md §1, §9.2 rows) -----
 keep("initialize_lobby_title_scene  [T2]",
@@ -166,6 +173,32 @@ keep("initialize_lobby_title_scene  [T2]",
                 "    run_load_callback_table(lobby_load_callback_table, sizeof(lobby_load_callback_table));",
                 "    TLobby::reset_counter();",
                 "    set_current_floor_area(0);"]), "tts")
+
+# ---------------- HG3-282 S16: TTitleScene REAL ctor (children REAL, heavy legs
+# externed counted — S10 init-body pattern) [T3; §7 E2/E3/E4 needles SOLE authority] ----
+# (S16 data defs lobby_game_mode_state/multi_chr_select_slot_chosen fold into DATA_BLOCKS
+#  above per §2.1 gen-idiom note; title_scene_instance def row DROPPED — EV-4, T2 owns it.)
+keep("clear_multi_chr_select_slot_chosen  [S16 VERBATIM :404]",
+     *slice_line("tts", "void clear_multi_chr_select_slot_chosen() { multi_chr_select_slot_chosen = 0; }"), "tts")
+keep("get_video_standard  [S16 VERBATIM SystemBootInit.cpp:120-122 — NTSC era truth 0]",
+     *slice_fn("sbi", "int get_video_standard() {", ["return 0;"]), "sbi")
+keep("TTitleMenu ctor  [S16 VERBATIM :143-152 — 8 field stores]",
+     *slice_fn("tmenu", "TTitleMenu::TTitleMenu(TObject *parent) : TObject(parent) {",
+               ["owner = parent;", "state = 0;", "color.a = 0.0f;", "frame = 0;"]), "tmenu")
+keep("TTitleBackground ctor  [S16 VERBATIM :146-148]",
+     *slice_fn("tbg", "TTitleBackground::TTitleBackground(TTitleScene *scene) : TObject((TObject *)scene) {",
+               ["this->scene = scene;"]), "tbg")
+keep("TTitleLogo ctor  [S16 VERBATIM TitleTextures.cpp:51-53 @8369a016f — successor of PIN-ONLY TUnk_804EE470]",
+     *slice_fn("ttex", "TTitleLogo::TTitleLogo(TObject *parent) : TObject(parent) {",
+               ["owner = parent;"]), "ttex")
+keep("TTitleScene ctor  [S16 VERBATIM :336-382 [tip :321-367] — counted externs per prelude]",
+     *slice_fn("tts", "TTitleScene::TTitleScene(TObject *parent) : TObject(parent) {",
+               ["title_scene_instance = this;", "attract_timeout = 0x4B0;",
+                "new TTitleBackground(this);", "new TTitleMenu(this);",
+                "new TTitleLogo(tl_clipout);", 'apply_bgm_col_ctrl("title.adx");',
+                "create_particle_controller(&v, 0x1E3, 1);",
+                "new TScreenFadeIn(tl_fade, destroy_download_server);",
+                "TItemReverseTechCtrl::create(this);"]), "tts")
 
 # ---------------- HG3-275 S8: run_load_callback_table (forward walker) -------
 keep("run_load_callback_table  [S8]",

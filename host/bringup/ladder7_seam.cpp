@@ -145,6 +145,7 @@ void update_keyboard_input_frame(void) { l7_note(LC7_KBD_FRAME); g_kbd_calls++; 
  * (:286), so the LIVE flag capture reads main_task.task_flags — the spec's
  * bare `task_flags` would name a TMainTask member from a TObject method
  * (spell-out deviation, same observable). ---- */
+void TObject::suspend_update() { m_flags |= SUSPEND_UPDATE; }   /* [T3 H3] REAL era one-liner (DrawLine.cpp:40 leg via TObject.h:31 flag) — SILENT, vector-quiet (T2 §3 law: no new notes outside ctor legs) */
 void TObject::run_tasks() {
     g_walk_calls++;
     g_walk_root = (this == (TObject *)&main_task)  ? WALK_MAIN

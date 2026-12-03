@@ -25,8 +25,8 @@
 #include <sys/stat.h>
 
 /* ---- witness log (separate from g8_* / LC7_*) ---- */
-const char *g9_log[256]; int g9_log_n;
-void g9_note(const char *tag) { if (g9_log_n < 256) g9_log[g9_log_n++] = tag; }
+const char *g9_log[512]; int g9_log_n;   /* [T3 H6] 256->512: T3 adds ~54 notes/run (5 mints); atomic w/ guard + prelude extern + test shm struct */
+void g9_note(const char *tag) { if (g9_log_n < 512) g9_log[g9_log_n++] = tag; }
 
 int g9_slot_calls[64];
 int g9_ld[30], g9_rl[30];
@@ -38,7 +38,7 @@ int g9_sin_arg, g9_cos_arg, g9_light_n;
 int g9_bgm_calls, g9_bgm_never_selected;
 int g9_queued_destroy_calls, g9_runsls_calls, g9_noop_calls;
 int g9_probe_slot, g9_probe_and_check, g9_check_status, g9_find_file, g9_poll_memcard;
-int g9_title_ctor, g9_title_parent_is_tl_01, g9_timeset_ctor, g9_timeset_parent_is_tl_01;
+int g9_timeset_ctor, g9_timeset_parent_is_tl_01;   /* [T3 H7] title pair RETIRED — §2.4 era-store witnesses replace the counters */
 int g9_scroll_ctor, g9_scroll_args[2];
 int g9_change_state_calls, g9_change_state_last;
 int g9_tail_calls[6];
@@ -50,6 +50,9 @@ int g9_t2_prs_rc = -1;         /* last load_streamed_prs_texture return (era s32
 int g9_t2_row_fire[4];         /* lobby_load_callback_table rows :91-94, forward */
 unsigned g9_title_bound = 0;   /* GVRT names bound into title_texture_entries */
 unsigned g9_title_fmt[21];     /* dir fmt words BE, recorded NOT decoded (bytes-discovery, §5) */
+/* [T3 §3.1 S16 counted-leg records — EV-5 stacked below T2's g9_t2_ block]: */
+int g9_part_ids[3], g9_part_n; f32 g9_part_pos_z, g9_view[10]; int g9_view_n;
+void *g9_fade_parent, *g9_fade_cb; int g9_bgm_title_adx;
 const void *g9_loud_mode;
 int g9_area_pending;                        /* is_area_transfer_pending backing (era-zero default 0; S10 abort-branch canary arms 1) */
 
@@ -270,10 +273,23 @@ TAdTimeSetGC::TAdTimeSetGC(TObject *parent) { g9_timeset_ctor++; g9_timeset_pare
 void TAdTimeSetGC::change_state(s32 new_state) { g9_change_state_calls++; g9_change_state_last = new_state; g9_note("x:change-state"); }
 void TAdTimeSetGC::load_scene_resources() { g9_note("x:timeset-load-w"); }
 void TAdTimeSetGC::free_scene_resources() { g9_note("x:timeset-free-w"); }
-TTitleScene::TTitleScene(TObject *parent) { g9_title_ctor++; g9_title_parent_is_tl_01 = (parent == tl_01); g9_note("x:title-ctor"); }  /* (d) S16 shell — O1 path never reaches title */
+/* [T3 H8] shell ctor DELETED — body now REAL VERBATIM slice in glue TU (era TTitleScene.cpp:321-367); witness flags retired (§2.4) */
 void TAdSinglePlyChrSelectGC::run_save_load_sequence() { g9_runsls_calls++; }
 void noop() { g9_noop_calls++; }  /* S13: era free noop (TCharSaveSequence.cpp:78); S14 member decl dropped — def converts in place beside the chrsel stub block */
-void TAdMultiChgGameModeGC::apply_bgm_col_ctrl(const char *name) { (void)name; g9_bgm_calls++; g9_note("x:bgm"); }
+void TAdMultiChgGameModeGC::apply_bgm_col_ctrl(const char *name) { g9_bgm_title_adx = name && !strcmp(name, "title.adx"); g9_bgm_calls++; g9_note("x:bgm"); }   /* [T3 H10] arg-capture upgrade — counter+note unchanged (string.h :24) */
+/* [T3 §3.2] S16 counted legs (census T3 rejections) — BEFORE TLanguage::set_language: */
+void TAdMultiPlyChrSelectGC::reset_slot_selections() { g9_note("x:chr-sel-reset"); }   /* COUNTED — TAdChrSelPlyPlateGC.cpp:204-212 (arrays + reset_slot_selection_table chain): chr-select lane */
+void TObjEneDolmOlm::reset_count() { g9_note("x:ene-reset"); }                          /* COUNTED — lbl_805D69E8 def not in-file (extern TObjEneDolmOlm.cpp:73): enemy lane */
+s32 CameraViewParams::begin_override() {                                                /* COUNTED — era :992-999 reads view_state.flags 0x400 + apply(): render-adjacent, first-window §4 */
+    g9_view[0]=screen.projection.center_x; g9_view[1]=screen.projection.center_y;
+    g9_view[2]=screen.viewport_width; g9_view[3]=screen.viewport_height;
+    g9_view[4]=scissor.x0; g9_view[5]=scissor.y0; g9_view[6]=scissor.x1; g9_view[7]=scissor.y1;
+    g9_view[8]=view_scale[0]; g9_view[9]=view_scale[1]; g9_view_n++; g9_note("x:title-view"); return 1; }
+TParticleCtrl *create_particle_controller(const Vec *pos, s32 id, s32 use_self) {       /* COUNTED — entry-table supply (particle_global_entry_table) not landed; era fallthrough shape returns 0 (TParticleCtrl.cpp:52) */
+    (void)use_self; if (g9_part_n < 3) g9_part_ids[g9_part_n] = id; g9_part_n++; g9_part_pos_z = pos->z; g9_note("x:part-ctrl"); return NULL; }
+TScreenFadeIn::TScreenFadeIn(TObject *parent, void (*callback)(TObject *)) { (void)parent; g9_fade_parent = (void *)tl_fade; g9_fade_cb = (void *)callback; g9_note("x:title-fadein"); }  /* COUNTED (era :85 ignores parent, lives under tl_fade) */
+void destroy_download_server(TObject *fade) { (void)fade; }                             /* SILENT — E5(c) free-fn @tip :222; address taken at ctor :365 leg; era body = T5/later */
+TItemReverseTechCtrl *TItemReverseTechCtrl::create(TObject *parent) { (void)parent; g9_note("x:title-irtc"); return NULL; }  /* COUNTED — class-(c) ctor chain */
 s32 TLanguage::set_language(s8 lang) { g9_tail_calls[0]++; g9_note("t:language"); return f7_tl_set_language(lang); }   /* P2-FONT-F7 flip (prelude :118 row): stub -> REAL TLanguage.cpp:170-190 chain (idempotence early-return law live; the 281c canary arms language==current => era-true 0; O1 NULL-payload boot never reaches the tail) */
 void update_music_stream_gain(s32 user) { g9_tail_calls[1]++; g9_note("t:gain"); }
 void set_cue_stream_user_gain(s32 gain) { g9_tail_calls[2]++; g9_note("t:cue-gain"); }
