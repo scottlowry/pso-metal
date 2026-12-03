@@ -32,7 +32,7 @@ static int failures, total;
 #define SNAP_MAX 24
 struct Shm {
     int magic;
-    int log_n;  const char *log[256];           /* g9 witness vector (tags are static literals — same binary, pointers valid across fork) */
+    int log_n;  const char *log[512];           /* g9 witness vector (tags are static literals — same binary, pointers valid across fork) [T3 H6 w/ seam :28] */
     int ld[30], rl[30];
     int cam_ctor, cam_mode, particle_heap, light_n, quad, winmain, sin_arg, cos_arg;
     float dir_x, dir_y, dir_z;
@@ -216,9 +216,9 @@ int main() {
     /* ================= HG3-279 S13: create_mode_scene 3 in-span cases ======== */
     game_mode_scene_instance = NULL;
     multi_chg_game_mode_state = 0; TAdMultiChgGameModeGC::create_mode_scene();
-    int title1 = g9_title_ctor;
-    CHECK(title1 == 1 && g9_title_parent_is_tl_01 && game_mode_scene_instance != NULL,
-          "HG3.279a case 0 -> new TTitleScene(tl_01) VERBATIM arm (class-(d) shell ctor counted — S16/HG3-282 owns the real ctor; O1 never walks title)");
+    TTitleScene *ts1 = title_scene_instance;   /* [T3 R1] era-store witness (ctor REAL since docs/p3-t3-presheet-1.md) */
+    CHECK(ts1 == (TTitleScene *)game_mode_scene_instance && ts1->m_up == tl_01 && game_mode_scene_instance != NULL,
+          "HG3.279a case 0 -> new TTitleScene(tl_01) VERBATIM arm (class-(d) shell -> ctor REAL since docs/p3-t3-presheet-1.md; era-store witness replaces counters; O1 never walks title)");
     multi_chg_game_mode_state = 8; TAdMultiChgGameModeGC::create_mode_scene();
     CHECK(g9_timeset_ctor == 1 && g9_timeset_parent_is_tl_01 && game_mode_scene_instance != NULL,
           "HG3.279b case 8 -> (TObject *)new TAdTimeSetGC(tl_01) VERBATIM arm (screen chain (c) shell; the O1 rest-point scene)");
@@ -379,7 +379,7 @@ int main() {
         reset_main_phase_state();
         multi_chg_game_mode_state = 8; chg_game_mode_state_synced = 8;
         game_mode_scene_change_state = 0; game_mode_scene_instance = &timeset;
-        int cs_e = g9_change_state_calls, ti_e = g9_title_ctor, qd_e = g9_queued_destroy_calls;
+        int cs_e = g9_change_state_calls, qd_e = g9_queued_destroy_calls;   /* [T3 R2] ti_e retired — era-store witness */
         int pr_e = g_present_calls, rt_e = g_render_tick_calls, log_e = g9_log_n;
         int tb_e[6], lb[7], rb[7];
         for (int i = 0; i < 6; i++) tb_e[i] = g9_tail_calls[i];
@@ -413,7 +413,7 @@ int main() {
         st1 = game_mode_scene_change_state;
         run_game_mode_select_frame();               /* case 2: create case 0 -> MINT title */
         CHECK(g9_queued_destroy_calls == qd_e + 1 && st1 == 2
-              && g9_title_ctor == ti_e + 1 && g9_title_parent_is_tl_01
+              && title_scene_instance == (TTitleScene *)game_mode_scene_instance && title_scene_instance->m_up == tl_01   /* [T3 R2] era-store witness (ctor REAL since docs/p3-t3-presheet-1.md) */
               && game_mode_scene_instance != NULL && game_mode_scene_instance != &timeset
               && game_mode_scene_change_state == 0
               && g_present_calls == pr_e + 2 && g_render_tick_calls == rt_e + 2,
@@ -426,7 +426,7 @@ int main() {
     {   reset_main_phase_state();
         multi_chg_game_mode_state = 8; chg_game_mode_state_synced = 8;
         game_mode_scene_change_state = 0; game_mode_scene_instance = &timeset;
-        int cs_f = g9_change_state_calls, ti_f = g9_title_ctor, log_f = g9_log_n;
+        int cs_f = g9_change_state_calls, log_f = g9_log_n; TTitleScene *tsi_f = title_scene_instance;   /* [T3 R3] ti_f retired — snapshot the instance itself */
         int tb_f[6]; for (int i = 0; i < 6; i++) tb_f[i] = g9_tail_calls[i];
         timeset.apply_settings();                   /* payload NULL — era boot stance */
         CHECK(g9_change_state_calls == cs_f + 1 && g9_change_state_last == 1
@@ -434,10 +434,76 @@ int main() {
               && g9_tail_calls[0] == tb_f[0] && g9_tail_calls[1] == tb_f[1]
               && g9_tail_calls[2] == tb_f[2] && g9_tail_calls[3] == tb_f[3]
               && multi_chg_game_mode_state == 8 && game_mode_scene_change_state == 0
-              && g9_title_ctor == ti_f && game_mode_scene_instance == &timeset,
+              && title_scene_instance == tsi_f && game_mode_scene_instance == &timeset,   /* [T3 R3] era-store witness (ctor REAL since docs/p3-t3-presheet-1.md) */
               "HG3.281f T1 canary TRIPPED (teeth): planted NULL restores the :888-891 early-return — change_state(1)+return ONLY (single note x:change-state), tail counters frozen, stores unmoved, title never re-minted; 281e ran the OPPOSITE branch on identical pre-state, so the gate can fail");
         game_mode_scene_instance = NULL;
         multi_chg_game_mode_state = 29; chg_game_mode_state_synced = 29; game_mode_scene_change_state = 0;
+    }
+
+    /* ============ HG3-282/S16 T3 golden: REAL TTitleScene ctor ============
+     * docs/p3-t3-presheet-1.md §0/§2. Entry = T1's arm preamble (payload ->
+     * apply_settings -> open_title_scene -> 2 frames -> case 0). Era law:
+     * TTitleScene.cpp:336-382 VERBATIM slice (children REAL :353-355; counted
+     * externs fire the 9-note vector below in line order). */
+    {   static SystemSaveData t3_payload;
+        memset(&t3_payload, 0, sizeof t3_payload);
+        t3_payload.language = 1;                    /* F7_LANGUAGE_ENGLISH — same posture as 281e */
+        reset_main_phase_state();
+        multi_chg_game_mode_state = 8; chg_game_mode_state_synced = 8;
+        game_mode_scene_change_state = 0; game_mode_scene_instance = &timeset;
+        int log_c = g9_log_n, qd_c = g9_queued_destroy_calls, bgm_c = g9_bgm_calls;
+        int view_c = g9_view_n, part_c = g9_part_n;
+        system_save_payload = &t3_payload; timeset.apply_settings(); system_save_payload = NULL;
+        run_game_mode_select_frame(); run_game_mode_select_frame();   /* destroy time-set -> MINT title, REAL ctor */
+        TTitleScene *ts = title_scene_instance;
+        {   static const char *const T3_CTOR[9] = {   /* era :344,:345,:360,:372,:376-378,:380,:381 — two-source vs file order */
+                "x:chr-sel-reset", "x:ene-reset", "x:bgm", "x:title-view",
+                "x:part-ctrl", "x:part-ctrl", "x:part-ctrl", "x:title-fadein", "x:title-irtc" };
+            int okv = g9_log_n >= log_c + 9;   /* [T3 seat] tail-anchored: presheet window math refuted by live run — the block's OWN preamble (apply_settings-with-payload = 4 t:* notes, destroyed time-set walk = rl:* notes) fires 19 notes BEFORE the ctor vector. Ctor law = the 9 notes END the span in T3_CTOR order; 282c/282d independently prove the ctor emits EXACTLY 9 on a quiet window. Gate meter untouched (still +4 CHECKs). */
+            for (int i = 0; okv && i < 9; i++) okv = !strcmp(g9_log[g9_log_n - 9 + i], T3_CTOR[i]);
+            CHECK(okv && ts && ts == (TTitleScene *)game_mode_scene_instance && ts->m_up == tl_01
+                  && main_phase_state.fallback == 1 && lobby_game_mode_state == 0
+                  && ts->attract_timeout == 0x4B0 && ts->attract_tick == 0 && ts->pad_30 == 0   /* [T3 seat] retype-by-name: landed carrier pad_30 (prelude SEAT CORRECTION; era text wins over sheet paraphrase m_30) */
+                  && ts->pad_28 == 0   /* [T3 seat] retype-by-name: pad_28 */ && ts->auxiliary_window == NULL && ts->transition_flags == 0
+                  && ts->title_layer && ts->title_layer->scene == ts && ts->title_layer->m_up == ts
+                  && ts->transition_controller && ts->transition_controller->owner == ts
+                  && ts->transition_controller->cursor == 0 && ts->transition_controller->state == 0
+                  && ts->transition_controller->frame == 0 && ts->transition_controller->color.a == 0.0f
+                  && ts->transition_controller->color.r == 1.0f && ts->transition_controller->color.g == 1.0f
+                  && ts->transition_controller->color.b == 1.0f
+                  && ts->transition_controller->m_flags & TObject::SUSPEND_UPDATE   /* [T3 seat] qualified: H3 landed SUSPEND_UPDATE in TObject enum */   /* :357-359 REAL flag leg */
+                  && ts->overlay_layer && ts->overlay_layer->owner == tl_clipout
+                  && g9_bgm_title_adx && g9_bgm_calls == bgm_c + 1
+                  && g9_queued_destroy_calls == qd_c + 1,
+                  "HG3.282a/S16-T3 golden: create_mode_scene case 0 runs the REAL era ctor — 9-note vector in :344..:381 order, every REAL store witnesses its era line (fallback 1 :343, 0x4B0 NTSC :349 via REAL get_video_standard==0, child stores :353-355 VERBATIM slices, SUSPEND_UPDATE :358 REAL one-liner), counted legs only record (view/particles/fade/irtc/reset stubs = census T3 rejections), payload restored same statement (281c grammar)");
+            CHECK(g9_part_n == part_c + 3 && g9_part_ids[0] == 0x1E3 && g9_part_ids[1] == 0x1E4
+                  && g9_part_ids[2] == 0x1E5 && g9_part_pos_z == -47.0f
+                  && g9_view_n == view_c + 1
+                  && g9_view[0] == 320.0f && g9_view[1] == 200.0f && g9_view[2] == 640.0f
+                  && g9_view[3] == 480.0f && g9_view[6] == 20.0f && g9_view[7] == 15.0f
+                  && g9_view[8] == 1.0f && g9_view[9] == 0.85f
+                  && g9_fade_parent == (void *)tl_fade && g9_fade_cb != NULL
+                  && ts->transition_children[0] == NULL && ts->transition_children[2] == NULL,
+                  "HG3.282b/S16-T3 counted-leg args: particle ids 0x1E3/4/5 + pos z -47 (:375-378), view-override literals 640x480/320,200/scissor 20x15/scale 1.0,0.85 (:363-372), fade parent tl_fade + callback address (:380) — counted stubs record era ARGS without faking era behavior (stub returns 0 = era fallthrough shape, transition_children stay NULL); T4 replaces render legs, never these numbers");
+        }
+        /* HG3-282c T3 canary (can fail): planted WRONG-PARENT + NULL-PARENT direct
+         * mints — witnesses must track the arg, proving 282a's m_up == tl_01 is not
+         * tautological. Era ctor body runs unmodified (no store poke). */
+        {   TTitleScene *tsi_b = title_scene_instance; int log_k = g9_log_n;
+            new TTitleScene(tl_camera);
+            CHECK(title_scene_instance != tsi_b && title_scene_instance->m_up == tl_camera
+                  && title_scene_instance->overlay_layer->owner == tl_clipout,
+                  "HG3.282c T3 canary TRIPPED (teeth): planted wrong-case parent tl_camera — m_up tracks the ARG, not a constant (era :336/:91), while the overlay child still takes tl_clipout independent of parent (era :355); golden's tl_01 witness therefore discriminates");
+            int log_m = g9_log_n;
+            new TTitleScene(NULL);              /* NULL-parent: REAL base ctor + all legs survive (m_up==NULL) */
+            CHECK(title_scene_instance->m_up == NULL && g9_log_n == log_m + 9
+                  && !strcmp(g9_log[log_m], "x:chr-sel-reset")
+                  && !strcmp(g9_log[log_m + 8], "x:title-irtc"),
+                  "HG3.282d T3 canary TRIPPED (teeth): planted NULL parent — era-order note vector replays IDENTICALLY (9 notes, same first/last), ctor is parent-agnostic above the register leg; a ctor that silently skipped legs on NULL would trip this");
+            title_scene_instance = tsi_b;       /* harness restore (era .data mutable; T2 init-slice law keeps NULL reachable) */
+        }
+        game_mode_scene_instance = NULL;
+        multi_chg_game_mode_state = 29; chg_game_mode_state_synced = 29; game_mode_scene_change_state = 0;   /* harness restore (era .data mutable) */
     }
     reset_main_phase_state();
     timeset.restart_main_phase();                        /* REAL slice :901-903 */

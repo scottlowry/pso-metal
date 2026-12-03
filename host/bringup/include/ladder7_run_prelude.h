@@ -195,6 +195,11 @@ enum { PAUSE_UPDATE = 0x0008, DISALLOW_RENDER = 0x0010 };
  * bodies touch, verified against the era text this lane). */
 struct TObject {
     u32 m_flags; TObject *m_prev, *m_down, *m_next;
+    enum { SUSPEND_UPDATE = 0x0004 };        /* era TObject.h:31 (REAL one-liner body: DrawLine.cpp:40) [T3 H3] */
+    TObject *m_up;                           /* era TObject.h member (ctor :91); additive — no host assert reads layout [T3 H3] */
+    TObject() : m_up(NULL) {}                /* SILENT default (existing statics keep zero-init semantics) [T3 H3] */
+    TObject(TObject *parent) : m_up(parent) {}  /* counted base: m_up = parent leg (era chain :89-95; add_parent registration + m_flags/m_name = allocator/destruction lane, NOT faked) [T3 H3] */
+    void suspend_update();                   /* REAL def ladder7-side seam (flag store, no note) [T3 H3] */
     const char *m_name;                   /* HG3-279: era TObject.h:91 (additive carrier member; no existing ladder7 assert reads layout) */
     void run_tasks();                       /* COUNTED extern (spec §1.3) — era walk :116 */
     void delete_children();                 /* HG3-274 COUNTED allocator seam — era body :105 (thin _delete_children wrapper) */
@@ -323,7 +328,10 @@ void apply_scene_fog(void);                     /* SceneFog.cpp:53 — (d) pixel
 void update_global_sound_frame(void);           /* SoundPlayback.h:27 / .cpp:232 — COUNTED (musyx chain) */
 void update_music_sequencer(void);              /* MusicControl.cpp — LB-3 fail-loud (era-unreachable: sound_requests_enabled==0, guard :103 REAL) */
 void render_debug_text(u32 enabled);            /* DebugFont.cpp:140 — COUNTED, arg-captured (leg 6) */
-struct TParticleCtrl { static void init_heap(u32 size); };
+struct TParticleCtrl : TObject { static void init_heap(u32 size); };
+/* [T3 seat] era-true base: public TObject (TParticleCtrl.h:18) — the H3 m_up ctor
+ * makes the VERBATIM S16 ctor-slice upcast (transition_children[i] = ...) legal;
+ * shell only — no host site instantiates or size-asserts TParticleCtrl. */
 /* W1 (v7b): begin/end_effect_render + create_quad_sprites moved to
  * namespace scope @8369a016f — era TParticleCtrl.h:86/:87/:89 free decls,
  * defs EffectRender.cpp:10/:12 verbatim; init_heap stays a static member
