@@ -1998,7 +1998,7 @@ static void f8_kb_wrapped(const char *buf, f32 cx, f32 cy, f32 inner_x, f32 inne
         }
     }
 }
-static u64 F8_G4A_PIN = 0x21A9E69AA30C850Bull, F8_G4B1_PIN = 0x5884A1A6A154C2F0ull, F8_G4C_PIN = 0x7AED204C7FDA96DCull;   // landing-run witnesses
+static u64 F8_G4A_PIN = 0x21A9E69AA30C850Bull, F8_G4B1_PIN = 0x5884A1A6A154C2F0ull, F8_G4C_PIN = 0xDCC58183B51D617Cull;   // landing-run witnesses (G4C re-pinned from GREEN run: probe pin was taken pre-SJIS-n-fix)
 static void leg_f8_g4() {
     printf("== F8.G4 keyboards — 8 landable rows (Leg A digits x3 | Leg B wrapped-pair x2 | Leg C kb-measure x3) + R6 KEEP-BLOCKED ==\n");
     // Leg A — LayoutNumber digit triple.
