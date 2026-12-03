@@ -20,15 +20,19 @@ not a build log.
 - **Input** — hg3_input 17/17 with live teeth (wrong state cannot pass);
   `run.sh` rc=0, 14 distinct legs (RECEIPT, `b21b669`).
 
-## In flight
+## Chain status (supersedes prior "In flight" section — STATUS-REFRESH-5 + certify tick era, 2026-12-03)
 
-- **T2 seat** — `initialize_lobby_title_scene` real-supply leg, in flight
-  (not yet landed; no anchored `P3-T2-SEAT` landing). Synth legs legal; no
-  era-pixel supply needed for this rung.
-- **Chain parked behind T2, wake-prepped** — T3 (TTitleScene ctor) → BK
-  (brand-knob) → T6a (mk link-row move) → T4-synth (synth-subset) →
-  T5-synth (blink/present). All five carry wake-prep/arm cards
-  (`1bade09`, `8bbe068`, `ca78ba8`, `e17e498`, `6865867`); none dispatched.
+- **T2 seat** — **LANDED `305c9e4`** (P3-T2-SEAT-1: era-verbatim `initialize_lobby_title_scene`
+  supply, §9.1 loader + walk-line size-word seat-finding corrected, BRINGUP GREEN 15,
+  hg3_trial 63/63, synth receipts two-source). The old "not yet landed" line was WRONG-stale.
+- **Actually pending**: era-bump decision **A/B for owner** (`fleet/cards-20261203/H3-bump-dossier.md`;
+  band pushed 2026-12-03 f9ed551→53e6c2c); T4-synth precheck re-tick post-certify (M12 in flight);
+  F8.G2–G5 on the next build seat (M7/M10 leg table); ship-queue NP1/C1 per-PR words (drafts
+  `fleet/pr-bodies-20261203/`, collision-audit CLEAN M6).
+- **Chain beyond T2** — T3 `eb8affe`, BK `203f05b`, T6a `baa7656` ALL LANDED (the old
+  "parked behind T2" framing is retired); remaining rungs T4-synth (precheck re-tick
+  post-certify in flight, M12) → T5-synth/T5-capture (wake-prep/arm cards
+  `1bade09`, `8bbe068`, `ca78ba8`, `e17e498`, `6865867` remain the dispatch table).
 - **Synth title pair** landed (`c317ce5`): a synthetic title GVM + slices
   JSON (gitignored local assets — silhouette/structural legs only, never
   era art).
