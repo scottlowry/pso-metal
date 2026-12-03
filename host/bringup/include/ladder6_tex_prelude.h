@@ -41,11 +41,11 @@
  * grep-verified at lane intake), so the LP64-widened `void *data` class
  * parses honestly here (AU-5 precedent). */
 #include "pso/render/GinjaTexture.h"          /* texture_states globals + lookups */
-#include "pso/render/GinjaTextureInput.h"     /* GinjaTextureInput class          */
-#include "pso/render/RenderSbssGlobals.h"     /* current_render_context etc.      */
-#include "pso/render/GinjaModelQueue.h"       /* texture_transfer_pending (ext C) */
+#include "ginja/GinjaTextureInput.h"          /* GinjaTextureInput class — RE-ANCHORED seat-C: tip moved pso/render/{GinjaTextureInput,RenderSbssGlobals,GinjaModelQueue,TextureLoad}.h -> middleware/ginja/include/ginja/ (find @tip: no pso/render copy) */
+#include "ginja/RenderSbssGlobals.h"          /* current_render_context etc.      */
+#include "ginja/GinjaModelQueue.h"            /* texture_transfer_pending (ext C) */
 #include "pso/render/TextureState.h"            /* GvrTextureDesc + consumer decls  */
-#include "pso/render/TextureLoad.h"            /* load_texture_* decls             */
+#include "ginja/TextureLoad.h"            /* load_texture_* decls             */
 #include "pso/player/PrsTextureLoad.h"   /* load_texture_if_valid            */
 
 /* ---- DEVIATION LB-1 (TQuestVmDownLoadServer::alloc seam) --------------
@@ -82,7 +82,7 @@ s32 is_gvm_load_ok(void);
 /* AU-1 seam — the ladder5 TU defines it with PLAIN C++ linkage (its prelude
  * declares it non-extern-C); match that linkage exactly at this call site. */
 s32 init_texture_header_and_alloc(GinjaTextureHeader *header, u32 width, u32 height, u32 format); /* era @new GinjaTextureAlloc.h:10 (G3) */
-void move_data(void *dst, const void *src, s32 n);
+extern "C" void move_data(void *dst, const void *src, s32 n); /* seat-C: C11 glue (tip MemoryMove.c), same fix as ladder5_tex_prelude.h */
 
 /* ---- copied era structs (text_803D96A8.h:34-45 verbatim lines; the era
  * header itself pulls <dolphin/mtx.h> — D4 keeps it off executing TUs) ----

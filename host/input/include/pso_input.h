@@ -12,7 +12,7 @@
 #include "types.h"
 #include <dolphin/pad.h>                        /* seat shim (field order = era SDK) */
 #include "pso/system/ControllerInputState.h"    /* era 0x1B0 layout + LAYOUT_ASSERTs  */
-#include "pso/render/ChunkMaterialState.h"  /* PadSlot era shape           */
+#include "ginja/ChunkMaterialState.h"  /* PadSlot era shape — RE-ANCHORED seat-C: tip moved pso/render/ChunkMaterialState.h -> middleware/ginja/include/ginja/ */
 #include "pso/ui/keyboard/KeyboardKeyState.h"   /* KeyboardKeyState era shape          */
 #include "pso/system/ControllerInput.h"   /* ControllerHoldFrameBlock era shape  */
 /* Deviation IN0-3 (disclosed): the era TCameraCtrl.h needs dolphin/mtx/*,

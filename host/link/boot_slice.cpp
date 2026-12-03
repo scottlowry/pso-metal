@@ -16,14 +16,17 @@ void  middleware_interrupt_lock_enter(void);           /* __Z31...enter v */
 void  middleware_interrupt_lock_leave(void);           /* __Z31...leave v */
 extern volatile s32 middleware_interrupt_lock_depth;   /* data: unmangled */
 extern s32          middleware_saved_interrupt_state;
-int   change_disc_directory(const char *dir);          /* __Z21...PKc     */
-void  convert_string_chars_via_table(u8 *buf);         /* __Z30...Ph      */
+/* P3-ERA-REANCHOR-4 seat-C: tip compiles these era TUs as C (memory.c,
+ * DiscDirectory.c, StringCharTable.c — nm shows _free_to_sys_heap etc.);
+ * C++-mangled refs from _main never matched. extern "C" closes the ld gap. */
+extern "C" int   change_disc_directory(const char *dir);         /* _change_disc_directory */
+extern "C" void  convert_string_chars_via_table(u8 *buf);        /* _convert_string_chars_via_table */
 int   prs_decompress_alloc(const void *src, void *dst, int size_limit);
-void  init_system_heap_and_global_allocator(u8 *start, s32 size);
-void *sys_alloc(u32 size);
-void  free_to_sys_heap(void *ptr);
-void *xmalloc(u32 bytes);                      /* __Z7xmallocj   */
-void  xfree(void *p);                          /* __Z5xfreePv    */
+extern "C" void  init_system_heap_and_global_allocator(u8 *start, s32 size);
+extern "C" void *sys_alloc(u32 size);
+extern "C" void  free_to_sys_heap(void *ptr);
+extern "C" void *xmalloc(u32 bytes);           /* _xmalloc  (memory.c @tip) */
+extern "C" void  xfree(void *p);               /* _xfree    (memory.c @tip) */
 extern OSHeapHandle sys_heap_handle;           /* data: unmangled */
 
 /* ---- host_backings.c probes ---- */

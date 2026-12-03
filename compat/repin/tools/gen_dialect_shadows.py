@@ -59,7 +59,9 @@ FILES = [
     # guarded, fail-loud) and keep the rest of the era body — notably DVDDiskID,
     # which era os.h (OSBootInfo) embeds and pso_bringup does NOT define.
     ("libs/dolphin/include/dolphin/dvd.h", "dolphin/dvd.h", 196, "PSO_BRINGUP_H"),
-    ("include/pso/quest/QuestDownloadServer.h", "pso/quest/QuestDownloadServer.h", 134),
+    # seat-C re-anchor @tip: QuestDownloadServer.h renamed to
+    # TQuestVmDownLoadServer.h and its AT_ADDRESS site cleaned upstream
+    # (grep -c AT_ADDRESS = 0) -> shadow entry dropped; old shadow inert.
     # apply-6 integrator erratum: self-heal claim holds only for TUs that hit
     # a shipped shadow first; src/pso/system/RelModule.cpp includes OSLink.h
     # with no other shadowed header in its chain (measured: the ONE corpus

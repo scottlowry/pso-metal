@@ -68,8 +68,11 @@ extern "C" void *OSAllocFromHeap(int heap, u32 size);
  * era bl 0x803DB1A0 `4B FB 0C F1` resolves here). */
 extern "C" u32 GXGetTexBufferSize(u16 width, u16 height, u32 format, u8 mipmap, u8 max_lod);
 
-/* Y-lane era mover (verbatim TLobby slice, move_data_glue.o). */
-void move_data(void *dst, const void *src, s32 n);
+/* Y-lane era mover (verbatim TLobby slice, move_data_glue.o).
+ * P3-ERA-REANCHOR-4 seat-C: glue compiles as C11 (tip MemoryMove.c) like the
+ * ladder4 prelude (ladder4_gvr_prelude.h:65) — the C++-mangled ref from
+ * ladder5_test.o never matched _move_data; extern "C" closes the ld gap. */
+extern "C" void move_data(void *dst, const void *src, s32 n);
 
 /* The four ladder5 chain names (era-accurate signatures; the GVR caller
  * shape `s32 init_texture_header_and_alloc(u8*, s32, s32, s32)` is the

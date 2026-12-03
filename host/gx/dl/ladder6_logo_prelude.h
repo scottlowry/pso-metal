@@ -26,6 +26,8 @@
 #include <stddef.h>
 #include "ladder6_tex_prelude.h"   /* ONE world: shadow structs + seams shared */
 #include "pso/system/MainPhase.h"     /* v11 426-9: era enum main_phase_id (MainPhase.h:12-16 @8369a016f) — #426-renamed MAIN_PHASE_RESET in verbatim TLogo.cpp:112 slice; precedent ladder3_logo_prelude.h:15; header self-contained (0 #includes) */
+#include "FourCC.h"                   /* seat-C re-anchor: FOURCC_LE @tip include/FourCC.h:8 (ladder4_gvr_prelude.h:29 precedent) */
+#include "pso/system/ControllerInput.h" /* seat-C re-anchor: update_controller_input @tip :15 (def in INPUT_OBJS, linked by gx_dl.mk:101) */
 
 /* Vec: era dolphin/mtx/GeoTypes.h math type; the run_frame body only builds
  * {0,0,0}/{0,0,-100} literals + passes addresses — 3xf32 shape pinned here

@@ -15,6 +15,18 @@
 
 #include <stdint.h>
 
+/* P3-ERA-REANCHOR-4 seat-C re-anchor: tip moved ARRAY_COUNT into its own era
+ * header include/ArrayCount.h and ANGLE_DEGREES into include/AngleUnits.h
+ * (macro-only, guarded); the old pin pulled both transitively through headers
+ * that have since moved or slimmed. Forward them here so every port TU
+ * (ladder7/ladder9 glue included) sees the era macros verbatim. */
+#if __has_include("ArrayCount.h")
+#include "ArrayCount.h"
+#endif
+#if __has_include("AngleUnits.h")
+#include "AngleUnits.h"
+#endif
+
 typedef int8_t   s8;
 typedef uint8_t  u8;
 typedef int16_t  s16;
