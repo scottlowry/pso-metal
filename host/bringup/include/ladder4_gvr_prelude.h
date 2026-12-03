@@ -26,6 +26,7 @@
 
 #include "types.h"
 #include <stddef.h>
+#include "FourCC.h"      /* P3-ERA-REANCHOR: tip MatrixStack.c slice uses FOURCC_LE tags */
 
 struct GvrTextureDesc;   /* opaque: the slice only treats it as the 8-byte desc dst */
 
@@ -58,8 +59,10 @@ _Static_assert(offsetof(GinjaTextureError, code) == 0x08, "code@8 (stw 0x8(r3) @
 GinjaTextureError texture_error;
 
 /* TLobby_803DE778.cpp move_data (memmove wrapper, memory.cpp:73 pattern) —
- * LINKED from the P2-Y generated verbatim slice move_data_glue.o. */
-void move_data(void *dst, const void *src, s32 n);
+ * LINKED from the P2-Y generated verbatim slice move_data_glue.o.
+ * P3-ERA-REANCHOR: move_data_glue.o compiles as C11 (tip MemoryMove.c), so
+ * the era declaration must be extern "C" or the C++ TU mangles the ref. */
+extern "C" void move_data(void *dst, const void *src, s32 n);
 
 /* pso_byteswap.h seam wrappers (C11 TU ladder4_supply.c). */
 extern "C" uint32_t p2an_prot32(uint32_t v);
