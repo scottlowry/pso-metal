@@ -36,3 +36,12 @@ DEVIATION: 0
 ## Verdict
 
 STATUS-REFRESH-4: 5 rows FLIP, 9 HOLD, 3 MOVED. Pin-era advanced 8369a016f→1c467e8cf6, waiver 93f0e5fa→53e555d8, #433/#434 both MERGED upstream, logo/menu CHECK counts shifted +1 vs STATUS-REFRESH-3 baseline. README-DRIFT: pin/waiver rows stale (integrator-owned).
+
+
+---
+## INTEGRATOR CORRECTION 2026-12-02 (MOVED rows 3/5/6 refuted same-turn)
+The three "CHECK shifted +1" MOVED rows were a doc-vs-doc read, not blob-vs-grammar. Re-measured at THIS commit's own HEAD per pinned canon (naive grep -c 'CHECK(' / truth grep -cE '^\s*CHECK\(' on git show HEAD:<path>):
+- host/gx/dl/gx_logo_driver.cpp: **47/41** — UNMOVED vs L1/H4/K1 band (no +1).
+- host/gx/dl/gx_menu_driver.cpp: **9/8** — UNMOVED (the 8->9 row double-counted the naive/truth pair).
+- hg3 68/67 UNMOVED. The FLIPS table (gitlink/waiver/#433/#434) and HOLDS stand.
+Coder-tier lesson banked: every count row must paste its raw command line in-row; grammar unpinned = row not accepted.
