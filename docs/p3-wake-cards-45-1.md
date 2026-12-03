@@ -240,3 +240,7 @@ Landed text never rewritten; append-only. No seats dispatched by this lane. Iden
 Landed text never rewritten; append-only. No seats dispatched by this lane. ZERO-BUILD — committed reads only (`git show HEAD:` / `git log` / `git ls-tree` / `gh pr view` read-only); working tree never read as source; trio host/bringup files (T3 seat payload, `eb8affe`) never read/staged/touched; submodule gitlink `8369a016f5f2ca900945c77e2c43a31989e13975` ls-tree same-turn; no -A/amend/push/kanban; disc paths never printed; local_assets path-class only; Scott Lowry identity.
 
 **Claims==stat: docs/p3-wake-cards-45-1.md (1 file)**
+
+---
+## WAKE-CARDS FLEET-ROW CORRECTION (2026-12-02, integrator, HEAD 5383f82)
+REFRESH-3 row 1 MEDIUM count is stale-by-dispatch: the brief was inked before Scott's mid-wave order. Standing tier NOW: EASY 8x Ornith-1.5-35B-A3B-oQ4e-mtp@m3u | MEDIUM 4x Inkling-2-Mini-oQ4e-mtp@m5u | HARD 2x ThinkingCap-Qwen3.8-Flash-Next-oQ4e-mtp:think-xhigh@m3u. Fleet total 14. Easy 8 and hard 2 rows unchanged; keep-N watchdog cap tracks these numbers.
