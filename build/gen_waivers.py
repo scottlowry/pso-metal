@@ -96,7 +96,7 @@ def scan_tree(decomp: Path):
     names: dict[str, str | None] = {}
     helpers = {}  # macro -> (name_tmpl, param_index, TYPE, file)
     texts = {}
-    for sub in ("include", "src"):
+    for sub in ("include", "src", "middleware/ginja/include"):
         root = decomp / sub
         if not root.is_dir():
             continue

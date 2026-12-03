@@ -1,0 +1,20 @@
+type	new-verdict	evidence-type	file:line	confidence
+CachedChunkVertex	RUNTIME-WAIVE	POW-WIDTH	external/pso-decomp@1c467e8cf6 middleware/ginja/include/ginja/ChunkVertexTypes.h	HIGH
+ChunkCachedVertex	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ChunkVertexTypes.h	HIGH
+ChunkPairedMatrix	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ChunkGfxData.h	HIGH
+ChunkVertexPosNormal	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ChunkVertexTypes.h	HIGH
+CollisionSphere	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ShapeMotion.h	HIGH
+ColoredChunkVertex	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ChunkVertexTypes.h	HIGH
+GinjaDrawRecord	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/GinjaDrawRecord.h	HIGH
+GinjaMaterialCache	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/GinjaMaterialCache.h	HIGH
+GinjaModel	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/GinjaModel.h	HIGH
+GinjaTextureError	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/TextureState.h	HIGH
+GinjaTextureInput	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/GinjaTextureInput.h	HIGH
+MotionContext	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/MotionContext.h	HIGH
+NJS_OBJECT	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/NinjaTypes.h:172	HIGH
+NJS_MKEY_F	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/NinjaTypes.h:244	HIGH
+ProjectedStripVertex	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ScreenSpaceMatrix.h	HIGH
+SceneProjectionState	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/SceneProjectionState.h	HIGH
+ShapeMotionContext	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ShapeMotion.h	HIGH
+TrailStripVertex	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/TrailStripVertex.h	HIGH
+WeightedChunkVertex	RUNTIME-WAIVE	POW-WIDTH	middleware/ginja/include/ginja/ChunkVertexTypes.h	HIGH

@@ -263,8 +263,8 @@ $(GEN)/ladder4_gvr_glue.cpp: $(GVR_SRC) $(BRINGUP)/include/ladder4_gvr_prelude.h
 	@{ printf '#include "ladder4_gvr_prelude.h"\n'; \
 	   awk '/^u32 \*find_gvrt_texture_chunk\(GvrTextureDesc \*desc, u32 \*out_id, u32 \*data\) \{/{f=1} f{print} f&&/^\}$$/{exit}' $(GVR_SRC); \
 	 } > $@.body
-	@grep -qF 'move_data(desc, p + 2, 8);' $@.body && \
-	 grep -qF 'case 0x58494247:' $@.body && grep -qF 'swap_gvrt_word(&len);' $@.body && \
+	@grep -qF 'move_data(desc, p + 2, sizeof(*desc));' $@.body && \
+	 grep -qF "case FOURCC_LE('G', 'B', 'I', 'X'):" $@.body && grep -qF 'swap_gvrt_word(&len);' $@.body && \
 	 grep -qF 'texture_error.code = 4;' $@.body || \
 	 { echo "GUARD: ladder4 gvr slice body drifted — stop"; rm -f $@.body; exit 1; }
 	@grep -qF 'void swap_gvrt_word(u32 *p) {' $@.body && \
