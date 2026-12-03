@@ -1621,6 +1621,159 @@ static void leg_f8_g1() {
         CHECK(planted2 != pin2 && pin2 == 18, "canary mask-swap INERT — lead-byte-mask gate has no teeth");
     }
 }
+// --------------------------------------------------------------- F8.G2 ----
+// P2-FONT-F8 G2 build-seat visit (docs/p2-f8-g2-spec-1.md; M10-f8-reanchor
+// GO table: G2 1 event, R1/R3/R4 GO, R2 NO-GO). R2 (WindowTextEntry.cpp:198
+// small-font branch) DEFERRED to F9 per spec §2 row 2 — surviving blocker is
+// the RENDER TWIN (8024FBA8.cpp:33 body + small-font quad builder) landed
+// nowhere on host; the spec's old 'supply absent' reason is stale (supply
+// landed with F7 — M10 STALE row). R3 (AgreementBase :45) draw leg rides the
+// F8.G3 scaled twin with G1a pos pins; its seam flip (x:agree-base-ctor) is
+// FROZEN-six (eb8affe payload) + 287's ledgered price — not this seat's file
+// (recorded residual). Landed here: R1 :200 + R4 :165/:166 as ONE candidate
+// (twin + text_draw_* block + params twin + gates + C1/C4 canaries),
+// font_test-only (bringup.mk rule :619, zero link-set change).
+// text_draw_* state block — era 8024FBA8.cpp:12-:16 globals @6b38b53837,
+// era names, TU-static. WindowDrawContext fixture: only the three methods
+// draw_window_text consumes are modeled; the :165 bounds decision is a
+// pass-pattern witness (2 of every 3 quads pass).
+struct f8_wd_ctx {
+    s32 bounds_calls, clip_calls, transform_calls, pass_mod;
+};
+static f8_wd_ctx *text_draw_clip_context;
+static f32 text_draw_depth;
+static f32 text_draw_right_limit_x;
+static s32 text_clip_enabled_flag;
+static s32 text_draw_mode;
+static s32 f8wd_is_point_in_bounds(f8_wd_ctx *c, HostQuad *) {
+    return (c->bounds_calls++ % c->pass_mod) != (c->pass_mod - 1);
+}
+static s32 f8wd_clip_textured_quad(f8_wd_ctx *c, HostQuad *) { ++c->clip_calls; return 1; }
+static void f8wd_transform_quad(f8_wd_ctx *c, HostQuad *) { ++c->transform_calls; }
+// set_text_draw_params — era :184-:190 verbatim
+static void f8_set_text_draw_params(f8_wd_ctx *context, s32 clip, s32 mode, f32 depth, f32 right_limit) {
+    text_draw_clip_context = context;
+    text_draw_depth = depth;
+    text_draw_right_limit_x = right_limit;
+    text_clip_enabled_flag = clip;
+    text_draw_mode = mode;
+}
+// draw_window_text — era 8024FBA8.cpp:86-:182 @6b38b53837 verbatim walk;
+// disclosed substitutions: parse_text_control_codes -> f6_parse_ctrl (the
+// color!=NULL variant, era :438-consumed law), reset_gauge(0)/
+// end_render_forward -> f6_reset_gauge/end_screen_draw_h (era :417 twin
+// family, G5-spec C5.1 finding), set_glyph_quad_extents -> f6_extents,
+// bind_menu_font_glyph -> f6_bind_glyph (:401-:410 twin),
+// draw_textured_quad_at_depth -> depth recorder stub, WindowDrawContext
+// methods -> fixture counters, current_language -> f6_lang_japanese.
+static s32 f8_draw_window_text(f32 *pos, const char *s, s32 color, s32 mode, f32 width) {
+    s32 glyph; s32 adv; s32 ok; f32 x; f32 y; s32 code; s32 col; s32 flag;
+    HostQuad q;
+    col = color; ok = 1; flag = 0;
+    if (s == NULL) return 1;
+    if (*s == 0) return 1;
+    if (f6_lang_japanese) flag = 1;
+    x = pos[0]; y = pos[1];
+    s = f6_parse_ctrl(s, &flag, &col);
+    if (mode == 1) col = color;
+    f6_reset_gauge();
+    while (*s != 0) {
+        s = f6_parse_ctrl(s, &flag, &col);
+        if (mode == 1) col = color;
+        if (*s == 0) continue;
+        code = *s++ & 0xFF;
+        if (code == '\n') {
+            if (mode == 0) {
+                if (text_draw_mode != 0) { x += 9.0f; width -= 9.0f; }
+                else { x = pos[0]; y += 20.0f; }
+            }
+            continue;
+        }
+        if (flag != 0 && ((code & 0xE0) == 0x80 || (code & 0xE0) == 0xE0)) {
+            code = (u16)(code << 8); code |= (u8)*s++;
+        }
+        if (width <= 0.0f) { ok = 0; continue; }
+        glyph = map_char_to_font_code(code);
+        adv = get_font_char_advance(glyph);
+        if (x + (f32)(u8)adv > text_draw_right_limit_x) { x = pos[0]; y += 20.0f; }
+        if ((glyph & 0xFFFF) == 0x20) { x += (f32)(s32)(u8)adv; width -= (f32)(s32)(u8)adv; continue; }
+        q.x0 = x; q.y0 = y;
+        f6_extents((u8)adv, &q, 0);
+        if ((f32)(u8)adv > width) { ok = 0; q.x1 = q.x0 + width; }
+        if (text_clip_enabled_flag == 0 || f8wd_is_point_in_bounds(text_draw_clip_context, &q) != 0) {
+            f6_bind_glyph((u16)glyph, &q, col);
+            f6_extents((u8)adv, &q, 0);
+            if ((f32)(u8)adv > width) q.x1 = q.x0 + width;
+            if (text_clip_enabled_flag != 0) f8wd_clip_textured_quad(text_draw_clip_context, &q);
+            f8wd_transform_quad(text_draw_clip_context, &q);
+            draw_textured_quad_at_depth_h(&q, text_draw_depth);
+        }
+        x += (f32)(u8)adv; width -= (f32)(u8)adv;
+    }
+    end_screen_draw_h();
+    return ok;
+}
+static u64 F8_G2A_STREAM_PIN = 0x2183FF426573208Full;   // landing-run witness (F6 pin grammar: numbers are the witness)
+static u64 F8_G2B_STREAM_PIN = 0x0DBA6BDED00F5D81ull;
+static u64 f8_g2_ride(f32 *pt, s32 n) {   // 10-entry p9-shape ride, era append_line law
+    u64 sh = 0xcbf29ce484222325ull;
+    f6_sh = sh;
+    for (s32 i = 0; i < n; i++) f8_draw_window_text(pt, f8_localized(0x1A, 0xA + i), -1, 0, 999.0f);
+    return f6_sh;
+}
+static void leg_f8_g2() {
+    printf("== F8.G2 scroll-ride consumers — draw_window_text :86 twin + text_draw_* + params :184 (R1 :200, R4 :166; R2->F9, R3 seam=287) ==\n");
+    // era WindowTextEntry::render :172-:205 dispatch fixture: flags=0x100 ->
+    // clip=(!(flags&0x100))=0, mode=(flags>>9)&1=0, scale=-1/(0.299*10+1).
+    f8_wd_ctx ctx = { 0, 0, 0, 3 };
+    f32 pt[2] = { 32.0f, 24.0f };
+    f32 scale = (-1.0f) / ((0.299f) * 10.0f + 1.0f);
+    f8_set_text_draw_params(&ctx, 0, 0, scale, 300.0f);
+    CHECK(text_draw_clip_context == &ctx && f8_bits(text_draw_depth) == f8_bits(scale)
+          && text_draw_right_limit_x == 300.0f && text_clip_enabled_flag == 0 && text_draw_mode == 0,
+          "F8.G2p set_text_draw_params :184-:190 store law (5 globals)");
+    // G2a R1 — 10 p9-shape entries (0x1A, 0xA+i), era TAdScrollWinGC.cpp:46
+    // append_line(get_localized_text_entry(0x1A, base+i)) + pointer-store law
+    // (WindowTextEntry.cpp:157-158: entry->text = (char *)str, no copy).
+    s32 shown_all = 1;
+    f6_sh = 0xcbf29ce484222325ull;
+    for (s32 i = 0; i < 10; i++) shown_all &= f8_draw_window_text(pt, f8_localized(0x1A, 0xA + i), -1, 0, 999.0f);
+    printf("  G2A clip-off ride stream=%016llX\n", (unsigned long long)f6_sh);
+    CHECK(f6_sh == F8_G2A_STREAM_PIN, "F8.G2a R1 WindowTextEntry:200 clip-off ride stream %016llX != pin %016llX",
+          (unsigned long long)f6_sh, (unsigned long long)F8_G2A_STREAM_PIN);
+    CHECK(shown_all == 1, "F8.G2a fully_shown==1 all 10 (flags |= 0x10 leg, era :201)");
+    // G2b R4 — clip-on leg: :165 bounds witness (2/3 pass) decides :166 bind.
+    f8_set_text_draw_params(&ctx, 1, 0, scale, 300.0f);
+    ctx.bounds_calls = ctx.clip_calls = ctx.transform_calls = 0;
+    int d0 = f6_draws;
+    f6_sh = f8_g2_ride(pt, 10);
+    s32 draws = f6_draws - d0;
+    printf("  G2B clip-on ride stream=%016llX draws=%d bounds=%d\n",
+           (unsigned long long)f6_sh, draws, ctx.bounds_calls);
+    CHECK(f6_sh == F8_G2B_STREAM_PIN, "F8.G2b R4 clip-on bind leg stream %016llX != pin %016llX",
+          (unsigned long long)f6_sh, (unsigned long long)F8_G2B_STREAM_PIN);
+    CHECK(draws > 0 && draws < ctx.bounds_calls && draws == ctx.transform_calls
+          && draws == ctx.clip_calls,
+          "F8.G2b R4 :165/:166 law: drawn == bounds-passed == clip == transform (%d/%d/%d/%d)",
+          draws, ctx.bounds_calls, ctx.clip_calls, ctx.transform_calls);
+    // CANARIES (spec §2 C1/C4, gate-teeth law): planted variants MUST diverge.
+    {   char corrupted[8]; strcpy(corrupted, f8_localized(0x1A, 0xA)); corrupted[1] = '\x82';
+        f8_set_text_draw_params(&ctx, 0, 0, scale, 300.0f);
+        f6_sh = 0; f8_draw_window_text(pt, corrupted, -1, 0, 999.0f);
+        u64 planted = f6_sh;
+        f6_sh = 0; f8_draw_window_text(pt, f8_localized(0x1A, 0xA), -1, 0, 999.0f);
+        u64 clean = f6_sh;
+        printf("  CANARY C1 payload-corrupt (mb-lead 0x82 plant, entry 0): clean=%016llX planted=%016llX -> TRIPS=%d\n",
+               (unsigned long long)clean, (unsigned long long)planted, planted != clean);
+        CHECK(planted != clean, "canary C1 INERT — payload-fidelity gate has no teeth");
+        f8_set_text_draw_params(&ctx, 0, 0, scale, 0.0f);   // era :149 wrap forces y+=20 every glyph
+        f6_sh = 0; f8_draw_window_text(pt, f8_localized(0x1A, 0xA), -1, 0, 999.0f);
+        planted = f6_sh;
+        printf("  CANARY C4 right-limit=0 (era :149 per-glyph wrap): clean=%016llX planted=%016llX -> TRIPS=%d\n",
+               (unsigned long long)clean, (unsigned long long)planted, planted != clean);
+        CHECK(planted != clean, "canary C4 INERT — wrap-leg gate has no teeth");
+    }
+}
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -1656,6 +1809,7 @@ int main(int argc, char** argv) {
     else leg_f7();
 #endif
     leg_f8_g1();
+    leg_f8_g2();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
     printf("FONT F1-F8 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
@@ -1669,7 +1823,7 @@ int main(int argc, char** argv) {
            "count=5/flags=0xF/0x1B000-rides-tmp_buf, set_language idempotence + free-pair zero-live ledger, "
            "O5 slot-busy hazard LOUD); "
            "F8.G1 width trio :112/:147/:198 landed + 16 width-only consumer rows pinned, "
-           "trio-swap + mask-swap canaries TRIP\n",
+           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP\n",
 
            N_TRIPLES);
     return 0;
