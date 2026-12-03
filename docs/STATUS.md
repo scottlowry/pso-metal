@@ -44,12 +44,13 @@ legs stay legal; genuine-pixel acceptance stays gated on this supply.
 ## Upstream posture
 
 - Decomp pin **bumped to `1c467e8cf6`** (gitlink==checkout, verified same-turn
-  2026-12-02; substrate commit `1040c23` PARTIAL — re-anchor seat IN FLIGHT toward
-  the 7-suite certify). Upstream **#432 `cd35f36fff` / #433 `bf132c6a09` / #434
+  2026-12-02; substrate `1040c23` + re-anchor SEAT-A/B `0bb7df8`/`db9171c` LANDED —
+  SEAT-C residuals named, 7-suite certify pending seat-C). Upstream **#432 `cd35f36fff` / #433 `bf132c6a09` / #434
   `1c467e8cf6` all MERGED**. The single seat-clear bump fired per the land-or-die
   ruling; next bump only on a further upstream move at seat-clear.
-- Waiver **`53e555d8`** current (re-stamped-with-proof at `1040c23`; file==pin MET
-  per verify-tick-6 `a022c89`) — any other hash requires explicit owner OK.
+- Waiver **`b98aea33`** current (re-stamped-with-proof by re-anchor seat-B `db9171c`: prior
+  pin `53e555d8` scanned on the stale 8369a016f checkout; regen at tip==checkout is era
+  truth; meter 2,558/1,553) — any other hash requires explicit owner OK.
 
 ## Method
 
