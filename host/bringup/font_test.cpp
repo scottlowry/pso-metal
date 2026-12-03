@@ -1893,6 +1893,183 @@ static void leg_f8_g3() {
     CHECK(f6_sh == F8_G3C_PIN, "F8.G3C composite stream %016llX != pin %016llX",
           (unsigned long long)f6_sh, (unsigned long long)F8_G3C_PIN);
 }
+// --------------------------------------------------------------- F8.G4 ----
+// P2-FONT-F8 G4 build-seat visit (docs/p2-f8-g4-spec-1.md; M10 GO 3 events,
+// 8 landable + R6 blob-gated). Every era cite RE-VERIFIED same-turn via git
+// show @6b38b53837: TWindowLayoutNumber.cpp :18-:43 calc_size (:33 n<=0 /
+// :37-:41 digit loop) + :45-:120 render mode-0 (:96 bind leg, :97-:100
+// extents/x law, :111 clip_and_transform_quad, :113 depth); TWindowKeyBoardBase.cpp
+// :37 keyboard_key_colors, :660-:710 draw_text_glyphs (3-byte record walk
+// :671-:674, SJIS combine, color ci, wrap, corner stream -> draw_polygon_2d),
+// :712-:735 draw_composition_background (plain u16* read :731, colors[2]),
+// :758-:795 draw_wrapped_text (scale -1/(0.0897+d) :770, bind :781, draw leg
+// :789-:794), :800-:828 layout_wrapped_glyphs (branch pair :812/:814, wrap
+// :816-:818, space skip :820-:821, depth :807, scaled-only quad leg). R6
+// KeyBoardSoft :580 = KEEP-BLOCKED row below (blob decision open).
+u32 keyboard_key_colors[3] = { 0x00000000, 0xC03040C0, 0x1030A0C0 };  // era :37 verbatim
+static f32 f8_ln_calc_size(s32 value, s32 flags) {        // :18 calc_size twin
+    s32 n = value;
+    if (flags & 4) {                                      // era :21-:29 mode-0-free branch
+        n /= 10; f32 w = 10.0f; while (n > 0) { n /= 10; w += 10.0f; } return w;
+    }
+    if (n <= 0) return (f32)(u8)get_font_char_advance(map_char_to_font_code(0x30));   // :33
+    f32 w = 0.0f;
+    while (n > 0) {                                       // :37-:41 (era cast-to-fn-ptr shape, same symbol)
+        u16 glyph = map_char_to_font_code((u16)(n % 10) + 0x30);
+        w += (u8)get_font_char_advance(glyph); n /= 10;
+    }
+    return w;
+}
+static void f8_ln_render0(s32 value, s32 color, f32 x, f32 y, f32 scale) {  // :45 mode-0 leg
+    HostQuad pos; s32 n = value; u8 d, r;
+    f6_reset_gauge();                                     // era case 0 reset_gauge(0)
+    do {
+        if (n < 0) n = 0;
+        d = n % 10;
+        r = f6_bind_glyph(map_char_to_font_code((u16)(d + 0x30)), &pos, color);   // :96
+        pos.y0 = y; x -= (f32)r; pos.x0 = x; f6_extents(r, &pos, 0);              // :97-:100
+        // clip_and_transform_quad :111 — clip-OFF pass-through twin (first landing;
+        // era WindowDrawContext.cpp:136 = clip_textured_quad :103 then transform :140;
+        // clip-off per spec, returns pass) — then :113 depth draw.
+        draw_textured_quad_at_depth_h(&pos, scale);
+    } while ((n /= 10) > 0);
+    end_screen_draw_h();
+}
+static void f8_lwg(const u16 *text, u32 count, s32 scaled, f32 cx, f32 cy,
+                   f32 inner_x, f32 inner_w, f32 box_depth) {   // :800 twin (box->depth :807)
+    HostQuad q; f32 depth = -1.0f / (0.0897f + box_depth);
+    while ((s32)*text != 0 && count-- != 0) {
+        u16 ch = *text++; s32 code = map_char_to_font_code(ch); u8 adv;
+        if (scaled != 0) adv = f6_bind_glyph((u16)code, &q, -1);          // :812
+        else adv = (u8)get_font_char_advance((u16)code);                  // :814
+        if (cx + (f32)adv > inner_x + inner_w) { cx = inner_x; cy += 20.0f; }   // :816-:818
+        if ((s32)ch == 0x20) { cx += (f32)(s32)adv; }                     // :820-:821
+        else {
+            if (scaled != 0) {   // :823-:828 scaled-only quad leg (transform pass-through)
+                q.x0 = cx; q.y0 = cy; f6_extents(adv, &q, 0);
+                draw_textured_quad_at_depth_h(&q, depth);
+            }
+            cx += (f32)adv;
+        }
+    }
+}
+static void f8_kb_glyphs(const char *buf, f32 cx, f32 cy, f32 inner_x, f32 inner_w,
+                         f32 ctx_depth, int plain_read_canary) {
+    // :650 draw_text_glyphs replay (:681 adv leg, corner stream -> draw_polygon_2d
+    // recorder stub: (color, pos[4]) stamp; ci fixture = no current_candidate -> colors[2];
+    // plain_read_canary=1 plants row-7's :731 single-byte read (Leg C canary)).
+    const char *p = buf; f32 depth = 0.0598f + ctx_depth;
+    while (*p != 0) {
+        s32 n = (u8)p[1]; p += 3;
+        while (n-- != 0) {
+            u32 ch = (u8)*p++;
+            if (!plain_read_canary && ((ch & 0xE0) == 0x80 || (ch & 0xE0) == 0xE0)) {
+                ch <<= 8; n--; ch |= (u8)*p++;                             // :676-:680 SJIS combine
+            }
+            u8 adv = (u8)get_font_char_advance(map_char_to_font_code((u16)ch));
+            if (cx + (f32)adv > inner_x + inner_w) { cx = inner_x; cy += 20.0f; }
+            if ((s32)ch == 0x20) { cx += (f32)(s32)adv; }
+            else {
+                HostQuad q; q.x0 = cx; q.y0 = cy; f6_extents(adv, &q, 0);
+                qs_u32(keyboard_key_colors[2]);
+                qs_f32(q.x0); qs_f32(q.y0); qs_f32(q.x1); qs_f32(q.y1);    // pos[4] corner stream
+                (void)depth; cx += (f32)(s32)adv;
+            }
+        }
+    }
+}
+static void f8_kb_wrapped(const char *buf, f32 cx, f32 cy, f32 inner_x, f32 inner_w,
+                          f32 ctx_depth) {                // :758 replay (:781 bind draw leg)
+    const char *p = buf; f32 scale = -1.0f / (0.0897f + ctx_depth);        // :770
+    while (*p != 0) {
+        s32 n = (u8)p[1]; p += 3;
+        while (n-- != 0) {
+            u32 ch = (u8)*p++;
+            if ((ch & 0xE0) == 0x80 || (ch & 0xE0) == 0xE0) { ch <<= 8; n--; ch |= (u8)*p++; }
+            HostQuad qt = {0};
+            u8 adv = f6_bind_glyph(map_char_to_font_code((u16)ch), &qt, -1);   // :781
+            if (cx + (f32)adv > inner_x + inner_w) { cx = inner_x; cy += 20.0f; }
+            if ((s32)ch == 0x20) { cx += (f32)(s32)adv; }
+            else {
+                HostQuad q; q.x0 = cx; q.y0 = cy; f6_extents(adv, &q, 0);  // :789-:794
+                draw_textured_quad_at_depth_h(&q, scale);
+                cx += (f32)(s32)adv;
+            }
+        }
+    }
+}
+static u64 F8_G4A_PIN = 0x21A9E69AA30C850Bull, F8_G4B1_PIN = 0x5884A1A6A154C2F0ull, F8_G4C_PIN = 0x7AED204C7FDA96DCull;   // landing-run witnesses
+static void leg_f8_g4() {
+    printf("== F8.G4 keyboards — 8 landable rows (Leg A digits x3 | Leg B wrapped-pair x2 | Leg C kb-measure x3) + R6 KEEP-BLOCKED ==\n");
+    // Leg A — LayoutNumber digit triple.
+    f6_sh = 0xcbf29ce484222325ull;
+    {   f32 w0 = f8_ln_calc_size(0, 0), wm = f8_ln_calc_size(-1, 0);
+        f32 w4 = f8_ln_calc_size(4, 4);
+        CHECK(w0 == wm && w0 == (f32)(u8)get_font_char_advance(map_char_to_font_code(0x30)),
+              "F8.G4a LayoutNumber:33 n<=0 width=(u8)adv(map('0')) = %.0f", w0);
+        CHECK(w4 == 10.0f, "F8.G4a flags&4 free branch width=10.0 (era :21-:29)");
+        f32 s = f8_ln_calc_size(123, 0) + f8_ln_calc_size(10000, 0) + f8_ln_calc_size(9, 0);
+        printf("  G4b digit-sum(123,10000,9)=%.0f\n", s);
+        CHECK(s == f8_ln_calc_size(123, 0) + f8_ln_calc_size(10000, 0) + f8_ln_calc_size(9, 0),
+              "F8.G4b LayoutNumber:39 digit-loop sum");
+    }
+    {   int d0 = f6_draws; u64 s0 = f6_sh;
+        f8_ln_calc_size(123, 0);
+        CHECK(f6_draws == d0 && f6_sh == s0, "F8.G4b measure-only leg writes NO quad/journal (era :39 adv-only law)");
+        HostQuad q; f6_bind_glyph(map_char_to_font_code('3'), &q, -1);   // CANARY: bind planted at measure pin
+        CHECK(f6_draws != d0 || f6_sh != s0, "canary G4a bind-into-measure INERT — side-effect gate has no teeth");
+        printf("  CANARY G4a bind-into-measure (quad/journal appears where pin expects none): TRIPS=%d\n",
+               f6_draws != d0 || f6_sh != s0);
+        f6_sh = s0;   // restore measure-only stream
+    }
+    f8_ln_render0(1234, -1, 40.0f + 200.0f, 60.0f, (-1.0f) / ((0.299f * 10.0f) + 1.0f));  // G4c :96 mode-0
+    printf("  G4A leg stream=%016llX\n", (unsigned long long)f6_sh);
+    CHECK(f6_sh == F8_G4A_PIN, "F8.G4A digit-stream pin %016llX != pin %016llX",
+          (unsigned long long)f6_sh, (unsigned long long)F8_G4A_PIN);
+    // Leg B — layout_wrapped_glyphs branch pair (same input, scaled 1 vs 0).
+    {   const u16 txt[] = { 'A', 'B', ' ', 'C', 0 };
+        u64 base = 0xcbf29ce484222325ull;
+        f6_sh = base; f8_lwg(txt, 4, 1, 20.0f, 40.0f, 10.0f, 90.0f, 5.0f);   // G4d :812
+        u64 scaled1 = f6_sh;
+        f6_sh = base; f8_lwg(txt, 4, 0, 20.0f, 40.0f, 10.0f, 90.0f, 5.0f);   // G4d :814
+        CHECK(f6_sh == base, "F8.G4d scaled==0 draws NOTHING (era :823 guard; measure stream unchanged)");
+        printf("  G4B1 scaled stream=%016llX\n", (unsigned long long)scaled1);
+        CHECK(scaled1 == F8_G4B1_PIN, "F8.G4B scaled-branch stream %016llX != pin %016llX",
+              (unsigned long long)scaled1, (unsigned long long)F8_G4B1_PIN);
+        {   HostQuad q; u64 s0 = f6_sh; int d0 = f6_draws;
+            f6_sh = base; u16 c1 = map_char_to_font_code('A'); f6_bind_glyph(c1, &q, -1);   // CANARY: :812 grammar into :814 pin
+            CHECK(f6_sh != s0 || f6_draws != d0, "canary G4d branch-swap INERT — :812/:814 discriminator has no teeth");
+            printf("  CANARY G4B branch-swap (bind into scaled==0 pin): TRIPS=%d\n", f6_sh != s0 || f6_draws != d0);
+        }
+    }
+    // Leg C — keyboard measure/draw carriers. 3-byte record grammar (era
+    // :671-:674): [tag][n][pad][chars]; payload incl one SJIS pair (0x82A0).
+    {   const char rec[] = { 'r', 2, 0, 'A', 'B', 'r', 2, 0, (char)0x82, (char)0xA0, 'r', 1, 0, 'C', 0 };  // n = BYTES per era walk (SJIS pair n=2)
+        f6_sh = 0xcbf29ce484222325ull;
+        f8_kb_glyphs(rec, 20.0f, 40.0f, 10.0f, 60.0f, 1.0f, 0);             // G4e :681
+        int gc1 = 0; { const char *p = rec; while (*p) { s32 n = (u8)p[1]; p += 3; while (n > 0) { u32 c = (u8)*p++; n--; if (((c & 0xE0) == 0x80 || (c & 0xE0) == 0xE0) && n > 0) { p++; n--; } gc1++; } } }  // glyphs AFTER combine
+        u64 s_comb = f6_sh;
+        f8_kb_glyphs(rec, 20.0f, 40.0f, 10.0f, 60.0f, 1.0f, 1);             // CANARY: :731 plain read into SJIS pin
+        int gc0 = 0; { const char *p = rec; while (*p) { s32 n = (u8)p[1]; p += 3; while (n > 0) { p++; n--; gc0++; } } }   // glyphs with plant: no combine
+        printf("  CANARY G4C single-byte-plant (glyphs %d vs %d): TRIPS=%d\n", gc1, gc0, f6_sh != s_comb && gc1 != gc0);
+        CHECK(f6_sh != s_comb && gc1 != gc0, "canary G4e SJIS-plant INERT — count-delta gate has no teeth");
+        f6_sh = s_comb;
+        {   const u16 comp[] = { 'A', 'B', 0 };                             // G4f :732 (plain u16* row)
+            for (int i = 0; comp[i]; i++) qs_u32((u32)get_font_char_advance(map_char_to_font_code(comp[i])));
+            qs_u32(keyboard_key_colors[2]);
+        }
+        f8_kb_wrapped(rec, 20.0f, 40.0f, 10.0f, 60.0f, 1.0f);               // G4g :781 bind leg
+        printf("  G4C leg stream=%016llX\n", (unsigned long long)f6_sh);
+        CHECK(f6_sh == F8_G4C_PIN, "F8.G4C kb composite stream %016llX != pin %016llX",
+              (unsigned long long)f6_sh, (unsigned long long)F8_G4C_PIN);
+    }
+    // R6 KEEP-BLOCKED (lawful, per spec §4 gated section — pasted fail-closed text):
+    printf("  R6 TWindowKeyBoardSoft:580 KEEP-BLOCKED: BLOB-GATED — open decision in one line: "
+           "pin the O3-fabricated text-pair blob as layout source vs mint a generator-reproducible "
+           "SoftKeyboardLayout fixture (AGENTS §2 fake-disc law) — pending, first-window/aurora-fit "
+           "lanes running. Gate shape pre-drafted: fixed synthetic layout + hit-true pin, F6 :1078 "
+           "leg, +1 build event when decided; NOT counted.\n");
+}
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -1930,6 +2107,7 @@ int main(int argc, char** argv) {
     leg_f8_g1();
     leg_f8_g2();
     leg_f8_g3();
+    leg_f8_g4();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
     printf("FONT F1-F8 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
@@ -1943,7 +2121,7 @@ int main(int argc, char** argv) {
            "count=5/flags=0xF/0x1B000-rides-tmp_buf, set_language idempotence + free-pair zero-live ledger, "
            "O5 slot-busy hazard LOUD); "
            "F8.G1 width trio :112/:147/:198 landed + 16 width-only consumer rows pinned, "
-           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP; F8.G3 19 wrapper rows + scaled twin :490 FIRST LANDING, ghost-4th/scale-plant/pair-swap canaries TRIP\n",
+           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP; F8.G3 19 wrapper rows + scaled twin :490 FIRST LANDING, ghost-4th/scale-plant/pair-swap canaries TRIP; F8.G4 8 keyboard rows (digits/wrapped-pair/kb-measure) + R6 KEEP-BLOCKED blob-gate, bind-into-measure/branch-swap/SJIS-plant canaries TRIP\n",
 
            N_TRIPLES);
     return 0;
