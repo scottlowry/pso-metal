@@ -47,3 +47,11 @@ Dirt: 6 RA1 dirty host/ working files + 3 build/ dirs + scratch/ + sibling docs 
 
 TOTALS: met=14 stale=5 loud=2 (logo naive + menu spawn_canary)
 README-DRIFT: README.md :15-:36 pin rows cite stale 8369a016f (4 hits, live 0 for 1c467e8cf6) and stale waiver 93f0e5fa (1 hit, live 0 for 53e555d8) — README.md drifted: pin/waiver claims false. Integrator-owned per README-DRIFT law.
+
+
+## INTEGRATOR-ADJUDICATION 2026-12-02 ~20:50 (dated append; original rows immutable)
+
+- **C3 RESOLVED-AGAINST-LANE**: `git show HEAD:host/gx/dl/gx_logo_driver.cpp | grep -c 'CHECK('` re-run same-turn at this commit = **47**, not 51. Lane miscount stands refuted; REFRESH-6 record 47 CONFIRMED. C4 41 unchanged. logo pair 47/41 = Δ0.
+- **C6 RESOLVED-AGAINST-GRAMMAR**: canonical menu pair second number is the CALL-SITE-ANCHORED count `grep -cE '^\s*CHECK\('` = **8** @HEAD (pair-identical to logo 47/41 and hg3 68/67 naive/truth shape). `spawn_canary(` = 13 is a DIFFERENT metric (and legitimately 13 — canaries grew via RB-LAND a6ebb43: RB_CANARY_MAX 8->12, CA-R1..4); it was never the recorded '8'. Menu pair 9/8 = Δ0.
+- **CANON Δ0 GATE FINAL @HEAD: hg3 68/67 MET | logo 47/41 MET | menu 9/8 MET.** Zero true deltas vs REFRESH-6. TOTALS corrected: met=16 stale=5 loud=0.
+- Grammar law banked for every future tick: canon pair = (naive CHECK( / anchored-truth CHECK() per driver; spawn_canary( counts are canary-band inventory, NOT the meter.
