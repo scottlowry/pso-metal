@@ -129,12 +129,12 @@ $(BIN)/prs_golden_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.
 # AllocatorCallbacks/memory.h decomp headers, and move_data (sliced below).
 # No literal rebase needed — it touches no era absolute addresses.
 $(OUT)/memory.o: $(MEMORY_SRC) | $(OUT) $(OUT)/waiver.stamp
-	clang++ $(CXXFLAGS) -c -o $@ $<
+	clang -std=c11 -g $(COMMON) $(SDK_INCS_CXX) -target $(LINK_TARGET) -c -o $@ $<
 
 # move_data: TLobby_803DE778.cpp is a 4k-line lobby unit; only the 3-line
 # memmove wrapper memory.cpp:73 needs. Generated line-range-slice, verbatim
 # (guard: signature line, body line and '}' must match exactly at $N..$N+2).
-$(GEN)/move_data_glue.cpp: $(LOBBY_SRC) | $(GEN) $(OUT)/waiver.stamp
+$(GEN)/move_data_glue.c: $(LOBBY_SRC) | $(GEN) $(OUT)/waiver.stamp
 	@n=$$(grep -n '^void move_data(void \*dst, const void \*src, s32 n) {' $(LOBBY_SRC) | cut -d: -f1); \
 	 c=$$(grep -c '^void move_data(void \*dst, const void \*src, s32 n) {' $(LOBBY_SRC)); \
 	 [ "$$c" = 1 ] || { echo "GUARD: move_data sig count $$c (expected 1) — stop"; exit 1; }; \
@@ -145,7 +145,7 @@ $(GEN)/move_data_glue.cpp: $(LOBBY_SRC) | $(GEN) $(OUT)/waiver.stamp
 	  { echo "GUARD: move_data slice end drifted — stop"; exit 1; }; \
 	 { printf '#include "types.h"\n#include <string.h>\n/* P2-Y verbatim slice: $(LOBBY_SRC) lines %s..%s (move_data only)\n */\n' "$$n" "$$((n+2))"; cat $@.body; } > $@; \
 	 rm -f $@.body; \
-	 echo "gen: move_data_glue.cpp (verbatim lines $$n..$$((n+2)) of TLobby_803DE778.cpp)"
+	 echo "gen: move_data_glue.c (verbatim lines $$n..$$((n+2)) of TLobby_803DE778.cpp)"
 
 # prs_decompress_buffer + prs_decompress_alloc: the two C-callable wrappers
 # live at TScreenFadeController.cpp:309/:321 (units home: 0x800F7DAC/
@@ -171,8 +171,8 @@ $(GEN)/prs_fade_glue.cpp: $(FADE_SRC) | $(GEN) $(OUT)/waiver.stamp
 $(OUT)/osalloc_era.o: $(BRINGUP)/osalloc_era.c $(BRINGUP)/pso_bringup.h | $(OUT) $(OUT)/waiver.stamp
 	clang $(CFLAGS) -c -o $@ $<
 
-$(GEN)/move_data_glue.o: $(GEN)/move_data_glue.cpp | $(OUT)
-	clang++ $(CXXFLAGS) -c -o $@ $<
+$(GEN)/move_data_glue.o: $(GEN)/move_data_glue.c | $(OUT)
+	clang $(CFLAGS) -c -o $@ $<
 $(GEN)/prs_fade_glue.o: $(GEN)/prs_fade_glue.cpp | $(OUT) $(GEN)
 	clang++ $(CXXFLAGS) -c -o $@ $<
 

@@ -76,7 +76,7 @@ $(GEN)/prs_fade_glue.cpp: $(D)/src/pso/system/TScreenFadeController.cpp | $(GEN)
 	 [ -n "$$n1" ] && [ -n "$$n2" ] && [ "$$n2" -gt "$$n1" ] || { echo GUARD: anchors; exit 1; }; \
 	 end=$$(awk -v n=$$n2 'NR>n && /^}$$/ {print NR; exit}' $<); \
 	 { printf '#include "types.h"\n#include "pso/system/prs.h"\n/* verbatim slice lines %s..%s */\n' $$n1 $$end; sed -n "$${n1},$${end}p" $<; } > $@
-$(GEN)/move_data_glue.cpp: $(D)/middleware/ginja/src/MemoryMove.c | $(GEN)
+$(GEN)/move_data_glue.c: $(D)/middleware/ginja/src/MemoryMove.c | $(GEN)
 	@m=$$(grep -n '^void move_data(void \*dst, const void \*src, s32 n) {' $< | cut -d: -f1); \
 	 [ -n "$$m" ] || { echo GUARD: move_data anchor; exit 1; }; \
 	 sed -n "$${m},$$((m+2))p" $< | sed -n '2p' | grep -qx '    memmove(dst, src, n);' || { echo GUARD: move_data body; exit 1; }; \
@@ -107,15 +107,25 @@ $(OBJ)/memory.o: $(D)/middleware/ginja/src/memory.c | $(OBJ) $(OBJ)/waiver.stamp
 	@clang++ -std=c++17 $(CXX) -target $(TARGET) -c -o $@ $<
 $(OBJ)/prs_glue.o: $(GEN)/prs_glue.cpp | $(OBJ)
 	@clang++ -std=c++17 $(CXX) -include $(BR)/include/prs_window_glue.h -target $(TARGET) -c -o $@ $<
-$(OBJ)/prs_fade_glue.o $(OBJ)/move_data_glue.o: $(OBJ)/%.o: $(GEN)/%.cpp | $(OBJ)
+$(OBJ)/prs_fade_glue.o: $(OBJ)/%.o: $(GEN)/%.cpp | $(OBJ)
 	@clang++ -std=c++17 $(CXX) -target $(TARGET) -c -o $@ $<
+# P3-ERA-REANCHOR: move_data glue links as C11 — tip MemoryMove.c defines
+# move_data with C linkage; -x c keeps _move_data unmangled for memory.o.
+$(OBJ)/move_data_glue.o: $(GEN)/move_data_glue.c | $(OBJ)
+	@clang -std=c11 $(CXX) -target $(TARGET) -c -o $@ $<
 
 # --- chosen era TUs, whole-file, U's exact flags ---
 define ERA_RULE
-$(OBJ)/era_$(subst /,_,$(1)).o: $(D)/src/pso/$(1).cpp | $(OBJ) $(OBJ)/waiver.stamp
+$(OBJ)/era_$(subst /,_,$(1)).o: $(D)/$(2) | $(OBJ) $(OBJ)/waiver.stamp
 	@clang++ -std=c++17 $(UC) -target arm64-apple-macos11 -c -o $$@ $$<
 endef
-$(foreach t,system/MiddlewareInterruptLock system/DiscDirectory system/StringCharTable,$(eval $(call ERA_RULE,$(t))))
+# P3-ERA-REANCHOR: all three chosen era TUs moved homes at #434 tip —
+# MiddlewareInterruptLock -> middleware/cri/src (.cpp stays C++), DiscDirectory
+# + StringCharTable -> middleware/ginja/src (.c = tip truth: driver compiles
+# them as C, unmangled, matching their extern "C"-guarded ginja headers).
+$(eval $(call ERA_RULE,system/MiddlewareInterruptLock,middleware/cri/src/MiddlewareInterruptLock.cpp))
+$(eval $(call ERA_RULE,system/DiscDirectory,middleware/ginja/src/DiscDirectory.c))
+$(eval $(call ERA_RULE,system/StringCharTable,middleware/ginja/src/StringCharTable.c))
 
 # --- host/link backings + boot slice ---
 $(OBJ)/host_backings.o: $(L)/host_backings.c | $(OBJ)

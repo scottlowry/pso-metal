@@ -54,7 +54,7 @@ swap32, l4 = slice_fn(f"{ROOT}/middleware/ginja/src/GinjaTextureHeader.c",
                       ["*word = ((v & 0xFF000000) >> 24)"])
 gvpl, l5 = slice_fn(f"{ROOT}/middleware/ginja/src/GinjaTextureHeader.c",
                     "s32 load_gvpl_palette(GvplChunk *chunk, GvplPalette *palette) {",
-                    ["case 0x4C505647:", "move_data(palette->data, chunk->data, word - 8);",
+                    ["case FOURCC_LE('G', 'V', 'P', 'L'):", "move_data(palette->data, chunk->data, word - 8);",
                      "palette->entry_count = chunk->entry_count;"])
 tlut, l6 = slice_fn(f"{ROOT}/middleware/ginja/src/GinjaTextureHeader.c",
                     "void init_and_load_tlut(s32 tlut_name, s32 format, s32 entry_count, void *entries) {",

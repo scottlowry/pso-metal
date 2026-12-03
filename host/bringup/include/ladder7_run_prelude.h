@@ -96,9 +96,9 @@ struct TObjPlayer { Vec position; };  /* complete-type need: snd slice SoundRequ
 void clear_shadow_pass_request();  void run_tasks();  /* tip bare calls: SystemBootInit.cpp:103 body :104, ScreenSpriteDraw.cpp:489 */
 TObjPlayer *get_player_by_client_id(s32 client);            /* PlayerSlots.h:12                   */
 Vec *VecCopy(Vec *dst, const Vec *src);                     /* system/vector.h:7                  */
-void move_words(void *destination, const void *source, s32 count);  /* system/memory.h:14         */
-void move_data(void *dst, const void *src, s32 n);          /* move_data_glue.o (era def bound)   */
-void copy_u16_array(u16 *dst, u16 *src, s32 n);             /* TLobby_803DE778.h:7                */
+extern "C" void move_words(void *destination, const void *source, s32 count);  /* ginja/MemoryMove.h (tip C) */
+extern "C" void move_data(void *dst, const void *src, s32 n);          /* move_data_glue.o (era def bound)   */
+extern "C" void copy_u16_array(u16 *dst, u16 *src, s32 n);             /* ginja/MemoryMove.h (tip C)         */
 u8 *tmp_buf_use_req(const char *name);                      /* BmlResource.h:92                   */
 s32 tmp_buf_release(const char *name);                      /* BmlResource.h:90                   */
 s32 load_gvm_texture_archive(void *archive, NJS_TEXLIST *list);  /* GvmTextureArchive.h:9         */

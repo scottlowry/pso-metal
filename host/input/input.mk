@@ -28,6 +28,8 @@ COMMON := -w -fms-extensions -Wno-c++11-narrowing \
 CXXFLAGS := -std=c++17 -g $(COMMON) -I$(REPO)/compat/njs \
             -I$(INPUT)/include -I$(BRINGUP)/include \
             -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src \
+            -I$(DECOMP_ROOT)/middleware/ginja/include \
+            -I$(DECOMP_ROOT)/middleware/cri/include \
             -target $(LINK_TARGET)
 
 # D8 verify-only pattern: fail-closed if the committed waiver header changed
@@ -41,7 +43,7 @@ $(OUT)/waiver.stamp: $(BUILD_DIR)/waivers/pso_assert_waivers.h | $(OUT)
 $(OUT) $(GEN) $(BIN):
 	@mkdir -p $@
 
-CMS_SRC := $(DECOMP_ROOT)/src/pso/render/ChunkMaterialState.cpp
+CMS_SRC := $(DECOMP_ROOT)/middleware/ginja/src/ChunkMaterialState.c
 CIS_SRC := $(DECOMP_ROOT)/src/pso/system/ControllerInput.cpp
 KBS_SRC := $(DECOMP_ROOT)/src/pso/ui/keyboard/KeyboardKeyState.cpp
 MTH_SRC := $(DECOMP_ROOT)/src/pso/object/base/TObjChara.cpp
