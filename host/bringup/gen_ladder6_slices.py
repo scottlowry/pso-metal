@@ -68,7 +68,7 @@ def slice_line(src, exact):
 EDITS = {
     # site #1 — set_texture_name, GinjaTextureTable.cpp:18-28 (TObjSinBoard:119 caller)
     "gtt/set_texture_name": [
-        ("        entry->filename = reinterpret_cast<char *>(input);",
+        ("        entry->filename = (char *)input;",
          "        entry->filename = pso_njs_h2g(input); /* BA-V1 §3#1 h2g stamp */", 2),
     ],
     # site #2 — psoLoadTexture.cpp:89 TEXNAME-table double deref
@@ -86,9 +86,9 @@ EDITS = {
          "    chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index, (u32 *)pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename)); /* BA-V1 §3#2 table handle + g2h; S4 h2g retired @8369a016f: chunk const void* (TextureLoad.cpp:126) */", 1),
         ("        chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index,",
          "        chunk = find_gvrt_texture_chunk(&desc, (u32 *)&global_index,", 1),
-        ("                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(list->textures[index].filename)->data);",
+        ("                                               (u32 *)((GinjaTextureInput *)list->textures[index].filename)->data);",
          "                                               (u32 *)reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename))->data);", 1),
-        ("            input = reinterpret_cast<GinjaTextureInput *>(list->textures[index].filename);",
+        ("            input = (GinjaTextureInput *)list->textures[index].filename;",
          "            input = reinterpret_cast<GinjaTextureInput *>(pso_njs_g2h(NJS_HANDLE(NJS_TEXNAME, list->textures)[index].filename)); /* BA-V1 §3#2 */", 1),
         # S4 h2g adapter RETIRED @8369a016f: era GinjaTextureInput.data is now
         # `void *` (GinjaTextureInput.h:9) and the local chunk is `const void *`
@@ -180,7 +180,7 @@ MANIFEST = [
     ("bind_texlist_texture",     "da798", "fn",
      "s32 bind_texlist_texture(NJS_TEXLIST *list, s32 index, u32 id, u32 tlut_name, GvrTextureDesc *desc, s32 *slot) {"),
     ("notify_texture_state_ready", "da798", "fn",
-     "void notify_texture_state_ready(GinjaTextureState *) {"),
+     "void notify_texture_state_ready(GinjaTextureState *state) {"),
     ("select_texture_by_surface_id", "da798", "fn",
      "s32 select_texture_by_surface_id(u32 id) {"),
     ("release_texture_state",    "da798", "fn",
@@ -188,11 +188,11 @@ MANIFEST = [
     ("init_texture_from_gvr_desc", "d96a8", "fn",
      "s32 init_texture_from_gvr_desc(GinjaTextureState *texture, GvrTextureDesc *desc) {"),
     ("is_gvm_load_ok",           "d96a8", "fn",
-     "s32 is_gvm_load_ok() {"),
+     "s32 is_gvm_load_ok(void) {"),
     ("resolve_texlist_entry",    "d96a8", "fn",
      "s32 resolve_texlist_entry(NJS_TEXLIST *texlist, u32 idx, s32 *out_surface, u32 *out_tlut) {"),
     ("GinjaTextureInput::set_render_rect", "gtt", "fn",
-     "void GinjaTextureInput::set_render_rect(void *pixels, s32 input_format, s32 input_width, s32 input_height) {"),
+     "void set_render_rect(GinjaTextureInput *input, void *pixels, s32 format, s32 width, s32 height) {"),
     ("set_texture_name",         "gtt", "fn",
      "void set_texture_name(NJS_TEXNAME *entry, GinjaTextureInput *input, u32 index, u32 attributes) {"),
     ("init_texture_states",      "gtt", "fn",
@@ -218,7 +218,7 @@ MANIFEST = [
     ("load_sin_board_image",     "tsb", "fn",
      "void load_sin_board_image(const void *image, u32 size) {"),
     ("texture_transfer_pending", "gmq", "line",
-     "s32 texture_transfer_pending() { return 0; }"),
+     "s32 texture_transfer_pending(void) { return 0; }"),
     ("free_texture_pixels",      "gth", "fn",
      "s32 free_texture_pixels(GinjaTextureHeader *header) {"),
 ]

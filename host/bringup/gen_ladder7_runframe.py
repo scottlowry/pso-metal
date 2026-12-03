@@ -150,7 +150,7 @@ keep("render_tick",
                 "TCameraCtrl::restore_full_screen_view();", "set_cull_none();",
                 "render_debug_text(debug_text_render_enabled);",
                 "GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);",
-                "GXSetViewport((0.0f), (0.0f), (6.4e+02f), (4.8e+02f), (0.0f), (1.0f));",
+                "GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);",
                 "set_cull_none();", "end_effect_render();",
                 "copy_efb_to_framebuffer();", "present_frame();",
                 "run_end_of_render_tasks();"]), "rt")                                # :491-505
@@ -168,8 +168,8 @@ keep("TParticleCtrl::end_effect_render",
      *slice_line("er", "void end_effect_render() { enable_scene_fog(); apply_scene_fog(); }"), "er")       # :12
 keep("set_cull_none",
      *slice_line("ru", "void set_cull_none() { GXSetCullMode(GX_CULL_NONE); }"), "ru")                                # render_util.cpp:39
-keep("enable_scene_fog",  *slice_fn("sf", "void enable_scene_fog() {",  ["scene_fog_enable_flag = 1;"]), "sf")          # SceneFog.cpp:26-28
-keep("disable_scene_fog", *slice_fn("sf", "void disable_scene_fog() {", ["scene_fog_enable_flag = 0;"]), "sf")          # :30-32
+keep("enable_scene_fog",  *slice_fn("sf", "void enable_scene_fog(void) {",  ["scene_fog_enable_flag = 1;"]), "sf")          # SceneFog.cpp:26-28
+keep("disable_scene_fog", *slice_fn("sf", "void disable_scene_fog(void) {", ["scene_fog_enable_flag = 0;"]), "sf")          # :30-32
 keep("copy_efb_to_framebuffer",
      *slice_fn("gj", "void copy_efb_to_framebuffer(void) {",
                ["GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);", "GXSetColorUpdate(GX_TRUE);",

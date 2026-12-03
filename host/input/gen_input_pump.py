@@ -40,7 +40,7 @@ FREE_RENAME = [
 RENAME_RE = re.compile(r"\b(" + "|".join(FREE_RENAME) + r")\b")
 
 CIS = f"{DECOMP}/src/pso/system/ControllerInput.cpp"
-CMS = f"{DECOMP}/src/pso/render/ChunkMaterialState.cpp"
+CMS = f"{DECOMP}/middleware/ginja/src/ChunkMaterialState.c"
 KBS = f"{DECOMP}/src/pso/ui/keyboard/KeyboardKeyState.cpp"
 MTH = f"{DECOMP}/src/pso/object/base/TObjChara.cpp"
 

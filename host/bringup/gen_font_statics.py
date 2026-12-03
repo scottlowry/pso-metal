@@ -32,41 +32,41 @@ def main():
     # Geometry constants: each must be PRESENT verbatim at the pin (present-assert,
     # not value-derived — the C++ test pins the values against the host copy).
     checks = [
-        r"set_render_rect\(NULL, 0x208, 0x100, 0x100\)",      # page geometry
+        r"set_render_rect\(&menu_font_render_rects\[i\], NULL, 0x208, 256, 256\)",      # page geometry
         r"set_texture_name\(menu_font_texnames \+ i, menu_font_render_rects \+ i, i \+ 0xDCF28, 0x08800000\)",
         r"clear_words\(menu_font_glyph_pixel_buffers\[m\], 0x2000\);",  # 256x256 CI4 page
         r"menu_font_palette = new s16\[128\];",
-        r"clear_words\(\(u32 \*\)menu_font_palette, 0x40\);",
+        r"clear_words\(\(u32 \*\)menu_font_palette, 64\);",
         r"menu_font_palette\[0\] = 0xFFF;",
         r"menu_font_palette\[1\] = 0x3FFF;",
         r"menu_font_palette\[2\] = 0x5FFF;",
         r"menu_font_palette\[3\] = 0x7FFF;",
         r"g = new MenuGlyphEntry\[288\];",        # 288 x 0xA
-        r"g->code = 0x2EF;", r"g->width = 9;", r"g->epoch = 0xF0;",
+        r"g->code = 0x2EF;", r"g->width = 9;", r"g->epoch = 240;",
         r"for \(j = 0; j < 12; j\+\+\)", r"for \(k = 0; k < 12; k\+\+\)",
         r"u \+= 20;", r"v \+= 20;",                            # cell step
         r"menu_font_upload_epoch = 0;", r"menu_font_upload_flags = 3;",
-        r"init_and_load_tlut\(0, 2, 0x80, menu_font_palette\)",  # TLUT bank/format/count
-        r"DCFlushRange\(menu_font_palette, 0x80\)",
+        r"init_and_load_tlut\(0, 2, 128, menu_font_palette\)",  # TLUT bank/format/count
+        r"DCFlushRange\(menu_font_palette, 128\)",
         r"set_context_texture_palette_bank\(i, 0\)",
         r"DCStoreRange\(tex, 0x8000\)",                        # page byte size 0x8000
         # --- F5 cache/eviction law shapes (visit-C; find_cached_glyph :353,
         #     upload_glyph_if_needed :334) — each pins a constant the host
         #     state-machine replay consumes as GOLDEN_*. ---
         r"g = &menu_font_glyph_table\[code & 0x7F\];",          # hash slot law
-        r"if \(g\[0x80\]\.code == code\) \{",                   # way1 at +0x80
-        r"return &g\[0x80\];",
-        r"p = &menu_font_glyph_table\[0x100\];",                # pool base
-        r"for \(i = 0; i < 0x1F; i\+\+, p\+\+\)",               # 31-entry pool
-        r"for \(j = 0; j < 0x100; j\+\+, q\+\+\)",              # full-table scan
-        r"return &menu_font_glyph_table\[0x11F\];",             # permanent fallback
+        r"if \(g\[128\]\.code == code\) \{",                   # way1 at +0x80
+        r"return &g\[128\];",
+        r"p = &menu_font_glyph_table\[256\];",                 # pool base
+        r"for \(i = 0; i < 31; i\+\+, p\+\+\)",               # 31-entry pool
+        r"for \(j = 0; j < 256; j\+\+, q\+\+\)",              # full-table scan
+        r"return &menu_font_glyph_table\[287\];",             # permanent fallback
         r"slot_epoch != \(u8\)\(menu_font_upload_epoch - 1\)",  # pending == cur-1
         r"if \(free_slot == NULL\) \{",
         # --- F6 render law shapes (visit-C; set_glyph_quad_extents :99,
         #     bind_menu_font_glyph :401, draw_menu_font_string :419) ---
         r"quad->x1 = quad->x0 \+ advance;",
         r"quad->y1 = 18\.0f \+ quad->y0;",                      # 18px cell
-        r"quad->u1 = \(advance / 256\.0f\) \+ quad->u0;",       # adv/256 u-span
+        r"quad->u1 = __fmadds\(advance, 1\.0f / 256\.0f, quad->u0\);",  # adv/256 u-span
         r"quad->v1 = 0\.0703125f \+ quad->v0;",                 # v1=v0+18/256
         r"pos->u0 = \(f32\) \(\(f32\) entry->x / 256\.0f\);",   # uv origin /256
         r"pos->v0 = \(f32\) \(\(f32\) entry->y / 256\.0f\);",
