@@ -1,7 +1,7 @@
 # P3-VERIFY-TICK-4 — §2 verify block re-run at post-T3 HEAD (R2, easy tier)
 
 **Write-step HEAD:** `40584e19dab4177e8627cbb6912cdf77d5704b4f` (short `40584e1`) — the chain has advanced past T2/T3; current HEAD is `P3-T9C-STALENESS-2`. T3 seat LANDED as ancestor `eb8affe6d4f2f5db0f2394ad9ef60cb45bf10ea8` (`P3-T3-SEAT-1`), confirmed via `git merge-base --is-ancestor eb8affe HEAD` → YES.
-**Commit-step HEAD:** `[PENDING — filled same-turn at commit]`.
+**Commit-step HEAD:** `cc8db46` (commit `cc8db46a…` that adds this file; re-resolved same-turn).
 ZERO-BUILD — committed reads only (`git show HEAD:`, `git grep HEAD`, `git ls-tree`, `git log`); host/ payload never staged/touched; submodule gitlink `8369a016f5f2ca900945c77e2c43a31989e13975` ls-tree same-turn, checkout untouched; own-path explicit pathspec; no `-A`/amend/push/kanban; disc paths never printed; Scott Lowry identity.
 
 **Scope:** FULL §2 verify block of `docs/p3-wake-cards-45-1.md` (the T2-wake block) re-run against committed HEAD NOW that T3 has landed. Rows previously marked `EXPECTED-AT-LANDING` are the point — they are now checkable. §2 source block read via `git show HEAD:docs/p3-wake-cards-45-1.md` (read-only).
