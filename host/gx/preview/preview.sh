@@ -27,7 +27,7 @@
 #                 leg keeps the subject correct). Caller's GX_FRAMES_EXIT
 #                 rides to the driver by inheritance (L9 scene legs); so does
 #                 GX_FRAMES_SETTLED (R-d: final present = native settled
-#                 plate, docs/p3-seq9-drawgap-1.md §2.6).
+#                 plate, docs/p3-seq9-drawgap-1.md §2.6); GX_LOGO_BRAND=sega|st|adx (P3 brand knob — default sega byte-identical, st/adx draw st_logo01..08/gc_adx01..08 with the 7 SEGA-calibrated L9 legs loud-SKIPPED).
 #
 # env:  PREVIEW_HOLD=secs   re-open the driver back-to-back until the deadline
 #                         (human-watch mode: the display sees each render again
@@ -53,6 +53,8 @@ LOGO_ASSETS="$R/host/bringup/local_assets"
 case "$ITERS" in (''|*[!0-9]*) echo "preview: iterations must be a number" >&2; exit 2;; esac
 case "$SUBJECT" in window|dl|menu|logo|logo-genuine|frames-genuine) ;; *)
   echo "usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine> [iterations=3]" >&2; exit 2;; esac
+BRAND=${GX_LOGO_BRAND:-sega}
+case "$BRAND" in sega|st|adx) ;; *) echo "preview: GX_LOGO_BRAND must be sega|st|adx (got $BRAND)" >&2; exit 2;; esac
 
 # OUTDIR: refuse any path inside the checkout (PNGs gitignored == PNGs kept
 # out of the repo entirely).
@@ -152,6 +154,9 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
     fi
     if [ -n "${GX_FRAMES_SETTLED:-}" ]; then
       log "GX_FRAMES_SETTLED=$GX_FRAMES_SETTLED in caller env — rides to the driver by inheritance: run's LAST present is the native settled 8-quad plate (R-d2); regime envs ride too: GX_DL_FILTER=${GX_DL_FILTER:-nearest} GX_DL_DEFLICKER=${GX_DL_DEFLICKER:-off} GX_LOGO_OFF_X/Y=${GX_LOGO_OFF_X:-2.0}/${GX_LOGO_OFF_Y:-0.0}"
+    fi
+    if [ -n "${GX_LOGO_BRAND:-}" ]; then
+      log "GX_LOGO_BRAND=$GX_LOGO_BRAND in caller env — rides to driver by inheritance: settled plate + L9 composite draw that family (tex_base sega 8/st 16/adx 0); SEGA-calibrated legs print loud SKIP (R-d2 helper already tex_base-arg'd)"
     fi
     # ---- window-id capture leg: SAME real preflight probe as the window
     # subject, but a denial here MARKS the leg instead of exiting 4 — the
