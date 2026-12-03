@@ -34,7 +34,18 @@ LINK_TARGET  ?= arm64-apple-macos12.0
 SDK_INCS := -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/include/clib \
             -I$(DECOMP_ROOT)/libs/dolphin/include \
             -I$(DECOMP_ROOT)/libs/dolphin/include/dolphin \
-            -I$(DECOMP_ROOT)/src
+            -I$(DECOMP_ROOT)/src \
+            -I$(DECOMP_ROOT)/middleware/ask/include \
+            -I$(DECOMP_ROOT)/middleware/avetcp/include \
+            -I$(DECOMP_ROOT)/middleware/cri/include \
+            -I$(DECOMP_ROOT)/middleware/eth/include \
+            -I$(DECOMP_ROOT)/middleware/ginja/include \
+            -I$(DECOMP_ROOT)/middleware/keyboard/include \
+            -I$(DECOMP_ROOT)/middleware/mcfs/include \
+            -I$(DECOMP_ROOT)/middleware/modem/include \
+            -I$(DECOMP_ROOT)/middleware/musyx/include \
+            -I$(DECOMP_ROOT)/middleware/ntinf/include \
+            -I$(DECOMP_ROOT)/middleware/ntutl/include
 
 # P2 adoption wave (docs/p2-collision-debt.md §5 rebind-only block VERBATIM +
 # docs/p2-gx-tex-consumer.md §4): the collision pin force-include occupies the
@@ -108,7 +119,7 @@ $(UNITS): FORCE
 	@test -d $(DECOMP_ROOT)/src || { \
 	  echo "ERROR: DECOMP_ROOT=$(DECOMP_ROOT) has no src/ — point make at the pso-decomp checkout (make DECOMP_ROOT=...)"; exit 1; }
 	@mkdir -p $(BUILD_DIR)
-	@cd $(DECOMP_ROOT) && find src \( -name '*.cpp' -o -name '*.c' \) | sort > $@
+	@cd $(DECOMP_ROOT) && find src middleware \( -name '*.cpp' -o -name '*.c' \) | sort > $@
 	@echo "units: $$(wc -l < $@ | tr -d ' ') source units -> $@"
 
 units: $(UNITS)
@@ -127,7 +138,7 @@ define PARSE_RECIPE
 	  extra=""; if [ -n "$$NJS_LEG" ]; then case "$$f" in *.cpp) grep -qxF "$$f" $(NJS_ALLOWLIST) && extra="-I$(REPO)/compat/njs" ;; esac; fi; \
 	  case "$$f" in \
 	    *.cpp) clang++ $$extra $$CXXFLAGS_PARSE "$$abs" > "$(PARSE_DIR)/err/$$safe.err" 2>&1 || echo "$$f" >> "$(PARSE_DIR)/fail.txt" ;; \
-	    *.c)   case "$$f" in src/musyx/runtime/*) clang++ $$MUSYX_CXXFLAGS -x c++ "$$abs" > "$(PARSE_DIR)/err/$$safe.err" 2>&1 || echo "$$f" >> "$(PARSE_DIR)/fail.txt" ;; \
+	    *.c)   case "$$f" in middleware/musyx/src/runtime/*) clang++ $$MUSYX_CXXFLAGS -x c++ "$$abs" > "$(PARSE_DIR)/err/$$safe.err" 2>&1 || echo "$$f" >> "$(PARSE_DIR)/fail.txt" ;; \
 	                   *) clang $$CFLAGS_PARSE "$$abs" > "$(PARSE_DIR)/err/$$safe.err" 2>&1 || echo "$$f" >> "$(PARSE_DIR)/fail.txt" ;; \
 	             esac ;; \
 	  esac' < $(UNITS)
