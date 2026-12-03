@@ -32,3 +32,11 @@ no `-A`, no amend, no push, no kanban, no builds; committed reads via `git show 
 
 FAMILY=T6A-ARM-ERRATA N=1 kind=errata. Claims==stat: docs/p3-t6a-arm-errata-1.md (1 file)
 ERRATA-COMPLETE 5
+
+
+---
+## INTEGRATOR CORRECTION 2026-12-02 (row 5 — errata's own live column was stale)
+Row 5 conflated two files and pre-dated `203f05b` (which this very doc cites as its HEAD):
+- `616L` = `host/gx/dl/gx_menu_driver.cpp` (naive `grep -c 'CHECK('` == **9**, truth `^\s*CHECK\(` == **8**). Menu is correctly 19/19 via `b21b669`.
+- `42/41` was `host/gx/dl/gx_logo_driver.cpp` **pre-BK**. Post-`203f05b` at HEAD: **47/41** (naive/truth, same grammar) — truth 41 UNMOVED per the seat's own disclosure; naive rose via BK else-wraps. The seat msg's `42->51` counts else-tokens, a different grammar; canonical era pair is 47/41.
+- No wake-consumer error possible: T6a's gate rows use menu 9/8 + trio + canary values, none of which depend on row 5's driver figure.
