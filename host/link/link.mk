@@ -35,6 +35,7 @@ CB  := -w -fms-extensions -Wno-c++11-narrowing -DPSO_PORT_LAYOUT_WAIVER -D_DARWI
 CXX := $(CB) -I$(BR) -I$(D)/include -I$(D)/src -I$(D)/middleware/ask/include -I$(D)/middleware/avetcp/include -I$(D)/middleware/cri/include -I$(D)/middleware/eth/include -I$(D)/middleware/ginja/include -I$(D)/middleware/keyboard/include -I$(D)/middleware/mcfs/include -I$(D)/middleware/modem/include -I$(D)/middleware/musyx/include -I$(D)/middleware/ntinf/include -I$(D)/middleware/ntutl/include
 # U's exact era-object flag set (full era includes, -ffreestanding, macos11)
 UC  := -w -fms-extensions -ffreestanding -Wno-c++11-narrowing -include $(COMPAT) -include $(WAIV) \
+       -I$(REPO)/compat/repin \
        -I$(D)/include -I$(D)/include/clib -I$(D)/libs/dolphin/include \
        -I$(D)/libs/dolphin/include/dolphin -I$(D)/src \
        -I$(D)/middleware/ask/include \
@@ -151,7 +152,7 @@ OBJS = $(OBJ)/boot_slice.o $(OBJ)/crt0_nomain.o $(OBJ)/osinit.o $(OBJ)/osalloc_e
 $(OBJ)/syswhitelist.txt: $(OBJS)
 	@printf '%s\n' _memmove _memset _memcmp _strcmp _strlen _strstr _open _close \
 	 _pread _stat _fstat _mmap _getenv _printf _fprintf _vprintf _abort _exit \
-	 ___snprintf_chk ___memset_chk ___vsnprintf_chk ___stack_chk_fail ___stack_chk_guard \
+	 ___snprintf_chk ___memset_chk ___memmove_chk ___vsnprintf_chk ___stack_chk_fail ___stack_chk_guard \
 	 ___stderrp ___cxa_allocate_exception ___cxa_begin_catch ___cxa_end_catch \
 	 ___cxa_throw ___cxa_rethrow ___cxa_allocate_exception _clock_gettime \
 	 __Unwind_Resume ___gxx_personality_v0 __Znwm __ZdlPv __Znam __ZdaPv \

@@ -32,13 +32,13 @@ CENSUS = [
     ("array", "src/pso/boss/volopt/TBoss3VoloptMonitor.cpp",
      re.compile(r'^static NJS_TEXNAME volopt_monitor_texture_entries\[25\] = \{$'), 25,
      re.compile(r'^\s*\{ "(?P<n>[A-Za-z0-9_]+)" \},$'), "B"),
-    ("single", "src/pso/ui/frontend/TAdMcSelectCursorGC.cpp", 20, 1,
+    ("single", "src/pso/ui/frontend/TAdMcSelectCursorGC.cpp", 22, 1,  # seat-C re-anchor: tip 20->22 (fused.h include inserted)
      re.compile(r'^NJS_TEXNAME mc_select_cursor_texname = \{ "(?P<n>[A-Za-z0-9_]+)", 0, NULL \};$'), "C"),
-    ("single", "src/pso/ui/frontend/TAdMcSelectMcGC.cpp", 14, 1,
+    ("single", "src/pso/ui/frontend/TAdMcSelectMcGC.cpp", 16, 1,  # seat-C re-anchor: tip 14->16
      re.compile(r'^NJS_TEXNAME mc_select_memorycard_texname = \{ "(?P<n>[A-Za-z0-9_]+)", 0, NULL \};$'), "C"),
 ]
 RIDER = ("src/pso/render/NinjaUtil.cpp", 7,
-         re.compile(r'^static char texlist_null_name\[0x20\];$'))
+         re.compile(r'^static char texlist_null_name\[32\];$'))  # seat-C re-anchor: tip spells 0x20 as 32
 # Same-turn cross-check anchors vs docs/p2-static-init-1.md §2 (first/last per
 # block + the two singles): catches whole-table-order drift, not just shape.
 STA1_ANCHORS = {

@@ -344,7 +344,7 @@ $(GEN)/ladder5_gxtexture_glue.o: $(GEN)/ladder5_gxtexture_glue.c | $(OUT)
 $(OUT)/ladder5_seam.o: $(BRINGUP)/ladder5_seam.cpp $(BRINGUP)/include/ladder5_tex_prelude.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
-$(OUT)/ladder5_test.o: $(BRINGUP)/ladder5_test.cpp | $(OUT) $(OUT)/waiver.stamp
+$(OUT)/ladder5_test.o: $(BRINGUP)/ladder5_test.cpp $(BRINGUP)/include/ladder5_tex_prelude.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
 $(BIN)/ladder5_test: $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o $(OUT)/dvd_shim.o \

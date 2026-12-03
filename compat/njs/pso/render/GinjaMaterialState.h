@@ -11,6 +11,11 @@
  * is host-runtime state with no era assert — untouched. */
 #ifndef PSO_RENDER_GINJAMATERIALSTATE_H
 #define PSO_RENDER_GINJAMATERIALSTATE_H
+/* P3-ERA-REANCHOR-4 seat-C: tip moved this header's era text into
+ * middleware/ginja/include/ginja/ with guard GINJA_GINJAMATERIALSTATE_H.
+ * Same absorption mechanism as compat/njs/pso/system/NinjaTypes.h: the shadow
+ * owns the re-typed NJS_TEXNAME slots; the ginja copy must no-op behind it. */
+#define GINJA_GINJAMATERIALSTATE_H
 #ifndef TYPES_H
 #include "types.h"
 #endif
@@ -80,7 +85,13 @@ typedef struct GinjaSceneState {
 } GinjaSceneState;
 
 // The six render contexts (gjSystem.c).
+#ifdef __cplusplus
+extern "C" {
+#endif
 extern GinjaSceneState render_contexts[6];
+#ifdef __cplusplus
+}
+#endif
 
 #ifdef __cplusplus
 extern "C" {

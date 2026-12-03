@@ -27,6 +27,13 @@
  * (obligation 1). */
 #ifndef PSO_SYSTEM_NINJATYPES_H
 #define PSO_SYSTEM_NINJATYPES_H
+/* P3-ERA-REANCHOR-4 seat-C: tip splits NinjaTypes into middleware/ginja with
+ * its own GINJA_NINJATYPES_H guard, breaking the same-guard no-op trick that
+ * this shadow has with the era pso/system/NinjaTypes.h. NJS6 design owns the
+ * NJS_* structs here (u32-handle slots, LP64-safe); absorb the ginja guard so
+ * the ginja redefinitions are a no-op in every shadow-first NJS6 TU, exactly
+ * the same mechanism the header's own comment documents. */
+#define GINJA_NINJATYPES_H
 
 #include <stddef.h>
 #include "types.h"
