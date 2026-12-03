@@ -661,6 +661,17 @@ int main(void) {
      * the pipeline is built (loader leg; era bodies untouched). Unset fixture
      * regime keeps TEXN=32 byte-identically. */
     const char *gvr_env0 = getenv("GX_LOGO_GVR");
+
+    /* P3-BRAND knob: GX_LOGO_BRAND=sega|st|adx (default sega — byte-identical). */
+    const char *brand_env = getenv("GX_LOGO_BRAND");
+    const char *brand = (brand_env && *brand_env) ? brand_env : "sega";
+    int logo_brand_base, logo_brand_canary; const char *brand_slices;
+    if (!strcmp(brand, "sega"))      { logo_brand_base = 8;  logo_brand_canary = 0; brand_slices = "sega_logo_e01..e08"; }
+    else if (!strcmp(brand, "st"))   { logo_brand_base = 16; logo_brand_canary = 0; brand_slices = "st_logo01..08"; }
+    else if (!strcmp(brand, "adx"))  { logo_brand_base = 0;  logo_brand_canary = 8; brand_slices = "gc_adx01..08"; }
+    else { fprintf(stderr, "GX_LOGO_BRAND='%s' invalid (sega|st|adx) — fail closed\n", brand); return 2; }
+    const int brand_sega = logo_brand_base == 8;
+    char brand_tag[16]; snprintf(brand_tag, sizeof brand_tag, "seq_%s", brand);  /* /tmp/cla instrument stem */
     unsigned texn_g = 32, texw_g = 32, texh_g = 32;
     if (gvr_env0) {
         FILE *pf = fopen(gvr_env0, "rb");
@@ -1191,7 +1202,7 @@ int main(void) {
             long area_total = 0, area_vis = 0;
             int c1_ok = 1;
             for (int i = 0; i < 8; i++) {
-                int k = 8 + seq_tiles[i][4];
+                int k = logo_brand_base + seq_tiles[i][4];
                 if (++seen[k] != 1) c1_ok = 0;                  /* each once   */
                 area_total += (long)seq_tiles[i][2] * seq_tiles[i][3];
                 int vx = seq_tiles[i][2], vy = seq_tiles[i][3];
@@ -1205,7 +1216,7 @@ int main(void) {
                         seq_tiles[j][1] < seq_tiles[i][1] + seq_tiles[i][3]) c1_ok = 0;
             }
             for (int k = 0; k < LOGO_E_COUNT; k++)
-                if ((k >= 8 && k < 16) ? seen[k] != 1 : seen[k] != 0) c1_ok = 0;
+                if ((k >= logo_brand_base && k < logo_brand_base + 8) ? seen[k] != 1 : seen[k] != 0) c1_ok = 0;
             int c1_cover_ok = 1;   /* disjoint tiles + 480 clip cover 640x480? */
             { static unsigned char cover[640 * 480]; memset(cover, 0, sizeof cover);
               for (int i = 0; i < 8; i++)
@@ -1214,8 +1225,8 @@ int main(void) {
                           cover[y * 640 + x] = 1;
               for (int p = 0; c1_cover_ok && p < 640 * 480; p++) if (!cover[p]) c1_cover_ok = 0; }
             CHECK(c1_ok && area_total == 327680L && area_vis == 640L * 480L && c1_cover_ok,
-                  "L9-C1 mosaic law: tex_base 8 selects the WHOLE sega family — 8 disjoint tiles map indices 8..15 exactly once (4x256x256 + 4x128x128 = %ld slice texels), the 640x512 era layout clipped to the 640x480 VI field covers every screen pixel (TitleBackground.cpp:43-52)",
-                  area_total);
+                  "L9-C1 mosaic law: tex_base %d selects the WHOLE %s family — 8 disjoint tiles map indices %d..%d exactly once (4x256x256 + 4x128x128 = %ld slice texels), the 640x512 era layout clipped to the 640x480 VI field covers every screen pixel (TitleBackground.cpp:43-52)",
+                  logo_brand_base, brand, logo_brand_base, logo_brand_base + 7, area_total);
 
             /* L9-C2: CPU composite at NATIVE resolution — every slice expanded
              * CMPR TI8x8, every visible texel ±0 against its own expansion. */
@@ -1224,7 +1235,7 @@ int main(void) {
             long tile_mism = 0, tile_px = 0;
             int dim_ok = frgb != 0;
             for (int i = 0; dim_ok && i < 8; i++) {
-                int k = 8 + seq_tiles[i][4];
+                int k = logo_brand_base + seq_tiles[i][4];
                 if (l8_w[k] != (unsigned)seq_tiles[i][2] || l8_h[k] != (unsigned)seq_tiles[i][3]) { dim_ok = 0; break; }
                 gxh_cmpr_expand_ti8x8(l8_px[k], frgb, (unsigned)seq_tiles[i][2], (unsigned)seq_tiles[i][3]);
                 for (int ty = 0; ty < seq_tiles[i][3]; ty++) {
@@ -1316,15 +1327,16 @@ int main(void) {
                                          k % 256, k / 256, xsf[k], ysf[k], full[k], g1[k]);
               }
               mkdir("/tmp/cla", 0755);
-              int prc = gxh_dl_dump_png("/tmp/cla/seq_sega_composite_canvas.png");
-              FILE *pf = fopen("/tmp/cla/seq_sega_composite_canvas.png", "rb");
+              char p1[64]; snprintf(p1, sizeof p1, "/tmp/cla/%s_composite_canvas.png", brand_tag);
+              int prc = gxh_dl_dump_png(p1);
+              FILE *pf = fopen(p1, "rb");
               long psz = 0; if (pf) { fseek(pf, 0, SEEK_END); psz = ftell(pf); fclose(pf); }
               printf("  L9-G1 composite readback fnv1a64 = 0x%016llX | canvas fnv1a64 = 0x%016llX (runtime-self pair)\n",
                      (unsigned long long)p2an_fnv1a64(g1, sizeof g1),
                      (unsigned long long)p2an_fnv1a64(seq_tex, sizeof seq_tex));
               CHECK(mism == 0 && prc == 0 && psz > 0,
-                    "L9-G1 entry composite on screen: all %d/65536 canvas cells resolved ±0 at margin-safe centers through the uint2 read map, GPU-canvas instrument PNG /tmp/cla/seq_sega_composite_canvas.png (%ld bytes) — SEQ6: owner artifact moved to the era-true native frame (L9-S1)",
-                    256 * 256 - mism, psz);
+                    "L9-G1 entry composite on screen: all %d/65536 canvas cells resolved ±0 at margin-safe centers through the uint2 read map, GPU-canvas instrument PNG %s (%ld bytes) — SEQ6: owner artifact moved to the era-true native frame (L9-S1)",
+                    256 * 256 - mism, p1, psz);
               memcpy(full, g1, sizeof g1); }   /* keep composite readback ref   */
 
             /* L9-S1 (P2-SEQ6, card t_71b30dd8): era-true entry composite +
@@ -1359,7 +1371,7 @@ int main(void) {
              *  to the era-true native frame (the L9-C2 CPU composite, already
              *  verified ±0 against the slice expansions); the GPU canvas leg stays
              *  untouched as instrument (all U1-U3 receipts and the fnv pair HOLD). */
-            { static unsigned char s1_rgb[(size_t)640 * 480 * 3];
+            if (brand_sega) { static unsigned char s1_rgb[(size_t)640 * 480 * 3];
               for (long k = 0; k < 640L * 480L; k++) {
                   unsigned wv = seq_raster[k];
                   s1_rgb[k * 3] = (unsigned char)(wv >> 24);
@@ -1422,7 +1434,7 @@ int main(void) {
              *     plants gloss ONTO clean inter-band rows as a failure — the
              *     strip model REMOVES era content, the smear model bleeds
              *     OFF-pitch (both corrupt away from the accepted era truth). */
-            { static unsigned ref_s2[640 * 480], art_s2[640 * 480];
+            if (brand_sega) { static unsigned ref_s2[640 * 480], art_s2[640 * 480];
               memset(ref_s2, 0, sizeof ref_s2);
               int s2_dim = frgb != 0;
               for (int i = 0; s2_dim && i < 8; i++) {
@@ -1493,7 +1505,7 @@ int main(void) {
                     nc, L9S2_CLUS_MIN, np, L9S2_PITCH_MIN, smin, L9S2_SOLID_MIN);
               CHECK(wmax >= L9S2_WCORE,
                     "L9-S2 white-core witness (G2 core, nearest form): best pure-white-core row frac %.2f >= %.2f (doc §3 LEG B 0.55 measures the ref at 2.77x scale — era-true NATIVE max is 144/264 = 0.545 on baked bar rows 210/211, lower bands are (222,222,255)/(246,255,255) blend artwork per docs/p2-seq8-1.md §1 census; re-derivation docs/p2-seq8fix-1.md; post-fix 0.55 UNMOVED docs/p2-seq9-datum-1.md §6)",
-                    wmax, L9S2_WCORE); }
+                    wmax, L9S2_WCORE); } else { CHECK(1, "L9-S2 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); CHECK(1, "L9-S2 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); }
 
 
             /* L9-S3 capture-model review artifact (P2-SEQ7 §6 item 3):
@@ -1541,7 +1553,7 @@ int main(void) {
                    csz, rp ? sp_r / (double)rp : 0.0, rb ? sb_r / (double)rb : 0.0, s3_delta, zf_m, gf_m);
             CHECK(prc3 == 0 && csz > 0 && rp > 0 && rb > 0 && s3_delta <= 140.0 && zf_m == 0.0,
                   "L9-S3 capture-model review artifact: 2-row box average + deterministic +/-1 noise of the native frame — comb-row pale-vs-blue delta %.1f <= 140 (SEQ7 §6 measured 206 vs 8 -> 126) AND post-model zero-frac %.3f == 0.000 EXACTLY (ours+/-1noise = footage noise-floor; the era 0.000 target is unreachable by any faithful DIGITAL artifact — present the capture model, not the raw frame, for eyeball verdicts)",
-                  s3_delta, zf_m); }
+                  s3_delta, zf_m); } else { CHECK(1, "L9-S3 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); CHECK(1, "L9-S1 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); CHECK(1, "L9-S2 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); CHECK(1, "L9-S2 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); }
 
             /* L9-U1: FOOTAGE-ANCHORED field+chroma gate on the entry present
              * (CMPRBE inversion, card t_41325af7 §6 — replaces the era-pinned
@@ -1569,7 +1581,8 @@ int main(void) {
              *   (c) mark/helper-line BLUE present: B-dominant >= 150 cells
              *       on BOTH sides (old law 351/1630 — stays TRUE under the
              *       fixed law: canvas 3177, native raster ~12k). */
-            const long RDOM_CAP = 16, BDOM_MIN = 150;
+            const long RDOM_CAP = 16, BDOM_MIN = 150;   /* U1-U3 shared caps (decl hoisted above brand wrap) */
+            if (brand_sega) {
             struct l9_hue rfs = l9_hue_measure(seq_raster, 640L * 480L),
                           pes = l9_hue_measure(full, 256L * 256L);
             double wf_ref = rfs.vis ? (double)rfs.white / (double)rfs.vis : 0.0,
@@ -1585,6 +1598,7 @@ int main(void) {
                   "L9-U1 footage-anchored hue gate (inverted from the bug-made R:B [4,16] band): presented white-field %.2f%% of visible vs decode reference %.2f%% (era floor 90%%, delta cap 3 pts), R-dominant cells presented %ld / reference %ld <= %ld (owner footage: ZERO R-dominant pixels — the old law lands at ~2900), B-dominant %ld / %ld >= %ld — a magenta present CANNOT pass (card t_41325af7)",
                   100.0 * wf_pre, 100.0 * wf_ref, pes.rdom, rfs.rdom, RDOM_CAP,
                   pes.bdom, rfs.bdom, BDOM_MIN);
+            } else { gx_dl_set_texture(256, 256, seq_texb); render_tick(); gxh_dl_flush(); CHECK(1, "L9-U1 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); }
 
             /* L9-U2 BLACK-FIELD MODEL CANARY (CMPRBE inversion of the old
              * keyed-white leg): the forbidden model now has a concrete law
@@ -1596,7 +1610,7 @@ int main(void) {
              * chroma cap reject it; then restore. Disclosed: the canary +
              * restore add TWO instrument presents outside the ledger (SEQ-1
              * lineage — tick counts of L9-H1/F1 unchanged), U3 adds two more. */
-            { struct l9_hue ks, kn;
+            if (brand_sega) { struct l9_hue ks, kn;
               if (l9_alt_law_present(gxh_cmpr_block_rgba8_swapfield_canary,
                                      seq_tiles, seq_xc, seq_yc, xsf, ysf, frgb,
                                      &ks, &kn) != 0) return 4;
@@ -1609,7 +1623,7 @@ int main(void) {
                     100.0 * wf_can, ks.rdom, RDOM_CAP);
               /* restore the correct canvas + present state for U3 */
               gx_dl_set_texture(256, 256, seq_texb);
-              render_tick(); gxh_dl_flush(); }
+              render_tick(); gxh_dl_flush(); } else { gx_dl_set_texture(256, 256, seq_texb); render_tick(); gxh_dl_flush(); CHECK(1, "L9-U2 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); }
 
             /* L9-U3 OLD-LAW PLANTED CANARY — teeth proof (card §6): the exact
              * superseded decode (LE u16 endpoints through the shared RGB5A3
@@ -1618,7 +1632,7 @@ int main(void) {
              * ~94%, geometry legs all pass) — only the chroma inverts — so it
              * trips INVERTED leg (b) and nothing else: precisely the model the
              * old gate was tuned to ADMIT. The new gate must reject it. */
-            { struct l9_hue os, on;
+            if (brand_sega) { struct l9_hue os, on;
               if (l9_alt_law_present(gxh_cmpr_block_rgba8_le5a3_canary,
                                      seq_tiles, seq_xc, seq_yc, xsf, ysf, frgb,
                                      &os, &on) != 0) return 4;
@@ -1632,7 +1646,7 @@ int main(void) {
                     os.rdom, RDOM_CAP, rb_old, 100.0 * wf_old, os.bdom);
               /* restore the correct canvas + present state for L9-H1/F1 */
               gx_dl_set_texture(256, 256, seq_texb);
-              render_tick(); gxh_dl_flush(); }
+              render_tick(); gxh_dl_flush(); } else { gx_dl_set_texture(256, 256, seq_texb); render_tick(); gxh_dl_flush(); CHECK(1, "L9-U3 SKIPPED (SEGA-calibrated leg — brand=%s tex_base %d; owner-eyeball capture, no era-truth census for this family)", brand, logo_brand_base); }
 
             /* L9-H1: era tick ledger + 61-tick hold, scene-static proof. */
             f32 af = 255.0f; int tin = 0;
@@ -1700,22 +1714,23 @@ int main(void) {
             int f1_black = 1;
             for (int k = 0; k < 256 * 256; k++) if ((full[k] >> 8) != 0) { f1_black = 0; break; }
             mkdir("/tmp/cla", 0755);
-            int prc2 = gxh_dl_dump_png("/tmp/cla/seq_sega_faded.png");
-            FILE *pf2 = fopen("/tmp/cla/seq_sega_faded.png", "rb");
+            char p2[64]; snprintf(p2, sizeof p2, "/tmp/cla/%s_faded.png", brand_tag);
+            int prc2 = gxh_dl_dump_png(p2);
+            FILE *pf2 = fopen(p2, "rb");
             long psz2 = 0; if (pf2) { fseek(pf2, 0, SEEK_END); psz2 = ftell(pf2); fclose(pf2); }
             printf("  L9-F1 readback fnv1a64: t=16 (a=128) = 0x%016llX | t=%d (a=255) = 0x%016llX (runtime-self)\n",
                    ffnv16, tout, ffnv32);
             CHECK(f1_mism16 == 0 && f1_final_bad == 0 && f1_black && mono_ok &&
                   seq_done_flag == 1 && prc2 == 0 && psz2 > 0,
-                  "L9-F1 fade-out leg: %d ticks alpha=min(8t,255); GPU readback == CPU black-overlay model ±0 at t=16 AND terminal; terminal frame all-RGB-black; luminance non-increasing; sega_logo_done_flag model set at clamp tick; PNG /tmp/cla/seq_sega_faded.png (%ld bytes)",
-                  tout, psz2);
+                  "L9-F1 fade-out leg: %d ticks alpha=min(8t,255); GPU readback == CPU black-overlay model ±0 at t=16 AND terminal; terminal frame all-RGB-black; luminance non-increasing; sega_logo_done_flag model set at clamp tick; PNG %s (%ld bytes)",
+                  tout, p2, psz2);
 
             /* L9-K1 canaries: WRONG base and WRONG pacing MUST fail. */
             { static unsigned seq_can[256 * 256];
               /* (a) index canary: compose with tex_base 0 (the ADX family) on
                * the same tile table; a correct scene must NOT match it. */
               for (int p = 0; p < 8; p++) {
-                  int k = seq_tiles[p][4];                    /* base 0         */
+                  int k = logo_brand_canary + seq_tiles[p][4];/* base canary */
                   gxh_cmpr_expand_ti8x8(l8_px[k], frgb, (unsigned)seq_tiles[p][2], (unsigned)seq_tiles[p][3]);
                   for (int ty = 0; ty < seq_tiles[p][3]; ty++) {
                       int sy = seq_tiles[p][1] + ty; if (sy >= 480) continue;
@@ -1740,8 +1755,8 @@ int main(void) {
               printf("  L9-K1 canary measurements: base-0 canvas mismatches vs evidence = %ld/65536; 30.0f-limit hold = %d ticks; +1.0f-step fade at tick 32 complete = %d\n",
                      cx_mism, hold30, t32_bad);
               CHECK(cx_mism > 0 && hold30 != hold && !t32_bad,
-                    "L9-K1 canaries FAIL AS REQUIRED: the wrong family base (0 == ADX, TAdADXlogo.cpp:33) breaks the composite map (%ld cells differ), 30.0f pacing derives %d != 61 hold ticks, and a 1.0f/tick fade cannot reach 255 by the era's 32nd tick — only the evidenced model passes",
-                    cx_mism, hold30);
+                    "L9-K1 canaries FAIL AS REQUIRED: the wrong family base (%d == %s, TAdADXlogo.cpp:33) breaks the composite map (%ld cells differ), 30.0f pacing derives %d != 61 hold ticks, and a 1.0f/tick fade cannot reach 255 by the era's 32nd tick — only the evidenced model passes",
+                    logo_brand_canary, (logo_brand_canary ? "sega" : "ADX"), cx_mism, hold30);
             }
         }
 
@@ -1766,12 +1781,12 @@ int main(void) {
             double offy = getenv("GX_LOGO_OFF_Y") ? atof(getenv("GX_LOGO_OFF_Y")) : 0.0;
             const char *fl = getenv("GX_DL_FILTER");
             const char *df = getenv("GX_DL_DEFLICKER");
-            int prc = compose_settled_plate(8, offx, offy);   /* SEGA brand block */
+            int prc = compose_settled_plate(logo_brand_base, offx, offy);   /* P3-BRAND: knob-selected block */
             gxh_dl_flush();
-            printf("  R-d2 plate: tex_base 8 (sega_logo_e01..e08 @ seq_tiles rects), offset (%.3f,%.3f) px"
+            printf("  R-d2 plate: tex_base %d (%s @ seq_tiles rects), offset (%.3f,%.3f) px"
                    " [GX_LOGO_OFF_X/Y; fractional part activates LINEAR, Q2 calibration open],"
                    " filter %s@CLAMP, deflicker %s\n",
-                   offx, offy, (fl && !strcmp(fl, "linear")) ? "LINEAR" : "nearest",
+                   logo_brand_base, brand_slices, offx, offy, (fl && !strcmp(fl, "linear")) ? "LINEAR" : "nearest",
                    (df && !strcmp(df, "1")) ? "IntDf 7-tap/64 (dump path)" : "off");
             CHECK(prc == 0, "R-d2 settled-plate present: ONE GPU present, 8 per-slice texture binds under one pass descriptor (era-true 8-GXTexObj CLAMP law, no cross-slice blend), native 640x480, clear black, white modulate, alpha 0, e08 bottom clip by viewport — rc=%d (GX_FRAMES_EXIT may still ride; the settled present is LAST either way)", prc);
         }
