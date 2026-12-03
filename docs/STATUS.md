@@ -69,3 +69,9 @@ definition-pending, owner-supply gated).
 - P3-T2-SEAT-1 LANDED 305c9e4: title supply leg in tree (era-verbatim initialize_lobby_title_scene slice + GVM/PRS loader, synthetic receipts two-source green). Independent audit: T2-CLAIMS-VERIFIED (92546f0).
 - T3 (title ladder wiring) typed-in-payload, mid-verification — not yet landed; rows above saying 'T2 in flight' are stale-by-landing.
 - Era-asset gate narrowed: Title_eng.prs/.gvm now CONSUMABLE as-is (loader decodes PRS streams) — file drop only, zero host code pending.
+
+## STATUS-REFRESH-3 (2026-12-02, easy-tier mechanical stamp; verified at HEAD 40584e19)
+- **T3 seat LANDED** — `eb8affe` (P3-T3-SEAT-1): title-ladder wiring real-supply in tree; hg3 meter **68/67** (64/63 -> +4 = T-d, t23 section 2 law); g9_log 256->512; run.sh battery 15/15 legs EXIT=0, 0 FAIL. `^P3-T3-SEAT-1 == 0` (T3 is tip).
+- **Chain position -- BK wake next**: BK (brand-knob) armed behind T3, **NOT dispatched** (`^P3-BRANDKNOB-LAND-1 == 0`); wake-prep landed (`docs/p3-bkt6a-wakeprep-1.md`, `51c812f`); T6a/T4-synth/T5-synth still PARKED behind BK.
+- **Predecessors all landed** (anchored greps): a3-fix E1+E2 `3f453c7`/`aad13b8`; R-c reseat `b21b669` (menu 19/19, trio 0 M); T2 seat `305c9e4` (initialize_lobby_title_scene loader).
+- **Title surface still 0** (re-grep live @HEAD `40584e19`): `GX_TITLE_SYNTHETIC` 2 lines / `GX_TITLE_GVM` 6 lines (loader grammar only, `hg3_trial_seam.cpp`); `gx_title_driver.cpp`/`gx_title_dl.h` absent (ls-tree 0); `k4` 0. No real title scene -- synth legs only; full-look still Title_eng-gated.
