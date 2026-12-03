@@ -36,9 +36,9 @@ SRC = {
     # ---- PLAY-3 (spec §2.1): render_tick home + its sub-leg era homes ----
     "rt":     F("src/pso/render/ScreenSpriteDraw.cpp"),   # sha bf97a50e79cb
     "er":     F("src/pso/effect/particle/EffectRender.cpp"),  # sha da8c01180088 (§3 D4)
-    "sf":     F("src/pso/render/SceneFog.cpp"),
+    "sf":     F("middleware/ginja/src/SceneFog.c"),
     "ru":     F("src/pso/render/render_util.cpp"),
-    "gj":     F("src/pso/render/gjSystem.c"),
+    "gj":     F("middleware/ginja/src/gjSystem.c"),
 }
 
 def lines(path):

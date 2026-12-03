@@ -6,8 +6,8 @@
 # the §3 adapter legs land (runtime supply rides the ladder6 slices instead).
 # stage 1 (rung-5 logo trio, per §3 #1-#3):
 src/pso/render/psoLoadTexture.cpp
-src/pso/render/GinjaTextureTable.cpp
-src/pso/render/GinjaMaterial.cpp
+middleware/ginja/src/GinjaTextureTable.c
+middleware/ginja/src/GinjaMaterial.c
 # stage 2 (§3 #4-#6) — P2-NC receipts (docs/p2-njs-wave-1.md §4) landed
 # 2026-11-27: BmlResource + TCMCharacter proven H3-clean adapter-FREE -> live;
 # TChCrLoadReq stays commented (8-error §3#6 compare-in-slot-space cluster at
@@ -19,7 +19,7 @@ src/pso/ui/charcreate/TCMCharacter.cpp
 # 808 rows, each .cpp + FLIP + NJS-err-0-byte + not-runtime-gated, dual-shape 1680-unit
 # sweep: +808 flips / 0 breakage; RUNTIME-GATED 260 stay OUT (uaddr handle program
 # pending, docs/p2-njs-adopt-1.md §4); ADAPTER-QUEUE 169 join when slice legs land.
-src/pso/animation/MotionSampling.cpp
+middleware/ginja/src/MotionSampling.c
 src/pso/audio/SoundPlayback.cpp
 src/pso/audio/SoundRequestVoice.cpp
 src/pso/boss/TBoss3VoloptCageShot.cpp
@@ -437,7 +437,6 @@ src/pso/player/TPlyCharData.cpp
 src/pso/player/TPlyDispConfigSmth.cpp
 src/pso/player/TPlyPhotonChair.cpp
 src/pso/player/WeaponSpecialEffects.cpp
-src/pso/quest/QuestDownloadRequests.cpp
 src/pso/quest/QuestOpcodeHandlersData.cpp
 src/pso/quest/QuestStoryFlags.cpp
 src/pso/quest/TQuestListChallenge.cpp
@@ -446,23 +445,22 @@ src/pso/quest/TQuestListVM_8007EAF8.cpp
 src/pso/quest/TQuestVmDownLoadServer_801F9010.cpp
 src/pso/quest/challenge/ChallengeModeQuest.cpp
 src/pso/render/BlobShadow.cpp
-src/pso/render/ChunkMaterialState.cpp
-src/pso/render/GinjaModelQueue.cpp
-src/pso/render/GinjaPerspective.cpp
+middleware/ginja/src/ChunkMaterialState.c
+middleware/ginja/src/GinjaModelQueue.c
+middleware/ginja/src/GinjaPerspective.c
 src/pso/render/GinjaTextureEntryCopy.cpp
 src/pso/render/GinjaUvScroll.cpp
-src/pso/render/GinjaView.cpp
+middleware/ginja/src/GinjaView.c
 src/pso/render/MaterialColorFade.cpp
 src/pso/render/MaterialShadeFade.cpp
-src/pso/render/MotionDrawState.cpp
+middleware/ginja/src/MotionDrawState.c
 src/pso/render/RenderFadeState.cpp
-src/pso/render/RenderSbssGlobals.cpp
-src/pso/render/ScreenPrimitiveDraw.cpp
-src/pso/render/ScreenSpaceMatrix.cpp
+middleware/ginja/src/RenderSbssGlobals.c
+middleware/ginja/src/ScreenPrimitiveDraw.c
+middleware/ginja/src/ScreenSpaceMatrix.c
 src/pso/render/TDLGraph.cpp
 src/pso/render/TFogCtrl.cpp
 src/pso/render/render_util.cpp
-src/pso/render/render_util_head.cpp
 src/pso/system/ControllerInput.cpp
 src/pso/system/PadRumble.cpp
 src/pso/system/RlcArchive.cpp

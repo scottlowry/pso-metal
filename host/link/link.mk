@@ -32,11 +32,22 @@ TARGET := arm64-apple-macos12.0
 # bringup flag set (D4/D5 per bringup.mk — hosted, facade -I first)
 CB  := -w -fms-extensions -Wno-c++11-narrowing -DPSO_PORT_LAYOUT_WAIVER -D_DARWIN_C_SOURCE \
        -include $(COMPAT) -include $(WAIV) -I$(BR)/include
-CXX := $(CB) -I$(BR) -I$(D)/include -I$(D)/src
+CXX := $(CB) -I$(BR) -I$(D)/include -I$(D)/src -I$(D)/middleware/ask/include -I$(D)/middleware/avetcp/include -I$(D)/middleware/cri/include -I$(D)/middleware/eth/include -I$(D)/middleware/ginja/include -I$(D)/middleware/keyboard/include -I$(D)/middleware/mcfs/include -I$(D)/middleware/modem/include -I$(D)/middleware/musyx/include -I$(D)/middleware/ntinf/include -I$(D)/middleware/ntutl/include
 # U's exact era-object flag set (full era includes, -ffreestanding, macos11)
 UC  := -w -fms-extensions -ffreestanding -Wno-c++11-narrowing -include $(COMPAT) -include $(WAIV) \
        -I$(D)/include -I$(D)/include/clib -I$(D)/libs/dolphin/include \
-       -I$(D)/libs/dolphin/include/dolphin -I$(D)/src
+       -I$(D)/libs/dolphin/include/dolphin -I$(D)/src \
+       -I$(D)/middleware/ask/include \
+       -I$(D)/middleware/avetcp/include \
+       -I$(D)/middleware/cri/include \
+       -I$(D)/middleware/eth/include \
+       -I$(D)/middleware/ginja/include \
+       -I$(D)/middleware/keyboard/include \
+       -I$(D)/middleware/mcfs/include \
+       -I$(D)/middleware/modem/include \
+       -I$(D)/middleware/musyx/include \
+       -I$(D)/middleware/ntinf/include \
+       -I$(D)/middleware/ntutl/include
 .PHONY: all run clean gate
 
 all: gate $(OUT)/pso_first_link
@@ -65,7 +76,7 @@ $(GEN)/prs_fade_glue.cpp: $(D)/src/pso/system/TScreenFadeController.cpp | $(GEN)
 	 [ -n "$$n1" ] && [ -n "$$n2" ] && [ "$$n2" -gt "$$n1" ] || { echo GUARD: anchors; exit 1; }; \
 	 end=$$(awk -v n=$$n2 'NR>n && /^}$$/ {print NR; exit}' $<); \
 	 { printf '#include "types.h"\n#include "pso/system/prs.h"\n/* verbatim slice lines %s..%s */\n' $$n1 $$end; sed -n "$${n1},$${end}p" $<; } > $@
-$(GEN)/move_data_glue.cpp: $(D)/src/pso/system/MemoryMove.cpp | $(GEN)
+$(GEN)/move_data_glue.cpp: $(D)/middleware/ginja/src/MemoryMove.c | $(GEN)
 	@m=$$(grep -n '^void move_data(void \*dst, const void \*src, s32 n) {' $< | cut -d: -f1); \
 	 [ -n "$$m" ] || { echo GUARD: move_data anchor; exit 1; }; \
 	 sed -n "$${m},$$((m+2))p" $< | sed -n '2p' | grep -qx '    memmove(dst, src, n);' || { echo GUARD: move_data body; exit 1; }; \
@@ -92,7 +103,7 @@ $(OBJ)/osinit.o $(OBJ)/dvd_shim.o $(OBJ)/osalloc_era.o: $(OBJ)/%.o: $(BR)/%.c | 
 	@clang -std=c11 $(CB) -target $(TARGET) -c -o $@ $<
 $(OBJ)/prs_support.o: $(BR)/prs_support.cpp | $(OBJ) $(OBJ)/waiver.stamp
 	@clang++ -std=c++17 $(CXX) -target $(TARGET) -c -o $@ $<
-$(OBJ)/memory.o: $(D)/src/pso/system/memory.cpp | $(OBJ) $(OBJ)/waiver.stamp
+$(OBJ)/memory.o: $(D)/middleware/ginja/src/memory.c | $(OBJ) $(OBJ)/waiver.stamp
 	@clang++ -std=c++17 $(CXX) -target $(TARGET) -c -o $@ $<
 $(OBJ)/prs_glue.o: $(GEN)/prs_glue.cpp | $(OBJ)
 	@clang++ -std=c++17 $(CXX) -include $(BR)/include/prs_window_glue.h -target $(TARGET) -c -o $@ $<

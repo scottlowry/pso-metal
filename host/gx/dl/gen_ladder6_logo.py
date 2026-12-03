@@ -41,7 +41,7 @@ runf, l2 = slice_fn(f"{ROOT}/src/pso/ui/TLogo.cpp",
                     "void TLogo::run_frame() {",
                     ["begin_gx_frame();", "activate_camera_mode(9)", "main_task.render_screen_overlay()",
                      "poll_reset_request()", "is_ready()", "render_tick();"])
-beg, l3 = slice_fn(f"{ROOT}/src/pso/render/gjSystem.c",
+beg, l3 = slice_fn(f"{ROOT}/middleware/ginja/src/gjSystem.c",
                    "void begin_gx_frame(void) {",
                    ["GXSetViewport(0.0f, 0.0f, rmode->fbWidth, rmode->efbHeight, 0.0f, 1.0f);",
                     "GXInvalidateVtxCache();", "GXInvalidateTexAll();"])
@@ -49,14 +49,14 @@ beg, l3 = slice_fn(f"{ROOT}/src/pso/render/gjSystem.c",
 # ---- P2-BB V5-S1: era CLUT supply leg (GinjaTextureHeader.cpp home, same
 # TU the contract names for init_and_load_tlut; swap_u32_bytes is its GVPL
 # magic-size dependency; load_gvpl_palette is the era GVPL-chunk consumer).
-swap32, l4 = slice_fn(f"{ROOT}/src/pso/render/GinjaTextureHeader.cpp",
+swap32, l4 = slice_fn(f"{ROOT}/middleware/ginja/src/GinjaTextureHeader.c",
                       "void swap_u32_bytes(u32 *word) {",
                       ["*word = ((v & 0xFF000000) >> 24)"])
-gvpl, l5 = slice_fn(f"{ROOT}/src/pso/render/GinjaTextureHeader.cpp",
+gvpl, l5 = slice_fn(f"{ROOT}/middleware/ginja/src/GinjaTextureHeader.c",
                     "s32 load_gvpl_palette(GvplChunk *chunk, GvplPalette *palette) {",
                     ["case 0x4C505647:", "move_data(palette->data, chunk->data, word - 8);",
                      "palette->entry_count = chunk->entry_count;"])
-tlut, l6 = slice_fn(f"{ROOT}/src/pso/render/GinjaTextureHeader.cpp",
+tlut, l6 = slice_fn(f"{ROOT}/middleware/ginja/src/GinjaTextureHeader.c",
                     "void init_and_load_tlut(s32 tlut_name, s32 format, s32 entry_count, void *entries) {",
                     ["GXInitTlutObj(&tlut_obj, entries, (GXTlutFmt)format, entry_count);",
                      "GXLoadTlut(&tlut_obj, tlut_name);"])

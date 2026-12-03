@@ -43,9 +43,20 @@ menu: $(BIN)/gx_menu
 BRINGUB ?= $(BUILD_DIR)/bringup
 NJS6 := -I$(REPO)/compat/njs -I$(DECOMP_ROOT)/libs/dolphin/include
 L6CXXFLAGS := -std=c++17 -g $(COMMON) -I$(BRINGUP) -I$(BRINGUP)/include -I$(GXDIR) -I$(DLDIR) -I$(REPO)/host/input/include \
-              $(NJS6) -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src -target $(LINK_TARGET)
+              $(NJS6) -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src -target $(LINK_TARGET) \
+              -I$(DECOMP_ROOT)/middleware/ask/include \
+              -I$(DECOMP_ROOT)/middleware/avetcp/include \
+              -I$(DECOMP_ROOT)/middleware/cri/include \
+              -I$(DECOMP_ROOT)/middleware/eth/include \
+              -I$(DECOMP_ROOT)/middleware/ginja/include \
+              -I$(DECOMP_ROOT)/middleware/keyboard/include \
+              -I$(DECOMP_ROOT)/middleware/mcfs/include \
+              -I$(DECOMP_ROOT)/middleware/modem/include \
+              -I$(DECOMP_ROOT)/middleware/musyx/include \
+              -I$(DECOMP_ROOT)/middleware/ntinf/include \
+              -I$(DECOMP_ROOT)/middleware/ntutl/include
 L6DEPS := $(DECOMP_ROOT)/src/pso/ui/keyboard/SystemBootInit.cpp \
-          $(DECOMP_ROOT)/src/pso/ui/TLogo.cpp $(DECOMP_ROOT)/src/pso/render/gjSystem.c
+          $(DECOMP_ROOT)/src/pso/ui/TLogo.cpp $(DECOMP_ROOT)/middleware/ginja/src/gjSystem.c
 
 $(BUILD_DIR)/bringup/.ba-stamp: $(BRINGUP)/bringup.mk $(BRINGUP)/gen_ladder6_slices.py \
         $(BRINGUP)/ladder6_test.cpp $(BRINGUP)/include/ladder6_tex_prelude.h | $(OUT)

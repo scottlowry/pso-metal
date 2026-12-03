@@ -16,8 +16,8 @@ PRS_SRC     := $(DECOMP_ROOT)/src/pso/system/prs.cpp
 PRS_HDR     := $(DECOMP_ROOT)/include/pso/system/prs.h
 # P2-Y targets (docs/p2-bringup-2.md §1 inventory):
 FADE_SRC    := $(DECOMP_ROOT)/src/pso/system/TScreenFadeController.cpp
-MEMORY_SRC  := $(DECOMP_ROOT)/src/pso/system/memory.cpp
-LOBBY_SRC   := $(DECOMP_ROOT)/src/pso/system/MemoryMove.cpp
+MEMORY_SRC  := $(DECOMP_ROOT)/middleware/ginja/src/memory.c
+LOBBY_SRC   := $(DECOMP_ROOT)/middleware/ginja/src/MemoryMove.c
 
 # LINK_TARGET = the actual execution triple (build/Makefile's convention).
 LINK_TARGET ?= arm64-apple-macos12.0
@@ -43,7 +43,18 @@ INPUT_OBJS  := $(INPUT_OUT)/input_state.o $(INPUT_OUT)/gen/input_pump_glue.o
 # full set — this split is exactly the parse-vs-exec separation.
 SDK_INCS_C   := -I$(BRINGUP)/include
 SDK_INCS_CXX := -I$(BRINGUP)/include -I$(DECOMP_ROOT)/include \
-                -I$(DECOMP_ROOT)/src
+                -I$(DECOMP_ROOT)/src \
+                -I$(DECOMP_ROOT)/middleware/ask/include \
+                -I$(DECOMP_ROOT)/middleware/avetcp/include \
+                -I$(DECOMP_ROOT)/middleware/cri/include \
+                -I$(DECOMP_ROOT)/middleware/eth/include \
+                -I$(DECOMP_ROOT)/middleware/ginja/include \
+                -I$(DECOMP_ROOT)/middleware/keyboard/include \
+                -I$(DECOMP_ROOT)/middleware/mcfs/include \
+                -I$(DECOMP_ROOT)/middleware/modem/include \
+                -I$(DECOMP_ROOT)/middleware/musyx/include \
+                -I$(DECOMP_ROOT)/middleware/ntinf/include \
+                -I$(DECOMP_ROOT)/middleware/ntutl/include
 # Deviation D5 (docs/p2-bringup-1.md): -ffreestanding is DROPPED here vs
 # build/Makefile's COMMON (it was parse-only, for era 'void main(void)').
 # With -ffreestanding clang treats C++ main as an ordinary function and
@@ -246,7 +257,7 @@ all: $(BIN)/ladder3_test
 # ladder3_gsl_glue.o (find_gsl_entry + era GSL globals) and Y's
 # move_data_glue.o, so the chain disc-table -> entry -> GVR walk -> era
 # byte-mover is era code end to end.
-GVR_SRC := $(DECOMP_ROOT)/src/pso/system/MatrixStack.cpp
+GVR_SRC := $(DECOMP_ROOT)/middleware/ginja/src/MatrixStack.c
 
 $(GEN)/ladder4_gvr_glue.cpp: $(GVR_SRC) $(BRINGUP)/include/ladder4_gvr_prelude.h | $(GEN) $(OUT)/waiver.stamp
 	@{ printf '#include "ladder4_gvr_prelude.h"\n'; \
@@ -291,7 +302,7 @@ all: $(BIN)/ladder4_test
 # WHOLE-FILE PROBES (both decomp units refused): GinjaTextureHeader.cpp pulls
 # <dolphin/gx/GXTexture.h>/<dolphin/os/OSAlloc.h> + NinjaTypes.h (stitch-pending
 # NJS pair); GXTexture.c pulls <dolphin/gx.h> (PPC reg types, CHECK_GXBEGIN HW).
-GINTH_SRC := $(DECOMP_ROOT)/src/pso/render/GinjaTextureHeader.cpp
+GINTH_SRC := $(DECOMP_ROOT)/middleware/ginja/src/GinjaTextureHeader.c
 GXTXT_SRC := $(DECOMP_ROOT)/libs/dolphin/src/gx/GXTexture.c
 
 $(GEN)/ladder5_tex_glue.cpp: $(GINTH_SRC) $(BRINGUP)/include/ladder5_tex_prelude.h | $(GEN) $(OUT)/waiver.stamp
@@ -354,16 +365,16 @@ all: $(BIN)/ladder5_test
 # ever receives this flag set (AR §5). The build/Makefile parse-side request
 # (docs/p2-gx-tex-consumer.md §4) is integrator-owned and NOT applied here.
 NJS6_CXXFLAGS := -I$(REPO)/compat/njs -I$(DECOMP_ROOT)/libs/dolphin/include $(CXXFLAGS)
-L6_DEPS := $(DECOMP_ROOT)/src/pso/render/TextureLoad.cpp \
-           $(DECOMP_ROOT)/src/pso/render/TextureState.cpp \
-           $(DECOMP_ROOT)/src/pso/system/MatrixStack.cpp \
-           $(DECOMP_ROOT)/src/pso/render/GinjaTextureTable.cpp \
+L6_DEPS := $(DECOMP_ROOT)/middleware/ginja/src/TextureLoad.c \
+           $(DECOMP_ROOT)/middleware/ginja/src/TextureState.c \
+           $(DECOMP_ROOT)/middleware/ginja/src/MatrixStack.c \
+           $(DECOMP_ROOT)/middleware/ginja/src/GinjaTextureTable.c \
            $(DECOMP_ROOT)/src/pso/render/psoLoadTexture.cpp \
-           $(DECOMP_ROOT)/src/pso/render/GinjaModelQueue.cpp \
-           $(DECOMP_ROOT)/src/pso/ui/frontend/TextureNameExtension.cpp \
+           $(DECOMP_ROOT)/middleware/ginja/src/GinjaModelQueue.c \
+           $(DECOMP_ROOT)/middleware/ginja/src/TextureNameExtension.c \
            $(DECOMP_ROOT)/src/pso/player/PrsTextureLoad.cpp \
            $(DECOMP_ROOT)/src/pso/object/TObjSinBoard.cpp \
-           $(DECOMP_ROOT)/src/pso/render/GinjaTextureHeader.cpp
+           $(DECOMP_ROOT)/middleware/ginja/src/GinjaTextureHeader.c
 
 $(GEN)/ladder6_tex_consumer.cpp: $(BRINGUP)/gen_ladder6_slices.py \
         $(L6_DEPS) $(BRINGUP)/include/ladder6_tex_prelude.h | $(GEN) $(OUT)/waiver.stamp
@@ -509,7 +520,7 @@ $(GEN)/ladder8_walk_glue.o $(GEN)/ladder8_s18_glue.o: $(GEN)/%.o: $(GEN)/%.cpp |
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
 $(OUT)/f7_language.o: $(BRINGUP)/f7_language.cpp $(BRINGUP)/include/f7_seat.h \
-        $(DECOMP_ROOT)/include/pso/render/GinjaTextureHeader.h $(DECOMP_ROOT)/include/pso/system/memory.h | $(OUT) $(OUT)/waiver.stamp
+        $(DECOMP_ROOT)/middleware/ginja/include/ginja/GinjaTextureHeader.h $(DECOMP_ROOT)/include/pso/system/memory.h | $(OUT) $(OUT)/waiver.stamp
 	clang++ $(CXXFLAGS) -c -o $@ $<
 
 $(OUT)/hg3_walk_seam.o: $(BRINGUP)/hg3_walk_seam.cpp $(BRINGUP)/include/ladder7_run_prelude.h | $(OUT) $(OUT)/waiver.stamp

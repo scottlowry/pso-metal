@@ -20,16 +20,16 @@ ROOT, OUT = sys.argv[1], sys.argv[2]
 def F(p): return f"{ROOT}/{p}"
 
 SRC = {
-    "dd5e0": F("src/pso/render/TextureLoad.cpp"),
-    "da798": F("src/pso/render/TextureState.cpp"),
-    "d96a8": F("src/pso/system/MatrixStack.cpp"),
-    "gtt":   F("src/pso/render/GinjaTextureTable.cpp"),
+    "dd5e0": F("middleware/ginja/src/TextureLoad.c"),
+    "da798": F("middleware/ginja/src/TextureState.c"),
+    "d96a8": F("middleware/ginja/src/MatrixStack.c"),
+    "gtt":   F("middleware/ginja/src/GinjaTextureTable.c"),
     "plt":   F("src/pso/render/psoLoadTexture.cpp"),
-    "aps":   F("src/pso/ui/frontend/TextureNameExtension.cpp"),
+    "aps":   F("middleware/ginja/src/TextureNameExtension.c"),
     "top":   F("src/pso/player/PrsTextureLoad.cpp"),
     "tsb":   F("src/pso/object/TObjSinBoard.cpp"),
-    "gmq":   F("src/pso/render/GinjaModelQueue.cpp"),
-    "gth":   F("src/pso/render/GinjaTextureHeader.cpp"),
+    "gmq":   F("middleware/ginja/src/GinjaModelQueue.c"),
+    "gth":   F("middleware/ginja/src/GinjaTextureHeader.c"),
 }
 
 def lines(path):
