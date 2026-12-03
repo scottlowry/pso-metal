@@ -44,10 +44,12 @@ legs stay legal; genuine-pixel acceptance stays gated on this supply.
 ## Upstream posture
 
 - Decomp pin **bumped to `1c467e8cf6`** (gitlink==checkout, verified same-turn
-  2026-12-02; substrate `1040c23` + re-anchor SEAT-A/B `0bb7df8`/`db9171c` LANDED —
-  SEAT-C residuals named, 7-suite certify pending seat-C). Upstream **#432 `cd35f36fff` / #433 `bf132c6a09` / #434
-  `1c467e8cf6` all MERGED**. The single seat-clear bump fired per the land-or-die
-  ruling; next bump only on a further upstream move at seat-clear.
+  2026-12-02; substrate `1040c23` + re-anchor SEAT-A/B `0bb7df8`/`db9171c` + **SEAT-C
+  `29c5588` (P3-ERA-REANCHOR-4) LANDED — 7-suite certified lane + integrator re-run
+  2026-12-03; input deny-root KEEP-class = upstream label move, W-10**). Upstream **#432 `cd35f36fff` / #433 `bf132c6a09` / #434
+  `1c467e8cf6` / **#435 `89176df688` all MERGED upstream**. The single seat-clear bump fired per the land-or-die
+  ruling; #435 IS a further upstream move at seat-clear — **bump decision OPEN for owner**
+  (options A/B priced: `fleet/cards-20261203/H3-bump-dossier.md`; standing rec: this wave push band, then SEAT-D).
 - Waiver **`b98aea33`** current (re-stamped-with-proof by re-anchor seat-B `db9171c`: prior
   pin `53e555d8` scanned on the stale 8369a016f checkout; regen at tip==checkout is era
   truth; meter 2,558/1,553) — any other hash requires explicit owner OK.
