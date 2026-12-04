@@ -35,8 +35,8 @@ git show HEAD:host/gx/dl/gx_logo_driver.cpp | grep -cE '^\s*CHECK\('      # expe
 git show HEAD:host/bringup/hg3_trial_test.cpp | grep -c 'CHECK('             # expect 64 label UNMOVED (Δ0); live 64 — VERIFY-NOW-PASSED
 git show HEAD:host/bringup/hg3_trial_test.cpp | grep 'CHECK(' | grep -vc '^[[:space:]]*#'   # expect 63 truth; live 63 — VERIFY-NOW-PASSED
 git show HEAD:docs/p2-seq9-datum-1.md | sed -n '161,163p'                   # trio byte-exact :161-163 — composite c5dbc75d…/18011 B · capture d5ede9bb…/29799 B · canvas 0da56e92…/12082 B; live byte-exact (grep 4) — VERIFY-NOW-PASSED
-git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect 93f0e5fa (v8-batch, 93f0e5fa-only-else-Scott-OK); live 93f0e5fa — VERIFY-NOW-PASSED
-git ls-tree HEAD external/pso-decomp                                       # expect 8369a016f… (MUST-NOT move); live 8369a016f… — VERIFY-NOW-PASSED
+git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect b98aea33 (v8-batch, b98aea33-only-else-Scott-OK); live b98aea33 — VERIFY-NOW-PASSED
+git ls-tree HEAD external/pso-decomp                                       # expect 1c467e8cf6… (MUST-NOT move); live 1c467e8cf6… — VERIFY-NOW-PASSED
 git status --porcelain | grep -c '^ M'                                     # expect 0 (dirt-errata authoritative command, acaa1ca); live 0 — VERIFY-NOW-PASSED
 git status --porcelain | grep '^??'                                        # expect 5 build/ dirs + scratch/ + live sibling docs (shape only; file-set composition drifted since 4464d77 — S9 NOTE, do not chase ghost dirt); live 8 (5 build/ dirs + scratch/ + sibling docs + this card) — VERIFY-NOW-PASSED (shape)
 ```
@@ -71,8 +71,8 @@ git grep -c 'title_scene_instance' HEAD -- host/ | wc -l                   # exp
 git show HEAD:host/bringup/hg3_trial_seam.cpp | grep -c 'g9_log\[256\]'     # expect 1 — T3-unlanded marker; 512 => T3 landed first = queue violation => STOP (t3-arm §4 row 2); live 1 — VERIFY-NOW-PASSED
 git show HEAD:host/bringup/hg3_trial_test.cpp | grep -c 'CHECK('             # expect 64 label (T2 adds ZERO CHECKs; Δ0); EXPECTED-AT-LANDING — live 64 — VERIFY-NOW-PASSED (Δ0 today)
 git show HEAD:host/bringup/hg3_trial_test.cpp | grep 'CHECK(' | grep -vc '^[[:space:]]*#'   # expect 63 truth; live 63 — VERIFY-NOW-PASSED
-git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect 93f0e5fa (v8 landed; any other => waiver law => STOP); live 93f0e5fa — VERIFY-NOW-PASSED
-git ls-tree HEAD external/pso-decomp                                       # expect 8369a016f…; live 8369a016f… — VERIFY-NOW-PASSED
+git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect b98aea33 (v8 landed; any other => waiver law => STOP); live b98aea33 — VERIFY-NOW-PASSED
+git ls-tree HEAD external/pso-decomp                                       # expect 1c467e8cf6…; live 1c467e8cf6… — VERIFY-NOW-PASSED
 git show HEAD:docs/p3-td-presheet-1.md | grep -c 'PRE-TYPED'               # expect 1 (TD-FOLD-2 / ERRATA-5-ADD — single HG3.282 golden+canary block; the ONE seat verify command); live 1 — VERIFY-NOW-PASSED
 git show HEAD:host/bringup/hg3_trial_test.cpp | grep -cF '    timeset.restart_main_phase();'   # expect 1 (T-d needle, @:443 base; count==1 governs, not the line); live 1 — VERIFY-NOW-PASSED
 ```
@@ -110,12 +110,12 @@ git show HEAD:host/gx/dl/gx_logo_driver.cpp | grep -cF 'int k = 8 + seq_tiles[i]
 git show HEAD:host/gx/preview/preview.sh | grep -c 'GX_LOGO_BRAND'          # expect 0 pre-land (row 6 unlanded); live 0 — VERIFY-NOW-PASSED (>=1 => BK already landed => STOP)
 git show HEAD:host/gx/preview/preview.sh | sed -n '54,55p'                  # expect first-lander alternation window|dl|menu|logo|logo-genuine|frames-genuine (no title-*); live PASS — VERIFY-NOW-PASSED (needle-quote, not line numbers)
 git show HEAD:docs/p2-seq9-datum-1.md | grep -cE 'c5dbc75d|d5ede9bb|0da56e92'   # expect 4 (trio byte-exact :161-163); live 4 — VERIFY-NOW-PASSED
-git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect 93f0e5fa (v8 landed; d4382fcd => STOP — v8 unlanded); live 93f0e5fa — VERIFY-NOW-PASSED
-git ls-tree HEAD external/pso-decomp                                       # expect 8369a016f…; live 8369a016f… — VERIFY-NOW-PASSED
+git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect b98aea33 (v8 landed; d4382fcd => STOP — v8 unlanded); live b98aea33 — VERIFY-NOW-PASSED
+git ls-tree HEAD external/pso-decomp                                       # expect 1c467e8cf6…; live 1c467e8cf6… — VERIFY-NOW-PASSED
 git status --porcelain | grep -c '^ M'                                     # expect 0 (dirt-errata authoritative command); live 0 — VERIFY-NOW-PASSED
 ```
 
-Gate rows (wake-pack row 6 — post-landing battery, seat HEAD, truth = run.sh printf, never file grep): fixture/genuine 13/13 · 13/13 · frames 24/24 · frames+exit 37/37 (non-sega: 37/37 + 7 SKIPPED lines) · settled 25/25 ALL brands · driver CHECK 42 UNMOVED · menu 14/14 post-R-c · hg3 68/67 · run.sh rc=0 + 14×EXIT=0 · §6 pins byte-exact · gitlink · waiver 93f0e5fa only. **bkt6a-hunkretype `1cc22a8` note (BK section): 20 driver spans +7 (all re-typed at seat, not at ink); BK-TYPES-NOT-CLEAN — 1 RETYPED (0.4964 fingerprint), 3 STALE (authoring-time baseline), 6 SEAT-TIME-DUE (R-c/T3-gated); neither stop-grade; seat-time re-grep (stop-8/P13) governs.**
+Gate rows (wake-pack row 6 — post-landing battery, seat HEAD, truth = run.sh printf, never file grep): fixture/genuine 13/13 · 13/13 · frames 24/24 · frames+exit 37/37 (non-sega: 37/37 + 7 SKIPPED lines) · settled 25/25 ALL brands · driver CHECK 42 UNMOVED · menu 14/14 post-R-c · hg3 68/67 · run.sh rc=0 + 14×EXIT=0 · §6 pins byte-exact · gitlink · waiver b98aea33 only. **bkt6a-hunkretype `1cc22a8` note (BK section): 20 driver spans +7 (all re-typed at seat, not at ink); BK-TYPES-NOT-CLEAN — 1 RETYPED (0.4964 fingerprint), 3 STALE (authoring-time baseline), 6 SEAT-TIME-DUE (R-c/T3-gated); neither stop-grade; seat-time re-grep (stop-8/P13) governs.**
 
 ### 3b. GOAL line (paste-ready — dispatches BK)
 
@@ -141,8 +141,8 @@ git grep -n 'pso_input_pump_live' HEAD -- host/gx                          # exp
 git log --name-only f82e564..HEAD -- host/gx/dl/gx_dl.mk host/gx/dl/gx_logo_driver.cpp   # expect NO v7–v10 batch edit — DRIFT NOTE: live names gx_logo_driver.cpp via aad13b8 (E2 comment-only insert, disclosed); no v7–v10 batch edit (v7–v10 sheets touch gx_dl.mk only in make -n plan-check rows) — literal "expect EMPTY" SUPERSEDED (1cc22a8 §6 row 8 / §5 row 22); duty STANDS — VERIFY-NOW-PASSED-WITH-NOTE
 git show HEAD:host/bringup/bringup.mk | grep -n 'INPUT       := \$(REPO)/host/input'   # P11 mirror trio TEXT grep (tabs part of needle; :29-31 STALE-BY-QUEUE): INPUT_OUT/INPUT_OBJS + sub-make rule all present VERBATIM — live :30-32/:418 — VERIFY-NOW-PASSED
 git status --porcelain | grep -c '^ M'                                     # expect 0 (stale-preamble re-read; dirt-errata authoritative command); live 0 — VERIFY-NOW-PASSED
-git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect 93f0e5fa (v8 one-disclosed-commit; only-93f0e5fa-else-Scott-OK); live 93f0e5fa — VERIFY-NOW-PASSED
-git ls-tree HEAD external/pso-decomp                                       # expect 8369a016f…; live 8369a016f… — VERIFY-NOW-PASSED
+git show HEAD:host/bringup/waiver-header.sha256 | cut -c1-8                # expect b98aea33 (v8 one-disclosed-commit; only-b98aea33-else-Scott-OK); live b98aea33 — VERIFY-NOW-PASSED
+git ls-tree HEAD external/pso-decomp                                       # expect 1c467e8cf6…; live 1c467e8cf6… — VERIFY-NOW-PASSED
 git show HEAD:host/gx/dl/gx_dl.mk | grep -cF 'BRINGUP   := \$(REPO)/host/bringup'      # A1 :9 — live 1 — VERIFY-NOW-PASSED
 git show HEAD:host/gx/dl/gx_dl.mk | grep -cF '\$(OUT)/gen: | \$(OUT)'                  # A2 :52 — live 1 — VERIFY-NOW-PASSED
 git show HEAD:host/gx/dl/gx_dl.mk | grep -cF 'clang -target \$(LINK_TARGET) -o \$@ \$(LOGOBJS) \$(BRINGOBJS) \$(FRAMEWORKS)'   # A3 :84 — live 1 — VERIFY-NOW-PASSED
@@ -244,3 +244,6 @@ Landed text never rewritten; append-only. No seats dispatched by this lane. ZERO
 ---
 ## WAKE-CARDS FLEET-ROW CORRECTION (2026-12-02, integrator, HEAD 5383f82)
 REFRESH-3 row 1 MEDIUM count is stale-by-dispatch: the brief was inked before Scott's mid-wave order. Standing tier NOW: EASY 8x Ornith-1.5-35B-A3B-oQ4e-mtp@m3u | MEDIUM 4x Inkling-2-Mini-oQ4e-mtp@m5u | HARD 2x ThinkingCap-Qwen3.8-Flash-Next-oQ4e-mtp:think-xhigh@m3u. Fleet total 14. Easy 8 and hard 2 rows unchanged; keep-N watchdog cap tracks these numbers.
+
+---
+INTEGRATOR ERRATUM (20261203, M18 wake-errata landed): live-state VALUES on the expect/live command lines re-normed to HEAD `7ec89f7` (gitlink `1c467e8cf6…` via REANCHOR-4; waiver `b98aea33` re-stamped with proof at db9171c). Fixed-point historical stamps (banner write-step HEAD, landing-stamp text, drift-watch 'same-turn' lines, footer) left verbatim — they recorded truth at their timestamps; read them as history. Wake-card dispatch law unchanged: re-resolve all live values at your own step.
