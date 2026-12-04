@@ -27,7 +27,7 @@ not a build log.
   hg3_trial 63/63, synth receipts two-source). The old "not yet landed" line was WRONG-stale.
 - **Actually pending**: era-bump decision **A/B for owner** (`fleet/cards-20261203/H3-bump-dossier.md`;
   band pushed 2026-12-03 f9ed551→53e6c2c); T4-synth precheck re-tick post-certify (M12 in flight);
-  F8.G2–G5 on the next build seat (M7/M10 leg table); ship-queue NP1/C1 per-PR words (drafts
+  F8.G2-G5 **LANDED** 2026-12-03 (`d664b3e`..`d6be905`, 6 commits, font_test.cpp-only band; G2 R2->F9, R3 seam->287, G4 R6 blob-decision open; integrator confirm: font_test rc=0 F1-F8 GREEN 16 canaries TRIP, canon Δ0 by construction); ship-queue NP1/C1 per-PR words (drafts
   `fleet/pr-bodies-20261203/`, collision-audit CLEAN M6).
 - **Chain beyond T2** — T3 `eb8affe`, BK `203f05b`, T6a `baa7656` ALL LANDED (the old
   "parked behind T2" framing is retired); remaining rungs T4-synth (precheck re-tick
