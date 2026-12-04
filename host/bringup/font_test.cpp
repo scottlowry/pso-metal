@@ -1986,19 +1986,19 @@ static void f8_kb_wrapped(const char *buf, f32 cx, f32 cy, f32 inner_x, f32 inne
         while (n-- != 0) {
             u32 ch = (u8)*p++;
             if ((ch & 0xE0) == 0x80 || (ch & 0xE0) == 0xE0) { ch <<= 8; n--; ch |= (u8)*p++; }
-            HostQuad qt = {0};
-            u8 adv = f6_bind_glyph(map_char_to_font_code((u16)ch), &qt, -1);   // :781
+            HostQuad q;
+            u8 adv = f6_bind_glyph(map_char_to_font_code((u16)ch), &q, -1);   // :781 — era passes the SAME quad downstream
             if (cx + (f32)adv > inner_x + inner_w) { cx = inner_x; cy += 20.0f; }
             if ((s32)ch == 0x20) { cx += (f32)(s32)adv; }
             else {
-                HostQuad q; q.x0 = cx; q.y0 = cy; f6_extents(adv, &q, 0);  // :789-:794
+                q.x0 = cx; q.y0 = cy; f6_extents(adv, &q, 0);  // :789-:794
                 draw_textured_quad_at_depth_h(&q, scale);
                 cx += (f32)(s32)adv;
             }
         }
     }
 }
-static u64 F8_G4A_PIN = 0x21A9E69AA30C850Bull, F8_G4B1_PIN = 0x5884A1A6A154C2F0ull, F8_G4C_PIN = 0xDCC58183B51D617Cull;   // landing-run witnesses (G4C re-pinned from GREEN run: probe pin was taken pre-SJIS-n-fix)
+static u64 F8_G4A_PIN = 0x21A9E69AA30C850Bull, F8_G4B1_PIN = 0x5884A1A6A154C2F0ull, F8_G4C_PIN = 0x6D933EC1EEFF8C81ull;   // landing-run witnesses (re-pinned x3 identical runs: G4g quad-alias fix + post-SJIS-n-fix stream)
 static void leg_f8_g4() {
     printf("== F8.G4 keyboards — 8 landable rows (Leg A digits x3 | Leg B wrapped-pair x2 | Leg C kb-measure x3) + R6 KEEP-BLOCKED ==\n");
     // Leg A — LayoutNumber digit triple.
