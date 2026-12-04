@@ -2070,6 +2070,130 @@ static void leg_f8_g4() {
            "lanes running. Gate shape pre-drafted: fixed synthetic layout + hit-true pin, F6 :1078 "
            "leg, +1 build event when decided; NOT counted.\n");
 }
+// --------------------------------------------------------------- F8.G5 ----
+// P2-FONT-F8 G5 build-seat visit (docs/p2-f8-g5-spec-1.md; M10 GO 3 events,
+// 21 rows, zero blockers). Every era cite RE-VERIFIED same-turn via git show
+// @6b38b53837 at CORRECTED pin paths (src/pso/render/TDLGraph.cpp :236-:254
+// 9-draw shadow stack :242-:252; src/pso/object/warp/TObjAreaWarpEndingJung.cpp
+// :1094-:1110 (8 shadows, alpha-nibble colors, begin/end_effect_render :1108/
+// :1110 bracket around core :1109 — C5.2); src/pso/object/TObjTombstone.cpp
+// :76-:78 clockwise table + :509-:527 (:521 outline x8, :525 core, flags=1,
+// 6-arg direct, screen.y+=25); src/pso/object/ending/TObjOnlineEndingMain.cpp
+// :307-:312 (scale 0.1f, y in {63,343}+offset)). Outer frame context (blend,
+// camera, world matrices) is argument provenance, NOT consumed state (spec §3).
+static u32 f8_effect_brackets;   // begin/end counted witness counter (L7-P10a grammar)
+static void f8_begin_effect_render_h(void) { ++f8_effect_brackets; qs_u32(0xB3F0E1u); }  // era EffectRender.cpp:10 slice {disable_scene_fog(); apply_scene_fog();} recorder
+static void f8_end_effect_render_h(void) { ++f8_effect_brackets; qs_u32(0xE3D0C2u); }
+static void f8_tdl_outlined9(s32 x, s32 y, char *str) {      // :236 twin verbatim
+    f32 left = (f32)x - (f32)f8_calc_text_width(str);
+    f32 top = (f32)y; f32 right, bottom;
+    draw_menu_text_h(left - 2.0f, top - 2.0f, str, 0xFF000000);
+    draw_menu_text_h(left, top - 2.0f, str, 0xFF000000);
+    right = 2.0f + left;
+    draw_menu_text_h(right, top - 2.0f, str, 0xFF000000);
+    draw_menu_text_h(left - 2.0f, top, str, 0xFF000000);
+    draw_menu_text_h(right, top, str, 0xFF000000);
+    bottom = 2.0f + top;
+    draw_menu_text_h(left - 2.0f, bottom, str, 0xFF000000);
+    draw_menu_text_h(left, bottom, str, 0xFF000000);
+    draw_menu_text_h(right, bottom, str, 0xFF000000);
+    draw_menu_text_h(left, top, str, 0xFFFFFFFF);
+}
+static u64 F8_G5A_PIN = 0x7938E18E5DB94899ull, F8_G5B_PIN = 0x5AC54E655F05D2FCull, F8_G5C_PIN = 0xB255CEBCB23A885Dull;   // landing-run witnesses (x2 identical runs)
+static void leg_f8_g5() {
+    printf("== F8.G5 world/in-world draws — 21 rows (Leg A TDLGraph x9 | Leg B Jung x9+bracket | Leg C direct/scaled x3) ==\n");
+    // Leg A — TDLGraph shadow stack (fixture: draw_percent_text(615,418) era :77,
+    // str = sprintf(\"%3d%%\",42) = \" 42%%\", w=48 G1i, left=567).
+    f6_sh = 0xcbf29ce484222325ull;
+    {   char buf[8]; sprintf(buf, "%3d%%", 42);
+        f8_tdl_outlined9(615, 418, buf);
+        printf("  G5A stream=%016llX\n", (unsigned long long)f6_sh);
+        CHECK(f6_sh == F8_G5A_PIN, "F8.G5A TDLGraph 9-call composite (order-pinned, C5.3 grammar) %016llX != pin %016llX",
+              (unsigned long long)f6_sh, (unsigned long long)F8_G5A_PIN);
+        u64 pin = f6_sh;
+        // CANARY: shadow/core pair swap — :243 (left,top-2,0xFF000000) at G5i pin.
+        draw_menu_text_h(567.0f, 416.0f, buf, 0xFF000000);
+        CHECK(f6_sh != pin, "canary G5A shadow/core swap INERT — color+y order gate has no teeth");
+        printf("  CANARY G5A shadow-at-core-pin: TRIPS=%d\n", f6_sh != pin);
+    }
+    // Leg B — Jung warp-string (fixture client pos {200,150}, text AREA WARP,
+    // alpha=0x80; width=109>>1=54 G1j; era order :1099-:1106, bracket :1108).
+    f6_sh = 0xcbf29ce484222325ull;
+    {   const char *text = "AREA WARP";
+        f32 px = 200.0f - (f32)(f8_calc_text_width(text) >> 1);   // :1095-:1096
+        f32 y = 150.0f, yt, xr, yb; u32 color = (u8)0x80 << 24;   // :1098
+        draw_menu_text_h(px - 2.0f, yt = y - 2.0f, text, color);
+        draw_menu_text_h(px, yt, text, color);
+        draw_menu_text_h(xr = 2.0f + px, yt, text, color);
+        draw_menu_text_h(px - 2.0f, y, text, color);
+        draw_menu_text_h(xr, y, text, color);
+        draw_menu_text_h(px - 2.0f, yb = 2.0f + y, text, color);
+        draw_menu_text_h(px, yb, text, color);
+        draw_menu_text_h(xr, yb, text, color);
+        color = ((u8)0x80 << 24) | 0xFFFFFF;                      // :1107
+        u32 bk0 = f8_effect_brackets;
+        f8_begin_effect_render_h();                                // :1108 FIRST LANDING counted twin
+        draw_menu_text_h(px, y, text, color);                      // :1109 core INSIDE bracket
+        f8_end_effect_render_h();                                  // :1110
+        CHECK(f8_effect_brackets == bk0 + 2, "F8.G5j bracket witness pair (begin+end counted, L7-P10a grammar)");
+        printf("  G5B stream=%016llX\n", (unsigned long long)f6_sh);
+        CHECK(f6_sh == F8_G5B_PIN, "F8.G5B Jung composite (shadows-then-begin-then-core-then-end) %016llX != pin %016llX",
+              (unsigned long long)f6_sh, (unsigned long long)F8_G5B_PIN);
+        u64 pin = f6_sh;
+        {   // CANARY: swap :1108 bracket with :1109 core — replay planted order from fresh base.
+            u64 b = 0xcbf29ce484222325ull; f32 px2 = px; u32 c3 = color;
+            f6_sh = b;
+            draw_menu_text_h(px2 - 2.0f, yt = y - 2.0f, text, color);
+            draw_menu_text_h(px2, yt, text, color);
+            draw_menu_text_h(xr = 2.0f + px2, yt, text, color);
+            draw_menu_text_h(px2 - 2.0f, y, text, color);
+            draw_menu_text_h(xr, y, text, color);
+            draw_menu_text_h(px2 - 2.0f, yb = 2.0f + y, text, color);
+            draw_menu_text_h(px2, yb, text, color);
+            draw_menu_text_h(xr, yb, text, color);
+            draw_menu_text_h(px2, y, text, c3);   // core BEFORE begin (planted)
+            f8_begin_effect_render_h(); f8_end_effect_render_h();
+            printf("  CANARY G5B core-before-begin (tag-order in composite): TRIPS=%d\n", f6_sh != pin);
+            CHECK(f6_sh != pin, "canary G5B bracket-order plant INERT — begin<core<end witness has no teeth");
+            f6_sh = pin;
+        }
+    }
+    // Leg C — Tombstone 6-arg direct flags=1 (clockwise table) + OnlineEnding
+    // 0.1f first sub-0.5 ride (scaled twin shared w/ G3j).
+    f6_sh = 0xcbf29ce484222325ull;
+    {   const char *labels[6] = { "SCOTT", "AI", "", "PSO", "X", "12345678" };  // G1g fixture
+        const s32 tbl[8][2] = { {0,-2},{2,-2},{2,0},{2,2},{0,2},{-2,2},{-2,0},{-2,-2} };  // :76-:78 clockwise
+        f32 sy = 100.0f;
+        for (int i = 0; i < 6; i++) {
+            const char *name = labels[i];
+            if (strlen(name) == 0) { continue; }                    // era :515 guard
+            f32 pxx = 200.0f - 0.5f * (f32)f8_calc_text_width_substatus(name);   // :516
+            u32 c1 = (u32)(200 * 1.0f) << 24, c2 = ((u32)(200 * 1.0f) << 24) | 0xFFFFFF;  // :509-:510 fixture fades
+            for (int j = 0; j < 8; j++)                              // :519-:522
+                f6_draw_string(name, (s32)c1, 1, pxx + (f32)tbl[j][0], sy + (f32)tbl[j][1], 0.5f, 0, 0);
+            f6_draw_string(name, (s32)c2, 1, pxx, sy, 0.5f, 0, 0);   // :525
+            sy += 25.0f;                                             // :527
+        }
+        u64 pin = f6_sh;
+        {   const char *nl = "AB\nC";                                // CANARY: flags=0 plant (wrap vs x+=9)
+            f6_sh = pin; f6_draw_string(nl, -1, 0, 10.0f, 10.0f, 0.5f, 0, 0);
+            u64 f0 = f6_sh;
+            f6_sh = pin; f6_draw_string(nl, -1, 1, 10.0f, 10.0f, 0.5f, 0, 0);
+            CHECK(f6_sh != f0, "canary G5u flags-plant INERT — :452-:460 newline-mode gate has no teeth");
+            printf("  CANARY G5C flags=0-into-:521-pin: TRIPS=%d\n", f6_sh != f0);
+            f6_sh = pin;
+        }
+        {   const char *nm = "ONLINE"; u32 w = f8_calc_text_width(nm);   // G5w :311
+            f6_draw_menu_text_scaled_h(200.0f - (f32)(w >> 1), 63.0f, 0.1f, nm, -1);
+            u64 sub = f6_sh;
+            f6_draw_menu_text_scaled_h(200.0f - (f32)(w >> 1), 63.0f, 0.5f, nm, -1);
+            CHECK(f6_sh != sub, "F8.G5w OnlineEnding:311 sub-0.5 depth witness (0.1f != 0.5f stream, :490 pass-through)");
+        }
+        printf("  G5C stream=%016llX\n", (unsigned long long)f6_sh);
+        CHECK(f6_sh == F8_G5C_PIN, "F8.G5C composite %016llX != pin %016llX",
+              (unsigned long long)f6_sh, (unsigned long long)F8_G5C_PIN);
+    }
+}
 // ----------------------------------------------------------------- main ---
 int main(int argc, char** argv) {
     const char* fon = argc > 1 ? argv[1] : getenv("FONT_FON");
@@ -2108,6 +2232,7 @@ int main(int argc, char** argv) {
     leg_f8_g2();
     leg_f8_g3();
     leg_f8_g4();
+    leg_f8_g5();
 
     if (failures) { printf("FONT GATE: %d FAILURES — RED\n", failures); return 1; }
     printf("FONT F1-F8 GREEN: statics golden-identical; 4 anchor rects + composite fnv-pinned (COMMIT INVARIANT); "
@@ -2121,7 +2246,7 @@ int main(int argc, char** argv) {
            "count=5/flags=0xF/0x1B000-rides-tmp_buf, set_language idempotence + free-pair zero-live ledger, "
            "O5 slot-busy hazard LOUD); "
            "F8.G1 width trio :112/:147/:198 landed + 16 width-only consumer rows pinned, "
-           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP; F8.G3 19 wrapper rows + scaled twin :490 FIRST LANDING, ghost-4th/scale-plant/pair-swap canaries TRIP; F8.G4 8 keyboard rows (digits/wrapped-pair/kb-measure) + R6 KEEP-BLOCKED blob-gate, bind-into-measure/branch-swap/SJIS-plant canaries TRIP\n",
+           "trio-swap + mask-swap canaries TRIP; F8.G2 R1/R4 scroll-ride draw_window_text :86 twin + text_draw_* + params :184, C1/C4 canaries TRIP; F8.G3 19 wrapper rows + scaled twin :490 FIRST LANDING, ghost-4th/scale-plant/pair-swap canaries TRIP; F8.G4 8 keyboard rows (digits/wrapped-pair/kb-measure) + R6 KEEP-BLOCKED blob-gate, bind-into-measure/branch-swap/SJIS-plant canaries TRIP; F8.G5 21 world rows (TDLGraph-9/Jung-9+effect-bracket first-landing/Tombstone-6arg+OnlineEnding-0.1f), shadow-swap/bracket-order/flags-plant canaries TRIP\n",
 
            N_TRIPLES);
     return 0;
