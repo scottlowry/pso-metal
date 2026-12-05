@@ -131,23 +131,30 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
     export GX_LOGO_GVR="$GVR"; export GX_LOGO_GVP="$GVP"
   fi
   if [ "$SUBJECT" = title-synth ] || [ "$SUBJECT" = title-genuine ]; then
-    # P3-T4-synth: the era path stays loud-UNAVAILABLE until Title_eng bytes
-    # are staged (supply census; exit-3 grammar cloned from logo-genuine :124-128).
-    # title-synth rides the labeled synthetic pair (docs/p3-synth-title-1.md;
-    # fourfold SYNTHETIC labeling; fnv goldens in the landing receipt).
+    # P3-T4-synth / P3-T5-CAPTURE: era path consumes the decoded pair (prs
+    # staged + era-decoder walk -> Title_eng.gvm + slices sidecar, gitignored).
+    # Absent supply stays exit-3 loud (logo-genuine grammar clone).
     if [ "$SUBJECT" = title-genuine ]; then
-      echo "  title-genuine UNAVAILABLE: era Title_eng supply not staged (subject is conditional on local_assets by design)" >&2
-      echo "  (exit 3; not a render failure)" >&2
-      exit 3
+      TG="$LOGO_ASSETS/Title_eng.gvm"; TS="$LOGO_ASSETS/title_eng.slices.json"
+      if [ ! -f "$TG" ] || [ ! -f "$TS" ]; then
+        echo "  title-genuine UNAVAILABLE: decoded Title_eng pair not staged (era .prs staged -> era-decoder walk per D-M6 receipt; exit-3 by design until pair present)" >&2
+        echo "  (exit 3; not a render failure)" >&2
+        exit 3
+      fi
+      export GX_TITLE_GVM="$TG"
+      export GX_TITLE_SLICES="$TS"
+      export GX_TITLE_EYEBALL=1
     fi
-    TGVM="$LOGO_ASSETS/title_synth.gvm"
-    if [ ! -f "$TGVM" ]; then
-      echo "  title-synth UNAVAILABLE: $TGVM not present (synthetic pair, gen docs/p3-synth-title-1.md)" >&2
-      echo "  (exit 3; not a render failure)" >&2
-      exit 3
+    if [ "$SUBJECT" = title-synth ]; then
+      TGVM="$LOGO_ASSETS/title_synth.gvm"
+      if [ ! -f "$TGVM" ]; then
+        echo "  title-synth UNAVAILABLE: $TGVM not present (synthetic pair, gen docs/p3-synth-title-1.md)" >&2
+        echo "  (exit 3; not a render failure)" >&2
+        exit 3
+      fi
+      export GX_TITLE_GVM="$TGVM"
+      export GX_TITLE_SYNTHETIC=1
     fi
-    export GX_TITLE_GVM="$TGVM"
-    export GX_TITLE_SYNTHETIC=1
   fi
   if [ "$SUBJECT" = frames-genuine ]; then
     # L8 frames supply (docs/p2-frames-1.md §3/§5): decompressed logo_e GVM
@@ -246,7 +253,7 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
     DRIVER="$R/build/gxdl/bin/gx_dl"; DUMP=/tmp/dl_dump.ppm
   elif [ "$SUBJECT" = menu ]; then
     DRIVER="$R/build/gxdl/bin/gx_menu"; DUMP=/tmp/menu_dump.ppm; WINNAME=gx_menu
-  elif [ "$SUBJECT" = title-synth ]; then
+  elif [ "$SUBJECT" = title-synth ] || [ "$SUBJECT" = title-genuine ]; then
     DRIVER="$R/build/gxdl/bin/gx_title"; DUMP=/tmp/title_dump.ppm; WINNAME=gx_title
   else
     DRIVER="$R/build/gxdl/bin/gx_logo"; DUMP=/tmp/logo_dump.ppm

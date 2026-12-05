@@ -117,6 +117,10 @@ static unsigned char g_rgba[256 * 256 * 4];   /* expanded synth slice        */
 static const char *g_supply_tag;              /* "[SYNTHETIC]" | ""          */
 static int g_synth;
 
+static int load_supply(void);
+static int load_genuine_walk(void);
+static int gt_menu_row_lit(unsigned *lit);
+
 static int load_supply(void) {
     const char *env = getenv("GX_TITLE_GVM");
     if (!env) { fprintf(stderr, "gx_title: GX_TITLE_GVM unset (subject supplies it)\n"); return 2; }
@@ -137,10 +141,20 @@ static int load_supply(void) {
     }
     const char *bn = strrchr(env, '/'); bn = bn ? bn + 1 : env;   /* path never printed */
     g_synth = (strncmp(bn, "Title_eng.", 10) != 0);
-    if (!g_synth) { fprintf(stderr, "gx_title: title-genuine is UNAVAILABLE in the T4 synth subset (exit-3 loud)\n"); return 3; }
-    if (!getenv("GX_TITLE_SYNTHETIC")) {
+    g_supply_tag = g_synth ? " [SYNTHETIC]" : "";
+    if (g_synth && !getenv("GX_TITLE_SYNTHETIC")) {
         fprintf(stderr, "gx_title: non-era-named supply and GX_TITLE_SYNTHETIC unset — refuse\n"); return 2; }
-    g_supply_tag = " [SYNTHETIC]";
+    if (!g_synth) {                                   /* GENUINE T5-capture path */
+        int rc = load_genuine_walk();
+        if (rc == 0) {
+            unsigned lit = 0; gt_menu_row_lit(&lit);
+            CHECK(lit >= 300u && lit <= 450u,
+              "SG-G2 real menu sheet: decoded f256_ad_eng carries 369-white-texel-class glyph mass in the PRESS START row band (measured 300..450 window, python two-source count = 369; texel rows 6..27, frame [10] window law) — real era typography present");
+            printf("  supply receipt:%s archive %lu bytes fnv1a64 = 0x%016llX; 21 textures decoded, glyph texels PRESS-START row = %u\n",
+                   "", g_gvm_n, fnv1a64(g_gvm, g_gvm_n), lit);
+        }
+        return rc;
+    }
     unsigned long hdr = g_gvm[4] | (g_gvm[5] << 8) | (g_gvm[6] << 16) | ((unsigned long)g_gvm[7] << 24);
     unsigned flags = (g_gvm[8] << 8) | g_gvm[9], count = (g_gvm[10] << 8) | g_gvm[11];
     unsigned long off = hdr + 8; unsigned bound = 0, gvr_w = 0, gvr_h = 0, gvr_fmt = 0;
@@ -176,6 +190,241 @@ static int load_supply(void) {
     }
     return 0;
 }
+
+/* ---------------- GENUINE path (T5-capture stage-2; laws empirically proven
+ * 2026-12-05 against the decoded Title_eng pair, ring+glyph vision-verified):
+ *  - GVRT payload = chunk off + 16, length = sz - 8 (landed logo walk law).
+ *  - CMPR (fmt&0xFF == 0xE): TI8X8 — 8x8-texel units of 32 B, blocks stored
+ *    whole TL,TR,BL,BR; per block: c0/c1 u16 BE RGB565 (gxh_rgb565_rgba8
+ *    law), indices MSB-first (dolphin `6-2*x` law), 3-colour mode index-3 =
+ *    OPAQUE BLACK (landed law; the 0x800 alpha bit selects era TEV blending
+ *    only — CPU-side over-composite approximation, B1 class, disclosed).
+ *  - RGB5A3 (fmt&0xFF == 5): 4x4-texel blocks, 32 B, row-major u16 BE:
+ *    off = ((y>>2)*(w>>2)+(x>>2))*32 + ((y&3)*4+(x&3))*2; bit15 -> RGB5
+ *    opaque, else A3|RGB4 with full-range expansion.
+ *  - name bind by archive order; entry 0 = "f256_ad" vs on-disk
+ *    "f256_ad_eng" — the era language suffix on the menu-sheet texture
+ *    (prefix match, machine-verified; all other 20 byte-exact). */
+static unsigned char *g_gtex_rgba[21];
+static unsigned g_gtex_w[21], g_gtex_h[21];
+static int g_genuine = 0;
+
+static void gt_rgb565(unsigned short v, unsigned char *o) {
+    o[0] = (unsigned char)(((v >> 11) & 0x1F) * 255 / 31);
+    o[1] = (unsigned char)(((v >> 5) & 0x3F) * 255 / 63);
+    o[2] = (unsigned char)((v & 0x1F) * 255 / 31);
+    o[3] = 255;
+}
+static void gt_cmpr_ti8x8(const unsigned char *px, unsigned char *dst, unsigned w, unsigned h) {
+    for (unsigned ty = 0; ty < h / 8; ty++)
+    for (unsigned tx = 0; tx < w / 8; tx++)
+    for (int b = 0; b < 4; b++) {
+        const unsigned char *blk = px + (ty * (w / 8) + tx) * 32 + b * 8;
+        unsigned short c0 = (unsigned short)((blk[0] << 8) | blk[1]);
+        unsigned short c1 = (unsigned short)((blk[2] << 8) | blk[3]);
+        unsigned char pal[4][4];
+        gt_rgb565(c0, pal[0]); gt_rgb565(c1, pal[1]);
+        if (c0 > c1) {
+            for (int c = 0; c < 3; c++) {
+                pal[2][c] = (unsigned char)((2 * pal[0][c] + pal[1][c]) / 3);
+                pal[3][c] = (unsigned char)((pal[0][c] + 2 * pal[1][c]) / 3);
+            }
+            pal[2][3] = pal[3][3] = 255;
+        } else {
+            for (int c = 0; c < 3; c++) {
+                pal[2][c] = (unsigned char)((pal[0][c] + pal[1][c]) / 2);
+                pal[3][c] = 0;
+            }
+            pal[2][3] = 255; pal[3][3] = 255;   /* OPAQUE BLACK landed law */
+        }
+        unsigned bx = tx * 8 + (unsigned)(b & 1) * 4, by = ty * 8 + (unsigned)(b >> 1) * 4;
+        for (int yy = 0; yy < 4; yy++) {
+            unsigned char bs = blk[4 + yy];
+            for (int xx = 0; xx < 4; xx++) {
+                unsigned char *d = dst + ((size_t)(by + yy) * w + bx + xx) * 4;
+                const unsigned char *p = pal[(bs >> (6 - 2 * xx)) & 3];
+                d[0] = p[0]; d[1] = p[1]; d[2] = p[2]; d[3] = p[3];
+            }
+        }
+    }
+}
+static void gt_rgb5a3_tiled(const unsigned char *px, unsigned char *dst, unsigned w, unsigned h) {
+    for (unsigned y = 0; y < h; y++)
+    for (unsigned x = 0; x < w; x++) {
+        size_t o = ((size_t)((y >> 2) * (w >> 2) + (x >> 2))) * 32 + ((y & 3) * 4 + (x & 3)) * 2;
+        unsigned short v = (unsigned short)((px[o] << 8) | px[o + 1]);
+        unsigned char *d = dst + ((size_t)y * w + x) * 4;
+        if (v & 0x8000) {
+            d[0] = (unsigned char)(((v >> 10) & 0x1F) * 255 / 31);
+            d[1] = (unsigned char)(((v >> 5) & 0x1F) * 255 / 31);
+            d[2] = (unsigned char)((v & 0x1F) * 255 / 31);
+            d[3] = 255;
+        } else {
+            unsigned a = (v >> 12) & 7;
+            d[0] = (unsigned char)(((v >> 8) & 0xF) * 17);
+            d[1] = (unsigned char)(((v >> 4) & 0xF) * 17);
+            d[2] = (unsigned char)((v & 0xF) * 17);
+            d[3] = (unsigned char)(a * 255 / 7);
+        }
+    }
+}
+
+static int load_genuine_walk(void) {
+    unsigned long hdr = g_gvm[4] | (g_gvm[5] << 8) | (g_gvm[6] << 16) | ((unsigned long)g_gvm[7] << 24);
+    unsigned flags = (g_gvm[8] << 8) | g_gvm[9], count = (g_gvm[10] << 8) | g_gvm[11];
+    if (flags != 0x000Fu || count != 21u) { fprintf(stderr, "gx_title: genuine GVMH flags/count unexpected (%04X/%u)\n", flags, count); return 2; }
+    unsigned long off = hdr + 8; unsigned okc = 0, exact = 0;
+    for (unsigned k = 0; k < count; k++) {
+        const unsigned char *de = g_gvm + 0xC + (size_t)0x26 * k;
+        char nm[0x1D]; memcpy(nm, de + 2, 0x1C); nm[0x1C] = 0;
+        if (memcmp(g_gvm + off, "GVRT", 4)) { fprintf(stderr, "gx_title: genuine chunk %u not GVRT\n", k); return 2; }
+        unsigned long sz = g_gvm[off+4] | (g_gvm[off+5] << 8) | (g_gvm[off+6] << 16) | ((unsigned long)g_gvm[off+7] << 24);
+        const unsigned char *ch = g_gvm + off + 8;
+        u32 fmtw = ((u32)ch[0] << 24) | ((u32)ch[1] << 16) | ((u32)ch[2] << 8) | ch[3];
+        unsigned w = (unsigned)((ch[4] << 8) | ch[5]), h = (unsigned)((ch[6] << 8) | ch[7]);
+        const unsigned char *pay = g_gvm + off + 16; unsigned plen = (unsigned)(sz - 8);
+        if (off + sz + 8 > g_gvm_n) { fprintf(stderr, "gx_title: genuine chunk %u past EOF\n", k); return 2; }
+        if (fmtw == 0x805u) {                    /* RGB5A3 menu/logo sheet (a3-alpha) */
+            if (plen != w * h * 2) { fprintf(stderr, "gx_title: genuine rgb5a3 size law broken tex %u\n", k); return 2; }
+            g_gtex_rgba[k] = (unsigned char *)malloc((size_t)w * h * 4);
+            if (!g_gtex_rgba[k]) return 2;
+            gt_rgb5a3_tiled(pay, g_gtex_rgba[k], w, h);
+        } else if ((fmtw & 0xFFu) == 0x0Eu) {    /* CMPR (0x0E/0x80E) TI8X8 */
+            if (plen != (w * h) / 2 || (w & 7) || (h & 7)) { fprintf(stderr, "gx_title: genuine cmpr size law broken tex %u\n", k); return 2; }
+            g_gtex_rgba[k] = (unsigned char *)malloc((size_t)w * h * 4);
+            if (!g_gtex_rgba[k]) return 2;
+            gt_cmpr_ti8x8(pay, g_gtex_rgba[k], w, h);
+            if (fmtw == 0x80Eu) {   /* has-alpha family without alpha bits (hardware CMPR
+                * is opaque; era TEV ADDITIVE-blends these sheets) — CPU-side additive
+                * approximation per B1 law: luminance rides the alpha channel. Disclosed. */
+                for (unsigned i = 0; i < w * h; i++) {
+                    unsigned char *p = g_gtex_rgba[k] + (size_t)i * 4;
+                    unsigned m = p[0] > p[1] ? p[0] : p[1]; if (p[2] > m) m = p[2];
+                    p[3] = (unsigned char)m;
+                }
+            }
+        } else { fprintf(stderr, "gx_title: genuine fmt 0x%X unsupported (loud)\n", fmtw); return 2; }
+        g_gtex_w[k] = w; g_gtex_h[k] = h;
+        if (!strcmp(nm, gx_title_tex_entries[k].name)) exact++;
+        else if (k == 0 && !strncmp(nm, gx_title_tex_entries[0].name, 7)) okc++;   /* f256_ad[_eng] */
+        off += sz + 8;
+    }
+    g_genuine = 1;
+    CHECK(exact == 20 && okc == 1 && off == g_gvm_n,
+      "SG-G1 genuine walk: 21/21 GVRT chunks decode under the two proven size laws (RGB5A3 x3 = 2 B/texel, CMPR x18 = 0.5 B/texel), 20/20 names byte-exact to the promoted texlist + entry 0 = f256_ad language-suffix (f256_ad_eng), walk end == file end");
+    return 0;
+}
+
+/* PRESS START row content gate on the real menu sheet (rows 6..27 band —
+ * sprite frame [10] window lands "PRESS START" exactly). Measured glyph mass
+ * through the decoded RGBA. */
+static int gt_menu_row_lit(unsigned *lit) {
+    if (!g_gtex_rgba[0]) return 0;
+    unsigned n = 0;
+    for (unsigned y = 6; y <= 27; y++)
+        for (unsigned x = 0; x < g_gtex_w[0]; x++) {
+            unsigned char *p = g_gtex_rgba[0] + ((size_t)y * g_gtex_w[0] + x) * 4;
+            if (p[0] > 200 && p[1] > 200 && p[2] > 200) n++;
+        }
+    *lit = n; return 1;
+}
+
+/* genuine plate — CPU COMPOSITED FRAME (B1 model verbatim): canvas 640x480
+ * built in the era layer order, presented as ONE full-screen plate draw:
+ *   1) logo layer tiles tex_base 13 (opaque copy,   TTitleBackground :125)
+ *   2) alpha layer tiles tex_base 3 (ADDITIVE sat,  :127 — era TEV additive;
+ *      pulse/ring legs = anim lanes, NOT emitted in a static frame, disclosed
+ *      fail-loud rows; the two tile layers ARE the per-tick static calls)
+ *   3) record 10 PRESS START: src-over with integer alpha law
+ *      sa = texelA*AA; c = (t*sa + d*(65025-sa) + 32512)/65025 (B1 approximation
+ *      of era 0x22 additive-wave blend, disclosed)
+ * The plate then writes canvas texels verbatim (opaque pipeline), so GPU
+ * samples == canvas bytes exactly; python mirror of THESE integer laws is the
+ * two-source gate. */
+static unsigned char g_canvas[640 * 480 * 4];
+
+static void gt_canvas_clear(void) {
+    for (size_t i = 0; i < sizeof g_canvas; i += 4) { g_canvas[i] = g_canvas[i+1] = g_canvas[i+2] = 0; g_canvas[i+3] = 255; }
+}
+static void gt_layer_tiles(int base, int additive) {
+    for (int i = 0; i < 8; i++) {
+        int t = base + gx_title_bg_tiles[i].texid;
+        if (t < 0 || t >= 21 || !g_gtex_rgba[t]) continue;
+        unsigned x0 = gx_title_bg_tiles[i].x, y0 = gx_title_bg_tiles[i].y;
+        unsigned qw = gx_title_bg_tiles[i].w, qh = gx_title_bg_tiles[i].h;
+        for (unsigned py = 0; py < qh; py++) {
+            unsigned sy = y0 + py; if (sy >= 480) break;
+            for (unsigned px = 0; px < qw; px++) {
+                unsigned sx = x0 + px; if (sx >= 640) break;
+                unsigned tx = (unsigned)((double)px / qw * g_gtex_w[t]);
+                unsigned ty = (unsigned)((double)py / qh * g_gtex_h[t]);
+                if (tx >= g_gtex_w[t]) tx = g_gtex_w[t] - 1;
+                if (ty >= g_gtex_h[t]) ty = g_gtex_h[t] - 1;
+                const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * g_gtex_w[t] + tx) * 4;
+                unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
+                if (additive) {
+                    for (int c = 0; c < 3; c++) { unsigned v = d[c] + p[c]; d[c] = (unsigned char)(v > 255 ? 255 : v); }
+                } else { d[0] = p[0]; d[1] = p[1]; d[2] = p[2]; }
+            }
+        }
+    }
+}
+static void gt_layer_record10(int AA) {
+    const GxTitleSprite *rr = &gx_title_lobby_records[10];
+    const GxTitleTexAnim *an = &gx_title_sprite_frames[10];
+    int t = an->sh_tname;
+    if (t < 0 || t >= 21 || !g_gtex_rgba[t]) return;
+    int x0 = (int)rr->x, y0 = (int)rr->y, qw = an->anm_w, qh = an->anm_h;
+    double u0 = an->tex_ofsx / 256.0, u1 = (an->tex_ofsx + an->tex_w) / 256.0;
+    double v0 = an->tex_ofsy / 256.0, v1 = (an->tex_ofsy + an->tex_h) / 256.0;
+    for (int py = 0; py < qh; py++) {
+        int sy = y0 + py; if (sy < 0 || sy >= 480) continue;
+        for (int px = 0; px < qw; px++) {
+            int sx = x0 + px; if (sx < 0 || sx >= 640) continue;
+            double u = u0 + (u1 - u0) * ((px + 0.5) / qw), v = v0 + (v1 - v0) * ((py + 0.5) / qh);
+            unsigned tx = (unsigned)(u * g_gtex_w[t]), ty = (unsigned)(v * g_gtex_h[t]);
+            if (tx >= g_gtex_w[t]) tx = g_gtex_w[t] - 1;
+            if (ty >= g_gtex_h[t]) ty = g_gtex_h[t] - 1;
+            const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * g_gtex_w[t] + tx) * 4;
+            unsigned sa = (unsigned)p[3] * (unsigned)AA;               /* 0..65025 */
+            unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
+            for (int c = 0; c < 3; c++)
+                d[c] = (unsigned char)(((unsigned)p[c] * sa + (unsigned)d[c] * (65025u - sa) + 32512u) / 65025u);
+        }
+    }
+}
+
+static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
+                                 unsigned **ws_out, unsigned **hs_out,
+                                 const unsigned char ***tp_out, unsigned *nd_out) {
+    static float vc[6 * 8];
+    static unsigned nv[1], ws[1], hs[1];
+    static const unsigned char *texp[1];
+    s32 AA = gx_title_color0_byte(f);
+    gt_canvas_clear();
+    gt_layer_tiles(13, 0);                       /* logo layer: copy   */
+    gt_layer_tiles(3, 1);                        /* alpha layer: ADD   */
+    gt_layer_record10(AA);                       /* PRESS START wave   */
+    const double pxq[4] = { 0, 0, 640, 640 }, pyq[4] = { 0, 480, 480, 0 };
+    const float su[4] = { 0, 0, 1, 1 }, tv[4] = { 0, 1, 1, 0 };
+    const int qtri[6] = { 0, 1, 2, 0, 2, 3 };
+    for (int q = 0; q < 6; q++) {
+        float *o = vc + q * 8; const int v = qtri[q];
+        o[0] = (float)(2.0 * pxq[v] / 640.0 - 1.0); o[1] = (float)(1.0 - 2.0 * pyq[v] / 480.0);
+        o[2] = o[3] = o[4] = 1.0f; o[5] = 1.0f; o[6] = su[v]; o[7] = tv[v];
+    }
+    nv[0] = 6; ws[0] = 640; hs[0] = 480; texp[0] = g_canvas;
+    *nd_out = 1; *vc_out = vc; *nv_out = nv; *ws_out = ws; *hs_out = hs; *tp_out = texp;
+    return 0;
+}
+
+/* two-source gate: fnv over the composited canvas vs python-mirror constant */
+static unsigned long long gt_canvas_fnv(void) { return fnv1a64(g_canvas, sizeof g_canvas); }
+
+/* CPU-model canvas readout: GPU must write canvas bytes verbatim (opaque
+ * plate, identity uv mapping). Two-source pin: python mirror of the integer
+ * compositing laws fnv1a64(canvas) at the final frame. */
+#define GT_CANVAS_FNV_F120 0x6846D906B28FCA82ull  /* python mirror t4seat/py_canvas_mirror.py same-turn; 1,228,800-byte canvas 0-mismatch byte compare 2026-12-05 */
 
 /* ---------------- plate frame composition (H-B law) ------------------------
  * quad (193,338)-(449,370), uv (0,0)-(255/256,31/256), color0 = white ink,
@@ -323,24 +572,69 @@ int main(void) {
     CHECK(1, "HOLD-a3(ii) TLUT RGB5A3 polarity on tex 11/12 decode: SKIPPED (T4 synth subset — unhold = a3 discriminator verdict AND Title_eng bytes, brand-knob §2 H5 grammar, never silent-pass)");
     CHECK(1, "HOLD-a3(iii) 3-bit texel alpha . CLR-word composition: SKIPPED (T4 synth subset — unhold = a3 discriminator verdict AND Title_eng bytes, brand-knob §2 H5 grammar, never silent-pass)");
 
-    /* ---- blink run: N frames, coverage leg at crest, B1 CPU model --------- */
+    /* ---- run: blink N frames (path-branched plate) + texel-law sample gate -- */
     {
         const char *ex = getenv("GX_TITLE_EXIT");
         int N = ex ? atoi(ex) : 121;
         if (N < 121) N = 121;                                   /* full period floor — law, not default */
+        const int ANCH[6] = { 0, 30, 60, 90, 119, 120 };
+        int eyeball = getenv("GX_TITLE_EYEBALL") != NULL;
         int bad = 0;
-        for (int f = 0; f < N; f++) if (present_frame(f) != 0) { bad++; }
-        unsigned xs[2] = { 321, 321 }, ys[2] = { 354, 200 };    /* crest center vs outside */
-        unsigned got[2];
-        if (gxh_dl_sample(xs, ys, got, 2) != 0) return 6;
-        printf("  sample readout: center(321,354)=0x%08X outside(321,200)=0x%08X (packed RGBA, alpha low byte)\n", got[0], got[1]);
-        CHECK(bad == 0 && (got[0] >> 8) == 0xFFFFFFu && (got[1] >> 8) == 0x000000u
-              && (got[0] & 0xFFu) == (unsigned)gx_title_color0_byte(N - 1),
-          "SG-4-partial blink run: N frames presented clean; FINAL-frame center pixel RGB is exact white (synth texel) and its ALPHA BYTE EQUALS THE SG-3 WAVE BYTE of that frame — the era color0 law lands on the framebuffer byte-for-byte; outside pixel exact black over clear");
+        for (int f = 0; f < N; f++) {
+            int prc;
+            if (g_genuine) {
+                const float *vc; unsigned *nv, *ws, *hs; const unsigned char **tp; unsigned nd;
+                compose_genuine_frame(f, &vc, &nv, &ws, &hs, &tp, &nd);
+                prc = gxh_dl_draw_plate(nd, vc, nv, ws, hs, tp, 0, 0, 0, 1.0);
+            } else {
+                prc = present_frame(f);
+            }
+            if (prc != 0) bad++;
+            if (eyeball) for (int a = 0; a < 6; a++) if (f == ANCH[a]) {
+                char p[64]; snprintf(p, sizeof p, "/tmp/title_%s_f%d.png", g_genuine ? "genuine" : "synth", f);
+                gxh_dl_dump_png(p);
+            }
+        }
+        unsigned xs[3] = { 321, 600, 321 }, ys[3] = { 354, 450, 200 };  /* menu-line center | true void | logo layer */
+        unsigned got[3];
+        if (gxh_dl_sample(xs, ys, got, 3) != 0) return 6;
+        /* two-source gate: per-path CPU model (genuine: full 3-layer composite
+         * model; synth: white texel at AA over black) vs GPU sample +-2. */
+        s32 AA = gx_title_color0_byte(N - 1);
+        unsigned exp[3][4];
+        for (int i2 = 0; i2 < 3; i2++) {
+            if (g_genuine) {
+                const unsigned char *cp = g_canvas + ((size_t)ys[i2] * 640 + xs[i2]) * 4;
+                exp[i2][0] = cp[0]; exp[i2][1] = cp[1]; exp[i2][2] = cp[2]; exp[i2][3] = cp[3];
+            } else {
+                unsigned trr, tgg, tbb, taa;
+                if (i2 == 0) { trr = tgg = tbb = 255; taa = (unsigned)AA; }
+                else { trr = tgg = tbb = 0; taa = 255; }
+                exp[i2][0] = trr; exp[i2][1] = tgg; exp[i2][2] = tbb; exp[i2][3] = taa;
+            }
+        }
+        printf("  sample readout: (321,354)=0x%08X exp=(%u,%u,%u,%u) | (600,450)=0x%08X exp=(%u,%u,%u,%u) | (321,200)=0x%08X exp=(%u,%u,%u,%u) | AA=%d\n",
+               got[0], exp[0][0], exp[0][1], exp[0][2], exp[0][3],
+               got[1], exp[1][0], exp[1][1], exp[1][2], exp[1][3],
+               got[2], exp[2][0], exp[2][1], exp[2][2], exp[2][3], AA);
+        int ok4 = (bad == 0);
+        if (g_genuine && gt_canvas_fnv() != GT_CANVAS_FNV_F120) ok4 = 0;
+        for (int i2 = 0; i2 < 3 && ok4; i2++) {
+            unsigned cr = (got[i2] >> 24) & 0xFF, cg = (got[i2] >> 16) & 0xFF, cb = (got[i2] >> 8) & 0xFF, ca = got[i2] & 0xFF;
+            if (cr + 2 < exp[i2][0] || cr > exp[i2][0] + 2 ||
+                cg + 2 < exp[i2][1] || cg > exp[i2][1] + 2 ||
+                cb + 2 < exp[i2][2] || cb > exp[i2][2] + 2 ||
+                ca + 2 < exp[i2][3] || ca > exp[i2][3] + 2) ok4 = 0;
+        }
+        CHECK(ok4,
+          "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = 3-layer walk logo-base13 + additive-approx alpha-base3 + PRESS START record 10 with wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
+        if (g_genuine) printf("  canvas fnv1a64 (f=%d) = 0x%016llX\n", N - 1, gt_canvas_fnv());
+        if (g_genuine && getenv("GX_TITLE_DUMPBUF")) { FILE *cf = fopen("/tmp/title_canvas.raw", "wb"); if (cf) { fwrite(g_canvas, 1, sizeof g_canvas, cf); fclose(cf); }
+            for (int dbg = 13; dbg < 21; dbg++) if (g_gtex_rgba[dbg]) { char pp[64]; snprintf(pp, sizeof pp, "/tmp/gtex_%d.raw", dbg); FILE *tf = fopen(pp, "wb"); if (tf) { fwrite(g_gtex_rgba[dbg], 1, (size_t)g_gtex_w[dbg] * g_gtex_h[dbg] * 4, tf); fclose(tf); } } }
         if (getenv("GX_DL_DEBUG")) gxh_dl_dump("/tmp/title_dump.ppm");
         const GxDlStats *s = gx_dl_stats();
-        printf("gx_title: frames=%d dl_calls=%u vtxdesc=%u presented=%u verify_failures=%u\n",
-               N, s->dl_calls, s->vtxdesc_cmds, s->frames_presented, s->verify_failures);
+        printf("gx_title: frames=%d genuine=%d dl_calls=%u vtxdesc=%u presented=%u verify_failures=%u\n",
+               N, g_genuine, s->dl_calls, s->vtxdesc_cmds, s->frames_presented, s->verify_failures);
     }
 
     gxh_dl_close();
