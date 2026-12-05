@@ -3,7 +3,7 @@
 # demand, repeatedly (docs/p2-preview-1.md). ZERO edits to driver lanes:
 # this script only INVOKES prebuilt binaries and captures their output.
 #
-# usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine> [iterations=3]
+# usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine> [iterations=3]
 #   window        build/gxwindow/bin/gx_window — no dump hook exists, so proof
 #                 frames come from CGWindowList window-id screencapture
 #                 (Screen-Recording/TCC-gated -> PREFLIGHTED, see below)
@@ -51,8 +51,8 @@ PPM2PNG="$B/tools/ppm2png.py"
 FAKE_DISC="$R/host/bringup/fake_disc"
 LOGO_ASSETS="$R/host/bringup/local_assets"
 case "$ITERS" in (''|*[!0-9]*) echo "preview: iterations must be a number" >&2; exit 2;; esac
-case "$SUBJECT" in window|dl|menu|logo|logo-genuine|frames-genuine) ;; *)
-  echo "usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine> [iterations=3]" >&2; exit 2;; esac
+case "$SUBJECT" in window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine) ;; *)
+  echo "usage: preview.sh <window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine> [iterations=3]" >&2; exit 2;; esac
 BRAND=${GX_LOGO_BRAND:-sega}
 case "$BRAND" in sega|st|adx) ;; *) echo "preview: GX_LOGO_BRAND must be sega|st|adx (got $BRAND)" >&2; exit 2;; esac
 
@@ -116,7 +116,7 @@ if [ "$SUBJECT" = window ]; then
     loud_no_tcc
   fi
   log "preflight PASS: window-id capture works in this context (probe window $PROBE_WON)"
-elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
+elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ] || [ "$SUBJECT" = title-synth ] || [ "$SUBJECT" = title-genuine ]; then
   if [ "$SUBJECT" = logo-genuine ] || [ "$SUBJECT" = frames-genuine ]; then
     GVR="$LOGO_ASSETS/sinbd.gvr"
     GVP="$LOGO_ASSETS/hyouji_a.gvp"
@@ -129,6 +129,25 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
     fi
     [ -f "$GVP" ] || log "WARN: palette sidecar $GVP absent — running genuine GVR with fixture CLUT; expect the logo hash readback to differ"
     export GX_LOGO_GVR="$GVR"; export GX_LOGO_GVP="$GVP"
+  fi
+  if [ "$SUBJECT" = title-synth ] || [ "$SUBJECT" = title-genuine ]; then
+    # P3-T4-synth: the era path stays loud-UNAVAILABLE until Title_eng bytes
+    # are staged (supply census; exit-3 grammar cloned from logo-genuine :124-128).
+    # title-synth rides the labeled synthetic pair (docs/p3-synth-title-1.md;
+    # fourfold SYNTHETIC labeling; fnv goldens in the landing receipt).
+    if [ "$SUBJECT" = title-genuine ]; then
+      echo "  title-genuine UNAVAILABLE: era Title_eng supply not staged (subject is conditional on local_assets by design)" >&2
+      echo "  (exit 3; not a render failure)" >&2
+      exit 3
+    fi
+    TGVM="$LOGO_ASSETS/title_synth.gvm"
+    if [ ! -f "$TGVM" ]; then
+      echo "  title-synth UNAVAILABLE: $TGVM not present (synthetic pair, gen docs/p3-synth-title-1.md)" >&2
+      echo "  (exit 3; not a render failure)" >&2
+      exit 3
+    fi
+    export GX_TITLE_GVM="$TGVM"
+    export GX_TITLE_SYNTHETIC=1
   fi
   if [ "$SUBJECT" = frames-genuine ]; then
     # L8 frames supply (docs/p2-frames-1.md §3/§5): decompressed logo_e GVM
@@ -227,6 +246,8 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
     DRIVER="$R/build/gxdl/bin/gx_dl"; DUMP=/tmp/dl_dump.ppm
   elif [ "$SUBJECT" = menu ]; then
     DRIVER="$R/build/gxdl/bin/gx_menu"; DUMP=/tmp/menu_dump.ppm; WINNAME=gx_menu
+  elif [ "$SUBJECT" = title-synth ]; then
+    DRIVER="$R/build/gxdl/bin/gx_title"; DUMP=/tmp/title_dump.ppm; WINNAME=gx_title
   else
     DRIVER="$R/build/gxdl/bin/gx_logo"; DUMP=/tmp/logo_dump.ppm
     [ "$SUBJECT" = frames-genuine ] && WINNAME=gx_logo
@@ -333,6 +354,7 @@ while : ; do
   case "$SUBJECT" in
     window)              iter_window $i ;;
     frames-genuine|menu) iter_frames $i ;;
+    title-synth|title-genuine) iter_dump $i ;;
     *)                   iter_dump $i ;;
   esac
   if [ "${HOLD%.*}" -gt 0 ] 2>/dev/null; then

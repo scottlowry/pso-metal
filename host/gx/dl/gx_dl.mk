@@ -29,11 +29,12 @@ OBJCFLAGS := -fobjc-arc -g -Wall -D_DARWIN_C_SOURCE -I$(BRINGUP)/include \
              -I$(GXDIR) -I$(DLDIR) -isysroot $(SDK) -target $(LINK_TARGET)
 FRAMEWORKS := -framework Foundation -framework AppKit -framework Metal -framework QuartzCore
 
-.PHONY: all clean logo logo-av1 menu
+.PHONY: all clean logo logo-av1 menu title
 all: $(BIN)/gx_dl
 logo: $(BIN)/gx_logo
 logo-av1: $(BIN)/gx_logo_av1
 menu: $(BIN)/gx_menu
+title: $(BIN)/gx_title
 
 # ---- P2-BA V4: LOGO VISIBLE binary (docs/p2-v-wave.md) ----
 # Era-chain objects come from the bringup fragment (sub-make; the WAIVER_HDR
@@ -119,6 +120,17 @@ $(OUT)/gx_menu_driver.o: $(DLDIR)/gx_menu_driver.cpp $(DLDIR)/gx_menu_dl.h \
 	clang++ $(MENUXXFLAGS) -c -o $@ $<
 
 $(BIN)/gx_menu: $(OUT)/gx_menu_driver.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o \
+        $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o | $(BIN)
+	clang++ -target $(LINK_TARGET) -o $@ $^ $(FRAMEWORKS)
+
+# ---- P3-T4-synth: title driver (docs/p3-t4-synth-presheet-2.md §2 H-C; the
+# menu-row grammar cloned, same link-object family, NO INPUT_OBJS — T5 stop-5;
+# frame-driven wave, input legs are walk-lane work). ----
+$(OUT)/gx_title_driver.o: $(DLDIR)/gx_title_driver.cpp $(DLDIR)/gx_title_dl.h \
+        $(DLDIR)/gx_dl.h $(GXDIR)/gx_era.h $(BRINGUP)/pso_bringup.h | $(OUT)
+	clang++ $(MENUXXFLAGS) -c -o $@ $<
+
+$(BIN)/gx_title: $(OUT)/gx_title_driver.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o \
         $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^ $(FRAMEWORKS)
 # NOTE: gx_dl.o/gx_dl_metal.o/gx_dl_driver.o rules unchanged above; the
