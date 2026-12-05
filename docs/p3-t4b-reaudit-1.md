@@ -115,3 +115,4 @@ Composite/capture/canvas trio pins + L9-C2 fnv + G1/H1/F1 family: present in com
 No stamps fired; no dispatch; no build; no preview; no trio edit.
 
 *Claims==stat: docs/p3-t4b-reaudit-1.md*
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A): docs/p3-t4b-reaudit-1.md:61 needle "alternation intact; `title` == 0" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**

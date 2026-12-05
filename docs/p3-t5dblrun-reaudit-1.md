@@ -186,3 +186,4 @@ pathspec add was exactly `docs/p3-t5dblrun-reaudit-1.md`; the sweep was not perf
 lane neither edited nor removed it. The in-flight sibling docs `p3-t2-wakeprep-1.md`, `p3-runbook-precheck-1.md`,
 `p3-title-naming-evidence-1.md`, `p3-dispatch-pack-2.md` remained untouched. Claims==stat law: this file's own
 pathspec was clean; the sibling file's presence is a race, not a claim.
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A): docs/p3-t5dblrun-reaudit-1.md:25 needle "0 (six-subject case `:54`, no title)" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**

@@ -111,3 +111,4 @@ Frames suite `24/24 · exit 37/37 · settled 25/25` (T4 §5 / T5 §7 / consolida
 - `docs/p3-t45-post-land-recheck-1.md` (m3u lane) — ABSENT at HEAD; arm cards' EXPLICIT pointer NOT satisfied by this doc.
 
 *Claims==stat: docs/p3-t45-postland-1.md (1 file)*
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A): docs/p3-t45-postland-1.md:57 needle "alternation text count==3 across file (:6 comment / :54 case / :55 usage echo), per-line count==1 each" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**

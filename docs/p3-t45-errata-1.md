@@ -222,3 +222,4 @@ This errata **adopts and supersedes** the post-landing recheck's FAIL verdicts �
 - Era-color §2 witness row 9 (222,222,222,255) — adopted CONFIRMED from the postland recheck; not re-derived here (postland method, adopted).
 
 *Claims==stat: docs/p3-t45-errata-1.md (1 file)*
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A): docs/p3-t45-errata-1.md:126 needle "— brand-knob NOT first-lander yet)" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**

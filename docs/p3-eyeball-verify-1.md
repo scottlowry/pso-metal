@@ -225,3 +225,4 @@ working tree never read as source; disc paths never printed; local_assets path-c
 this file. Scott Lowry identity. AI-assisted work, human reviewer/submitter Scott Lowry.
 
 *Claims==stat: docs/p3-eyeball-verify-1.md (1 file)*
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A, RE-ANCHOR :110→:108 CONFIRMED): docs/p3-eyeball-verify-1.md:110 needle ":54-55" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**

@@ -147,3 +147,4 @@ oldpol-switch §2.5 R-c-zone note: the switch's menu env-read site (:416-420 pre
 - No kanban. Disc paths never printed. Identity Scott Lowry <Scott@ScottLowry.net>.
 
 *Claims==stat: docs/p3-postland-anchor-1.md (1 file)*
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A): docs/p3-postland-anchor-1.md:88 needle "first-lander alternation →" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**

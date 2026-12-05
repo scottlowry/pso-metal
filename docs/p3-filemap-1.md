@@ -248,3 +248,4 @@ BK brief §4.3 says "No new CHECKs anywhere: driver total stays 42" and §5 says
 - 0.4964 == 0 at basis HEAD — E2's comment insert carries TI 0.2625 / CANARY 0.6851 (exact vs predicted) but not the 0.4964 midpoint cite. R-c's P7 (0.4964 ≥1) is not satisfiable at this HEAD — flag to the integrator.
 
 *Claims==stat: docs/p3-filemap-1.md*
+**STAMP-FLIP6-SUBJ-1 (2026-12-05, post-T4-landing, wave 2026-12-05-A): docs/p3-filemap-1.md:78 needle "pre-BK the alternation is the original six subjects" SUPERSEDED — alternation now 8 subjects `window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine`; case-line per-line count==1; new-needle count==3 across file; landing `b63f51a` P3-T4SYNTH-SEAT-1. Re-check: git show HEAD:host/gx/preview/preview.sh | grep -cF 'window|dl|menu|logo|logo-genuine|frames-genuine|title-synth|title-genuine' → 3.**
