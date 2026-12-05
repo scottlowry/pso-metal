@@ -31,12 +31,12 @@ not a build log.
   anchor reproduces at 92b3b0a by NEEDLE quote; stamp line-cites void — live: elif :119,
   dispatch :226-233, loop case :333-336, R-c hunk :189-214 byte-identical; exit-2 grammar now
   **4** (BK BRAND guard @:57), seam cites :174/:202-203, waiver live `b98aea33`, k4 pin =
-  landing-receipt duty); F8.G2-G5 **LANDED** 2026-12-03 (`d664b3e`..`d6be905`, 6 commits, font_test.cpp-only band; G2 R2->F9, R3 seam->287, G4 R6 blob-decision open; integrator confirm: font_test rc=0 F1-F8 GREEN 16 canaries TRIP, canon Δ0 by construction); ship-queue NP1/C1 per-PR words (drafts
+  landing-receipt duty); **T4-synth LANDED** (P3-T4SYNTH-SEAT-1 — subject anchor; `b63f51a` at application): alternation 6→8 (`title-synth|title-genuine`); exit-2 stays 4 / exit-3 11→13 (wake re-measure 11 pre-splice; 2 new title supply-absent blocks; sheet 9→10/11 projected from stale face-9 — DISCLOSED, never silently re-pinned); k4 pin 12 anchored / 13 naive + SG-3 wire-stream golden 0x8FC69B98A8E487A7 in landing receipt; canon meters Δ0 (hg3 68/67 · logo 47/41 · menu 9/8); gitlink 1c467e8cf6 UNCHANGED; waiver b98aea33 unmoved; Title_eng supply STAGED 2026-12-05 — Era-asset gate below); F8.G2-G5 **LANDED** 2026-12-03 (`d664b3e`..`d6be905`, 6 commits, font_test.cpp-only band; G2 R2->F9, R3 seam->287, G4 R6 blob-decision open; integrator confirm: font_test rc=0 F1-F8 GREEN 16 canaries TRIP, canon Δ0 by construction); ship-queue NP1/C1 per-PR words (drafts
   `fleet/pr-bodies-20261203/`, collision-audit CLEAN M6; offsets re-derived @`f76e1a061b`
   2026-12-04 after #440 reformat voided all prior line numbers).
 - **Chain beyond T2** — T3 `eb8affe`, BK `203f05b`, T6a `baa7656` ALL LANDED (the old
-  "parked behind T2" framing is retired); remaining rungs T4-synth (**READY — seat armed
-  2026-12-04**) → T5-synth/T5-capture (wake-prep/arm cards
+  "parked behind T2" framing is retired); remaining rungs T5-synth/T5-capture (T4-synth LANDED
+  P3-T4SYNTH-SEAT-1 `b63f51a` 2026-12-05; wake-prep/arm cards
   `1bade09`, `8bbe068`, `ca78ba8`, `e17e498`, `6865867` remain the dispatch table;
   2026-12-04 gap flag: neither T5 sub-rung has a dedicated arm card — generic
   `p3-t5-arm-1.md` names neither).
@@ -49,10 +49,14 @@ not a build log.
 Title_eng.prs / Title_eng.gvm (full-look title; T4/T5 genuine capture) and
 the R-c chrome trio (f256_hyouji.prs / f256_hyouji_b.gvp /
 b256_mainmenu.gvp — authenticity-only, non-blocking) are **owner-supplied
-bytes** required for era-true pixels. Title_eng is the top blocker. Synth
-legs stay legal; genuine-pixel acceptance stays gated on this supply.
+bytes** required for era-true pixels. Title_eng WAS the top blocker —
+**STAGED locally 2026-12-05** (integrator supply; file-drop gate SATISFIED — verbatim
+receipt below). Synth legs stay legal; genuine-pixel acceptance stays owner-eyeball
+gated (A2/A3 footage rows unchanged).
 Title_eng.prs/.gvm remain CONSUMABLE as-is (loader decodes PRS streams —
 REFRESH-2 law): file drop only, zero host code pending.
+
+> **Integrator supply update (2026-12-05 — verbatim, fleet/cards-20261204/D-M6-b-supply-asks.md §Integrator supply update):** Row 1 (A1 Title_eng.prs): OPEN -> **LOCALLY AVAILABLE**. Staged by integrator from the pinned era image via the established line `dtk vfs cp --no-decompress <pinned game.iso>:files/Title_eng.prs -> host/bringup/local_assets/` (disc paths per standing law). Receipt: raw 294,586 B fnv1a64 0xF2BAFD5ABFA9500A; era-decoder walk OK, decompressed 984,192 B <= 0x100000 budget; GVMH magic @0. Bytes stay gitignored, never committed. Genuine-capture lane (T5 stage-2) unblocked by this; A2/A3 footage rows unchanged (owner images).
 
 ## Upstream posture
 
@@ -80,8 +84,10 @@ AI-assisted; every gate row cites its ledger commit.
 
 ## Not yet
 
-T4-synth/T5-synth/T5-capture (chain-gated; T4 seat in flight); full-look title and
-genuine capture (Title_eng-gated); owner eyeball (post-queue review);
+T5-synth/T5-capture (chain-gated; T4-synth LANDED P3-T4SYNTH-SEAT-1 `b63f51a`;
+T5 arm-card GAP per E14 still open — no dedicated arm cards); full-look title and
+genuine capture (Title_eng supply STAGED 2026-12-05 — file-drop gate met; T5-capture
++ owner-eyeball acceptance pending); owner eyeball (post-queue review);
 pin bump (SEAT-D decision owner-open, band unheld); T9c mode-select (post-chain,
 definition-pending, owner-supply gated).
 
@@ -104,4 +110,12 @@ definition-pending, owner-supply gated).
 - NP1/C1 offset re-derivation COMPLETE at `f76e1a061b` (D-H2: 67 rows re-measured, H13/M1 line numbers superseded).
 - PARKS METERING RECLASSED (A1 double-check): "live sub-100 park score" claims are STALE — 0 of 27,572 function rows have fuzzy<100 in BOTH banked f9-tip reports; park branch-name score tokens (97.73, 99.63, …) are historical naming, not meters (the meter is fuzzy==100, tools/progress_map.py:98). Park-ladder true-price adjudication in flight (D-H6).
 - T4-synth precheck re-tick CLOSED **READY** (D-H9): every splice anchor reproduces at 92b3b0a by needle quote; six seat deltas embedded in the seat brief. T5-synth/T5-capture arm-card GAP flagged (E14): no dedicated arm cards exist.
+  - (SUPERSEDED 2026-12-05 by T4-synth LANDED P3-T4SYNTH-SEAT-1 `b63f51a` — D-H23-b REFRESH-7)
 - Fleet posture: 17-lane tiered paper fleet (Ornith easy / Qwen4:high medium+hard / ThinkingCap:xhigh double-check on m3u+m5u) live since 20:49 PST; last CODE landing remains F8.G2-G5 (`d6be905`); this REFRESH is a doc-only commit.
+
+## STATUS-REFRESH-7 (2026-12-05, integrator; wave 2026-12-05-A — T4-synth landing + Title_eng supply staging; zero-build doc band; receipts named by deliverable — fleet/ is git-excluded)
+- T4-synth LANDED — `b63f51a` (P3-T4SYNTH-SEAT-1, subject anchor): alternation 6→8 (`title-synth|title-genuine`); exit-2 stays 4 / exit-3 11→13 (wake re-measure 11 pre-splice; 2 new title supply-absent blocks; sheet 9→10/11 projected from stale face-9 — DISCLOSED, never silently re-pinned); k4 pin 12 anchored / 13 naive (NEVER the 13 post-genuine semantic total — 12 checks incl SG-4-partial; +1 naive = macro def, menu 9/8 class) + SG-3 wire-stream golden 0x8FC69B98A8E487A7 in landing receipt; canon meters Δ0 (hg3 68/67 · logo 47/41 · menu 9/8); R-c hunk :189-214 byte-identical vs wake face (diff empty); gitlink 1c467e8cf6 UNCHANGED; waiver b98aea33 unmoved; claims==stat per landing body; suite = canonical 52e302d split 10/10 EXIT=0 (full-run step-1 rc=2 = W-10 input-TU KEEP class); preview dl rc=0, title-synth rc=0 12/12, title-genuine rc=3 loud-UNAVAILABLE by design; window rc=4 TCC known-mode.
+- Title_eng supply STAGED (A1 file-drop gate SATISFIED, 2026-12-05): raw 294,586 B fnv1a64 0xF2BAFD5ABFA9500A; era-decoder walk OK, decompressed 984,192 B <= 0x100000 budget; GVMH magic @0; bytes gitignored, never committed. Verbatim source: fleet/cards-20261204/D-M6-b-supply-asks.md §Integrator supply update. Genuine-capture lane (T5 stage-2) unblocked; A2/A3 footage rows unchanged (owner images).
+- Flip-stamp batch: 37 §3.1 rows applied post-landing — 32 STAMP + 1 RE-ANCHOR (p3-eyeball-verify-1.md :110→:108) + 4 SKIP (2 HISTORICAL, 2 P6-⚠COND); keyed to fleet/cards-20261204/D-H17-b/verify-results.json; pre-ink set = D-H23-b.
+- T5-synth/T5-capture next (chain-gated); T5 arm-card GAP per E14 still open — no dedicated arm cards.
+- This REFRESH is a doc-only band: commit 1 = docs/STATUS.md + README.md (reconcile-in-place); commit 2 = the 21 stamped ledger docs (append-only flip stamps). Zero pushes from the drafting lane; integrator pushes per D-H14-b §3.
