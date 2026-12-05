@@ -471,6 +471,37 @@ static void gt_layer_rings(int f) {
     }
 }
 
+static void gt_layer_pulse(int f) {   /* era TTitleBackground::draw_title_background_pulse :26-51 (N2 census item 3): additive tex12, only n=f%300 in [150,170]; t=(n-150)/20; c=255*(1-t) gray-white; rect center (320,200) half=268.8*t; uv (0.57421875,0)-(0.82421875,0.25) */
+    int n = f % 300;
+    if (n < 150 || n > 170) return;
+    int t12 = 12; if (t12 >= 21 || !g_gtex_rgba[t12]) return;
+    double t = (double)(n - 150) / 20.0;
+    unsigned c = (unsigned)((s32)(255.0f * (float)(1.0 - t)));
+    double half = 0.5 * (128.0 * (4.2 * t));
+    unsigned W = g_gtex_w[t12], H = g_gtex_h[t12];
+    int ix0 = (int)(320.0 - half), ix1 = (int)(320.0 + half);
+    int iy0e = (int)(200.0 - half), iy1e = (int)(200.0 + half);   /* era y-up */
+    if (ix0 < 0) ix0 = 0; if (ix1 > 639) ix1 = 639;
+    for (int sy = 479 - iy1e; sy <= 479 - iy0e; sy++) {
+        if (sy < 0 || sy > 479) continue;
+        double py = 479.0 - (double)sy;                            /* era y */
+        for (int sx = ix0; sx <= ix1; sx++) {
+            double u = ((double)sx - (320.0 - half)) / (2.0 * half);
+            double v = (py - (200.0 - half)) / (2.0 * half);
+            if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
+            long tx = (long)((0.57421875 + u * (0.82421875 - 0.57421875)) * (double)W);
+            long ty = (long)(v * 0.25 * (double)H);
+            if (tx >= (long)W) tx = W - 1; if (ty >= (long)H) ty = H - 1;
+            const unsigned char *p = g_gtex_rgba[t12] + ((size_t)ty * W + (size_t)tx) * 4;
+            unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
+            unsigned va = d[0] + p[0] * c / 255, vb = d[1] + p[1] * c / 255, vc = d[2] + p[2] * c / 255;
+            d[0] = (unsigned char)(va > 255 ? 255 : va);
+            d[1] = (unsigned char)(vb > 255 ? 255 : vb);
+            d[2] = (unsigned char)(vc > 255 ? 255 : vc);
+        }
+    }
+}
+
 static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
                                  unsigned **ws_out, unsigned **hs_out,
                                  const unsigned char ***tp_out, unsigned *nd_out) {
@@ -480,8 +511,10 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
     s32 AA = gx_title_color0_byte(f);
     gt_canvas_clear();
     gt_layer_tiles(13, 0);                       /* base frames: COPY (begin_screen_draw mode 0) */
+    gt_layer_pulse(f);                           /* flash quad, only f%300∈[150,170] (era :126, no-op at f=120) */
     gt_layer_tiles(3, 2);                        /* alpha layer: NORMAL src-alpha blend (set_default_alpha_blend — era :127; NOT additive) */
     gt_layer_rings(f);                           /* orbit seal + rings: ADDITIVE tinted (era :128) */
+    gt_layer_record10(AA);                       /* PRESS START wave (menu pass, era TTitleMenu) */
     {                                                            /* TTitleLogo halves (TitleTextures.cpp :22-42): tex1 x64..320, tex2 x320..576, y61..317, uv 0..1, depth 0.1 */
         const int lgx[2] = { 64, 320 };
         for (int q = 0; q < 2; q++) {
@@ -498,7 +531,6 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
                 }
         }
     }
-    gt_layer_record10(AA);                       /* PRESS START wave   */
     const double pxq[4] = { 0, 0, 640, 640 }, pyq[4] = { 0, 480, 480, 0 };
     const float su[4] = { 0, 0, 1, 1 }, tv[4] = { 0, 1, 1, 0 };
     const int qtri[6] = { 0, 1, 2, 0, 2, 3 };
