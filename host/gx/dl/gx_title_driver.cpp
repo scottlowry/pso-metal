@@ -341,6 +341,30 @@ static int gt_menu_row_lit(unsigned *lit) {
  * two-source gate. */
 static unsigned char g_canvas[640 * 480 * 4];
 
+/* GT-PASS3: era hardware bilinear, deterministic integer law (8.8 taps,
+ * centers-then-clamp; GX texels live at (i+0.5)/W). Mirror MUST replicate. */
+#include <math.h>
+static unsigned gt_clampil(long v, long m) { return (unsigned)(v < 0 ? 0 : (v > m ? m : v)); }
+static void gt_sample(int t, double un, double vn, unsigned char out[4]) {
+    const unsigned W = g_gtex_w[t], H = g_gtex_h[t];
+    const unsigned char *tp = g_gtex_rgba[t];
+    double s = un * (double)W - 0.5, r = vn * (double)H - 0.5;
+    long x0 = (long)floor(s), y0 = (long)floor(r);
+    long fx = (long)((double)(x0 + 1) - s >= 1.0 ? 0 : (((s - (double)x0) * 256.0) + 0.5));
+    if (fx > 256) fx = 256; if (fx < 0) fx = 0;
+    long fy = (long)((double)(y0 + 1) - r >= 1.0 ? 0 : (((r - (double)y0) * 256.0) + 0.5));
+    if (fy > 256) fy = 256; if (fy < 0) fy = 0;
+    unsigned xa = gt_clampil(x0, (long)W - 1), xb = gt_clampil(x0 + 1, (long)W - 1);
+    unsigned ya = gt_clampil(y0, (long)H - 1), yb = gt_clampil(y0 + 1, (long)H - 1);
+    for (int c = 0; c < 4; c++) {
+        unsigned a00 = tp[(size_t)ya * W * 4 + (size_t)xa * 4 + c], a01 = tp[(size_t)ya * W * 4 + (size_t)xb * 4 + c];
+        unsigned a10 = tp[(size_t)yb * W * 4 + (size_t)xa * 4 + c], a11 = tp[(size_t)yb * W * 4 + (size_t)xb * 4 + c];
+        unsigned top = (a00 * (unsigned)(256 - fx) + a01 * (unsigned)fx + 128u) >> 8;
+        unsigned bot = (a10 * (unsigned)(256 - fx) + a11 * (unsigned)fx + 128u) >> 8;
+        out[c] = (top * (unsigned)(256 - fy) + bot * (unsigned)fy + 128u) >> 8;
+    }
+}
+
 static void gt_canvas_clear(void) {
     for (size_t i = 0; i < sizeof g_canvas; i += 4) { g_canvas[i] = g_canvas[i+1] = g_canvas[i+2] = 0; g_canvas[i+3] = 255; }
 }
@@ -354,11 +378,9 @@ static void gt_layer_tiles(int base, int mode) {         /* 0 copy / 1 add / 2 s
             unsigned sy = y0 + py; if (sy >= 480) break;
             for (unsigned px = 0; px < qw; px++) {
                 unsigned sx = x0 + px; if (sx >= 640) break;
-                unsigned tx = (unsigned)((double)px / qw * g_gtex_w[t]);
-                unsigned ty = (unsigned)((double)py / qh * g_gtex_h[t]);
-                if (tx >= g_gtex_w[t]) tx = g_gtex_w[t] - 1;
-                if (ty >= g_gtex_h[t]) ty = g_gtex_h[t] - 1;
-                const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * g_gtex_w[t] + tx) * 4;
+                double uu = ((double)px + 0.5) / (double)qw, vv = ((double)py + 0.5) / (double)qh;
+                unsigned char sp[4]; gt_sample(t, uu, vv, sp);
+                const unsigned char *p = sp;
                 unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
                 if (mode == 1) {
                     for (int c = 0; c < 3; c++) { unsigned v = d[c] + p[c]; d[c] = (unsigned char)(v > 255 ? 255 : v); }
@@ -384,10 +406,8 @@ static void gt_layer_record10(int AA) {
         for (int px = 0; px < qw; px++) {
             int sx = x0 + px; if (sx < 0 || sx >= 640) continue;
             double u = u0 + (u1 - u0) * ((px + 0.5) / qw), v = v0 + (v1 - v0) * ((py + 0.5) / qh);
-            unsigned tx = (unsigned)(u * g_gtex_w[t]), ty = (unsigned)(v * g_gtex_h[t]);
-            if (tx >= g_gtex_w[t]) tx = g_gtex_w[t] - 1;
-            if (ty >= g_gtex_h[t]) ty = g_gtex_h[t] - 1;
-            const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * g_gtex_w[t] + tx) * 4;
+            unsigned char sp[4]; gt_sample(t, u, v, sp);
+            const unsigned char *p = sp;
             unsigned sa = (unsigned)p[3] * (unsigned)AA;               /* 0..65025 */
             unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
             for (int c = 0; c < 3; c++)
@@ -440,10 +460,8 @@ static void gt_ring_quad(int t, float u0, float v0, float uw, float vh, float cx
             double u = (dx * qcy - dy * qcx) / qdet;
             double v = (qbx * dy - qby * dx) / qdet;
             if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
-            long tx = (long)((double)u0 + u * (double)uw * (double)W);
-            long ty = (long)((double)v0 + v * (double)vh * (double)H);
-            if (tx >= (long)W) tx = W - 1; if (ty >= (long)H) ty = H - 1;
-            const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * W + (size_t)tx) * 4;
+            unsigned char sp[4]; gt_sample(t, (double)u0 + u * (double)uw, (double)v0 + v * (double)vh, sp);
+            const unsigned char *p = sp;
             unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
             unsigned a = (unsigned)p[0] * (unsigned)tr / 255;   /* modulate by vertex color */
             unsigned b2 = (unsigned)p[1] * (unsigned)tg / 255;
@@ -489,10 +507,8 @@ static void gt_layer_pulse(int f) {   /* era TTitleBackground::draw_title_backgr
             double u = ((double)sx - (320.0 - half)) / (2.0 * half);
             double v = (py - (200.0 - half)) / (2.0 * half);
             if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
-            long tx = (long)((0.57421875 + u * (0.82421875 - 0.57421875)) * (double)W);
-            long ty = (long)(v * 0.25 * (double)H);
-            if (tx >= (long)W) tx = W - 1; if (ty >= (long)H) ty = H - 1;
-            const unsigned char *p = g_gtex_rgba[t12] + ((size_t)ty * W + (size_t)tx) * 4;
+            unsigned char sp[4]; gt_sample(t12, 0.57421875 + u * (0.82421875 - 0.57421875), v * 0.25, sp);
+            const unsigned char *p = sp;
             unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
             unsigned va = d[0] + p[0] * c / 255, vb = d[1] + p[1] * c / 255, vc = d[2] + p[2] * c / 255;
             d[0] = (unsigned char)(va > 255 ? 255 : va);
@@ -511,7 +527,7 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
     s32 AA = gx_title_color0_byte(f);
     gt_canvas_clear();
     gt_layer_tiles(13, 0);                       /* base frames: COPY (begin_screen_draw mode 0) */
-    gt_layer_pulse(f);                           /* flash quad, only f%300∈[150,170] (era :126, no-op at f=120) */
+    gt_layer_pulse(f);                           /* PASS-3 era-source FINAL: render() passes the animating `frame` member (run_task: frame++) to BOTH pulse and rings — P6's "constant 8" reading REJECTED by git show at pin (TTitleBackground.cpp render body). Pulse fires n=f%300 in [150,170]; global-YAVG footprint is small because tex12 sub-rect is mostly dark sparse highlights. */
     gt_layer_tiles(3, 2);                        /* alpha layer: NORMAL src-alpha blend (set_default_alpha_blend — era :127; NOT additive) */
     gt_layer_rings(f);                           /* orbit seal + rings: ADDITIVE tinted (era :128) */
     gt_layer_record10(AA);                       /* PRESS START wave (menu pass, era TTitleMenu) */
@@ -550,7 +566,7 @@ static unsigned long long gt_canvas_fnv(void) { return fnv1a64(g_canvas, sizeof 
 /* CPU-model canvas readout: GPU must write canvas bytes verbatim (opaque
  * plate, identity uv mapping). Two-source pin: python mirror of the integer
  * compositing laws fnv1a64(canvas) at the final frame. */
-#define GT_CANVAS_FNV_F120 0x58FF5D425C2C8131ull  /* python mirror t4seat/py_canvas_mirror2.py same-turn (post-ring compositor: base13 copy + base3 src-alpha + additive f32-rotate rings + logo halves + record10); 0-mismatch byte compare 2026-12-05 */
+#define GT_CANVAS_FNV_F120 0x62F433A25AFC1C37ull  /* python mirror t4seat/py_canvas_mirror4.py same-turn (PASS-3 bilinear law: all samplers via 8.8-tap center-convention filter); 0-mismatch byte compare 1,228,800 B 2026-12-05 */
 
 /* ---------------- plate frame composition (H-B law) ------------------------
  * quad (193,338)-(449,370), uv (0,0)-(255/256,31/256), color0 = white ink,
