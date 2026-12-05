@@ -341,6 +341,14 @@ static int gt_menu_row_lit(unsigned *lit) {
  * two-source gate. */
 static unsigned char g_canvas[640 * 480 * 4];
 
+/* MENU-PASS1 (model knob, disclosed: capture/acceptance aid, not era input state —
+ * era drives menu_open from the TTitleScene state machine; real input wiring is a
+ * later rung): GX_TITLE_MENU=1 renders state 1 (rows 11-14 + cursor bar per era
+ * TTitleMenu.cpp:97-117 @1c467e8c), default 0 = attract unchanged.
+ * GX_TITLE_CURSOR selects bar piece-set c 0..3 (record bases {15,19,23}+c). */
+static int g_menu_open = 0;
+static int g_menu_cursor = 0;
+
 /* GT-PASS3: era hardware bilinear, deterministic integer law (8.8 taps,
  * centers-then-clamp; GX texels live at (i+0.5)/W). Mirror MUST replicate. */
 #include <math.h>
@@ -412,6 +420,67 @@ static void gt_layer_record10(int AA) {
             unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
             for (int c = 0; c < 3; c++)
                 d[c] = (unsigned char)(((unsigned)p[c] * sa + (unsigned)d[c] * (65025u - sa) + 32512u) / 65025u);
+        }
+    }
+}
+
+/* MENU-PASS1: rows 11-14, era TTitleMenu.cpp:99-104 (records 11..14 loop, untinted
+ * 0x20 white quads @ (193,300/332/364/396) 256x32 — landed table gx_title_dl.h).
+ * Clone of the proven record10 src-alpha integer law with AA=255 fixed. */
+static void gt_layer_menu_row(int mi) {
+    const GxTitleSprite *rr = &gx_title_lobby_records[mi];
+    const GxTitleTexAnim *an = &gx_title_sprite_frames[mi];
+    int t = an->sh_tname;
+    if (t < 0 || t >= 21 || !g_gtex_rgba[t]) return;
+    int x0 = (int)rr->x, y0 = (int)rr->y, qw = an->anm_w, qh = an->anm_h;
+    double u0 = an->tex_ofsx / 256.0, u1 = an->tex_w / 256.0;      /* tex_w/tex_h = far corner, NOT size */
+    double v0 = an->tex_ofsy / 256.0, v1 = an->tex_h / 256.0;
+    for (int py = 0; py < qh; py++) {
+        int sy = y0 + py; if (sy < 0 || sy >= 480) continue;
+        for (int px = 0; px < qw; px++) {
+            int sx = x0 + px; if (sx < 0 || sx >= 640) continue;
+            double u = u0 + (u1 - u0) * ((px + 0.5) / qw), v = v0 + (v1 - v0) * ((py + 0.5) / qh);
+            unsigned char sp[4]; gt_sample(t, u, v, sp);
+            unsigned sa = (unsigned)sp[3] * 255u;                   /* AA=255 fold of record10's sa=p3*AA double-scale law (0..65025) */
+            unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
+            for (int c = 0; c < 3; c++)
+                d[c] = (unsigned char)(((unsigned)sp[c] * sa + (unsigned)d[c] * (65025u - sa) + 32512u) / 65025u);
+        }
+    }
+}
+
+/* MENU-PASS1: cursor bar = THREE texture pieces, era law RESOLVED at pin
+ * TTitleMenu.cpp:107-111: record index = base + c for bases {15,19,23} (state 1;
+ * confirmed-state sets {27,31,35} are a later pass). Each record carries its own
+ * y (308/340/372/404 for c 0..3); sx=14.0f stretch lives in the landed table row.
+ * Additive law (P2-b proven class): dst += src*texelA/255 saturate 255 — MODEL
+ * rounding (era TEV accumulates; no era-hw counterpart for this CPU composite),
+ * mirrored EXACTLY by python two-source. */
+static void gt_layer_menu_cursor(int c) {
+    const int base[3] = { 15, 19, 23 };
+    for (int k = 0; k < 3; k++) {
+        int mi = base[k] + c;
+        const GxTitleSprite *rr = &gx_title_lobby_records[mi];
+        const GxTitleTexAnim *an = &gx_title_sprite_frames[mi];
+        int t = an->sh_tname;
+        if (t < 0 || t >= 21 || !g_gtex_rgba[t]) return;
+        int x0 = (int)rr->x, y0 = (int)rr->y;
+        int qw = (int)(an->anm_w * rr->sx), qh = (int)an->anm_h;   /* sx=14: 16 texels stretched across 224 px */
+        double u0 = an->tex_ofsx / 256.0, u1 = an->tex_w / 256.0;  /* far-corner UV rect (same law as rows) */
+        double v0 = an->tex_ofsy / 256.0, v1 = an->tex_h / 256.0;
+        for (int py = 0; py < qh; py++) {
+            int sy = y0 + py; if (sy < 0 || sy >= 480) continue;
+            for (int px = 0; px < qw; px++) {
+                int sxp = x0 + px; if (sxp < 0 || sxp >= 640) continue;
+                double u = u0 + (u1 - u0) * ((px + 0.5) / qw), v = v0 + (v1 - v0) * ((py + 0.5) / qh);
+                unsigned char sp[4]; gt_sample(t, u, v, sp);
+                unsigned sa = sp[3];
+                unsigned char *d = g_canvas + ((size_t)sy * 640 + sxp) * 4;
+                for (int ch = 0; ch < 3; ch++) {
+                    unsigned v2 = (unsigned)d[ch] + (((unsigned)sp[ch] * sa) / 255u);
+                    d[ch] = (unsigned char)(v2 > 255u ? 255u : v2);
+                }
+            }
         }
     }
 }
@@ -530,7 +599,18 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
     gt_layer_pulse(f);                           /* PASS-3 era-source FINAL: render() passes the animating `frame` member (run_task: frame++) to BOTH pulse and rings — P6's "constant 8" reading REJECTED by git show at pin (TTitleBackground.cpp render body). Pulse fires n=f%300 in [150,170]; global-YAVG footprint is small because tex12 sub-rect is mostly dark sparse highlights. */
     gt_layer_tiles(3, 2);                        /* alpha layer: NORMAL src-alpha blend (set_default_alpha_blend — era :127; NOT additive) */
     gt_layer_rings(f);                           /* orbit seal + rings: ADDITIVE tinted (era :128) */
-    gt_layer_record10(AA);                       /* PRESS START wave (menu pass, era TTitleMenu) */
+    { static int g_menu_env_init = 0;              /* env fixed per run: read once, so the SG-M probe's forced state survives re-render */
+      if (!g_menu_env_init) { const char *mo = getenv("GX_TITLE_MENU"), *mc = getenv("GX_TITLE_CURSOR");
+        g_menu_open = mo ? (atoi(mo) != 0) : 0;
+        g_menu_cursor = mc ? atoi(mc) : 0;
+        if (g_menu_cursor < 0 || g_menu_cursor > 3) g_menu_cursor = 0;
+        g_menu_env_init = 1; } }
+    if (!g_menu_open) {
+        gt_layer_record10(AA);                   /* PRESS START wave — state 0 ONLY (era :92-97; ERRATA E-F1) */
+    } else {
+        for (int mi = 11; mi <= 14; mi++) gt_layer_menu_row(mi);   /* atomic rows, same call (L1) */
+        gt_layer_menu_cursor(g_menu_cursor);                        /* additive bar texture (L3) */
+    }
     {                                                            /* TTitleLogo halves (TitleTextures.cpp :22-42): tex1 x64..320, tex2 x320..576, y61..317, uv 0..1, depth 0.1 */
         const int lgx[2] = { 64, 320 };
         for (int q = 0; q < 2; q++) {
@@ -567,6 +647,7 @@ static unsigned long long gt_canvas_fnv(void) { return fnv1a64(g_canvas, sizeof 
  * plate, identity uv mapping). Two-source pin: python mirror of the integer
  * compositing laws fnv1a64(canvas) at the final frame. */
 #define GT_CANVAS_FNV_F120 0x62F433A25AFC1C37ull  /* python mirror t4seat/py_canvas_mirror4.py same-turn (PASS-3 bilinear law: all samplers via 8.8-tap center-convention filter); 0-mismatch byte compare 1,228,800 B 2026-12-05 */
+#define GT_CANVAS_MENU_FNV_F120 0x43F7AE1E2EA11CAFull  /* MENU-PASS1 state-1 face (rows 11-14 atomic + cursor-0 additive bar, no record10): python mirror t4seat/py_canvas_mirror5.py, 0-mismatch byte compare 1,228,800 B 2026-12-05 */
 
 /* ---------------- plate frame composition (H-B law) ------------------------
  * quad (193,338)-(449,370), uv (0,0)-(255/256,31/256), color0 = white ink,
@@ -775,6 +856,46 @@ int main(void) {
         }
         CHECK(ok4,
           "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = era layer walk base13 copy + base3 src-alpha NORMAL blend + additive rotated rings (tex11/12, f32-rotate quad) + TTitleLogo halves + PRESS START record 10 wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
+        if (g_genuine) {
+            /* MENU-PASS1 SG-M probe: state-1 render at settled tick, row/bar/press
+             * windows per AUDIT-0 corrected geometry; canvas restored to attract
+             * immediately (the golden print + dumpbuf below must see state-0 face). */
+            const float *pvc; unsigned *pnv, *pws, *phs; const unsigned char **ptp; unsigned pnd;
+            int so = g_menu_open, sc = g_menu_cursor;   /* env-intended state to restore after probe */
+            g_menu_open = 1; g_menu_cursor = 0;
+            compose_genuine_frame(N - 1, &pvc, &pnv, &pws, &phs, &ptp, &pnd);  /* rc is plate-draw value, ignored like :808 caller; failed render shows up as zero counts below */
+            int smi_ok = 1;
+            int rowlit[4] = {0,0,0,0}, barlit[4] = {0,0,0,0}, presslit = 0;
+            for (int y = 0; y < 480; y++) {
+                for (int x = 190; x < 450; x++) {
+                    const unsigned char *q = g_canvas + ((size_t)y * 640 + x) * 4;
+                    unsigned r = q[0], g = q[1], b = q[2];
+                    if (x >= 193 && x < 449) {
+                        int rw = (y >= 300 && y < 428) ? (y - 300) / 32 : -1;
+                        if (rw >= 0 && rw < 4 && (r + g + b) / 3 > 160 && (r < g ? r : (g < b ? g : b)) > 120) rowlit[rw]++;
+                        if (y >= 338 && y < 371 && r > g + 25 && r > 80) presslit++;
+                    }
+                    if (r > g + 25 && r > 80) {
+                        int cband = (y - 308) / 32;
+                        if (cband >= 0 && cband < 4 && (y - 308) % 32 < 18) barlit[cband]++;
+                    }
+                }
+            }
+            int okm = smi_ok && rowlit[0] >= 30 && rowlit[1] >= 30 && rowlit[2] >= 30 && rowlit[3] >= 30
+                   && barlit[0] >= 400 && barlit[1] * 2 < barlit[0] && barlit[2] * 2 < barlit[0] && barlit[3] * 2 < barlit[0]
+                   && presslit == 0;
+            printf("  SG-M windows: rows=(%d,%d,%d,%d) bar=(%d,%d,%d,%d) press=%d\n",
+                   rowlit[0], rowlit[1], rowlit[2], rowlit[3], barlit[0], barlit[1], barlit[2], barlit[3], presslit);
+            CHECK(okm,
+              "SG-M1 menu state probe (GX_TITLE_MENU path): rows 11-14 text-mask lit >=30 px each band, cursor-0 additive bar warm-core >=400 with all neighbors under half (AUDIT-0 windows 308+32c, strict mask r>g+25&&r>80), PRESS band warm-core 0 while open (record10 state gate live)");
+            { unsigned long long mfnv = gt_canvas_fnv();   /* SG-M2: state-1 face byte-locked (full-canvas two-source, stricter than windows) */
+              printf("  SG-M menu canvas fnv1a64 = 0x%016llX\n", mfnv);
+              CHECK(mfnv == GT_CANVAS_MENU_FNV_F120,
+                "SG-M2 menu-face two-source golden: state-1 canvas fnv == python mirror t4seat/py_canvas_mirror5.py (0-mismatch byte compare same-turn)"); }
+            g_menu_open = so; g_menu_cursor = sc;                      /* restore env-intended face (attract in battery runs) */
+            compose_genuine_frame(N - 1, &pvc, &pnv, &pws, &phs, &ptp, &pnd);
+            if (gt_canvas_fnv() != GT_CANVAS_FNV_F120) printf("  MENU-RESTORE-DRIFT: attract fnv != golden after probe\n");
+        }
         if (g_genuine) printf("  canvas fnv1a64 (f=%d) = 0x%016llX\n", N - 1, gt_canvas_fnv());
         if (g_genuine && getenv("GX_TITLE_DUMPBUF")) { FILE *cf = fopen("/tmp/title_canvas.raw", "wb"); if (cf) { fwrite(g_canvas, 1, sizeof g_canvas, cf); fclose(cf); }
             for (int dbg = 13; dbg < 21; dbg++) if (g_gtex_rgba[dbg]) { char pp[64]; snprintf(pp, sizeof pp, "/tmp/gtex_%d.raw", dbg); FILE *tf = fopen(pp, "wb"); if (tf) { fwrite(g_gtex_rgba[dbg], 1, (size_t)g_gtex_w[dbg] * g_gtex_h[dbg] * 4, tf); fclose(tf); } } }
