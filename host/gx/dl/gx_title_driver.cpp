@@ -704,6 +704,7 @@ int main(void) {
         int N = ex ? atoi(ex) : 121;
         if (N < 121) N = 121;                                   /* full period floor — law, not default */
         const int ANCH[6] = { 0, 30, 60, 90, 119, 120 };
+        const int PULSE_ANCH[2] = { 160, 165 };   /* pulse crest (f%300 in [150,170]) — eyeball only */
         int eyeball = getenv("GX_TITLE_EYEBALL") != NULL;
         int bad = 0;
         for (int f = 0; f < N; f++) {
@@ -718,6 +719,10 @@ int main(void) {
             if (prc != 0) bad++;
             if (eyeball) for (int a = 0; a < 6; a++) if (f == ANCH[a]) {
                 char p[64]; snprintf(p, sizeof p, "/tmp/title_%s_f%d.png", g_genuine ? "genuine" : "synth", f);
+                gxh_dl_dump_png(p);
+            }
+            if (eyeball && g_genuine) for (int a = 0; a < 2; a++) if (f == PULSE_ANCH[a]) {
+                char p[64]; snprintf(p, sizeof p, "/tmp/title_genuine_f%d.png", f);
                 gxh_dl_dump_png(p);
             }
         }
