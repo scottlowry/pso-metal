@@ -1,4 +1,4 @@
-# STATUS — pso-metal (2026-12-02)
+# STATUS — pso-metal (2026-12-04)
 
 Public snapshot of the title-screen bring-up. Every number cites its landed
 ledger commit; values marked **RECEIPT** come from a landed commit message —
@@ -20,19 +20,26 @@ not a build log.
 - **Input** — hg3_input 17/17 with live teeth (wrong state cannot pass);
   `run.sh` rc=0, 14 distinct legs (RECEIPT, `b21b669`).
 
-## Chain status (supersedes prior "In flight" section — STATUS-REFRESH-5 + certify tick era, 2026-12-03)
+## Chain status (supersedes prior "In flight" section — STATUS-REFRESH-5 + certify tick era, 2026-12-03; chain rows re-normed 2026-12-04)
 
 - **T2 seat** — **LANDED `305c9e4`** (P3-T2-SEAT-1: era-verbatim `initialize_lobby_title_scene`
   supply, §9.1 loader + walk-line size-word seat-finding corrected, BRINGUP GREEN 15,
   hg3_trial 63/63, synth receipts two-source). The old "not yet landed" line was WRONG-stale.
 - **Actually pending**: era-bump decision **A/B for owner** (`fleet/cards-20261203/H3-bump-dossier.md`;
-  band pushed 2026-12-03 f9ed551→53e6c2c); T4-synth precheck re-tick post-certify (M12 in flight);
-  F8.G2-G5 **LANDED** 2026-12-03 (`d664b3e`..`d6be905`, 6 commits, font_test.cpp-only band; G2 R2->F9, R3 seam->287, G4 R6 blob-decision open; integrator confirm: font_test rc=0 F1-F8 GREEN 16 canaries TRIP, canon Δ0 by construction); ship-queue NP1/C1 per-PR words (drafts
-  `fleet/pr-bodies-20261203/`, collision-audit CLEAN M6).
+  band pushed 2026-12-03 f9ed551→53e6c2c; upstream since advanced to `f76e1a061b` — see
+  Upstream posture); **T4-synth precheck re-tick CLOSED READY** (2026-12-04: every splice
+  anchor reproduces at 92b3b0a by NEEDLE quote; stamp line-cites void — live: elif :119,
+  dispatch :226-233, loop case :333-336, R-c hunk :189-214 byte-identical; exit-2 grammar now
+  **4** (BK BRAND guard @:57), seam cites :174/:202-203, waiver live `b98aea33`, k4 pin =
+  landing-receipt duty); F8.G2-G5 **LANDED** 2026-12-03 (`d664b3e`..`d6be905`, 6 commits, font_test.cpp-only band; G2 R2->F9, R3 seam->287, G4 R6 blob-decision open; integrator confirm: font_test rc=0 F1-F8 GREEN 16 canaries TRIP, canon Δ0 by construction); ship-queue NP1/C1 per-PR words (drafts
+  `fleet/pr-bodies-20261203/`, collision-audit CLEAN M6; offsets re-derived @`f76e1a061b`
+  2026-12-04 after #440 reformat voided all prior line numbers).
 - **Chain beyond T2** — T3 `eb8affe`, BK `203f05b`, T6a `baa7656` ALL LANDED (the old
-  "parked behind T2" framing is retired); remaining rungs T4-synth (precheck re-tick
-  post-certify in flight, M12) → T5-synth/T5-capture (wake-prep/arm cards
-  `1bade09`, `8bbe068`, `ca78ba8`, `e17e498`, `6865867` remain the dispatch table).
+  "parked behind T2" framing is retired); remaining rungs T4-synth (**READY — seat armed
+  2026-12-04**) → T5-synth/T5-capture (wake-prep/arm cards
+  `1bade09`, `8bbe068`, `ca78ba8`, `e17e498`, `6865867` remain the dispatch table;
+  2026-12-04 gap flag: neither T5 sub-rung has a dedicated arm card — generic
+  `p3-t5-arm-1.md` names neither).
 - **Synth title pair** landed (`c317ce5`): a synthetic title GVM + slices
   JSON (gitignored local assets — silhouette/structural legs only, never
   era art).
@@ -44,6 +51,8 @@ the R-c chrome trio (f256_hyouji.prs / f256_hyouji_b.gvp /
 b256_mainmenu.gvp — authenticity-only, non-blocking) are **owner-supplied
 bytes** required for era-true pixels. Title_eng is the top blocker. Synth
 legs stay legal; genuine-pixel acceptance stays gated on this supply.
+Title_eng.prs/.gvm remain CONSUMABLE as-is (loader decodes PRS streams —
+REFRESH-2 law): file drop only, zero host code pending.
 
 ## Upstream posture
 
@@ -54,6 +63,9 @@ legs stay legal; genuine-pixel acceptance stays gated on this supply.
   `1c467e8cf6` / **#435 `89176df688` all MERGED upstream**. The single seat-clear bump fired per the land-or-die
   ruling; #435 IS a further upstream move at seat-clear — **bump decision OPEN for owner**
   (options A/B priced: `fleet/cards-20261203/H3-bump-dossier.md`; standing rec: this wave push band, then SEAT-D).
+  2026-12-04 update: **#436..#440 also MERGED**; origin/master == fork == `f76e1a061b`
+  (ls-remote read-back); **ZERO open upstream PRs** (verified by census) — no land-or-die
+  band-hold remains against a SEAT-D bump.
 - Waiver **`b98aea33`** current (re-stamped-with-proof by re-anchor seat-B `db9171c`: prior
   pin `53e555d8` scanned on the stale 8369a016f checkout; regen at tip==checkout is era
   truth; meter 2,558/1,553) — any other hash requires explicit owner OK.
@@ -68,9 +80,9 @@ AI-assisted; every gate row cites its ledger commit.
 
 ## Not yet
 
-T3/BK/T6a/T4-synth/T5-synth (chain-gated, wake-prepped); full-look title and
+T4-synth/T5-synth/T5-capture (chain-gated; T4 seat in flight); full-look title and
 genuine capture (Title_eng-gated); owner eyeball (post-queue review);
-pin bump (#432/#433 land-or-die); T9c mode-select (post-chain,
+pin bump (SEAT-D decision owner-open, band unheld); T9c mode-select (post-chain,
 definition-pending, owner-supply gated).
 
 ---
@@ -84,3 +96,12 @@ definition-pending, owner-supply gated).
 - **Chain position -- BK wake next**: BK (brand-knob) armed behind T3, **NOT dispatched** (`^P3-BRANDKNOB-LAND-1 == 0`); wake-prep landed (`docs/p3-bkt6a-wakeprep-1.md`, `51c812f`); T6a/T4-synth/T5-synth still PARKED behind BK.
 - **Predecessors all landed** (anchored greps): a3-fix E1+E2 `3f453c7`/`aad13b8`; R-c reseat `b21b669` (menu 19/19, trio 0 M); T2 seat `305c9e4` (initialize_lobby_title_scene loader).
 - **Title surface still 0** (re-grep live @HEAD `40584e19`): `GX_TITLE_SYNTHETIC` 2 lines / `GX_TITLE_GVM` 6 lines (loader grammar only, `hg3_trial_seam.cpp`); `gx_title_driver.cpp`/`gx_title_dl.h` absent (ls-tree 0); `k4` 0. No real title scene -- synth legs only; full-look still Title_eng-gated.
+
+## STATUS-REFRESH-6 (2026-12-04, integrator; facts from wave 2026-12-04 A/B lane deliverables — fleet/ is git-excluded, so receipts are named by deliverable, not commit)
+- Upstream `#436..#440` MERGED; tip `f76e1a061b` (#440 lint runner + clang-format CI, 2,293 files reformatted → ALL historical line-number cites in every sheet are void unless re-measured at the new tip). Fork mirror == tip. ZERO open upstream PRs (D-H8 pre-screen): the SEAT-D bump is purely an owner decision now.
+- KEYSTONE (D-H1, integrator-verified): `#435..#440` changed ZERO match outcomes — delta 27,572→27,572, new-exact 0, regressions 0; 123 functions re-homed at SAME addresses; −8 units = `#435` folds. Era world intact at the band edge.
+- Trio canonical faces (E1, grammar-named law: raw lines vs entries): era-pin `1c467e8cf6` = splits 10,641 / linked_units 1,784 raw = 1,782 entries / symbols 60,409 → tip `f76e1a061b` = 10,615 / 1,776 raw = 1,774 entries / 60,407. Symbols face delta (E11): 17 era-only / 15 tip-only / 60,392 common.
+- NP1/C1 offset re-derivation COMPLETE at `f76e1a061b` (D-H2: 67 rows re-measured, H13/M1 line numbers superseded).
+- PARKS METERING RECLASSED (A1 double-check): "live sub-100 park score" claims are STALE — 0 of 27,572 function rows have fuzzy<100 in BOTH banked f9-tip reports; park branch-name score tokens (97.73, 99.63, …) are historical naming, not meters (the meter is fuzzy==100, tools/progress_map.py:98). Park-ladder true-price adjudication in flight (D-H6).
+- T4-synth precheck re-tick CLOSED **READY** (D-H9): every splice anchor reproduces at 92b3b0a by needle quote; six seat deltas embedded in the seat brief. T5-synth/T5-capture arm-card GAP flagged (E14): no dedicated arm cards exist.
+- Fleet posture: 17-lane tiered paper fleet (Ornith easy / Qwen4:high medium+hard / ThinkingCap:xhigh double-check on m3u+m5u) live since 20:49 PST; last CODE landing remains F8.G2-G5 (`d6be905`); this REFRESH is a doc-only commit.
