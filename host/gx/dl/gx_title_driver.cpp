@@ -215,7 +215,7 @@ static void gt_rgb565(unsigned short v, unsigned char *o) {
     o[2] = (unsigned char)((v & 0x1F) * 255 / 31);
     o[3] = 255;
 }
-static void gt_cmpr_ti8x8(const unsigned char *px, unsigned char *dst, unsigned w, unsigned h) {
+static void gt_cmpr_ti8x8(const unsigned char *px, unsigned char *dst, unsigned w, unsigned h, int key3) {
     for (unsigned ty = 0; ty < h / 8; ty++)
     for (unsigned tx = 0; tx < w / 8; tx++)
     for (int b = 0; b < 4; b++) {
@@ -235,7 +235,14 @@ static void gt_cmpr_ti8x8(const unsigned char *px, unsigned char *dst, unsigned 
                 pal[2][c] = (unsigned char)((pal[0][c] + pal[1][c]) / 2);
                 pal[3][c] = 0;
             }
-            pal[2][3] = 255; pal[3][3] = 255;   /* OPAQUE BLACK landed law */
+            pal[2][3] = 255;
+            /* index-3 fate by format family (MEASURED 2026-12-05: 74.9% of
+             * 0x80E title-sheet blocks are 3-colour — the era alpha-compares
+             * them out (ChunkModelDraw :546 ref 0x1F); painting them opaque
+             * black produced the owner-reported black honeycomb):
+             *   key3=1 (0x80E, alpha-marked family): index-3 TRANSPARENT
+             *   key3=0 (0x0E plain): OPAQUE BLACK — the landed logo law      */
+            pal[3][3] = (unsigned char)(key3 ? 0 : 255);
         }
         unsigned bx = tx * 8 + (unsigned)(b & 1) * 4, by = ty * 8 + (unsigned)(b >> 1) * 4;
         for (int yy = 0; yy < 4; yy++) {
@@ -289,20 +296,11 @@ static int load_genuine_walk(void) {
             g_gtex_rgba[k] = (unsigned char *)malloc((size_t)w * h * 4);
             if (!g_gtex_rgba[k]) return 2;
             gt_rgb5a3_tiled(pay, g_gtex_rgba[k], w, h);
-        } else if ((fmtw & 0xFFu) == 0x0Eu) {    /* CMPR (0x0E/0x80E) TI8X8 */
+        } else if ((fmtw & 0xFFu) == 0x0Eu) {    /* CMPR (0x0E plain / 0x80E alpha-marked) TI8X8 */
             if (plen != (w * h) / 2 || (w & 7) || (h & 7)) { fprintf(stderr, "gx_title: genuine cmpr size law broken tex %u\n", k); return 2; }
             g_gtex_rgba[k] = (unsigned char *)malloc((size_t)w * h * 4);
             if (!g_gtex_rgba[k]) return 2;
-            gt_cmpr_ti8x8(pay, g_gtex_rgba[k], w, h);
-            if (fmtw == 0x80Eu) {   /* has-alpha family without alpha bits (hardware CMPR
-                * is opaque; era TEV ADDITIVE-blends these sheets) — CPU-side additive
-                * approximation per B1 law: luminance rides the alpha channel. Disclosed. */
-                for (unsigned i = 0; i < w * h; i++) {
-                    unsigned char *p = g_gtex_rgba[k] + (size_t)i * 4;
-                    unsigned m = p[0] > p[1] ? p[0] : p[1]; if (p[2] > m) m = p[2];
-                    p[3] = (unsigned char)m;
-                }
-            }
+            gt_cmpr_ti8x8(pay, g_gtex_rgba[k], w, h, fmtw == 0x80Eu ? 1 : 0);
         } else { fprintf(stderr, "gx_title: genuine fmt 0x%X unsupported (loud)\n", fmtw); return 2; }
         g_gtex_w[k] = w; g_gtex_h[k] = h;
         if (!strcmp(nm, gx_title_tex_entries[k].name)) exact++;
@@ -346,7 +344,7 @@ static unsigned char g_canvas[640 * 480 * 4];
 static void gt_canvas_clear(void) {
     for (size_t i = 0; i < sizeof g_canvas; i += 4) { g_canvas[i] = g_canvas[i+1] = g_canvas[i+2] = 0; g_canvas[i+3] = 255; }
 }
-static void gt_layer_tiles(int base, int additive) {
+static void gt_layer_tiles(int base, int mode) {         /* 0 copy / 1 add / 2 srcalpha-over */
     for (int i = 0; i < 8; i++) {
         int t = base + gx_title_bg_tiles[i].texid;
         if (t < 0 || t >= 21 || !g_gtex_rgba[t]) continue;
@@ -362,8 +360,12 @@ static void gt_layer_tiles(int base, int additive) {
                 if (ty >= g_gtex_h[t]) ty = g_gtex_h[t] - 1;
                 const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * g_gtex_w[t] + tx) * 4;
                 unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
-                if (additive) {
+                if (mode == 1) {
                     for (int c = 0; c < 3; c++) { unsigned v = d[c] + p[c]; d[c] = (unsigned char)(v > 255 ? 255 : v); }
+                } else if (mode == 2) {   /* era set_default_alpha_blend (render_util: src*α + dst*(1-α)) */
+                    unsigned sa = p[3];
+                    for (int c = 0; c < 3; c++)
+                        d[c] = (unsigned char)(((unsigned)p[c] * sa + (unsigned)d[c] * (255 - sa) + 127) / 255);
                 } else { d[0] = p[0]; d[1] = p[1]; d[2] = p[2]; }
             }
         }
@@ -394,6 +396,81 @@ static void gt_layer_record10(int AA) {
     }
 }
 
+/* P3-T5 refine (era TTitleBackground.cpp :69-119 verbatim law): rings = additive
+ * tex11 (f512_mahoujin, uv 0..0.83984375, radius 430, angle -a) + tex12
+ * (f512_mahoujin_b mid 0..0.34765625 r178 +a; nodes uv (0.349609375,0)+0.203125
+ * r104 -2a × ring_offsets) tinted calc_pulse_flash_color(0,0x58,0x73,300,150,165,180).
+ * lobby_global_flags==0 at attract (clear_lobby_global_flags) -> angle=(u32)(f<<16)/900. */
+static u32 gt_pulse_flash_color(int r, int g, int b, int frame, int period, int start, int peak, int end) {
+    int phase = frame % period;
+    if (phase < start || phase > end) return ((unsigned)r << 16) | ((unsigned)g << 8) | (unsigned)b;
+    float t = (phase < peak) ? (float)(phase - start) / (float)(peak - start)
+                             : (float)(end - phase) / (float)(end - peak);
+    r = (int)((float)(0xFF - r) * t + (float)r);   /* __fmadds((255-r), t, r) */
+    g = (int)((float)(0xFF - g) * t + (float)g);
+    b = (int)((float)(0xFF - b) * t + (float)b);
+    return ((unsigned)r << 16) | ((unsigned)g << 8) | (unsigned)b;
+}
+static void gt_ring_quad(int t, float u0, float v0, float uw, float vh, float cx, float cy, int angle, float radius, u32 tint) {
+    if (t >= 21 || !g_gtex_rgba[t]) return;
+    float q[7];
+    gx_title_rotate_quad(q, cx, cy, angle, radius);   /* q: x,y,z,bx,by,cx_,cy_ */
+    float minx = q[0], maxx = q[0], miny = q[1], maxy = q[1];
+    const float ex[3] = { q[3], q[5], q[3] + q[5] }, ey[3] = { q[4], q[6], q[4] + q[6] };
+    for (int i = 0; i < 3; i++) {
+        if (q[0] + ex[i] < minx) minx = q[0] + ex[i]; if (q[0] + ex[i] > maxx) maxx = q[0] + ex[i];
+        if (q[1] + ey[i] < miny) miny = q[1] + ey[i]; if (q[1] + ey[i] > maxy) maxy = q[1] + ey[i];
+    }
+    float det = q[3] * q[6] - q[4] * q[5];
+    if (det == 0.0f) return;
+    int tr = (int)((tint >> 16) & 0xFF), tg = (int)((tint >> 8) & 0xFF), tb = (int)(tint & 0xFF);
+    int ix0 = (int)(minx < 0 ? 0 : minx), ix1 = (int)(maxx > 639 ? 639 : maxx + 1);
+    int iy0 = (int)(miny < 0 ? 0 : miny), iy1 = (int)(maxy > 479 ? 479 : maxy + 1);
+    unsigned W = g_gtex_w[t], H = g_gtex_h[t];
+    /* per-pixel raster math in DOUBLE: this is the CPU compositor's own model
+     * (no era hardware counterpart — GPU rasterization was never this affine
+     * solve), and double makes the python two-source mirror exact. Era-f32
+     * only where the era computed: table sin/cos + rotate_quad edges (above). */
+    const double qx = q[0], qy = q[1], qbx = q[3], qby = q[4], qcx = q[5], qcy = q[6], qdet = det;
+    for (int sy = iy0; sy <= iy1; sy++) {
+        /* era screen y-up -> canvas y-down mirror (begin_screen_draw space) */
+        double py = 479.0 - (double)sy;
+        for (int sx = ix0; sx <= ix1; sx++) {
+            double dx = (double)sx - qx, dy = py - qy;
+            double u = (dx * qcy - dy * qcx) / qdet;
+            double v = (qbx * dy - qby * dx) / qdet;
+            if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) continue;
+            long tx = (long)((double)u0 + u * (double)uw * (double)W);
+            long ty = (long)((double)v0 + v * (double)vh * (double)H);
+            if (tx >= (long)W) tx = W - 1; if (ty >= (long)H) ty = H - 1;
+            const unsigned char *p = g_gtex_rgba[t] + ((size_t)ty * W + (size_t)tx) * 4;
+            unsigned char *d = g_canvas + ((size_t)sy * 640 + sx) * 4;
+            unsigned a = (unsigned)p[0] * (unsigned)tr / 255;   /* modulate by vertex color */
+            unsigned b2 = (unsigned)p[1] * (unsigned)tg / 255;
+            unsigned c2 = (unsigned)p[2] * (unsigned)tb / 255;
+            unsigned va = d[0] + a, vb = d[1] + b2, vc = d[2] + c2;   /* additive */
+            d[0] = (unsigned char)(va > 255 ? 255 : va);
+            d[1] = (unsigned char)(vb > 255 ? 255 : vb);
+            d[2] = (unsigned char)(vc > 255 ? 255 : vc);
+        }
+    }
+}
+static void gt_layer_rings(int f) {
+    u32 tint = gt_pulse_flash_color(0, 0x58, 0x73, f, 300, 150, 165, 180);
+    int angle = (int)(((unsigned)f << 16) / 900u);
+    gt_ring_quad(11, 0.0f, 0.0f, 0.83984375f, 0.83984375f, 320.0f, 220.0f, -angle, 430.0f, tint);
+    gt_ring_quad(12, 0.0f, 0.0f, 0.34765625f, 0.34765625f, 320.0f, 220.0f, angle, 178.0f, tint);
+    static const float rof[3][2] = {{-137.0f, -79.0f}, {137.0f, -79.0f}, {0.0f, 156.0f}};
+    float sa = gx_title_sin(angle), ca = gx_title_cos(angle);
+    for (int i = 0; i < 3; i++) {
+        /* era verbatim: pos[0]=fmadds(off1,sin, fnmsubs(off0,cos,320));
+         *                pos[1]=fmadds(off1,cos, fmadds(off0,sin,220)) */
+        float px = __builtin_fmaf(rof[i][1], sa, __builtin_fmaf(-rof[i][0], ca, 320.0f));
+        float py = __builtin_fmaf(rof[i][1], ca, __builtin_fmaf(rof[i][0], sa, 220.0f));
+        gt_ring_quad(12, 0.349609375f, 0.0f, 0.203125f, 0.203125f, px, py, -2 * angle, 104.0f, tint);
+    }
+}
+
 static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
                                  unsigned **ws_out, unsigned **hs_out,
                                  const unsigned char ***tp_out, unsigned *nd_out) {
@@ -402,8 +479,25 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
     static const unsigned char *texp[1];
     s32 AA = gx_title_color0_byte(f);
     gt_canvas_clear();
-    gt_layer_tiles(13, 0);                       /* logo layer: copy   */
-    gt_layer_tiles(3, 1);                        /* alpha layer: ADD   */
+    gt_layer_tiles(13, 0);                       /* base frames: COPY (begin_screen_draw mode 0) */
+    gt_layer_tiles(3, 2);                        /* alpha layer: NORMAL src-alpha blend (set_default_alpha_blend — era :127; NOT additive) */
+    gt_layer_rings(f);                           /* orbit seal + rings: ADDITIVE tinted (era :128) */
+    {                                                            /* TTitleLogo halves (TitleTextures.cpp :22-42): tex1 x64..320, tex2 x320..576, y61..317, uv 0..1, depth 0.1 */
+        const int lgx[2] = { 64, 320 };
+        for (int q = 0; q < 2; q++) {
+            int t = 1 + q;
+            if (t >= 21 || !g_gtex_rgba[t]) continue;
+            for (unsigned py = 61; py < 317; py++)
+                for (unsigned px = lgx[q]; px < lgx[q] + 256; px++) {
+                    unsigned char *d = g_canvas + ((size_t)py * 640 + px) * 4;
+                    const unsigned char *p = g_gtex_rgba[t] + ((size_t)(py - 61) * g_gtex_w[t] + (px - lgx[q])) * 4;
+                    unsigned sa = p[3];
+                    d[0] = (unsigned char)(((unsigned)p[0] * sa + (unsigned)d[0] * (255 - sa) + 127) / 255);
+                    d[1] = (unsigned char)(((unsigned)p[1] * sa + (unsigned)d[1] * (255 - sa) + 127) / 255);
+                    d[2] = (unsigned char)(((unsigned)p[2] * sa + (unsigned)d[2] * (255 - sa) + 127) / 255);
+                }
+        }
+    }
     gt_layer_record10(AA);                       /* PRESS START wave   */
     const double pxq[4] = { 0, 0, 640, 640 }, pyq[4] = { 0, 480, 480, 0 };
     const float su[4] = { 0, 0, 1, 1 }, tv[4] = { 0, 1, 1, 0 };
@@ -424,7 +518,7 @@ static unsigned long long gt_canvas_fnv(void) { return fnv1a64(g_canvas, sizeof 
 /* CPU-model canvas readout: GPU must write canvas bytes verbatim (opaque
  * plate, identity uv mapping). Two-source pin: python mirror of the integer
  * compositing laws fnv1a64(canvas) at the final frame. */
-#define GT_CANVAS_FNV_F120 0x6846D906B28FCA82ull  /* python mirror t4seat/py_canvas_mirror.py same-turn; 1,228,800-byte canvas 0-mismatch byte compare 2026-12-05 */
+#define GT_CANVAS_FNV_F120 0x58FF5D425C2C8131ull  /* python mirror t4seat/py_canvas_mirror2.py same-turn (post-ring compositor: base13 copy + base3 src-alpha + additive f32-rotate rings + logo halves + record10); 0-mismatch byte compare 2026-12-05 */
 
 /* ---------------- plate frame composition (H-B law) ------------------------
  * quad (193,338)-(449,370), uv (0,0)-(255/256,31/256), color0 = white ink,
@@ -627,7 +721,7 @@ int main(void) {
                 ca + 2 < exp[i2][3] || ca > exp[i2][3] + 2) ok4 = 0;
         }
         CHECK(ok4,
-          "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = 3-layer walk logo-base13 + additive-approx alpha-base3 + PRESS START record 10 with wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
+          "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = era layer walk base13 copy + base3 src-alpha NORMAL blend + additive rotated rings (tex11/12, f32-rotate quad) + TTitleLogo halves + PRESS START record 10 wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
         if (g_genuine) printf("  canvas fnv1a64 (f=%d) = 0x%016llX\n", N - 1, gt_canvas_fnv());
         if (g_genuine && getenv("GX_TITLE_DUMPBUF")) { FILE *cf = fopen("/tmp/title_canvas.raw", "wb"); if (cf) { fwrite(g_canvas, 1, sizeof g_canvas, cf); fclose(cf); }
             for (int dbg = 13; dbg < 21; dbg++) if (g_gtex_rgba[dbg]) { char pp[64]; snprintf(pp, sizeof pp, "/tmp/gtex_%d.raw", dbg); FILE *tf = fopen(pp, "wb"); if (tf) { fwrite(g_gtex_rgba[dbg], 1, (size_t)g_gtex_w[dbg] * g_gtex_h[dbg] * 4, tf); fclose(tf); } } }
