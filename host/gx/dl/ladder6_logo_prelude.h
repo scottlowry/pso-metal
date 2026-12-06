@@ -77,7 +77,7 @@ inline void l6_note(int c) { if (g_call_n < 64) g_call_seq[g_call_n++] = c; }
 /* free-function legs (era homes per rung4 rows) */
 void activate_camera_mode(s32 mode);
 void set_active_camera_pose(Vec *a, Vec *b);
-void controller_stuff(void);
+void update_controller_input(void);   /* seam shell (bare era name; era renamed controller_stuff @1c467e8cf6) */
 void update_keyboard_input_frame(void);
 void process_async_file_reads(void);
 void update_sound_request_slots(void);

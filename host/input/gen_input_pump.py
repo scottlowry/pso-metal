@@ -5,8 +5,8 @@ grammar, ladder3/7/9 lineage) off the READ-ONLY decomp tree and emits one
 generated TU, renamed at emit (L8-1 law): free functions -> pso_era_*;
 methods keep era names. Guards: every signature line must occur EXACTLY
 once in its home file; hand-traced body lines must be present; era data
-lines copied verbatim. Writes the input_slices.sha256 manifest pinned to
-6b38b53837 (era file shas + per-slice shas). Fail-loud on any drift.
+lines copied verbatim. Writes the input_slices.sha256 manifest; traced guards
+re-inked at pin 1c467e8cf6 (era file shas + per-slice shas). Fail-loud on any drift.
 
 usage: gen_input_pump.py DECOMP_ROOT OUT.cpp [MANIFEST.sha256]
 """
@@ -25,7 +25,12 @@ FREE_RENAME = [
     "any_pad_input_active", "clear_controller_reset_request", "check_reset_button",
     "is_keyboard_control_held", "keyboard_check_and_read", "keyboard_read_input",
     "keyboard_is_key_down", "is_keyboard_key_pressed", "update_pad_recalibration",
-    "update_keyboard_input_frame", "controller_stuff", "bind_controller_devices",
+    "update_keyboard_input_frame", "update_controller_input", "bind_controller_devices",
+    # NOTE @1c467e8cf6: upstream renamed era fn controller_stuff -> update_controller_input.
+    # Stays IN FREE_RENAME (real impl + pump-chain = pso_era_*), exactly as controller_stuff did
+    # at 8369a016f; the BARE era symbol for verbatim era-body callers (TLogo::run_frame in
+    # ladder7/ladder9 glue) is supplied by the counting SEAM shells (ladder7_seam.cpp,
+    # gx_logo_driver.cpp) — dual-export design preserved.
     "reset_controller_input_state", "copy_controller_input", "init_pad_state",
     "accumulate_key_bits", "set_stick_button_bits", "map_c_stick_to_buttons",
     "map_main_stick_to_buttons", "update_button_hold_counter",
@@ -90,10 +95,10 @@ def add(home, lines, sig, guards, oneline=False):
 
 add(CMS, cms, "s16 scale_axis_value(s16 x) {", ["(x * 128) / 89"])
 add(CMS, cms, "s32 map_pad_buttons(u16 released) {", ["keyboard_pad_button_count", "pad_button_map_table[i].pad_mask"])
-add(CMS, cms, "void clamp_pad_axes(PADStatus *pad) {", ["0x59"])
+add(CMS, cms, "void clamp_pad_axes(PADStatus *pad) {", ["pad->stickX = 89;"])   # re-inked @1c467e8cf6: middleware .c face renders decimal 89 (old src/pso/render .cpp face had 0x59); semantically identical clamp
 add(CMS, cms, "PadSlot *get_pad_slot(u32 device) {", ["case 12:", "keyboard_control_pad_slots[slot]"])
-add(CMS, cms, "void init_pad_slots_and_read(s32, s32, s32) {", ["pad_slot_state_buffer[0x5A]", "PADRead(pad_status);"])
-add(CMS, cms, "void read_pads() {", ["*out->conn = 0x101;", "PADReset(0x80000000U >> i);", "out->stickY = -scale_axis_value(pad->stickY);"])
+add(CMS, cms, "void init_pad_slots_and_read(s32 unused_a, s32 unused_b, s32 unused_c) {", ["pad_slot_state_buffer[90]", "PADRead(pad_status);"])   # re-inked @1c467e8cf6: .c face decimal 90 == old 0x5A
+add(CMS, cms, "void read_pads(void) {", ["*out->conn = 0x101;", "PADReset(0x80000000U >> i);", "out->stickY = -scale_axis_value(pad->stickY);"])
 add(CIS, cis, "void clear_controller_reset_request() { controller_reset_requested = 0; }", ["= 0; }"], oneline=True)
 add(CIS, cis, "s32 is_keyboard_key_pressed(u8 key) {", ["is_key_pressed(key)"])
 add(CIS, cis, "s32 keyboard_read_input(u8 key) {", ["check_input_ready", "is_keyboard_key_pressed"])
@@ -124,9 +129,9 @@ add(CIS, cis, "s32 check_reset_button() {", ["OSGetResetButtonState"])
 add(CIS, cis, "void update_pad_recalibration(void) {", ["PADRecalibrate(channels[j]);", "0x40A", "9.0e1f"])
 add(CIS, cis, "void copy_controller_input(ControllerInputContext *destination, ControllerInputContext *source) {", ["ControllerHoldFrameBlock", "*d = *s;"])
 add(CIS, cis, "void bind_controller_devices(void) {", ["*slot->conn & 1", "is_split_screen()", "controller_default_pad_state;"])
-add(CIS, cis, "void controller_stuff(void) {",
+add(CIS, cis, "void update_controller_input(void) {",   # @1c467e8cf6: slice fn was named controller_stuff through 8369a016f tip; upstream renamed it update_controller_input (name now in FREE_RENAMES too); all six traced body lines verbatim
     ["cstick_y = -slot->substickY;", "pad->held_with_sticks = pad->buttons &= 0xC30FFFFF;",
-     "newton_sqrtf(stick_x * stick_x + stick_y * stick_y)", "atan2_float(cstick_x, cstick_y)",
+     "newton_sqrtf(__fmadds(stick_x, stick_x, stick_y * stick_y))", "atan2_float(cstick_x, cstick_y)",
      "pad->not_held = controller_default_pad_state.notHeld;", "update_pad_recalibration();"])
 add(CIS, cis, "void update_keyboard_input_frame() {", ["process_key_reports();", "keyboard->poll_key_state();"])
 add(CIS, cis, "void reset_controller_input_state(void) {", ["copy_controller_input(&controller_input_state.keyboard", "clear_controller_reset_request();"])
@@ -145,11 +150,11 @@ add(KBS, kbs, "s32 KeyboardKeyState::is_control_held() {", ["is_key_pressed(0x5B
 add(KBS, kbs, "s32 KeyboardKeyState::is_alt_held() {", ["is_key_pressed(0x57)"])
 add(KBS, kbs, "s32 KeyboardKeyState::is_shift_held() {", ["is_key_pressed(0x55)"])
 add(KBS, kbs, "void KeyboardKeyState::push_key_to_buffer(u8 key) {", ["pending[count] = key;"])
-add(KBS, kbs, "void KeyboardKeyState::reset_inactive_keys() {", ["p->timer = 0x23;"])
+add(KBS, kbs, "void KeyboardKeyState::reset_inactive_keys() {", ["p->timer = 35;"])
 add(KBS, kbs, "void KeyboardKeyState::tick_key_repeat_timer(u8 key) {", ["p->timer += 6;"])
 add(KBS, kbs, "void KeyboardKeyState::process_raw_key(KeyboardKeyState *kb, u8 key, u32 *pressed) {", ["valid_key_mask[word]", "kb->tick_key_repeat_timer(key);"])
 add(KBS, kbs, "void KeyboardKeyState::reset_keys() {", ["raw[i] = 0;"])
-add(KBS, kbs, "void KeyboardKeyState::clear_key_state() {", ["repeat[i].timer = 0x23;"])
+add(KBS, kbs, "void KeyboardKeyState::clear_key_state() {", ["repeat[i].timer = 35;"])
 add(KBS, kbs, "u8 KeyboardKeyState::get_key_state() {", ["return"])
 
 # era data lines (verbatim)
@@ -218,7 +223,7 @@ if MANIFEST:
     h = hashlib.sha256
     era_shas = {p: h(open(p, "rb").read()).hexdigest() for p in (CIS, CMS, KBS, MTH)}
     with open(MANIFEST, "w", encoding="utf-8") as f:
-        f.write("# P3-REPIN input slice manifest — tip 8369a016f (era shas + slice shas)\n")
+        f.write("# P3-REPIN input slice manifest — tip 1c467e8cf6 (era shas + slice shas)\n")
         for p, s in era_shas.items():
             rel = p[len(DECOMP) + 1:]
             f.write("ERA %s  %s\n" % (s, rel))

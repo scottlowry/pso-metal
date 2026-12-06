@@ -60,7 +60,7 @@ extern "C" s32 reference_texture_by_global_index(NJS_TEXLIST *, s32) { exit(9); 
 
 /* ================= V4-world: call log + seams ============================ */
 const char *const l6_call_names[] = { "?", "begin_gx_frame", "activate_camera_mode",
-    "set_active_camera_pose", "controller_stuff", "update_keyboard_input_frame",
+    "set_active_camera_pose", "update_controller_input", "update_keyboard_input_frame",
     "main_task.begin_frame", "main_task.run_task", "main_task.render",
     "main_task.render_screen_overlay", "process_async_file_reads",
     "update_sound_request_slots", "poll_reset_request", "is_ready", "render_tick" };
@@ -88,7 +88,7 @@ extern "C" int VIGetNextField(void) { return 0; }
 /* Leg-1 seams (LOGO-2): era homes rung4 rows 3-9, counted, pixel-free. */
 void activate_camera_mode(s32 mode) { g_cam_mode = mode; l6_note(LC_ACT_CAM_MODE); }
 void set_active_camera_pose(Vec *a, Vec *b) { g_pose_a = *a; g_pose_b = *b; l6_note(LC_SET_POSE); }
-void controller_stuff(void) { l6_note(LC_CTRL_STUFF); if (pso_input_pump_live) pso_input_pump_frame(); }
+void update_controller_input(void) { l6_note(LC_CTRL_STUFF); if (pso_input_pump_live) pso_input_pump_frame(); }
 /* Deviation IN0-3 (disclosed, same posture as vi_branch_driver.c:47-49 and the
  * input seat's own test TU): camera_ctrl_instance host def = NULL (era pre-camera
  * truth); the pump glue reader face derefs ONLY under a NULL check — never taken. */

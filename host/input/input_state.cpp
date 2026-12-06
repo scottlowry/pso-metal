@@ -139,7 +139,7 @@ void pso_input_key_report(const u8 *raw, u32 n) {
 void pso_input_pump_frame(void) {
     pso_era_read_pads();                     /* EXACT era order (one read_pads per frame) */
     pso_era_bind_controller_devices();
-    pso_era_controller_stuff();
+    pso_era_update_controller_input();
     pso_era_update_keyboard_input_frame();
 }
 

@@ -12,12 +12,13 @@
 #include "types.h"
 #include <dolphin/pad.h>                        /* seat shim (field order = era SDK) */
 #include "pso/system/ControllerInputState.h"    /* era 0x1B0 layout + LAYOUT_ASSERTs  */
-#include "ginja/ChunkMaterialState.h"  /* PadSlot era shape — RE-ANCHORED seat-C: tip moved pso/render/ChunkMaterialState.h -> middleware/ginja/include/ginja/ */
+#include "ginja/ChunkMaterialState.h"  /* PadSlot/PadButtonMapping reader-face SHADOW (./ginja/, same dir): era header chain pulls LP64-unparseable NJS_* (W-10); shadow pins era 0x34 layout via static_asserts */
 #include "pso/ui/keyboard/KeyboardKeyState.h"   /* KeyboardKeyState era shape          */
 #include "pso/system/ControllerInput.h"   /* ControllerHoldFrameBlock era shape  */
 /* Deviation IN0-3 (disclosed): the era TCameraCtrl.h needs dolphin/mtx/*,
  * which the D4 exec-side include policy keeps OFF executing TUs (same reason
- * the bringup prelude ships its own counted shell). controller_stuff reads
+ * the bringup prelude ships its own counted shell). update_controller_input (era
+ * name; controller_stuff at old tips) reads
  * ONLY ->view_yaw[i] and ONLY under camera_ctrl_instance != NULL — a branch
  * provably never taken in any seat run (host def NULL = era pre-camera truth,
  * RDPREP §3.2 disclosed posture). The shell below is the READER SURFACE ONLY;
@@ -60,7 +61,7 @@ s32   pso_era_map_pad_buttons(u16 button_bits);
 s16   pso_era_scale_axis_value(s16 x);
 void  pso_era_clamp_pad_axes(PADStatus *pad);
 }
-void  pso_era_controller_stuff(void);
+void  pso_era_update_controller_input(void);   /* @1c467e8cf6: era renamed controller_stuff -> update_controller_input; pump-chain keeps the pso_era_* rename, seam shells own the bare name */
 void  pso_era_bind_controller_devices(void);
 void  pso_era_update_keyboard_input_frame(void);
 void  pso_era_reset_controller_input_state(void);

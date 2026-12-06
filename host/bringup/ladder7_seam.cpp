@@ -47,7 +47,7 @@ TMainTask main_task;                     /* era TObject.cpp home global */
 /* ---- seam state (L7-R3 order log + counted legs) ---- */
 const char *const l7_call_names[] = {
     "", "begin_gx_frame", "activate_camera_mode", "set_active_camera_pose",
-    "controller_stuff", "update_keyboard_input_frame",
+    "update_controller_input", "update_keyboard_input_frame",
     "process_async_file_reads", "update_sound_request_slots", "poll_reset_request",
     "TQuestVmDownLoadServer::is_ready", "render_tick",
     "run_tasks:main", "run_tasks:kbd", "run_tasks:eor",
@@ -124,7 +124,7 @@ void set_active_camera_pose(Vec *a, Vec *b) { g_pose_a = *a; g_pose_b = *b; l7_n
 /* BRINGUP7 step-3 pump flip: seams KEEP names/notes/counters (rung-5/6
  * vectors byte-identical with the flag OFF). With pso_input_pump_live != 0
  * (only HG3-286+ probes flip it) the ctrl seam fires the seat's era pump —
- * read_pads->bind->controller_stuff->update_keyboard_input_frame in EXACT
+ * read_pads->bind->update_controller_input->update_keyboard_input_frame in EXACT
  * era order. DEVIATION from §3.4 wording disclosed: the pump fires at THIS
  * seam ONLY, never at the kbd seam too — the ChunkMaterialState pump
  * contract is ONE read_pads per frame (docs/p2-rd-input-1.md §3.3: double-
@@ -132,7 +132,7 @@ void set_active_camera_pose(Vec *a, Vec *b) { g_pose_a = *a; g_pose_b = *b; l7_n
  * bug class step-1 just retired); the era kbd body runs INSIDE the pump,
  * between the LC7_CTRL_STUFF note and the LC7_KBD_FRAME note, era order
  * held. */
-void controller_stuff(void) { l7_note(LC7_CTRL_STUFF); g_ctrl_calls++;
+void update_controller_input(void) { l7_note(LC7_CTRL_STUFF); g_ctrl_calls++;
     if (pso_input_pump_live) pso_input_pump_frame(); }
 void update_keyboard_input_frame(void) { l7_note(LC7_KBD_FRAME); g_kbd_calls++; }
 /* PLAY-3: the render_tick counter body LEAVES — the seam is a REAL verbatim

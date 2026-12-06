@@ -377,7 +377,7 @@ inline void l7_note(int c) { if (g_call_n < 512) g_call_seq[g_call_n++] = c; }
 void begin_gx_frame(void);              /* bringup-side count; REAL slice lives gx-side (L7-2) */
 void activate_camera_mode(s32 mode);
 void set_active_camera_pose(Vec *a, Vec *b);
-void controller_stuff(void);
+void update_controller_input(void);   /* seam shell (bare era name; era renamed controller_stuff @1c467e8cf6) */
 void update_keyboard_input_frame(void);
 /* BRINGUP7 step-3 pump flip (R-D consumption, docs/p2-rd-input-1.md §3.4):
  * the seam bodies above stay COUNTED by default — the host/input seat's era
@@ -388,7 +388,7 @@ void update_keyboard_input_frame(void);
  * own TCameraCtrl carrier — the era header graph collides; the pump arrives
  * linked via $(INPUT_OBJS), def site host/input/input_state.cpp). */
 extern int pso_input_pump_live;
-void pso_input_pump_frame(void);   /* read_pads->bind->controller_stuff->
+void pso_input_pump_frame(void);   /* read_pads->bind->update_controller_input->
                                     * update_keyboard_input_frame, EXACT era
                                     * order, one read_pads per frame         */
 void render_tick(void);

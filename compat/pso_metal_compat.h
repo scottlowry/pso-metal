@@ -14,6 +14,16 @@ static inline float __fabsf(float x) { return __builtin_fabsf(x); }
 static inline double __fabs(double x) { return __builtin_fabs(x); }
 static inline double __frsqrte(double x) { return 1.0 / __builtin_sqrt(x); }
 static inline float __frsqrtes(float x) { return 1.0f / __builtin_sqrtf(x); }
+/* P3-INPUTGLUE (2026-12-05): ControllerInput.cpp verbatim slices emit PPC FMA
+ * intrinsics (newton_sqrtf magnitude + its Newton iteration). Hardware
+ * fmadds/fnmsub on PPC are SINGLE-rounding ops, so the faithful shim is the
+ * compiler's own fma (arm64 has HW FMA), NOT an unfused multiply-add:
+ *   __fmadds(a,b,c) = RN(a*b + c)
+ *   __fnmsub(a,b,c) = RN(c - a*b)   (PPC: FRB - FRA*FRC form as called) */
+static inline float __fmadds(float a, float b, float c) { return __builtin_fmaf(a, b, c); }
+static inline double __fmad(double a, double b, double c) { return __builtin_fma(a, b, c); }
+static inline double __fnmsub(double a, double b, double c) { return -__builtin_fma(a, b, -c); }
+static inline float __fnmsubs(float a, float b, float c) { return -__builtin_fmaf(a, b, -c); }
 /* Note: deliberately NO '#define fabs/fabsf __builtin_*' — several decomp TUs
  * (include/clib/math.h) define inline fabs/fabsf themselves; the macro turned
  * those into "definition of builtin function" errors (14 TUs). */
