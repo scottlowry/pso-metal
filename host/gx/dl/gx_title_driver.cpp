@@ -360,10 +360,21 @@ static int g_menu_cursor = 0;
  *  1->2           :77-80  A bit 0x4 EDGE ONLY. NO B-path anywhere (source: none found)
  *  fade-in        alpha(n)=255-8n, resume tick 32 (TScreenFade.cpp:96-105); menu
  *                 run_task SUSPENDED until resume (presses during suspend DROPPED)
- *  fade-out       confirm mirror 0->255 step 8 complete tick 32 (:72-81). MODEL
- *                 SIMPLIFICATION (disclosed): spawned at the confirm tick itself; era
- *                 dispatch runs inside the attract_tick<attract_timeout gate whose
- *                 constant is UNVERIFIED (U-MODEL).
+ *  fade-out       confirm mirror 0->255 step 8 complete tick 32 (:72-81). U-MODEL
+ *                 CLOSED by E55-ATTRACT-TIMEOUT-UMODEL.md: attract_timeout=1200 (NTSC,
+ *                 TTitleScene.cpp:334-338; PAL-800 branch unreachable for GPOE8P);
+ *                 dispatch_title_choice POLLS every tick 0..1199 gated only by
+ *                 state==2 (:287-291); any input resets attract_tick (:288-290) so a
+ *                 confirming press can never miss the gate; flags 1/2/4 = fade-in done /
+ *                 fade-out spawned (one-shot) / teardown (gates handler + opening movie).
+ *                 Residual 1-frame MODEL (disclosed, deliberate): era dispatch sees the
+ *                 confirm on frame F+1 (menu run_task follows scene dispatch in-frame),
+ *                 driver spawns fade-OUT at the confirm tick itself — moving the spawn
+ *                 would break the SG-T7 byte-lock and the fade_tick-before-menu_tick
+ *                 loop order already compensates the observable phase (E55 verdict row 4).
+ *                 State-2 keeps rendering the confirmed face under the fade until the
+ *                 flag-4 teardown EXACT (suspend_update gates update, not render —
+ *                 TObject.cpp:88-90/:103-110; verified vs landed model, E55 row 3).
  *  overlay fill   BLACK full-screen, src-alpha-over: out = dst*(1-A); skip when A==0;
  *                 fade layer draws LAST (tl_fade after clipout, TObject.cpp:249-270).
  *  state-2 bar    bases {27,31,35}+c (TTitleMenu.cpp:108-117), landed table rows 27-38. */
