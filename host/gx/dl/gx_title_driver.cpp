@@ -459,24 +459,30 @@ static void gt_layer_record10(int AA) {
  * and the delay-6/period-1 cadence of ControllerInput.cpp:727-738 modeled exactly:
  * edge fires the frame the bit goes down; repeat fires every frame while
  * hold_frames >= 7 (elapsed = hold - (delay+1) >= 0, period 1). START/A edge-only. */
-static unsigned gt_edge(unsigned bit, unsigned bits, unsigned prev, unsigned *hold) {
-    unsigned fired = 0;
-    if (bits & bit) {
-        if (!(prev & bit)) fired = 1;                     /* press edge */
-        else { *hold += 1; if (*hold >= 7) fired = 1; }   /* delay 6 period 1 (MODEL: hold counted from the frame AFTER the edge, era update order per update_button_hold_counter) */
-    } else *hold = 0;
-    return fired;
+/* AUDIT-3-HOLDCADENCE.md verdicts applied (was CONVICT x2):
+ *  (a) era increments hold on HELD frames INCLUDING the edge frame (update_button_hold_counter
+ *      keys on held; counters run at MainFrame.cpp:32 BEFORE main_task.run_task :39) — so
+ *      repeat threshold hold >= delay+1 = 7 is met on t7 of a continuous hold: 10-tick DOWN
+ *      = moves t1,t7,t8,t9,t10 (+5).
+ *  (b) A (0x4) and START (0x8) are ABSENT from input_button_mask_table[14] — the era gives
+ *      them NO counter, so held-repeat is structurally impossible for them: EDGE ONLY.
+ *  'repeatable' therefore gates the counter path to UP/DOWN; no phantom-confirm exists. */
+static unsigned gt_edge(unsigned bit, unsigned bits, unsigned prev, unsigned *hold, int repeatable) {
+    if (!(bits & bit)) { if (repeatable) *hold = 0; return 0; }
+    if (repeatable) *hold += 1;                            /* era: increment-on-held, edge frame counts */
+    if (!(prev & bit)) return 1;                           /* press edge */
+    return repeatable && *hold >= 7;                       /* delay 6 period 1 */
 }
 static void gt_menu_tick(unsigned bits) {
     if (g_menu_suspended) return;                         /* fade-in gating: run_task not reached */
     if (g_menu_state == 0) {                              /* case 0: update_title_prompt :48-57 */
-        if (gt_edge(0x8u, bits, g_prev_bits, &g_hold[0])) g_menu_state = 1;
+        if (gt_edge(0x8u, bits, g_prev_bits, &g_hold[0], 0)) g_menu_state = 1;   /* START: no era counter — edge only */
     } else if (g_menu_state == 1) {                       /* case 1: handle_cursor_input :63-80 */
-        unsigned up   = gt_edge(0x10u, bits, g_prev_bits, &g_hold[1]);
-        unsigned down = gt_edge(0x20u, bits, g_prev_bits, &g_hold[2]);
+        unsigned up   = gt_edge(0x10u, bits, g_prev_bits, &g_hold[1], 1);
+        unsigned down = gt_edge(0x20u, bits, g_prev_bits, &g_hold[2], 1);
         if (up)   g_menu_cursor = (g_menu_cursor + 3u) % 4u;   /* WRAP 0..3 :63-76 */
         if (down) g_menu_cursor = (g_menu_cursor + 1u) % 4u;
-        if (gt_edge(0x4u, bits, g_prev_bits, &g_hold[0])) {
+        if (gt_edge(0x4u, bits, g_prev_bits, &g_hold[0], 0)) {   /* A: no era counter — edge only */
             g_menu_state = 2;                             /* A edge -> terminal :77-78 */
             g_fade_mode = 2; g_fade_tick = 0; g_fade_alpha = 0;   /* start_offline_seq fade-OUT (U-MODEL spawn tick) */
         }
@@ -1026,15 +1032,15 @@ int main(void) {
             for (int r = 0; r < 5; r++) { gt_menu_tick(0x10u); gt_menu_tick(0x0u); }
             ok_t &= (g_menu_cursor == 3);
             gt_menu_model_reset(0); g_menu_state = 1; g_menu_cursor = 0;  /* T-REPEAT: DOWN held 10 ticks -> 5 moves (edge + hold>=7 on t7..t10) */
-            for (int r = 0; r < 10; r++) gt_menu_tick(0x20u);        /* edge t1 (+1); repeats t8..t10 (hold>=7) +3 -> 4 total mod 4 = 0 */
-            ok_t &= (g_menu_cursor == 0);
+            for (int r = 0; r < 10; r++) gt_menu_tick(0x20u);        /* AUDIT-3 cadence: edge t1 + repeats t7..t10 (counter counts edge frame, threshold 7) = +5 mod 4 = 1 */
+            ok_t &= (g_menu_cursor == 1);
             gt_menu_model_reset(0); g_menu_state = 1; g_menu_cursor = 2;  /* T-EDGE: A held 6 ticks -> one transition, fade-out spawned, cursor frozen */
             for (int r = 0; r < 6; r++) gt_menu_tick(0x4u);
             ok_t &= (g_menu_state == 2 && g_fade_mode == 2 && g_menu_cursor == 2);
             for (int r = 0; r < 40; r++) gt_fade_tick();              /* T-FADEOUT: >=32 ticks -> opaque black + teardown */
             ok_t &= (g_fade_alpha == 255 && g_menu_teardown == 1 && g_fade_mode == 0);
             CHECK(ok_t,
-              "SG-T1..T5 state-machine scenarios (model invariants): entry-fade suspend DROPS presses (resume at tick 32, run_task frozen incl frame++), UP wrap 5x -> cursor 3, DOWN held 10 ticks -> cursor +4 mod 4 == 0 (edge + repeats while hold>=7, delay-6 period-1), A held 6 ticks -> EXACTLY one 1->2 + fade-out spawn, fade-out >=32 ticks -> alpha 255 + teardown flag");
+              "SG-T1..T5 state-machine scenarios (model invariants): entry-fade suspend DROPS presses (resume at tick 32, run_task frozen incl frame++), UP wrap 5x -> cursor 3, DOWN held 10 ticks -> cursor +5 mod 4 == 1 (edge t1 + repeats t7..t10; counter counts the edge frame — AUDIT-3; A/START edge-only: no era counter), A held 6 ticks -> EXACTLY one 1->2 + fade-out spawn, fade-out >=32 ticks -> alpha 255 + teardown flag");
             int ss2 = (int)g_menu_state, sc2 = (int)g_menu_cursor;   /* confirm face via forced compose */
             gt_menu_model_reset(0); g_menu_state = 2; g_menu_cursor = 2;
             compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
@@ -1070,14 +1076,16 @@ int main(void) {
                     else if (tfm == 2) { tfa = 8*tfk; if (tfa >= 255) { tfa = 255; tfm = 0; } tfk++; }
                     if (!tsu) {
                         unsigned fire;
+                        /* AUDIT-3 semantics: UP/DOWN counters count the edge frame (held-increment
+                         * before test); A/START have no era counter (mask-table absent) — edge only. */
                         if (ts == 0) {
-                            fire = 0; if (bits & 0x8u) { if (!(tpv & 0x8u)) fire = 1; else { th[0]++; if (th[0] >= 7) fire = 1; } } else th[0] = 0;
+                            fire = (bits & 0x8u) && !(tpv & 0x8u);
                             if (fire) ts = 1;
                         } else if (ts == 1) {
                             unsigned up = 0, dn = 0, aa = 0;
-                            if (bits & 0x10u) { if (!(tpv & 0x10u)) up = 1; else { th[1]++; if (th[1] >= 7) up = 1; } } else th[1] = 0;
-                            if (bits & 0x20u) { if (!(tpv & 0x20u)) dn = 1; else { th[2]++; if (th[2] >= 7) dn = 1; } } else th[2] = 0;
-                            if (bits & 0x4u)  { if (!(tpv & 0x4u))  aa = 1; else { th[0]++; if (th[0] >= 7) aa = 1; } } else th[0] = 0;
+                            if (bits & 0x10u) { th[1]++; up = !(tpv & 0x10u) || th[1] >= 7; } else th[1] = 0;
+                            if (bits & 0x20u) { th[2]++; dn = !(tpv & 0x20u) || th[2] >= 7; } else th[2] = 0;
+                            aa = (bits & 0x4u) && !(tpv & 0x4u);
                             if (up) tc = (tc + 3u) % 4u;
                             if (dn) tc = (tc + 1u) % 4u;
                             if (aa) { ts = 2; tfm = 2; tfk = 0; tfa = 0; }
