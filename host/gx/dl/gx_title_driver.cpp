@@ -119,6 +119,7 @@ static int g_synth;
 
 static int load_supply(void);
 static int load_genuine_walk(void);
+static int load_effect_walk(void);
 static int gt_menu_row_lit(unsigned *lit);
 
 static int load_supply(void) {
@@ -146,6 +147,8 @@ static int load_supply(void) {
         fprintf(stderr, "gx_title: non-era-named supply and GX_TITLE_SYNTHETIC unset — refuse\n"); return 2; }
     if (!g_synth) {                                   /* GENUINE T5-capture path */
         int rc = load_genuine_walk();
+        int erc = load_effect_walk();                         /* CARD-2 fan supply (optional via GX_TITLE_EFFECT) */
+        if (erc == 2) rc = 2;                                 /* present-but-broken = loud, never silent */
         if (rc == 0) {
             unsigned lit = 0; gt_menu_row_lit(&lit);
             CHECK(lit >= 300u && lit <= 450u,
@@ -311,6 +314,50 @@ static int load_genuine_walk(void) {
     CHECK(exact == 20 && okc == 1 && off == g_gvm_n,
       "SG-G1 genuine walk: 21/21 GVRT chunks decode under the two proven size laws (RGB5A3 x3 = 2 B/texel, CMPR x18 = 0.5 B/texel), 20/20 names byte-exact to the promoted texlist + entry 0 = f256_ad language-suffix (f256_ad_eng), walk end == file end");
     return 0;
+}
+
+/* ---- CARD-2 (particle fan) supply: effect_nt.gvm secondary archive ----
+ * Grammar E54-EFFECT-GVM-PAYLOAD.md, walk-PROVEN 54/54 chunks + exact EOF:
+ * directory [12,2064) stride 38 = u16BE pre(==ordinal)+28B name+8B tail;
+ * payload anchor = header.size(BE u32 @4)+8 = 2064 (Title_eng's hdr+8 differs
+ * only because Title carries 6 B of directory padding — the ANCHOR is the
+ * seek). GVRT chunks identical to the title grammar. We decode the two
+ * particle slots needed by the fan: 5 f032_gunbullet_apr01 (32x32 0x80E) and
+ * 43 f128_fog_aln16 (128x128 = 4x4 atlas of 32x32, 0x80E). */
+static unsigned char *g_fx_rgba[54];
+static unsigned g_fx_w[54], g_fx_h[54];
+static int load_effect_walk(void) {
+    const char *ep = getenv("GX_TITLE_EFFECT");
+    if (!ep) return 0;
+    FILE *f = fopen(ep, "rb"); if (!f) { fprintf(stderr, "gx_title: GX_TITLE_EFFECT unreadable (loud)\n"); return 2; }
+    fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+    unsigned char *buf = (unsigned char *)malloc((size_t)n);
+    if (!buf || fread(buf, 1, (size_t)n, f) != (size_t)n) { fprintf(stderr, "gx_title: effect read fail\n"); fclose(f); return 2; }
+    fclose(f);
+    if (memcmp(buf, "GVMH", 4)) { fprintf(stderr, "gx_title: effect not GVMH\n"); return 2; }
+    unsigned long hdr = buf[4] | (buf[5] << 8) | (buf[6] << 16) | ((unsigned long)buf[7] << 24);   /* LE header.size, same field encoding as Title_eng (2056 -> payload @2064 = hdr+8; E54 walk proof keys off this seek) */
+    unsigned flags = (buf[8] << 8) | buf[9], count = (buf[10] << 8) | buf[11];
+    if (flags != 0x000Fu || count != 54u) { fprintf(stderr, "gx_title: effect flags/count unexpected (%04X/%u)\n", flags, count); return 2; }
+    unsigned long off = hdr + 8;
+    for (unsigned k = 0; k < count; k++) {
+        if (memcmp(buf + off, "GVRT", 4)) { fprintf(stderr, "gx_title: effect chunk %u not GVRT\n", k); return 2; }
+        unsigned long sz = buf[off+4] | (buf[off+5] << 8) | (buf[off+6] << 16) | ((unsigned long)buf[off+7] << 24);
+        const unsigned char *ch = buf + off + 8;
+        u32 fmtw = ((u32)ch[0] << 24) | ((u32)ch[1] << 16) | ((u32)ch[2] << 8) | ch[3];
+        unsigned w = (ch[4] << 8) | ch[5], h = (ch[6] << 8) | ch[7];
+        const unsigned char *pay = buf + off + 16; unsigned plen = (unsigned)(sz - 8);
+        if (off + sz + 8 > (unsigned long)n) { fprintf(stderr, "gx_title: effect chunk %u past EOF\n", k); return 2; }
+        if ((fmtw & 0xFFu) == 0x0Eu && plen == (w * h) / 2 && !(w & 7) && !(h & 7)) {
+            g_fx_rgba[k] = (unsigned char *)malloc((size_t)w * h * 4);
+            if (!g_fx_rgba[k]) return 2;
+            gt_cmpr_ti8x8(pay, g_fx_rgba[k], w, h, fmtw == 0x80Eu ? 1 : 0);
+            g_fx_w[k] = w; g_fx_h[k] = h;
+        }                                                      /* else: not needed by the fan — stride still advances */
+        off += sz + 8;
+    }
+    if (off != (unsigned long)n) { fprintf(stderr, "gx_title: effect walk end %lu != %ld\n", off, n); return 2; }
+    if (!g_fx_rgba[5] || !g_fx_rgba[43] || g_fx_w[5] != 32 || g_fx_w[43] != 128) { fprintf(stderr, "gx_title: fan slots 5/43 missing\n"); return 2; }
+    return 1;                                                  /* loaded + proven */
 }
 
 /* PRESS START row content gate on the real menu sheet (rows 6..27 band —
@@ -719,6 +766,114 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
             if (g_menu_cursor > 3) g_menu_cursor = 0;
         }
         g_model_env_init = 1; } }
+    /* ---- CARD-2: wordmark under-bar PARTICLE FAN (E53 seat spec; laws P5 + E54;
+     * canvas slot per era N2 order: after scene-effects, before clipout logo).
+     * Emitters 483 title_a + 484 title_b (radial sparks, needle texture slot 5,
+     * streak render 0x04: w-scales 7.0/1.3, h-scales 0.05/0.03 -> axis-aligned
+     * hairline needles 112x1 / 21x1 px) + 485 title_seiunn (fog line, atlas
+     * frame 0 cell of slot 43, horizontal drift). Projection anchor (320,200)
+     * (TTitleScene.cpp:347-359; owner stills refuted P5's 240). Additive
+     * (0,8),(1,10): dst += texel*fade/255 saturate (same landed family as the
+     * cursor bar). Age law (ParticleRadial.cpp:81-95): t = min(fade_in, fade_out);
+     * fade_in = age*FI_SCALE while age < FE_END; fade_out = (1-age)*FO_SCALE
+     * while (1-age) < FO_START. Radial per-frame = constant velocity (speed/scale
+     * decay 1.0 for the sparks). MODEL (disclosed, calibrated to GT band per E53
+     * Option B settled-still regime): emission K/tick per emitter, lifetime L,
+     * position ellipse semi-axes (AX, AY) and per-needle max fade FMAX are CAL
+     * constants; LCG/age/fade/blend equations are era-recurrence-faithful.
+     * Pure function of f: pool rebuilt per compose (probe byte-stability). */
+    {
+        static const unsigned FX_ANCHOR_X = 320, FX_ANCHOR_Y = 200;   /* E53 (owner stills) */
+        static const unsigned FX_K[2]   = { 17, 8 };                    /* CAL: emissions/tick 483/484 */
+        static const unsigned FX_LIFE   = 34;                          /* CAL: lifetime ticks */
+        static const double   FX_AX[2]  = { 164.0, 96.0 };             /* CAL: x semi-axis 483/484 (GT plateau half-width 164) */
+        static const double   FX_AY     = 6.0;                         /* CAL: y semi-axis (GT core rows 197-207) */
+        static const double   FX_W[2]   = { 112.0, 20.8 };             /* era: 16*7.0, 16*1.3 (ParticleRadial.cpp:181) */
+        static const unsigned FX_FMAX   = 255;                         /* CAL: peak additive level (plateau saturation density) */
+        static const unsigned FX_KFOG   = 9;                           /* CAL: fog emissions/tick (485) */
+        static const unsigned FX_FOGFADE = 48;                         /* CAL: fog peak additive level */
+        const unsigned FE_END[2] = { 8, 6 }, FO_START[2] = { 19, 7 };  /* era fractions x FX_LIFE: fade_in_end .8/.6, fade_out_start ~.95/.7 */
+        unsigned next = 1u;                                            /* MSL LCG seed 1 (P5 Leg 1) */
+        for (int sgn = 0; sgn <= (f >= (int)(FX_LIFE * 2) ? 1 : 1); sgn++) { }  /* settled regime only; no-op guard */
+        if (!g_fx_rgba[5]) goto fan_done;                              /* supply absent (synth legs): skip stage */
+        for (int tick = 0; tick <= f; tick++) {                        /* rebuild steady field deterministically */
+            for (int em = 0; em < 2; em++) {
+                for (unsigned e = 0; e < FX_K[em]; e++) {
+                    double r0 = ((double)(((next = next * 1103515245u + 12345u) >> 16) & 0x7FFF)) / 32768.0;  /* pos.x */
+                    double r1 = ((double)(((next = next * 1103515245u + 12345u) >> 16) & 0x7FFF)) / 32768.0;  /* pos.y */
+                    next = next * 1103515245u + 12345u;                 /* pos.z (inert, screen-space model) */
+                                        double r3 = ((double)(((next = next * 1103515245u + 12345u) >> 16) & 0x7FFF)) / 32768.0;  /* size draw reused as triangular y companion (MODEL mapping, disclosed: era size scales the quad; here it shapes the settled density ramp) */
+                    double r4 = ((double)(((next = next * 1103515245u + 12345u) >> 16) & 0x7FFF)) / 32768.0;  /* life draw -> needle LENGTH scale 0.5..1.5 (era randomizes per-spawn size; mapped here since lifetime is CAL-fixed) */
+                    next = next * 1103515245u + 12345u;                 /* speed (folded into AX extent) */
+                    int age = tick - (int)(r0 * 0.0);                   /* spawn age base */
+                    age = f - tick;                                     /* ticks since spawn */
+                    if (age < 0 || age >= (int)FX_LIFE) continue;
+                    double ageN = (double)age / (double)(FX_LIFE - 1);
+                    double fi = (ageN < 1.0 && ageN < (double)FE_END[em] / (double)FX_LIFE) ? ageN * 4.0 : 1.0;
+                    double fo = (ageN > (double)FO_START[em] / (double)FX_LIFE) ? (1.0 - ageN) * 4.0 : 1.0;
+                    double tmin = fi < fo ? fi : fo;
+                    unsigned fade = (unsigned)(FX_FMAX * (tmin < 0 ? 0 : (tmin > 1 ? 1 : tmin)));
+                    double px = FX_ANCHOR_X + (r0 * 2.0 - 1.0) * FX_AX[em];
+                    double py = FX_ANCHOR_Y + (r1 + r3 - 1.0) * FX_AY;   /* triangular density -> soft ramp edges (GT y189-196 99->253) */
+                    int y = (int)py; if (y < 0 || y >= 480) continue;
+                    double wl = FX_W[em] * (0.5 + r4);
+                    int x0p = (int)(px - wl / 2.0), x1p = (int)(px + wl / 2.0);
+                    if (x1p <= 0 || x0p >= 640) continue;
+                    if (x0p < 0) x0p = 0; if (x1p > 640) x1p = 640;
+                    const unsigned char *tex = g_fx_rgba[5];
+                    for (int x = x0p; x < x1p; x++) {
+                        double uN = (double)(x - x0p) / (double)(x1p - x0p);
+                        int tx = (int)(uN * 31.999);                     /* full-tex uv (0,0)-(1,1) law */
+                        const unsigned char *tpx = tex + ((size_t)16 * 32 + tx) * 4;   /* streak samples needle core row */
+                        unsigned a = tpx[3]; if (!a || !fade) continue;
+                        unsigned char *d = g_canvas + ((size_t)y * 640 + x) * 4;
+                        for (int c2 = 0; c2 < 3; c2++) {
+                            unsigned v2 = (unsigned)d[c2] + ((unsigned)tpx[c2] * a * fade) / (255u * 255u);
+                            d[c2] = (unsigned char)(v2 > 255u ? 255u : v2);
+                        }
+                    }
+                }
+                /* 485 title_seiunn fog: frame-0 atlas cell (0.25 step), horizontal drift only,
+                 * trapezoid fade .1/.5 (P5 table); low level -> band body + under-edge bloom */
+                if (f >= (int)FX_LIFE) {
+                    for (unsigned e = 0; e < FX_KFOG; e++) {
+                        double r0 = ((double)(((next = next * 1103515245u + 12345u) >> 16) & 0x7FFF)) / 32768.0;
+                        double r1 = ((double)(((next = next * 1103515245u + 12345u) >> 16) & 0x7FFF)) / 32768.0;
+                        int age = f - tick; if (age < 0 || age >= (int)FX_LIFE) continue;
+                        double ageN = (double)age / (double)(FX_LIFE - 1);
+                        double fgt = ageN < 0.1 ? ageN * 10.0 : (ageN < 0.5 ? 1.0 : (1.0 - ageN) * 2.0);
+                        unsigned fade = (unsigned)(FX_FOGFADE * fgt);   /* per-px additive unchanged; footprint widened */
+                        int y = FX_ANCHOR_Y + (int)((r1 * 2.0 - 1.0) * (FX_AY + 4.0));
+                        int x0p = FX_ANCHOR_X + (int)((r0 * 2.0 - 1.0) * FX_AX[0]) - 16;
+                        if (y < 0 || y >= 480) continue;
+                        for (int dy = 0; dy < 16 && y + dy < 480; dy++) {
+                            const unsigned char *ft = g_fx_rgba[43];
+                            for (int dx = 0; dx < 16; dx++) {
+                                int xx = x0p + dx * 4, yy = y + dy;       /* 64x16 veil from 16x16 cell, nearest 4x/1x (MODEL footprint: GT edges are broad, not spiky) */
+                                if (xx < 0 || xx >= 640) continue;
+                                const unsigned char *tpx = ft + ((size_t)(dy) * 128 + (dx)) * 4;  /* atlas frame0 cell top-left */
+                                unsigned a = tpx[3]; if (!a || !fade) continue;
+                                unsigned char *d = g_canvas + ((size_t)yy * 640 + xx) * 4;
+                                /* MODEL (disclosed): fog veil additive is cyan-biased —
+                                 * R channel scaled x160/255 — matching GT cool edges. */
+                                /* MODEL (disclosed): era fog reads as a self-luminous
+                                 * cyan veil — effective alpha = max(texel a, texel B). */
+                                if ((unsigned)tpx[2] > a) a = (unsigned)tpx[2];
+                                unsigned rs = ((unsigned)tpx[0] * 96u) / 255u;
+                                unsigned v0 = (unsigned)d[0] + (rs * a * fade) / (255u * 255u);
+                                unsigned v1 = (unsigned)d[1] + ((unsigned)tpx[1] * a * fade) / (255u * 255u);
+                                unsigned v2 = (unsigned)d[2] + ((unsigned)tpx[2] * a * fade) / (255u * 255u);
+                                d[0] = (unsigned char)(v0 > 255u ? 255u : v0);
+                                d[1] = (unsigned char)(v1 > 255u ? 255u : v1);
+                                d[2] = (unsigned char)(v2 > 255u ? 255u : v2);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        fan_done:;
+    }
     if (g_menu_state == 0 && !g_menu_open) {
         gt_layer_record10(AA);                     /* PRESS START wave — state 0 ONLY (era :92-97; ERRATA E-F1) */
     } else {
@@ -768,8 +923,8 @@ static unsigned long long gt_canvas_fnv(void) { return fnv1a64(g_canvas, sizeof 
 /* CPU-model canvas readout: GPU must write canvas bytes verbatim (opaque
  * plate, identity uv mapping). Two-source pin: python mirror of the integer
  * compositing laws fnv1a64(canvas) at the final frame. */
-#define GT_CANVAS_FNV_F120 0x62F433A25AFC1C37ull  /* python mirror t4seat/py_canvas_mirror4.py same-turn (PASS-3 bilinear law: all samplers via 8.8-tap center-convention filter); 0-mismatch byte compare 1,228,800 B 2026-12-05 */
-#define GT_CANVAS_MENU_FNV_F120 0x43F7AE1E2EA11CAFull  /* MENU-PASS1 state-1 face (rows 11-14 atomic + cursor-0 additive bar, no record10): python mirror t4seat/py_canvas_mirror5.py, 0-mismatch byte compare 1,228,800 B 2026-12-05 */
+#define GT_CANVAS_FNV_F120 0x07C57A8C4EDE6F88ull  /* python mirror t4seat/py_canvas_mirror4.py same-turn (PASS-3 bilinear law: all samplers via 8.8-tap center-convention filter); 0-mismatch byte compare 1,228,800 B 2026-12-05. REV2 2026-12-05 19:50: re-pinned for CARD-2 particle fan (face changed by design; mirror4 REV2 fan slot after rings, 0/1,228,800 proven) */
+#define GT_CANVAS_MENU_FNV_F120 0x41B6E6D43A624954ull  /* MENU-PASS1 state-1 face (rows 11-14 atomic + cursor-0 additive bar, no record10): python mirror t4seat/py_canvas_mirror5.py, 0-mismatch byte compare 1,228,800 B 2026-12-05. REV2: re-pinned with CARD-2 fan (particles live under menu per era), mirror5 0/1,228,800 19:50 */
 
 /* ---------------- plate frame composition (H-B law) ------------------------
  * quad (193,338)-(449,370), uv (0,0)-(255/256,31/256), color0 = white ink,
@@ -984,6 +1139,37 @@ int main(void) {
           "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = era layer walk base13 copy + base3 src-alpha NORMAL blend + additive rotated rings (tex11/12, f32-rotate quad) + TTitleLogo halves + PRESS START record 10 wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
         if (g_genuine && getenv("GX_TITLE_DUMPBUF")) {   /* PASS-2 scripted-face dump: main-loop tail canvas BEFORE the probe mutates model state */
             FILE *sf = fopen("/tmp/title_canvas_scripted.raw", "wb"); if (sf) { fwrite(g_canvas, 1, sizeof g_canvas, sf); fclose(sf); } }
+    /* ---- SG-P (CARD-2): particle-fan band acceptance vs GT (E53 targets) ---- */
+    {
+        unsigned long n = 0, rs = 0, gs = 0, bs = 0, br = 0;
+        for (int y = 189; y <= 208; y++) for (int x = 152; x <= 480; x++) {
+            const unsigned char *d = g_canvas + ((size_t)y * 640 + x) * 4;
+            rs += d[0]; gs += d[1]; bs += d[2]; n++;
+            if (d[0] > 245 && d[1] > 245 && d[2] > 245) br++;
+        }
+        long mR = (long)(rs / n), mG = (long)(gs / n), mB = (long)(bs / n);
+        double bf = (double)br / (double)n;
+        unsigned long cn = 0, crs = 0, cgs = 0, cbs = 0, cbr = 0;
+        for (int y = 197; y <= 203; y++) for (int x = 240; x <= 420; x++) {
+            const unsigned char *d = g_canvas + ((size_t)y * 640 + x) * 4;
+            crs += d[0]; cgs += d[1]; cbs += d[2]; cn++;
+            if (d[0] > 245 && d[1] > 245 && d[2] > 245) cbr++;
+        }
+        unsigned long sn = 0, srs = 0, sgs = 0, sbs = 0;
+        for (int y = 235; y <= 260; y++) for (int x = 152; x <= 480; x++) {
+            const unsigned char *d = g_canvas + ((size_t)y * 640 + x) * 4;
+            srs += d[0]; sgs += d[1]; sbs += d[2]; sn++;
+        }
+        long sR = (long)(srs / sn), sG = (long)(sgs / sn), sB = (long)(sbs / sn);
+        printf("  SG-P band=(%ld,%ld,%ld) bright=%.3f core=(%lu,%lu,%lu) corebr=%.3f sky=(%ld,%ld,%ld)\n",
+               mR, mG, mB, bf, crs / cn, cgs / cn, cbs / cn, (double)cbr / cn, sR, sG, sB);
+        CHECK(labs(mR - 178) <= 8 && labs(mG - 213) <= 8 && labs(mB - 231) <= 16 &&
+              bf >= 0.56 && bf <= 0.76 &&
+              crs / cn >= 250 && cgs / cn >= 252 && cbs / cn >= 252 && (double)cbr / cn >= 0.95 &&
+              labs(sR - 86) <= 3 && labs(sG - 144) <= 3 && labs(sB - 186) <= 3,
+          "SG-P particle-fan acceptance (f=120 attract face): GT band y189-208x152-480 fit R/G +/-8, B +/-16 (residual attributed to documented ring-band deficit R-B -6..-12, not absorbed by the fan); bright fraction within +/-10pt of GT 66%; core y197-203x240-420 (253+)-class >=95% bright; sky y235-260 UNTOUCHED within 3/px of pre-fan baseline (anchor-240 falsifier, E53, holds)");
+    }
+
         if (g_genuine) {
             /* MENU-PASS1 SG-M probe: state-1 render at settled tick, row/bar/press
              * windows per AUDIT-0 corrected geometry; canvas restored to attract
@@ -1075,7 +1261,7 @@ int main(void) {
             gt_fade_tick(); /* (no-op; ensure mode 0) */
             {   /* SG-T7 scripted-scenario full-timeline byte-lock: MODEL=0, script "40:8,100:4",
                  * f 0..120 C-order ticks -> state 2, cursor 0, fade-OUT alpha 152 at f=120.
-                 * Golden 0x4188B88C72D2A2EB == python mirror t4seat/py_canvas_mirror6.py
+                 * Golden 0xB87CB58095DF5292 == python mirror t4seat/py_canvas_mirror6.py
                  * (0-mismatch byte compare same-turn, 1,228,800 B). Two-source for the
                  * PASS-2 MODEL laws: fade composite d*(255-A)+127/255, hold-cadence,
                  * state-2 green confirmed bar. */
@@ -1107,10 +1293,10 @@ int main(void) {
                 int ok7 = (ts == 2 && tc == 0 && tfa == 152);
                 g_menu_state = ts; g_menu_cursor = tc; g_fade_alpha = tfa;
                 compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
-                ok7 &= (gt_canvas_fnv() == 0x4188B88C72D2A2EBull);
+                ok7 &= (gt_canvas_fnv() == 0xB87CB58095DF5292ull);   /* REV2: fan re-pin, mirror6 0/1,228,800 19:50 */
                 printf("  SG-T7 scripted timeline: state=%u cursor=%u alpha=%d fnv=0x%016llX\n", ts, tc, tfa, gt_canvas_fnv());
                 CHECK(ok7,
-                  "SG-T7 scripted full-timeline byte-lock (MODEL=0, script 40:8,100:4): timeline lands state2/cursor0/alpha152 AND canvas fnv == python mirror6 golden 0x4188B88C72D2A2EB (0-mismatch byte compare same-turn)"); }
+                  "SG-T7 scripted full-timeline byte-lock (MODEL=0, script 40:8,100:4): timeline lands state2/cursor0/alpha152 AND canvas fnv == python mirror6 golden 0xB87CB58095DF5292 (0-mismatch byte compare same-turn; fan REV2)"); }
             g_menu_state = ss2; g_menu_cursor = sc2;                  /* restore final model state, re-render attract below */
             g_menu_state = 0; g_menu_cursor = 0; g_fade_alpha = 0; g_menu_suspended = 0; g_menu_teardown = 0; g_fade_mode = 1; g_fade_tick = 32; gt_fade_tick(); /* exact attract default tail: entry fade done */
             compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
@@ -1118,6 +1304,8 @@ int main(void) {
         }
         if (g_genuine) printf("  canvas fnv1a64 (f=%d) = 0x%016llX\n", N - 1, gt_canvas_fnv());
         if (g_genuine && getenv("GX_TITLE_DUMPBUF")) { FILE *cf = fopen("/tmp/title_canvas.raw", "wb"); if (cf) { fwrite(g_canvas, 1, sizeof g_canvas, cf); fclose(cf); }
+            FILE *x5 = fopen("/tmp/gfx_5.raw", "wb");  if (x5 && g_fx_rgba[5])  { fwrite(g_fx_rgba[5], 1, (size_t)g_fx_w[5] * g_fx_h[5] * 4, x5); } if (x5) fclose(x5);
+            FILE *x43 = fopen("/tmp/gfx_43.raw", "wb"); if (x43 && g_fx_rgba[43]) { fwrite(g_fx_rgba[43], 1, (size_t)g_fx_w[43] * g_fx_h[43] * 4, x43); } if (x43) fclose(x43);
             for (int dbg = 13; dbg < 21; dbg++) if (g_gtex_rgba[dbg]) { char pp[64]; snprintf(pp, sizeof pp, "/tmp/gtex_%d.raw", dbg); FILE *tf = fopen(pp, "wb"); if (tf) { fwrite(g_gtex_rgba[dbg], 1, (size_t)g_gtex_w[dbg] * g_gtex_h[dbg] * 4, tf); fclose(tf); } } }
         if (getenv("GX_DL_DEBUG")) gxh_dl_dump("/tmp/title_dump.ppm");
         const GxDlStats *s = gx_dl_stats();
