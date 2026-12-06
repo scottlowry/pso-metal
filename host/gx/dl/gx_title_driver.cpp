@@ -349,6 +349,37 @@ static unsigned char g_canvas[640 * 480 * 4];
 static int g_menu_open = 0;
 static int g_menu_cursor = 0;
 
+/* ---- MENU PASS-2 (card 1): era TTitleMenu state machine + TScreenFade overlay ----
+ * Laws verbatim-cited from FADE-CURSOR-LAWS-E52.md @1c467e8cf6:
+ *  state machine  TTitleMenu.cpp:127-140 (run_task switch; frame++ every tick;
+ *                 case 2 = terminal break); ctor state=0 cursor=0 frame=0 :145-154
+ *  0->1           update_title_prompt :48-57  START game-bit 0x8 EDGE
+ *  cursor motion  handle_cursor_input :63-76  UP 0x10 / DOWN 0x20, WRAP over 0..3,
+ *                 edge OR held-repeat input_press_or_repeat(delay=6, period=1)
+ *                 ControllerInput.cpp:727-738 -> repeat fires while hold_frames >= 7
+ *  1->2           :77-80  A bit 0x4 EDGE ONLY. NO B-path anywhere (source: none found)
+ *  fade-in        alpha(n)=255-8n, resume tick 32 (TScreenFade.cpp:96-105); menu
+ *                 run_task SUSPENDED until resume (presses during suspend DROPPED)
+ *  fade-out       confirm mirror 0->255 step 8 complete tick 32 (:72-81). MODEL
+ *                 SIMPLIFICATION (disclosed): spawned at the confirm tick itself; era
+ *                 dispatch runs inside the attract_tick<attract_timeout gate whose
+ *                 constant is UNVERIFIED (U-MODEL).
+ *  overlay fill   BLACK full-screen, src-alpha-over: out = dst*(1-A); skip when A==0;
+ *                 fade layer draws LAST (tl_fade after clipout, TObject.cpp:249-270).
+ *  state-2 bar    bases {27,31,35}+c (TTitleMenu.cpp:108-117), landed table rows 27-38. */
+static unsigned g_menu_state  = 0;      /* era TTitleMenu::state */
+static unsigned g_menu_frame  = 0;      /* era frame++ each unsuspended tick */
+static unsigned g_hold[3]     = {0,0,0};/* hold_frames: UP(0) DOWN(1) A(2) */
+static unsigned g_prev_bits   = 0;      /* pressed_with_sticks proxy (edge = bits &~ prev) */
+static int g_fade_mode        = 0;      /* 0 none, 1 fade-IN (scene entry), 2 fade-OUT (confirm) */
+static int g_fade_alpha       = 0;      /* overlay A 0..255 */
+static int g_fade_tick        = 0;      /* ticks since fade spawn */
+static int g_menu_suspended   = 1;      /* fade-in window -> run_task skipped entirely */
+static int g_menu_teardown    = 0;      /* fade-out complete -> hide_title_layers proxy */
+/* Scripted input (MODEL aid, disclosed): "tick:hexbits,tick:hexbits,..." era game bits
+ * (0x8 START, 0x10 UP, 0x20 DOWN, 0x4 A); a tick entry SETS that frame's held bits. */
+static unsigned g_script[1024];
+
 /* GT-PASS3: era hardware bilinear, deterministic integer law (8.8 taps,
  * centers-then-clamp; GX texels live at (i+0.5)/W). Mirror MUST replicate. */
 #include <math.h>
@@ -424,6 +455,56 @@ static void gt_layer_record10(int AA) {
     }
 }
 
+/* MENU PASS-2: era run_task tick (TTitleMenu.cpp:127-140) with the two transitions
+ * and the delay-6/period-1 cadence of ControllerInput.cpp:727-738 modeled exactly:
+ * edge fires the frame the bit goes down; repeat fires every frame while
+ * hold_frames >= 7 (elapsed = hold - (delay+1) >= 0, period 1). START/A edge-only. */
+static unsigned gt_edge(unsigned bit, unsigned bits, unsigned prev, unsigned *hold) {
+    unsigned fired = 0;
+    if (bits & bit) {
+        if (!(prev & bit)) fired = 1;                     /* press edge */
+        else { *hold += 1; if (*hold >= 7) fired = 1; }   /* delay 6 period 1 (MODEL: hold counted from the frame AFTER the edge, era update order per update_button_hold_counter) */
+    } else *hold = 0;
+    return fired;
+}
+static void gt_menu_tick(unsigned bits) {
+    if (g_menu_suspended) return;                         /* fade-in gating: run_task not reached */
+    if (g_menu_state == 0) {                              /* case 0: update_title_prompt :48-57 */
+        if (gt_edge(0x8u, bits, g_prev_bits, &g_hold[0])) g_menu_state = 1;
+    } else if (g_menu_state == 1) {                       /* case 1: handle_cursor_input :63-80 */
+        unsigned up   = gt_edge(0x10u, bits, g_prev_bits, &g_hold[1]);
+        unsigned down = gt_edge(0x20u, bits, g_prev_bits, &g_hold[2]);
+        if (up)   g_menu_cursor = (g_menu_cursor + 3u) % 4u;   /* WRAP 0..3 :63-76 */
+        if (down) g_menu_cursor = (g_menu_cursor + 1u) % 4u;
+        if (gt_edge(0x4u, bits, g_prev_bits, &g_hold[0])) {
+            g_menu_state = 2;                             /* A edge -> terminal :77-78 */
+            g_fade_mode = 2; g_fade_tick = 0; g_fade_alpha = 0;   /* start_offline_seq fade-OUT (U-MODEL spawn tick) */
+        }
+    }                                                     /* case 2: break (terminal) */
+    g_menu_frame++;
+    g_prev_bits = bits;
+}
+static void gt_fade_tick(void) {                          /* TScreenFadeIn/Out task tick */
+    if (g_fade_mode == 1) {
+        g_fade_alpha = 255 - 8 * g_fade_tick;             /* :96-105 ramp */
+        if (g_fade_alpha <= 0) { g_fade_alpha = 0; g_fade_mode = 0; g_menu_suspended = 0; }
+        g_fade_tick++;
+    } else if (g_fade_mode == 2) {
+        g_fade_alpha = 8 * g_fade_tick;                   /* :72-81 mirror */
+        if (g_fade_alpha >= 255) { g_fade_alpha = 255; g_fade_mode = 0; g_menu_teardown = 1; }
+        g_fade_tick++;
+    }
+}
+static void gt_menu_model_reset(int with_entry_fade) {
+    g_menu_state = 0; g_menu_frame = 0; g_menu_cursor = 0;
+    g_hold[0]=g_hold[1]=g_hold[2]=0; g_prev_bits = 0; g_menu_teardown = 0;
+    /* era anchoring: alpha(n) = 255 - 8n with n the task tick; spawn consumes n=0
+     * (ctor alpha 255, drawn frame), first gt_fade_tick() advances to n=1 -> 247;
+     * resume at n=32 (alpha 0) = MENU-3 measured tick-32 callback (TScreenFade.cpp:96-105). */
+    if (with_entry_fade) { g_fade_mode = 1; g_fade_tick = 1; g_fade_alpha = 247; g_menu_suspended = 1; }
+    else { g_fade_mode = 0; g_fade_tick = 0; g_fade_alpha = 0; g_menu_suspended = 0; }
+}
+
 /* MENU-PASS1: rows 11-14, era TTitleMenu.cpp:99-104 (records 11..14 loop, untinted
  * 0x20 white quads @ (193,300/332/364/396) 256x32 — landed table gx_title_dl.h).
  * Clone of the proven record10 src-alpha integer law with AA=255 fixed. */
@@ -456,10 +537,10 @@ static void gt_layer_menu_row(int mi) {
  * Additive law (P2-b proven class): dst += src*texelA/255 saturate 255 — MODEL
  * rounding (era TEV accumulates; no era-hw counterpart for this CPU composite),
  * mirrored EXACTLY by python two-source. */
-static void gt_layer_menu_cursor(int c) {
+static void gt_layer_menu_cursor(int c, int conf_off) {   /* conf_off 12 -> confirmed-state bases {27,31,35}+c (state 2) */
     const int base[3] = { 15, 19, 23 };
     for (int k = 0; k < 3; k++) {
-        int mi = base[k] + c;
+        int mi = base[k] + c + conf_off;
         const GxTitleSprite *rr = &gx_title_lobby_records[mi];
         const GxTitleTexAnim *an = &gx_title_sprite_frames[mi];
         int t = an->sh_tname;
@@ -599,17 +680,33 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
     gt_layer_pulse(f);                           /* PASS-3 era-source FINAL: render() passes the animating `frame` member (run_task: frame++) to BOTH pulse and rings — P6's "constant 8" reading REJECTED by git show at pin (TTitleBackground.cpp render body). Pulse fires n=f%300 in [150,170]; global-YAVG footprint is small because tex12 sub-rect is mostly dark sparse highlights. */
     gt_layer_tiles(3, 2);                        /* alpha layer: NORMAL src-alpha blend (set_default_alpha_blend — era :127; NOT additive) */
     gt_layer_rings(f);                           /* orbit seal + rings: ADDITIVE tinted (era :128) */
-    { static int g_menu_env_init = 0;              /* env fixed per run: read once, so the SG-M probe's forced state survives re-render */
-      if (!g_menu_env_init) { const char *mo = getenv("GX_TITLE_MENU"), *mc = getenv("GX_TITLE_CURSOR");
+    { static int g_model_env_init = 0;             /* env fixed per run (single read keeps the SG probe forced states intact) */
+      if (!g_model_env_init) { const char *mo = getenv("GX_TITLE_MENU"), *mc = getenv("GX_TITLE_CURSOR");
+        const char *sc = getenv("GX_TITLE_MENU_SCRIPT");
         g_menu_open = mo ? (atoi(mo) != 0) : 0;
         g_menu_cursor = mc ? atoi(mc) : 0;
         if (g_menu_cursor < 0 || g_menu_cursor > 3) g_menu_cursor = 0;
-        g_menu_env_init = 1; } }
-    if (!g_menu_open) {
-        gt_layer_record10(AA);                   /* PRESS START wave — state 0 ONLY (era :92-97; ERRATA E-F1) */
+        if (sc) {                                  /* "tick:hexbits,..." — discrete held-bits per tick */
+          const char *q = sc;
+          while (*q) { unsigned tk = (unsigned)strtoul(q, (char**)&q, 10), bv = 0;
+            if (*q == ':') { q++; bv = (unsigned)strtoul(q, (char**)&q, 16); }
+            if (tk < 1024) g_script[tk] |= bv;
+            if (*q == ',') q++; else break; }
+        }
+        /* Era scene-entry: TScreenFadeIn spawns in the title ctor -> entry fade + suspend */
+        if (!g_menu_open) gt_menu_model_reset(1);
+        else gt_menu_model_reset(0);               /* static-menu capture: no entry fade (golden-compatible) */
+        if (g_menu_open) {                         /* capture knobs RE-APPLIED post-reset (reset zeroes the model): state-1/2 static face + cursor */
+            g_menu_state  = (mo && atoi(mo) == 2) ? 2u : 1u;
+            g_menu_cursor = (unsigned)(mc ? atoi(mc) : 0);
+            if (g_menu_cursor > 3) g_menu_cursor = 0;
+        }
+        g_model_env_init = 1; } }
+    if (g_menu_state == 0 && !g_menu_open) {
+        gt_layer_record10(AA);                     /* PRESS START wave — state 0 ONLY (era :92-97; ERRATA E-F1) */
     } else {
         for (int mi = 11; mi <= 14; mi++) gt_layer_menu_row(mi);   /* atomic rows, same call (L1) */
-        gt_layer_menu_cursor(g_menu_cursor);                        /* additive bar texture (L3) */
+        gt_layer_menu_cursor(g_menu_cursor, g_menu_state >= 2 ? 12 : 0);  /* state-2 bases +12 = {27,31,35}+c */
     }
     {                                                            /* TTitleLogo halves (TitleTextures.cpp :22-42): tex1 x64..320, tex2 x320..576, y61..317, uv 0..1, depth 0.1 */
         const int lgx[2] = { 64, 320 };
@@ -626,6 +723,14 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
                     d[2] = (unsigned char)(((unsigned)p[2] * sa + (unsigned)d[2] * (255 - sa) + 127) / 255);
                 }
         }
+    }
+    if (g_fade_alpha > 0) {                        /* tl_fade LAST pass (TObject.cpp:249-270): black src-alpha-over,
+                                                   * out = dst*(1-A); integer MODEL (mirrored EXACTLY in python v6):
+                                                   * d = (d*(255-A) + 127) / 255 */
+        unsigned fa = (unsigned)g_fade_alpha;
+        for (size_t i2 = 0; i2 < sizeof g_canvas; i2 += 4)
+            for (int c2 = 0; c2 < 3; c2++)
+                g_canvas[i2+c2] = (unsigned char)(((unsigned)g_canvas[i2+c2] * (255u - fa) + 127u) / 255u);
     }
     const double pxq[4] = { 0, 0, 640, 640 }, pyq[4] = { 0, 480, 480, 0 };
     const float su[4] = { 0, 0, 1, 1 }, tv[4] = { 0, 1, 1, 0 };
@@ -806,6 +911,10 @@ int main(void) {
         int bad = 0;
         for (int f = 0; f < N; f++) {
             int prc;
+            if (!g_menu_open) {                      /* PASS-2: era task order — fade task first (entry fade active unless scripted), then menu run_task */
+                gt_fade_tick();
+                gt_menu_tick(f < 1024 ? g_script[f] : 0u);
+            }
             if (g_genuine) {
                 const float *vc; unsigned *nv, *ws, *hs; const unsigned char **tp; unsigned nd;
                 compose_genuine_frame(f, &vc, &nv, &ws, &hs, &tp, &nd);
@@ -856,13 +965,16 @@ int main(void) {
         }
         CHECK(ok4,
           "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = era layer walk base13 copy + base3 src-alpha NORMAL blend + additive rotated rings (tex11/12, f32-rotate quad) + TTitleLogo halves + PRESS START record 10 wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
+        if (g_genuine && getenv("GX_TITLE_DUMPBUF")) {   /* PASS-2 scripted-face dump: main-loop tail canvas BEFORE the probe mutates model state */
+            FILE *sf = fopen("/tmp/title_canvas_scripted.raw", "wb"); if (sf) { fwrite(g_canvas, 1, sizeof g_canvas, sf); fclose(sf); } }
         if (g_genuine) {
             /* MENU-PASS1 SG-M probe: state-1 render at settled tick, row/bar/press
              * windows per AUDIT-0 corrected geometry; canvas restored to attract
              * immediately (the golden print + dumpbuf below must see state-0 face). */
             const float *pvc; unsigned *pnv, *pws, *phs; const unsigned char **ptp; unsigned pnd;
             int so = g_menu_open, sc = g_menu_cursor;   /* env-intended state to restore after probe */
-            g_menu_open = 1; g_menu_cursor = 0;
+            unsigned ss = g_menu_state; int sfm = g_fade_mode, sfa = g_fade_alpha, sft = g_fade_tick, ssu = g_menu_suspended, std_ = g_menu_teardown;
+            g_menu_open = 1; g_menu_cursor = 0; g_menu_state = 1; g_fade_mode = 0; g_fade_alpha = 0; g_menu_suspended = 0; g_menu_teardown = 0;
             compose_genuine_frame(N - 1, &pvc, &pnv, &pws, &phs, &ptp, &pnd);  /* rc is plate-draw value, ignored like :808 caller; failed render shows up as zero counts below */
             int smi_ok = 1;
             int rowlit[4] = {0,0,0,0}, barlit[4] = {0,0,0,0}, presslit = 0;
@@ -893,8 +1005,97 @@ int main(void) {
               CHECK(mfnv == GT_CANVAS_MENU_FNV_F120,
                 "SG-M2 menu-face two-source golden: state-1 canvas fnv == python mirror t4seat/py_canvas_mirror5.py (0-mismatch byte compare same-turn)"); }
             g_menu_open = so; g_menu_cursor = sc;                      /* restore env-intended face (attract in battery runs) */
+            g_menu_state = ss; g_fade_mode = sfm; g_fade_alpha = sfa; g_fade_tick = sft; g_menu_suspended = ssu; g_menu_teardown = std_;
             compose_genuine_frame(N - 1, &pvc, &pnv, &pws, &phs, &ptp, &pnd);
             if (gt_canvas_fnv() != GT_CANVAS_FNV_F120) printf("  MENU-RESTORE-DRIFT: attract fnv != golden after probe\n");
+        }
+        if (g_genuine) {
+            /* PASS-2 scenario battery: model invariants on tick counters (no render), then
+             * face checks via forced compose (state restored + attract re-verified). */
+            const float *qvc; unsigned *qnv, *qws, *qhs; const unsigned char **qtp; unsigned qnd;
+            int ok_t = 1;
+            gt_menu_model_reset(1);                                   /* T-SUSPEND: entry fade gates run_task */
+            for (int t = 1; t <= 5; t++) { gt_fade_tick(); gt_menu_tick(0x8u); }   /* START pressed DURING suspend: DROPPED */
+            int sus_mid = (g_menu_state == 0 && g_menu_suspended == 1 && g_menu_frame == 0);
+            for (int t = 6; t <= 33; t++) gt_fade_tick();             /* ramp completes: alpha<=0 at tick 32 -> resume */
+            int sus_ok = sus_mid && (g_fade_alpha == 0 && !g_menu_suspended);
+            gt_menu_tick(0x8u);                                       /* press AFTER resume -> opens */
+            int sus2 = (g_menu_state == 1);
+            ok_t &= sus_ok && sus2;
+            gt_menu_model_reset(0); g_menu_state = 1;                 /* T-WRAP: five UPs from 0 -> 3 */
+            for (int r = 0; r < 5; r++) { gt_menu_tick(0x10u); gt_menu_tick(0x0u); }
+            ok_t &= (g_menu_cursor == 3);
+            gt_menu_model_reset(0); g_menu_state = 1; g_menu_cursor = 0;  /* T-REPEAT: DOWN held 10 ticks -> 5 moves (edge + hold>=7 on t7..t10) */
+            for (int r = 0; r < 10; r++) gt_menu_tick(0x20u);        /* edge t1 (+1); repeats t8..t10 (hold>=7) +3 -> 4 total mod 4 = 0 */
+            ok_t &= (g_menu_cursor == 0);
+            gt_menu_model_reset(0); g_menu_state = 1; g_menu_cursor = 2;  /* T-EDGE: A held 6 ticks -> one transition, fade-out spawned, cursor frozen */
+            for (int r = 0; r < 6; r++) gt_menu_tick(0x4u);
+            ok_t &= (g_menu_state == 2 && g_fade_mode == 2 && g_menu_cursor == 2);
+            for (int r = 0; r < 40; r++) gt_fade_tick();              /* T-FADEOUT: >=32 ticks -> opaque black + teardown */
+            ok_t &= (g_fade_alpha == 255 && g_menu_teardown == 1 && g_fade_mode == 0);
+            CHECK(ok_t,
+              "SG-T1..T5 state-machine scenarios (model invariants): entry-fade suspend DROPS presses (resume at tick 32, run_task frozen incl frame++), UP wrap 5x -> cursor 3, DOWN held 10 ticks -> cursor +4 mod 4 == 0 (edge + repeats while hold>=7, delay-6 period-1), A held 6 ticks -> EXACTLY one 1->2 + fade-out spawn, fade-out >=32 ticks -> alpha 255 + teardown flag");
+            int ss2 = (int)g_menu_state, sc2 = (int)g_menu_cursor;   /* confirm face via forced compose */
+            gt_menu_model_reset(0); g_menu_state = 2; g_menu_cursor = 2;
+            compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
+            /* sheet-cell law MEASURED at pin via mirror decode (no GT frame exists for the
+             * confirmed face — bank covers attract+open only): open bar cells u0..48 warm
+             * (amber core (134,75,52) class); CONFIRMED cells u49..96 are GREEN (peak
+             * (0,82,0), median (0,32,0), 864 px a>128, warm 0) — the era's confirmed
+             * highlight. T6 therefore expects the green class in the cursor-2 band. */
+            int rowlit2 = 0, bargreen2 = 0, barwarm2 = 0;
+            for (int y = 300; y < 428; y++) for (int x = 193; x < 449; x++) {
+                const unsigned char *q = g_canvas + ((size_t)y * 640 + x) * 4;
+                if ((q[0]+q[1]+q[2])/3 > 160 && (q[0]<q[1]?q[0]:(q[1]<q[2]?q[1]:q[2])) > 120) rowlit2++;
+                if (y >= 372 && y < 390) {
+                    if (q[1] > q[0] + 25 && q[1] > 40) bargreen2++;
+                    if (q[0] > q[1] + 25 && q[0] > 80) barwarm2++;
+                }
+            }
+            printf("  SG-T6 counts: rows=%d bar-green(c2)=%d bar-warm(c2)=%d state=%d cur=%d\n", rowlit2, bargreen2, barwarm2, (int)g_menu_state, (int)g_menu_cursor);
+            CHECK(rowlit2 >= 120 && bargreen2 >= 400 && barwarm2 == 0,
+              "SG-T6 state-2 confirmed face: rows 11-14 lit + confirmed-set bar (bases {27,31,35}+c, cursor 2 -> band y372-389) renders GREEN class >=400 with zero warm-core (confirmed cells u49..96 = (0,82,0)-peak green per pin-decoded sheet law; open bar is amber — the two sets are distinct, matching era) + state 2 never draws the press wave (SG-M1 covers)");
+            gt_fade_tick(); /* (no-op; ensure mode 0) */
+            {   /* SG-T7 scripted-scenario full-timeline byte-lock: MODEL=0, script "40:8,100:4",
+                 * f 0..120 C-order ticks -> state 2, cursor 0, fade-OUT alpha 152 at f=120.
+                 * Golden 0x4188B88C72D2A2EB == python mirror t4seat/py_canvas_mirror6.py
+                 * (0-mismatch byte compare same-turn, 1,228,800 B). Two-source for the
+                 * PASS-2 MODEL laws: fade composite d*(255-A)+127/255, hold-cadence,
+                 * state-2 green confirmed bar. */
+                unsigned ts = 0, tc = 0, th[3] = {0,0,0}, tpv = 0; int tsu = 1;
+                int tfm = 1, tfk = 1, tfa = 247;
+                for (int f2 = 0; f2 <= 120; f2++) {
+                    unsigned bits = (f2 == 40) ? 0x8u : ((f2 == 100) ? 0x4u : 0u);
+                    if (tfm == 1) { tfa = 255 - 8*tfk; if (tfa <= 0) { tfa = 0; tfm = 0; tsu = 0; } tfk++; }
+                    else if (tfm == 2) { tfa = 8*tfk; if (tfa >= 255) { tfa = 255; tfm = 0; } tfk++; }
+                    if (!tsu) {
+                        unsigned fire;
+                        if (ts == 0) {
+                            fire = 0; if (bits & 0x8u) { if (!(tpv & 0x8u)) fire = 1; else { th[0]++; if (th[0] >= 7) fire = 1; } } else th[0] = 0;
+                            if (fire) ts = 1;
+                        } else if (ts == 1) {
+                            unsigned up = 0, dn = 0, aa = 0;
+                            if (bits & 0x10u) { if (!(tpv & 0x10u)) up = 1; else { th[1]++; if (th[1] >= 7) up = 1; } } else th[1] = 0;
+                            if (bits & 0x20u) { if (!(tpv & 0x20u)) dn = 1; else { th[2]++; if (th[2] >= 7) dn = 1; } } else th[2] = 0;
+                            if (bits & 0x4u)  { if (!(tpv & 0x4u))  aa = 1; else { th[0]++; if (th[0] >= 7) aa = 1; } } else th[0] = 0;
+                            if (up) tc = (tc + 3u) % 4u;
+                            if (dn) tc = (tc + 1u) % 4u;
+                            if (aa) { ts = 2; tfm = 2; tfk = 0; tfa = 0; }
+                        }
+                        tpv = bits;
+                    }
+                }
+                int ok7 = (ts == 2 && tc == 0 && tfa == 152);
+                g_menu_state = ts; g_menu_cursor = tc; g_fade_alpha = tfa;
+                compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
+                ok7 &= (gt_canvas_fnv() == 0x4188B88C72D2A2EBull);
+                printf("  SG-T7 scripted timeline: state=%u cursor=%u alpha=%d fnv=0x%016llX\n", ts, tc, tfa, gt_canvas_fnv());
+                CHECK(ok7,
+                  "SG-T7 scripted full-timeline byte-lock (MODEL=0, script 40:8,100:4): timeline lands state2/cursor0/alpha152 AND canvas fnv == python mirror6 golden 0x4188B88C72D2A2EB (0-mismatch byte compare same-turn)"); }
+            g_menu_state = ss2; g_menu_cursor = sc2;                  /* restore final model state, re-render attract below */
+            g_menu_state = 0; g_menu_cursor = 0; g_fade_alpha = 0; g_menu_suspended = 0; g_menu_teardown = 0; g_fade_mode = 1; g_fade_tick = 32; gt_fade_tick(); /* exact attract default tail: entry fade done */
+            compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
+            if (gt_canvas_fnv() != GT_CANVAS_FNV_F120) printf("  PASS2-RESTORE-DRIFT: attract fnv != golden after scenarios\n");
         }
         if (g_genuine) printf("  canvas fnv1a64 (f=%d) = 0x%016llX\n", N - 1, gt_canvas_fnv());
         if (g_genuine && getenv("GX_TITLE_DUMPBUF")) { FILE *cf = fopen("/tmp/title_canvas.raw", "wb"); if (cf) { fwrite(g_canvas, 1, sizeof g_canvas, cf); fclose(cf); }
