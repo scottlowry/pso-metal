@@ -1124,6 +1124,7 @@ int main(void) {
         int bad = 0;
         for (int f = 0; f < N; f++) {
             int prc;
+            gxh_dl_flush();           /* RUNG-0b (E237 LAW-ROW-2): era task order — pump feeds the pad ring BEFORE the tick consumes gt_pad_menu_bits() (MainFrame.cpp:31-39 @pin 1c467e8cf6); shared-TU pump is NULL-guard safe and script branch ignores the ring — goldens structurally untouched */
             if (!g_menu_open) {                      /* PASS-2: era task order — fade task first (entry fade active unless scripted), then menu run_task */
                 gt_fade_tick();
                 gt_menu_tick(g_script_active ? (f < 1024 ? g_script[f] : 0u)   /* RUNG-0 H3: script face byte-identical — true-branch == old :1088 expression (E139 S3 proof); false branch never evaluated under script */
