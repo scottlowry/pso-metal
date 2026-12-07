@@ -108,15 +108,17 @@ PppFrame, MWCC-asm, and musyx-main are already landed.
 
 Upstream development continues, so the pin is a decision, not an accident. This repo
 stands at era commit **`1c467e8cf6`** (gitlink == checkout, verified same-turn at every
-landing). Upstream is at **`f6dd50d0d2`**: the entire `#432`–`#443` band is merged,
-including the 708-file enum-naming wave and the 2026-12-06 vfunc-clean pass (maintainer-
-reported: debt 2,627→1,930, units 1,774→1,770, `PsoV3.dol` unchanged, 100% matched).
-The pinned gap is now eight commits; census value-safety is proven for `#435`–`#441`
-(2,567 files, zero numeric deltas, table values 46/46 identical; only raw line-number
-cites went stale — fleet census N1-BAND-CENSUS-441.md), so the `#443` delta
-needs the same census pass before the bump fires — the standing rule stays **one bump
-at the next seat-clear** (and the still-open `#442` naming PR went CONFLICTING when this
-wave merged — one bump-at-seat-clear avoids landing onto an unsettled tip either way). The groundwork for exactly
+landing). Upstream is at **`f7a26992ee`**: the `#432`–`#445` band is merged,
+including the 708-file enum-naming wave, the 2026-12-06 vfunc-clean pass (maintainer-
+reported: debt 2,627→1,930, units 1,774→1,770, `PsoV3.dol` unchanged, 100% matched),
+the 1,264-file state/mode/step naming pass, and a second vfunc-clean (all merged by
+2026-12-07). The pinned gap is now eleven commits; census value-safety is proven for
+`#435`–`#441` (2,567 files, zero numeric deltas, table values 46/46 identical; only raw
+line-number cites went stale — fleet census N1-BAND-CENSUS-441.md), so the `#442`–`#445`
+delta needs the same census pass before the bump fires — the standing rule stays **one bump
+at the next seat-clear** (and the `#446` rename wave — 661 files, open since 2026-12-07 and
+rebased onto exactly that tip — makes the point for us: one bump-at-seat-clear keeps us off
+an unsettled tip either way). The groundwork for exactly
 that move has already landed: bump substrate `1040c23`, re-anchor seats A/B
 (`0bb7df8`, `db9171c` — waiver restamp `b98aea33`, allowlist 811→685, canon Δ0 met) and
 seat C `29c5588` (residuals resolved or KEEP-certified, 7-suite certified; authority
