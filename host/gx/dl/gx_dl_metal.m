@@ -20,6 +20,18 @@
 static id<MTLDevice>           g_device;
 static id<MTLCommandQueue>     g_queue;
 static NSWindow               *g_window;
+/* RUNG-0 H4 seam (AUDIT-8 FIX-3 amended shape; integrator seat finding 16:3x —
+ * direct symbol refs from this SHARED TU would break the logo/menu links).
+ * C-linkage pointers DEFINED here; NULL until the title driver installs its
+ * forwarding shells -> logo/menu event pump byte-identical (every call site
+ * guards non-NULL). Accumulation law (E162 L5(b), BINDING): keydown ORs the
+ * PAD-native mask; keyup clears ONLY that key's bit and RE-ISSUES the full
+ * accumulated mask — pso_input_pad_press SETS injected[].button
+ * (input_state.cpp:114), never ORs, so a missed clear = stuck bit = phantom
+ * repeat (E162 L2 hole P6). */
+void (*g_pso_pad_connect_fn)(int, int) = NULL;
+void (*g_pso_pad_press_fn)(int, unsigned short) = NULL;
+static unsigned g_pad_acc_bits = 0;         /* accumulation lives HERE (handler-side law) */
 static CAMetalLayer           *g_layer;
 static id<MTLCommandBuffer>    g_last_cb;
 static id<CAMetalDrawable>     g_last_drawable;
@@ -464,6 +476,27 @@ void gxh_dl_flush(void) {
         while ((ev = [NSApp nextEventMatchingMask:NSEventMaskAny
                                         untilDate:nil inMode:NSDefaultRunLoopMode
                                         dequeue:YES]) != nil) {
+            /* RUNG-0 H4: keyboard -> PAD-native injection (single shim writer from
+             * the UI pump; pump+driver consume — no gt_* reach from here). Pad
+             * words per era pad_button_map_table (ChunkMaterialState.c:197,
+             * verbatim in landed glue): PAD 0x8 -> game UP 0x10 | 0x4 -> DOWN
+             * 0x20 | 0x100 -> A 0x4 (input_test C0c teeth face) | 0x1000 ->
+             * START 0x8. kVK codes (Carbon HIToolbox): UP 0x7E DOWN 0x7D A 0x00
+             * X 0x07 Z 0x06 RETURN 0x24. */
+            unsigned eT = (unsigned)[ev type];
+            if (eT == NSEventTypeKeyDown || eT == NSEventTypeKeyUp) {
+                unsigned key = [ev keyCode], m = 0;
+                if (key == 0x7E) m = 0x8;                                   /* UP    */
+                else if (key == 0x7D) m = 0x4;                              /* DOWN  */
+                else if (key == 0x00 || key == 0x07 || key == 0x06) m = 0x100;  /* A/X/Z */
+                else if (key == 0x24) m = 0x1000;                           /* START */
+                if (m) {
+                    if (eT == NSEventTypeKeyDown) g_pad_acc_bits |= m;
+                    else g_pad_acc_bits &= ~m;                              /* E162 L5(b): clear OWN bit only */
+                    if (g_pso_pad_press_fn)
+                        g_pso_pad_press_fn(0, (unsigned short)g_pad_acc_bits);   /* RE-ISSUE full mask */
+                }
+            }
             [NSApp sendEvent:ev];
         }
     }

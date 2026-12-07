@@ -126,12 +126,23 @@ $(BIN)/gx_menu: $(OUT)/gx_menu_driver.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o \
 # ---- P3-T4-synth: title driver (docs/p3-t4-synth-presheet-2.md §2 H-C; the
 # menu-row grammar cloned, same link-object family, NO INPUT_OBJS — T5 stop-5;
 # frame-driven wave, input legs are walk-lane work). ----
+# ---- Rung-0 H5a (AUDIT-8 FIX-1, BINDING): the title TU now includes pso_input.h
+# whose era-style includes (:14/:16/:17) resolve ONLY from the era include tree.
+# Clone = MENUXXFLAGS + input.mk:28-33's PROVEN include set verbatim (input.mk's
+# own $(INPUT) var == gx_dl.mk:10 INPUT — same dir face). MENUXXFLAGS (menu leg)
+# byte-unchanged per law. compat/njs is -I-only here (AGENTS §3, NJS6 precedent). ----
+TITLEXXFLAGS := $(MENUXXFLAGS) -I$(REPO)/compat/njs -I$(INPUT)/include \
+                -I$(DECOMP_ROOT)/include -I$(DECOMP_ROOT)/src \
+                -I$(DECOMP_ROOT)/middleware/ginja/include \
+                -I$(DECOMP_ROOT)/middleware/cri/include
 $(OUT)/gx_title_driver.o: $(DLDIR)/gx_title_driver.cpp $(DLDIR)/gx_title_dl.h \
-        $(DLDIR)/gx_dl.h $(GXDIR)/gx_era.h $(BRINGUP)/pso_bringup.h | $(OUT)
-	clang++ $(MENUXXFLAGS) -c -o $@ $<
+        $(DLDIR)/gx_dl.h $(GXDIR)/gx_era.h $(BRINGUP)/pso_bringup.h \
+        $(INPUT)/include/pso_input.h | $(OUT)
+	clang++ $(TITLEXXFLAGS) -c -o $@ $<
 
 $(BIN)/gx_title: $(OUT)/gx_title_driver.o $(OUT)/gx_dl.o $(OUT)/gx_dl_metal.o \
-        $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o | $(BIN)
+        $(OUT)/crt0_nomain.o $(OUT)/osinit.o $(OUT)/osalloc_era.o \
+        $(INPUT_OBJS) | $(BIN)
 	clang++ -target $(LINK_TARGET) -o $@ $^ $(FRAMEWORKS)
 # NOTE: gx_dl.o/gx_dl_metal.o/gx_dl_driver.o rules unchanged above; the
 # shipped 4x4 gate path is byte-identical (GX_DL_TEXN unset there).

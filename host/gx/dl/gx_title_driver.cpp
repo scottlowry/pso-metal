@@ -26,6 +26,7 @@
 #include "gx_dl.h"
 #include "gx_title_dl.h"
 #include "pso_bringup.h"
+#include "pso_input.h"                        /* RUNG-0 H5a leg: pad consumption surface (flags clone the input.mk:28-33 proven include set) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -437,6 +438,7 @@ static int g_menu_teardown    = 0;      /* fade-out complete -> hide_title_layer
 /* Scripted input (MODEL aid, disclosed): "tick:hexbits,tick:hexbits,..." era game bits
  * (0x8 START, 0x10 UP, 0x20 DOWN, 0x4 A); a tick entry SETS that frame's held bits. */
 static unsigned g_script[1024];
+static int g_script_active = 0;               /* RUNG-0 H1 knob: 1 iff GX_TITLE_MENU_SCRIPT parsed — pad path structurally unreachable in script mode */
 
 /* GT-PASS3: era hardware bilinear, deterministic integer law (8.8 taps,
  * centers-then-clamp; GX texels live at (i+0.5)/W). Mirror MUST replicate. */
@@ -531,6 +533,24 @@ static unsigned gt_edge(unsigned bit, unsigned bits, unsigned prev, unsigned *ho
     if (!(prev & bit)) return 1;                           /* press edge */
     return repeatable && *hold >= 7;                       /* delay 6 period 1 */
 }
+/* RUNG-0 H6 (S3-ADDENDUM L3 CONFIRMED @AUDIT-8 S3; AUDIT-8 S4 linkage ruling:
+ * global DATA is unmangled on this toolchain — plain C++ def matches the glue's
+ * C-style undef; precedent face gx_logo_driver.cpp:95). Matches pso_input.h:28
+ * decl exactly (TCameraCtrl*, not void*); NULL init = era pre-camera truth —
+ * the pump reader face derefs ONLY under a NULL check (pso_input.h:18-26). */
+TCameraCtrl *camera_ctrl_instance;
+
+/* RUNG-0 H2: live-pad consumption seam. Sheet name gt_pad_menu_bits() chosen
+ * (E139 named the same seam pso_pad_live_held_bits() — one definition, choice
+ * disclosed). Era task order per MainFrame.cpp:32-33 (pin face): controller
+ * update runs BEFORE scene tasks; pso_input_pump_frame() IS the landed
+ * read->bind->stuff->kbd chain (pso_input.h:85). Reads ONLY the era-produced
+ * physical bank held word; edge/repeat stays inside gt_menu_tick (AUDIT-3 law). */
+static unsigned gt_pad_menu_bits(void) {
+    pso_input_pump_frame();
+    return controller_physical_port_bank.controllers[0].buttons;   /* era game bits: 0x8 START 0x10 UP 0x20 DOWN 0x4 A */
+}
+
 static void gt_menu_tick(unsigned bits) {
     if (g_menu_suspended) return;                         /* fade-in gating: run_task not reached */
     if (g_menu_state == 0) {                              /* case 0: update_title_prompt :48-57 */
@@ -756,6 +776,7 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
             if (*q == ':') { q++; bv = (unsigned)strtoul(q, (char**)&q, 16); }
             if (tk < 1024) g_script[tk] |= bv;
             if (*q == ',') q++; else break; }
+          g_script_active = 1;                 /* RUNG-0 H1: script parsed -> knob locks the tick to g_script (H3 true-branch) */
         }
         /* Era scene-entry: TScreenFadeIn spawns in the title ctor -> entry fade + suspend */
         if (!g_menu_open) gt_menu_model_reset(1);
@@ -967,8 +988,28 @@ static int canary_main(void) {
     return 9;
 }
 
+/* RUNG-0 H4 seam (AUDIT-8 FIX-3, amended shape): gx_dl_metal.o is SHARED into
+ * gx_logo/gx_menu/gx_title — a direct symbol ref from the .m would break the
+ * logo/menu links (no INPUT_OBJS there). C-linkage function pointers are
+ * DEFINED in the .m (NULL default = inert); the title driver installs these
+ * forwarding shells below (shells keep the C++ calls on the C++ side; grammar
+ * precedent pso_input.h:74-76 extern "C" wrapper face). */
+extern "C" void (*g_pso_pad_connect_fn)(int, int);
+extern "C" void (*g_pso_pad_press_fn)(int, unsigned short);
+static void pso_pad_shell_connect(int port, int present) { pso_input_pad_connect(port, present); }
+static void pso_pad_shell_press(int port, unsigned short pad_bits) { pso_input_pad_press(port, pad_bits); }
+
 int main(void) {
     if (getenv("GX_TITLE_CANARY")) return canary_main();
+
+    /* RUNG-0: init the injection layer, connect port 0 ONCE (sheet H4
+     * single-connect law), install the .m seam pointers (canary child returned
+     * above -> never sees the seam). logo/menu binaries never reach here ->
+     * pointers stay NULL -> event pump byte-identical. */
+    pso_input_init();
+    pso_input_pad_connect(0, 1);
+    g_pso_pad_connect_fn = pso_pad_shell_connect;
+    g_pso_pad_press_fn = pso_pad_shell_press;
 
     /* canary BEFORE green (first-window §3 law), forked */
     {
@@ -1085,7 +1126,8 @@ int main(void) {
             int prc;
             if (!g_menu_open) {                      /* PASS-2: era task order — fade task first (entry fade active unless scripted), then menu run_task */
                 gt_fade_tick();
-                gt_menu_tick(f < 1024 ? g_script[f] : 0u);
+                gt_menu_tick(g_script_active ? (f < 1024 ? g_script[f] : 0u)   /* RUNG-0 H3: script face byte-identical — true-branch == old :1088 expression (E139 S3 proof); false branch never evaluated under script */
+                                             : gt_pad_menu_bits());            /* pad mode (no script env): live held word via landed pump */
             }
             if (g_genuine) {
                 const float *vc; unsigned *nv, *ws, *hs; const unsigned char **tp; unsigned nd;
