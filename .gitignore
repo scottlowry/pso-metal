@@ -7,3 +7,7 @@ host/bringup/local_assets/
 
 # root-level stray logs from seat redirects
 /*.log
+
+# build outputs + lane scratch (D5 / C4-GUARD-E273 T3 face)
+/build/
+/scratch/
