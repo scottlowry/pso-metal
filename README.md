@@ -198,7 +198,9 @@ Dated public stamps (multi-bind, reseat, upstream, supply) live in `docs/STATUS.
 and the `P3-PUBLIC-STATUS-*` / `P3-ERRATA-STAMP-*` commit trail on this file — the
 README body is always reconciled in place, never append-stamped. The 2026-12-06
 revision humanized the prose and moved detail into receipt rows without changing any
-meter value; the prior face is preserved in the git trail at `279995a`.
+meter value; the prior face is preserved in the git trail at `279995a`. Three tags under
+`archive/` are published here so the older commits this project's documents cite stay
+reachable from the public repo itself, independent of any one machine's local history.
 
 ## License
 
