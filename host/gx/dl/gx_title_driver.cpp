@@ -435,6 +435,15 @@ static int g_fade_alpha       = 0;      /* overlay A 0..255 */
 static int g_fade_tick        = 0;      /* ticks since fade spawn */
 static int g_menu_suspended   = 1;      /* fade-in window -> run_task skipped entirely */
 static int g_menu_teardown    = 0;      /* fade-out complete -> hide_title_layers proxy */
+/* RUNG1-E66 flag-4 frame stamp: frame index on which g_menu_teardown first became
+ * visible to the loop (-1 = never fired). L3 (AUDIT-4-MIDCHAIN-LAWS.md, CONFIRM):
+ * the era fans-draws ONE more time on the fade-completion frame — the tl_fade
+ * callback queues the fan destruction late in update pass N (tl_07 already
+ * visited), the reap deletes the fans in pass N+1, so render pass N still draws
+ * them under the alpha-255 black. The fan gate (H5) stops the fan on frames
+ * f > stamp; a SECOND frame past opaque black diverges. LAYERS stop AT flag-4
+ * (disallow_rendering immediate, TTitleScene.cpp:232-240). */
+static int g_menu_teardown_f  = -1;
 /* Scripted input (MODEL aid, disclosed): "tick:hexbits,tick:hexbits,..." era game bits
  * (0x8 START, 0x10 UP, 0x20 DOWN, 0x4 A); a tick entry SETS that frame's held bits. */
 static unsigned g_script[1024];
@@ -581,7 +590,7 @@ static void gt_fade_tick(void) {                          /* TScreenFadeIn/Out t
 }
 static void gt_menu_model_reset(int with_entry_fade) {
     g_menu_state = 0; g_menu_frame = 0; g_menu_cursor = 0;
-    g_hold[0]=g_hold[1]=g_hold[2]=0; g_prev_bits = 0; g_menu_teardown = 0;
+    g_hold[0]=g_hold[1]=g_hold[2]=0; g_prev_bits = 0; g_menu_teardown = 0; g_menu_teardown_f = -1;   /* RUNG1-E66: stamp clears with the flag */
     /* era anchoring: alpha(n) = 255 - 8n with n the task tick; spawn consumes n=0
      * (ctor alpha 255, drawn frame), first gt_fade_tick() advances to n=1 -> 247;
      * resume at n=32 (alpha 0) = MENU-3 measured tick-32 callback (TScreenFade.cpp:96-105). */
@@ -760,10 +769,12 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
     static const unsigned char *texp[1];
     s32 AA = gx_title_color0_byte(f);
     gt_canvas_clear();
+    if (!g_menu_teardown) {                      /* RUNG1-E66 flag-4 render stop (E60 D-table implement-now): era title_layer->disallow_rendering() TTitleScene.cpp:232-234 blanks the TTitleBackground family AT flag-4 (law table S3.0 step 2) */
     gt_layer_tiles(13, 0);                       /* base frames: COPY (begin_screen_draw mode 0) */
     gt_layer_pulse(f);                           /* PASS-3 era-source FINAL: render() passes the animating `frame` member (run_task: frame++) to BOTH pulse and rings — P6's "constant 8" reading REJECTED by git show at pin (TTitleBackground.cpp render body). Pulse fires n=f%300 in [150,170]; global-YAVG footprint is small because tex12 sub-rect is mostly dark sparse highlights. */
     gt_layer_tiles(3, 2);                        /* alpha layer: NORMAL src-alpha blend (set_default_alpha_blend — era :127; NOT additive) */
     gt_layer_rings(f);                           /* orbit seal + rings: ADDITIVE tinted (era :128) */
+    }
     { static int g_model_env_init = 0;             /* env fixed per run (single read keeps the SG probe forced states intact) */
       if (!g_model_env_init) { const char *mo = getenv("GX_TITLE_MENU"), *mc = getenv("GX_TITLE_CURSOR");
         const char *sc = getenv("GX_TITLE_MENU_SCRIPT");
@@ -817,6 +828,15 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
         unsigned next = 1u;                                            /* MSL LCG seed 1 (P5 Leg 1) */
         for (int sgn = 0; sgn <= (f >= (int)(FX_LIFE * 2) ? 1 : 1); sgn++) { }  /* settled regime only; no-op guard */
         if (!g_fx_rgba[5]) goto fan_done;                              /* supply absent (synth legs): skip stage */
+        /* RUNG1-E66 L3 one-frame exception (AUDIT-4 L3 CONFIRM — the era-true frame
+         * is preserved EXACTLY): the fan draws ONE more time ON the flag-4 frame
+         * (grace: f == stamp), then stops. Era basis: the TScreenFadeOut callback
+         * (tl_fade, visited LAST in the update pass) queues the fan destruction after
+         * tl_07 was already visited; the reap deletes the fans in pass N+1 while render
+         * pass N has already drawn them under the alpha-255 black. stamp == -1
+         * (probe-forced teardown with no timeline) also means "grace frame — fan may
+         * draw". A second frame past opaque black diverges — do not widen this gate. */
+        if (g_menu_teardown && g_menu_teardown_f >= 0 && f > g_menu_teardown_f) goto fan_done;
         for (int tick = 0; tick <= f; tick++) {                        /* rebuild steady field deterministically */
             for (int em = 0; em < 2; em++) {
                 for (unsigned e = 0; e < FX_K[em]; e++) {
@@ -895,12 +915,15 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
         }
         fan_done:;
     }
+    if (!g_menu_teardown) {   /* RUNG1-E66 flag-4 render stop: era transition_controller->disallow_rendering() :235-237 blanks TTitleMenu (law table S3.0 step 3); record10 is state-0-only and never co-renders with flag-4 — gated for order-law completeness */
     if (g_menu_state == 0 && !g_menu_open) {
         gt_layer_record10(AA);                     /* PRESS START wave — state 0 ONLY (era :92-97; ERRATA E-F1) */
     } else {
         for (int mi = 11; mi <= 14; mi++) gt_layer_menu_row(mi);   /* atomic rows, same call (L1) */
         gt_layer_menu_cursor(g_menu_cursor, g_menu_state >= 2 ? 12 : 0);  /* state-2 bases +12 = {27,31,35}+c */
     }
+    }
+    if (!g_menu_teardown) {   /* RUNG1-E66 flag-4 render stop: era overlay_layer->disallow_rendering() :238-240 blanks TTitleLogo (law table S3.0 step 4) */
     {                                                            /* TTitleLogo halves (TitleTextures.cpp :22-42): tex1 x64..320, tex2 x320..576, y61..317, uv 0..1, depth 0.1 */
         const int lgx[2] = { 64, 320 };
         for (int q = 0; q < 2; q++) {
@@ -916,6 +939,7 @@ static int compose_genuine_frame(int f, const float **vc_out, unsigned **nv_out,
                     d[2] = (unsigned char)(((unsigned)p[2] * sa + (unsigned)d[2] * (255 - sa) + 127) / 255);
                 }
         }
+    }
     }
     if (g_fade_alpha > 0) {                        /* tl_fade LAST pass (TObject.cpp:249-270): black src-alpha-over,
                                                    * out = dst*(1-A); integer MODEL (mirrored EXACTLY in python v6):
@@ -998,6 +1022,32 @@ extern "C" void (*g_pso_pad_connect_fn)(int, int);
 extern "C" void (*g_pso_pad_press_fn)(int, unsigned short);
 static void pso_pad_shell_connect(int port, int present) { pso_input_pad_connect(port, present); }
 static void pso_pad_shell_press(int port, unsigned short pad_bits) { pso_input_pad_press(port, pad_bits); }
+
+/* RUNG1-E66 stub-loud dispatch target table — the four handler-table targets at era pin
+ * 1c467e8cf6 (table TTitleScene.cpp:94-99, bodies :259-262, dispatch :268-269;
+ * every target cite pin-face verified by the E66 sheet lane). ALL FOUR UNPORTED
+ * at live HEAD (E66 S2 P3 grep proof: zero host/ hits for the three scene
+ * classes; modem_check hits are bringup recorders only) -> ALL FOUR STUB-LOUD.
+ * char-create is NOT in this table: E59 C1 — not a title-confirm target; it
+ * arrives via opening-movie (OpeningMovie.cpp:145 set_queued_main_phase) or
+ * slot-select (TAdSinglePlyChrSelectGC.cpp:107 request_main_phase), per the
+ * re-inked roadmap. L5 correction (AUDIT-4, CONVICT + reversal): phase[18]
+ * MAIN_PHASE_CHAR_SELECT is the SINGLE-PLAYER char-select (TCharSaveSequence;
+ * SystemBootInit.cpp:362), NOT the online lobby (phase[15], :359) — never route
+ * a stub toward lobby-model code; cursor 3 is MODEM_CHECK=19 (MainPhase.h:31),
+ * not 18. */
+static const char *const gt_dispatch_handler[4] = {
+    "enter_chg_game_mode",        /* TTitleScene.cpp:95 body :262 */
+    "enter_game_mode_change",     /* :96 body :261 */
+    "request_change_game_mode",   /* :97 body :260 */
+    "open_keyboard",              /* :98 body :259 */
+};
+static const char *const gt_dispatch_target[4] = {
+    "TAdExNetConfirmGC (multi_chg_game_mode_state=21; Scenes.cpp:218-222 open, :390-392 create)",
+    "TAdSelectGameModeGC (multi_chg_game_mode_state=5; Scenes.cpp:300-304 open, :341-343 create)",
+    "TAdDialingSelectGC (multi_chg_game_mode_state=3; Scenes.cpp:183-187 open, :417-419 create)",
+    "MAIN_PHASE_MODEM_CHECK=19 direct phase switch (MainPhase.h:31; SystemBootInit.cpp:363 TAdTrialModemChkGC phase row)",
+};
 
 int main(void) {
     if (getenv("GX_TITLE_CANARY")) return canary_main();
@@ -1129,6 +1179,23 @@ int main(void) {
                 gt_fade_tick();
                 gt_menu_tick(g_script_active ? (f < 1024 ? g_script[f] : 0u)   /* RUNG-0 H3: script face byte-identical — true-branch == old :1088 expression (E139 S3 proof); false branch never evaluated under script */
                                              : gt_pad_menu_bits());            /* pad mode (no script env): live held word via landed pump */
+            }
+            /* RUNG1-E66: stamp the flag-4 frame once (grace-frame law, H1 comment);
+             * then the STUB-LOUD dispatch terminus — the era's handler tick is the
+             * FIRST tick after the grace frame (E60 H3: handler runs on the first
+             * dispatch tick after flag 4 is set; port D6 offset -> stamp+1).
+             * STUB-LOUD (E60 H4 row 2): every target is unported (S2 P3 proof) —
+             * ONE fail-loud line to stderr naming cursor + handler + target scene,
+             * then controlled exit 7. Never a silent no-op, never a crash. The black
+             * frame is held from the grace frame on (alpha stays 255; layers+fan
+             * stopped). Default battery runs never confirm (no script env) -> this
+             * terminus is unreachable in the meter leg; only scripted demo runs fire. */
+            if (g_menu_teardown && g_menu_teardown_f < 0) g_menu_teardown_f = f;
+            if (g_menu_teardown && g_menu_teardown_f >= 0 && f > g_menu_teardown_f) {
+                unsigned cur = g_menu_cursor > 3u ? 0u : g_menu_cursor;
+                fprintf(stderr, "gx_title: STUB-LOUD dispatch cursor=%u -> %s : target scene %s UNPORTED — controlled stop rc=7 (era handler fires TTitleScene.cpp:268-269; rung not landed)\n",
+                        cur, gt_dispatch_handler[cur], gt_dispatch_target[cur]);
+                exit(7);
             }
             if (g_genuine) {
                 const float *vc; unsigned *nv, *ws, *hs; const unsigned char **tp; unsigned nd;
@@ -1340,6 +1407,45 @@ int main(void) {
                 printf("  SG-T7 scripted timeline: state=%u cursor=%u alpha=%d fnv=0x%016llX\n", ts, tc, tfa, gt_canvas_fnv());
                 CHECK(ok7,
                   "SG-T7 scripted full-timeline byte-lock (MODEL=0, script 40:8,100:4): timeline lands state2/cursor0/alpha152 AND canvas fnv == python mirror6 golden 0xB87CB58095DF5292 (0-mismatch byte compare same-turn; fan REV2)"); }
+            /* ---- RUNG1-E66 SG-T8A/SG-T8B: flag-4 render-stop teeth (forced compose;
+             * isolation disclosure in the comment above the block — alpha-0 probe states
+             * are MODEL-isolation only, never era states). Teeth matrix: no-hunk fails
+             * T8A (layers draw); no-fan-gate fails T8A (fan draws post-grace); fan-stopped-
+             * at-flag-4 (L3 violation) fails T8B (no fan on the grace frame); correct set
+             * passes both. ---- */
+            {
+                int ts8 = (int)g_menu_state, tc8 = (int)g_menu_cursor, tfa8 = g_fade_alpha,
+                    tfm8 = g_fade_mode, tfk8 = g_fade_tick, tsu8 = g_menu_suspended,
+                    tdt8 = g_menu_teardown, tdf8 = g_menu_teardown_f;
+                /* SG-T8A: post-grace frame, all gates closed, NO cover -> canvas must be
+                 * PURE CLEAR everywhere (pre-hunk face: bg+logo+rows+fan draw -> fails). */
+                gt_menu_model_reset(0); g_menu_state = 2; g_menu_cursor = 0;
+                g_menu_teardown = 1; g_menu_teardown_f = N - 2; g_fade_alpha = 0;
+                compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
+                int t8a_clear = 1;
+                for (size_t i8 = 0; i8 < sizeof g_canvas; i8 += 4)
+                    if (g_canvas[i8] || g_canvas[i8+1] || g_canvas[i8+2] || g_canvas[i8+3] != 255) { t8a_clear = 0; break; }
+                /* SG-T8B: the grace frame (stamp == compose frame) — L3 era-true frame:
+                 * the fan draws ONE more time while the layers stay stopped. */
+                g_menu_teardown_f = N - 1;
+                compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
+                unsigned long n8 = 0, br8 = 0, rowbad8 = 0;
+                for (int y8 = 197; y8 <= 203; y8++) for (int x8 = 240; x8 <= 420; x8++) {
+                    const unsigned char *q8 = g_canvas + ((size_t)y8 * 640 + x8) * 4;
+                    n8++; if (q8[0] > 245 && q8[1] > 245 && q8[2] > 245) br8++;
+                }
+                for (int y8 = 300; y8 < 428; y8++) for (int x8 = 193; x8 < 449; x8++) {   /* menu row band: layers stopped -> pure clear (fan band y194-206 does not overlap) */
+                    const unsigned char *q8 = g_canvas + ((size_t)y8 * 640 + x8) * 4;
+                    if (q8[0] || q8[1] || q8[2] || q8[3] != 255) rowbad8++;
+                }
+                int t8b = (br8 > 0) && (rowbad8 == 0);
+                CHECK(t8a_clear,
+                  "SG-T8A flag-4 render stop (forced compose, MODEL-isolation alpha-0 disclosed in comment): post-grace frame with the teardown flag -> canvas PURE CLEAR (0,0,0,255) over ALL 1,228,800 B — era hide_title_layers_and_release order bg->menu->logo @TTitleScene.cpp:230-247 (AUDIT-4 L3 CONFIRM); pre-hunk face draws bg+logo+rows+fan and fails");
+                CHECK(t8b,
+                  "SG-T8B L3 one-frame fan exception (era-true frame preserved EXACTLY): grace frame (stamp == compose frame) -> fan core y197-203 x240-420 has bright pixels (the fan draws ONE more time on the flag-4 frame — AUDIT-4 L3 zero-era-divergence law) AND the menu row band y300-427 x193-448 is PURE CLEAR (layers stop AT flag-4 — disallow_rendering immediate); fan-stopped-one-frame-early fails the bright count, a missing render-stop fails the row band");
+                g_menu_state = ts8; g_menu_cursor = tc8; g_fade_alpha = tfa8; g_fade_mode = tfm8;
+                g_fade_tick = tfk8; g_menu_suspended = tsu8; g_menu_teardown = tdt8; g_menu_teardown_f = tdf8;
+            }
             g_menu_state = ss2; g_menu_cursor = sc2;                  /* restore final model state, re-render attract below */
             g_menu_state = 0; g_menu_cursor = 0; g_fade_alpha = 0; g_menu_suspended = 0; g_menu_teardown = 0; g_fade_mode = 1; g_fade_tick = 32; gt_fade_tick(); /* exact attract default tail: entry fade done */
             compose_genuine_frame(N - 1, &qvc, &qnv, &qws, &qhs, &qtp, &qnd);
