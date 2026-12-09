@@ -208,8 +208,18 @@ s32 load_streamed_prs_texture(const char *name, NJS_TEXLIST *texlist) {
         const u8 *de = b + 0xC + (size_t)0x26 * k;
         char nm[0x1D]; memcpy(nm, de + 2, 0x1C); nm[0x1C] = 0;
         unsigned fmt = (de[0x1E] << 8) | de[0x1F];
-        for (unsigned t = 0; t < texlist->nbTexture; t++)
-            if (!strcmp(texlist->textures[t].filename, nm)) { g9_title_fmt[t] = fmt; bound++; }
+        /* era bind law — middleware/ginja/src/TextureLoad.c @pin
+         * 1c467e8cf6f17d6f41cefca6f7f2656e34831855: replace_gvm_texture_directory
+         * reads the record's BE-u16 image ordinal (:325) and stamps attr low-16
+         * (:326); load_gvm_texture_archive binds chunk i to the entry whose
+         * attr low-16 == i (:422-427). GVRT names are directory labels — copied
+         * (:328-334), never compared. BRANCH-C positional re-clone (E230 C4 /
+         * E278 AMENDMENT): name recorded-not-compared. */
+        unsigned ord = (de[0] << 8) | de[1];                 /* era :325 image ordinal (BE-u16; harness BE convention mirrors the :210 fmt read) */
+        texlist->textures[k].attr = (texlist->textures[k].attr & 0xFFFF0000u) | ord;  /* era :326 stamp */
+        unsigned t = 0;
+        while (t < texlist->nbTexture && (texlist->textures[t].attr & 0xFFFFu) != ord) t++;  /* era :422-427 */
+        if (t < texlist->nbTexture) { g9_title_fmt[t] = fmt; bound++; }
         if (off + 0x10 > n || memcmp(b + off, "GVRT", 4)) {   /* landed law clone (frames_walk_gvm :269-271): chunk
             * header = GVRT magic + size word AT off+4; size word at off read the magic = garbage (presheet
             §9.1 walk-line correction at seat, same regime as §9-F3/5/7/8/9) */
