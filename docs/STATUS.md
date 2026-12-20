@@ -196,3 +196,114 @@ definition-pending, owner-supply gated).
 - **R19-2** [FLEET FACE, wave-F] Owner resume order 2026-12-08 ~19:2x PST: restart port work, start the PR watcher, keep public pso-metal updated and human-sounding, never commit pso-decomp without approval. Roster corrected twice to final shape: m3u 4 medium (Qwen4-35B-A3B:high) + 2 checker (ThinkingCap-Qwen3.8-Flash-Next:xhigh), m5u 4 easy (Ornith-1.5-35B-A3B) + 4 hard (Qwen4-35B-A3B:high); floor=cap with a 10-minute keep-N watchdog re-tuned to the same file. 24 tasks dispatched across the evening, every deleg manifest provider+model-verified before the tasks array shipped (pair-match gate); checker pin audit: 8 dirs / 20 tasks, ALL MATCH, zero mismatch (WF-C1) — the first four easy lanes ran on m3u sanctioned minutes pre-correction (honor-through-completion), all later easy refills on m5u per the corrected order. Watcher restarted pid 883 at 19:22 caught the dark-window pair immediately (#447 merged / #449 open). Same evening the owner gave a standing GO for pso-metal work ("just do whatever you think is best as usual"): build seats and supply staging execute integrator-side from tonight's pre-typed packs, one seat at a time; pso-decomp commits/PRs/upstream contact remain per-batch approval. Gates witnessed: zero builds by lanes and zero Scott-authored pso-decomp commits since midnight (WF-E16); tree frozen e48ba0b until this landing; era pin unmoved. AI-assisted.
 - **R19-3** [PAPER HAUL — E482 pre-declared apply-time fill] E482's row carried with its three PENDING names resolved at apply time: E439 8369-PINTOKEN-ADJ DONE (23,278B — sole behavioral stale bind is the vi lane, INERT for the default suite, restamp owed only at a vi opt-in run); E409 RUNG2-REANCHOR-IMPACT PARTIAL (18,223B) with successor RUNG2-XEXT-E502 DONE (X1–X17 + 0 UNRESOLVED-ORACLE); E470 BRANCHC-CONSOLIDATED DONE (35,626B, FOR-TYPING). E409 row R13 CLOSED by WF-H1's both-face measure: init_chr_select definition sits at tip :789 (body 789–795) — the :379 line is a CALL SITE; pin face def :190, call :620. E400 value-preservation CLOSED (all four PADLAW button slots value-preserved 0x8/0x10/0x20/0x4, state slots 0/1/2, pad.h byte-identical); E410 BRANCH-C READY-AT-CURRENT-FACE under 5 named conditions; E411 G4 deficit = harness-side BIND-MODEL strcmp-clone defect (@:212 vs era positional law TextureLoad.c:424 @pin), sole diverging cell record 0, runtime flip confirmation is SEAT-ACT only. Checker certs: E456 SAFE-TO-CITE D1/D2/D3 blob freeze; E457 bump-face 5/5 MATCH; E408 census V1'/V2' STAND, V3' SUPERSEDED-AS-MERGED (the face moved again tonight — R19-1 governs), V4' seat-clear law UNCHANGED. Haul crossfoot WF-M2 §3 / WF-M6 merge roll: zero ABSENT among cited cards. AI-assisted.
 - **R19-4** [LANDING FACE] This commit executes REFRESH-19: four README swaps applied (L111 sha+band range, L115 date+gap word, L117 census range, L119–121 open→merged→successor clause); old side governed by blob ad0275ac3daf2a1e6354b54861727898cfab3d50 @e48ba0b (E456 D3 triple-confirmed; WF-M3 pre-apply re-run same evening: five old-side strings count==1 each, live blobs identical to frozen faces, README 205 / STATUS 191 lines, SAFE-TO-APPLY-ON-WORD YES). E482's pre-typed new sides were authored 2026-12-07 17:50 and re-dated to tonight's measured face before apply (06d8263207→1b821f61b8, twelve→thirteen, zero-open → #449-successor clause) — integrator-redated, disclosed here and in the commit body; Block-4 census widening ADOPTED at #442–#447. E514 fallback retires to audit redundancy per the composition ruling; E480 runbook's U5/U6 gates stay open papers (no public face depends on them). Era pin UNCHANGED — no bump happened, none implied. AI-assisted.
+
+## STATUS-REFRESH-20 — 2026-12-20 band: whole-tree re-measure after the dark window; two title-battery defects fixed; README/era-pin faces re-inked; bump posture re-read
+
+- **R20-1** [WHY THIS ROW EXISTS] No landing happened between `1536f9c` (2026-12-08 21:11)
+  and today; REFRESH-19 predates the last two CODE landings, which therefore carry **no
+  `docs/` receipt** — `76367cf` (Rung-1 title confirm teardown) and `1536f9c` (BRANCH-C trial
+  G4 positional bind). Those receipts are banked here from a same-turn re-measure, not a
+  reconstruction from commit text: `hg3_trial_test` supply-live (`GX_TITLE_GVM` = genuine
+  `Title_eng.gvm`, `env -i`, pinned root) **rc=0, 67/67**, `T2-S2 … bound-by-name 21/21
+  (expected 21), walk end 0xF0480 == file end` (the flip `1536f9c` claims, reproducing today);
+  `gx_title` genuine **rc=0, 21/21** incl. `SG-T8A`/`SG-T8B` with all three goldens
+  byte-identical. Full gate set re-run today, all green: `run.sh` rc=0 / 15× `EXIT=0` /
+  BRINGUP GREEN; `run_dl.sh` rc=0 (`frames=30 … verify_failures=0 samples_ok=210`);
+  `run_window.sh` rc=0 (`gx_logo 13/13`, `gx_logo_av1 10/10`); `run_input.sh` rc=0 (17/17);
+  `link.mk clean`→`run` rc=0 (8/8 receipts); `fake_disc` regeneration byte-identical with
+  porcelain still clean; waiver header regen byte-identical to the tracked pin
+  (`b98aea33…5a91`, meter 2,558/1,553). Receipts + anatomy: `docs/p3-repro-1.md`.
+- **R20-2** [TWO REAL DEFECTS IN THE LANDING CLAIMS, FIXED] (a) `SG-P` (particle-fan band
+  acceptance) ran unconditionally on `g_canvas`, which only the genuine compositor fills —
+  so the **synth face has been red since the fan landed** (`3b51539`): `12/13 rc=1`, while
+  only the genuine face was ever quoted. (b) The genuine face **silently depended on
+  `GX_TITLE_EFFECT`**: the loader treated it as optional, but the REV2 goldens and
+  `SG-P`/`SG-M2`/`SG-T7`/`SG-T8B` pin the with-fan face — unset meant a fan-less canvas and
+  `16/21 rc=1` naming nothing, and `preview.sh title-genuine` never exported it (the
+  `GX_TITLE_EFFECT preview gap … I-20` row disclosed by `76367cf`), so the owner preview
+  showed a fan-less title, driver exiting 1, **while preview reported success**. Landed now:
+  synth keeps a LOUD-SKIPPED leg (`HOLD-a3` grammar, k4 census unchanged at 13), genuine
+  **refuses rc=2** without the fan supply, `preview.sh title-genuine` exports it and fails
+  **closed exit 3** when `effect_nt.gvm` is not staged. Measured faces after the fix: genuine
+  21/21 rc=0 · synth 13/13 rc=0 · genuine-no-fan rc=2 with the cause printed ·
+  `preview.sh title-genuine 1` and `title-synth 1` both rc=0 with driver rc=0.
+- **R20-3** [GOLDEN-WITNESS GAP, DEMOTED IN PUBLIC TEXT] The title canvas goldens were
+  quoted as "two-source python mirrors, 0 mismatch each". The mirrors were never in the repo
+  (lane scratch, partial copy under `fleet/…/MIRROR-ARCHIVE/`). Measured today against current
+  C dumps: `py_canvas_mirror4.py` (attract) reproduces **exactly** — 0 mismatches /
+  1,228,800 B, `0x07C57A8C4EDE6F88` — and now lives in-repo at
+  `tools/canvas_mirrors/py_canvas_mirror4.py` (repo-relative root, `PSO_METAL_ROOT` override).
+  The archived `mirror5` (menu) / `mirror6` (scripted) **predate the CARD-2 fan**: they print
+  the retired pre-fan goldens `0x43F7AE1E2EA11CAF` / `0x4188B88C72D2A2EB` with 76,925 / 27,506
+  byte mismatches. Public statement corrected accordingly: **the menu and scripted goldens are
+  single-source today** (`SG-M2`/`SG-T7` = C vs literal, with no surviving independent
+  implementation). Re-deriving fan-synced mirrors for those two is a fleet lane.
+- **R20-4** [REPRODUCIBILITY, LANDED] `build/Makefile`: the two parse legs shared
+  `build/parse`, so `parse-lp64` `rm -rf`'d the gated arm64_32 artifacts + `summary.txt` —
+  measuring one battery destroyed the other's evidence. `PARSE_DIR` is now tag-scoped
+  (`build/parse`, `build/parse-lp64`); `TAG` defaults to `parse`, so `make parse`,
+  `list-fail` and `tools/parse_gate.py` keep their legacy paths (both summaries verified
+  coexisting today). `host/link/link.mk` defaulted its era root to the machine-local
+  `$(HOME)/Hermes/pso-decomp/pso-decomp` and ignored `DECOMP_ROOT` — the one lane
+  contradicting README's pin law; now defaults to `external/pso-decomp` with
+  `DECOMP_ROOT`/`D=` still overriding. Same class: `gen_hg2_static_tree.py` (default now the
+  submodule; measured with no env at all: `HG2-CENSUS: 81/81 sites + rider matched at
+  …/external/pso-decomp`, rc=0) and `vi_slice_gen.py` — whose **leg is unchanged and stays
+  guarded**: `vi_branch.mk:25` pins
+  `DECOMP_SHA := 8369a016f`, so an unqualified run refuses at the current pin
+  (`FATAL decomp @ '1c467e8cf' != pinned …`). Re-measured past the guard with
+  `DECOMP_SHA=1c467e8cf`: **4 of 7 manifest ranges verify** (all four `TLogo.cpp` rows) and it
+  then **FATALs** on `src/pso/ui/frontend/TAdVIConfigGC.cpp:88-88 sha256 01ba4719… != manifest
+  c7db818d…` — the exact stale bind E439/R19-3 recorded as "INERT for the default suite,
+  restamp owed at a vi opt-in run". Reproduced, **not** silently re-pinned here. **New defect found while verifying:**
+  `make -f host/link/link.mk run` after `clean` died on a missing `syswhitelist.txt` — `run`
+  never depended on the target that writes it, so the documented clean-slate form only worked
+  behind `all`/`gate`; prereq added, `clean`→`run` rc=0 measured. **Landmine met during
+  verification:** `tools/assert_policy.py` re-emits its census into the **tracked**
+  `data/assert-verdicts.tsv` (the waiver corpus `gen_waivers.py` consumes) with no guard — a
+  no-argument run today rewrote 1,214/1,334 lines (rows 848 → 420) before `git checkout --`
+  restored it; waiver header re-checked `b98aea33…` == tracked pin, submodule porcelain 0. So
+  the committed corpus is a pre-pin face and the tool is NOT a read-only probe: diff-or-refuse
+  gating is owed as a lane (docs/p3-repro-1.md §3). Deliberately left alone:
+  `/Users/scott/...` inside `compat/collision/receipts/*.txt` and historical doc rows — those
+  are point-in-time measurement receipts; rewriting them falsifies the record.
+- **R20-5** [PARSE METERS RE-MEASURED, GATE RE-STAMPED] arm64_32 anchor today:
+  **`TOTAL=1609 FAIL=246 PASS=1363`** (two consecutive runs) vs the README's stale
+  `1,102 / 1,609`. The `tools/parse_gate.py` floor (1,605, a 1,680-unit pre-v5 number) has
+  printed FAIL on every tree since the pin moved — a floor no tree can meet is decoration in
+  the other direction, hiding real regressions in standing red. **Re-stamped to 1,363** against
+  today's measured face, history retained in the docstring, teeth re-proven after the change
+  (`PSO_PARSE_BASELINE=1364` → rc=1). The ungated LP64 leg today measures **280 / 1,609** —
+  the old `1,167 / 1,680 (69.5%)` headline is a pre-pin number and README now says so: the
+  LP64 collapse is the never-run NJS-shadow adjudication wave (`Angle3` 538 files,
+  `NJS_OBJECT_size` negative-array 662 files), named as a FAIL-CLOSED stop in
+  `docs/p3-eb-land-1.md`. Public claim retracted to the measured face; **no percentages are
+  quotable for LP64 until that wave runs.**
+- **R20-6** [UPSTREAM FACE, supersedes R19-1 posture] Measured today: `git ls-remote` master →
+  **`5a79d15c4b`**; `gh api compare 1c467e8cf6...master` → **ahead 18, behind 0**; `gh pr list
+  --state open` → **zero open PRs**. So `#449` (`2f33337e71`, 896 files) · `b6f6b933f5` ·
+  `#451` (`f6105a0e16`) · `#453` (`dc5a778372`) · `5a79d15c4b` all merged after the
+  README's `1b821f61b8`/+13 face, and the **ARMED blocker from R19-1 is discharged** (nothing
+  sits open on the tip). Value-safety census is proven through `#447` only; the
+  **`#448`–`5a79d15c4b` band is uncensused**, and that census gates the bump. Era pin
+  **UNCHANGED** (`1c467e8cf6`, `git submodule status` clean, zero writes to the submodule,
+  zero pso-decomp commits this session — per-batch approval standing). The bump stays a
+  seat action per the standing rule: census → bump once to the then-current tip → full
+  battery; never bounce through intermediate tips.
+- **R20-7** [WHAT IS ERA-EXECUTED vs MODEL — public wording corrected] README said the title
+  screen's "real era code … executes … in the original call order and paints a byte-locked
+  image". True for the logo chain (`TLogo::run_frame`, `begin_gx_frame`, GVPL/TLUT legs are
+  generated verbatim slices) and for title **construction** (`initialize_lobby_title_scene`,
+  the `TTitleScene`/`TTitleMenu`/`TTitleBackground` ctors, PRS/GVM decoders, input pump).
+  **False for the title frame the owner sees**: `gx_title` links no era title slice — the
+  attract compositor, menu state machine, fade overlay and particle fan are host models with
+  era-cited values and hand-promoted tables, and the fan's `CAL` constants are fitted to owner
+  stills (so `SG-P` is a fit gate, not an era-law gate). Named model divergences, promoted
+  from code comments to the public record: pad path reads `.buttons` not
+  `held_with_sticks`/`pressed_with_sticks` (analog-stick cursor repeats absent); hold counters
+  freeze during the fade-in suspend so a key held across resume reads as a fresh edge (`SG-T1`
+  encodes it); the plate presents as one CPU-composited draw (`dl_calls=0 vtxdesc=0`); and
+  `gx_dl`'s `g_vcn` is never reset at `present` while `gx_menu_driver` never calls
+  `gx_dl_fifo_reset` — safe at today's 1–2-frame drivers, an `exit(3)` batch overflow in any
+  long-running loop. Promoting `TTitleMenu::run_task` / `TTitleBackground::render` to real
+  slices (the logo path is the precedent) is the owner's strategy call. AI-assisted.

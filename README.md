@@ -14,10 +14,14 @@ pinned, read-only input.
 
 ## Where things stand
 
-The title screen works. Real era code — the same logic the GameCube disc ran — executes
-natively on Apple Silicon in the original call order and paints a byte-locked image: the
-SEGA logo video, the genuine title artwork, the menu, and (since 2026-12-06) a keyboard
-or GameCube pad navigating that menu with the era's own repeat cadence. It is Phase 3:
+The title screen works — and it is worth being exact about what that means. The machinery
+underneath it is real era code running natively on Apple Silicon: the scene constructor, the
+texture loaders and decoders, the controller-input chain, and the SEGA logo movie drawn
+through the disc's own display-list code. What you *see* on the title frame — the background
+layers, the PRESS START blink, the menu, the fade, the particle fan — is our own C model of
+that logic, written from the era's tables and call order and byte-locked against reference
+captures of the real screen. A keyboard or GameCube pad drives that menu with the era's own
+repeat cadence, and START now runs the era's confirm teardown. It is Phase 3:
 the title chain is advancing and the repo is green — but this is still a bring-up
 project, not a playable game.
 
@@ -49,14 +53,14 @@ The numbers behind that story, all run by the integrator on the committed tree:
 | meter | current value |
 |---|---|
 | full bring-up suite `host/bringup/run.sh` | **rc=0, 15/15 legs** (first full green at `8ccebae`, still true at today's tip; 14 `EXIT=` lines in the file face, 15 in a green log — both faces are correct) |
-| title-screen check battery | **19/19**, zero new-check drift since pad wiring landed |
-| byte-locked screens, two-source python mirrors, 0 mismatch / 1,228,800 B each | attract `0x07C57A8C4EDE6F88` · menu `0x41B6E6D43A624954` · scripted timeline `0xB87CB58095DF5292` |
+| title-screen check battery | **21/21 genuine** (with-fan face) · **13/13 synthetic** — re-measured 2026-12-20; the genuine face refuses `rc=2` unless the CARD-2 fan supply (`GX_TITLE_EFFECT`) is staged, because the goldens pin it (`docs/p3-repro-1.md` §1) |
+| byte-locked screens | attract `0x07C57A8C4EDE6F88` — **two-source, mirror in-repo** (`tools/canvas_mirrors/`, 0 mismatch / 1,228,800 B, measured 2026-12-20) · menu `0x41B6E6D43A624954` · scripted timeline `0xB87CB58095DF5292` — those last two are currently **equality-to-a-literal** gates: their fan-era python mirrors were lost with the lane scratch and need re-derivation (`docs/p3-repro-1.md` §2) |
 | canonical meter trio | `hg3` **68/67** (label/truth) · logo **47/41** · menu **9/8** |
 | input pump lane `input_test` | **17/17** |
 | era scene construction `hg3_trial` | REAL-ctor golden + wrong-parent/NULL-parent canaries; `g9_log` sized 512 per era law (`docs/p2-hg3-1.md`, `docs/p2-hg3-2.md`) |
 | ladders + suites | `hg3_walk` 26/26 · HG-1 29/29 · HG-2 270/270 · `ladder7` 62/62 · display-list 210/210 · window fixture+genuine 13/13+13/13 · frames 24/24 · frames+exit 37/37 · logo exit suite 33/33 · menu preview 19/19 · settled pair 25/25 · AV-1 10/10 · link 8/8 (`docs/p2-seq-1.md`, `docs/p2-frames-1.md`) |
 | upstream matching tree | **27,572 / 27,572 (100.0%)** decomp functions matched — re-verified at the pin (2026-12-02 recert, DOL `0d85744b`) |
-| compile-parses | legacy anchor `arm64_32`: **1,102 / 1,609** (507 genuine clang fails; floor re-stamp route in `docs/p3-w6-parse-semantics-1.md`) · true-LP64 official: **1,167 / 1,680 (69.5%)** · full-stack stance: **1,258 / 1,680** (gated on the handle/adapter programs) |
+| compile-parses | legacy anchor `arm64_32`: **1,363 / 1,609** (FAIL=246; `tools/parse_gate.py` floor re-stamped 1,605 → 1,363 against today's measured face, teeth re-proven) · true-LP64 battery at this pin: **280 / 1,609** — the old `1,167 / 1,680` headline is a pre-pin number and does not reproduce here; the LP64 leg is dominated by the NJS-shadow adjudication wave (`Angle3` 538 files, `NJS_OBJECT_size` negative-array 662 files) that was never run (`docs/p3-repro-1.md` §4) |
 | layout-waiver machine | **2,558 waived / 1,553 types**, fail-closed, header pinned at `b98aea33`; live disk-meter `build/waivers/waiver-status.txt` |
 | render capabilities, env-gated | bilinear filter (`GX_DL_FILTER`) and deflicker (`GX_DL_DEFLICKER`) default nearest/off; band-character gates + STRIP/SMEAR canaries at `bf5785c` |
 
@@ -108,18 +112,21 @@ PppFrame, MWCC-asm, and musyx-main are already landed.
 
 Upstream development continues, so the pin is a decision, not an accident. This repo
 stands at era commit **`1c467e8cf6`** (gitlink == checkout, verified same-turn at every
-landing). Upstream is at **`1b821f61b8`**: the `#432`–`#447` band is merged,
-including the 708-file enum-naming wave, the 2026-12-06 vfunc-clean pass (maintainer-
-reported: debt 2,627→1,930, units 1,774→1,770, `PsoV3.dol` unchanged, 100% matched),
-the 1,264-file state/mode/step naming pass, and a second vfunc-clean (all merged by
-2026-12-08). The pinned gap is now thirteen commits; census value-safety is proven for
-`#435`–`#441` (2,567 files, zero numeric deltas, table values 46/46 identical; only raw
-line-number cites went stale — fleet census N1-BAND-CENSUS-441.md), so the `#442`–`#447`
-delta needs the same census pass before the bump fires — the standing rule stays **one bump
-at the next seat-clear** (the `#446` rename wave — 661 files — merged 2026-12-07 as squash
-`06d8263207`, and its successor `#449` — 896 files — now sits open on exactly this tip: one
-bump-at-seat-clear keeps us off an unsettled tip either way). The groundwork for exactly
-that move has already landed: bump substrate `1040c23`, re-anchor seats A/B
+landing; re-verified 2026-12-20, porcelain clean). Upstream master is at **`5a79d15c4b`**
+— **18 commits ahead of the pin**, measured today with `git ls-remote` + `gh api
+compare 1c467e8cf6...master` (ahead 18, behind 0) — which adds `#449` (`2f33337e71`,
+896 files), `b6f6b933f5` (77 classes + city resources), `#451` (`f6105a0e16`, TU-fold
+compiler debt), `#453` (`dc5a778372`, naming after the Trial/Xbox/DC/PC versions) and
+`5a79d15c4b` (placement parameters + member conversion) on top of the `#432`–`#447` band.
+**Zero upstream PRs are open** (measured today), so the old land-or-die hold is gone.
+Census value-safety is proven through `#447` (`#435`–`#447`, 2,567+ files, zero numeric
+deltas, table values 46/46 identical; only raw line-number cites went stale — fleet census
+N1-BAND-CENSUS-441.md); the **`#448`–`5a79d15c4b` band has not been censused**, and that
+census is the gate on the bump. The standing rule is unchanged — **one bump at the next
+seat-clear, never onto a tip an open mergeable PR sits on exactly** — and with the band
+now merged and nothing open, the bump is armed: census, then bump straight to the
+then-current tip, then the full battery. Groundwork already in tree: bump substrate
+`1040c23`, re-anchor seats A/B
 (`0bb7df8`, `db9171c` — waiver restamp `b98aea33`, allowlist 811→685, canon Δ0 met) and
 seat C `29c5588` (residuals resolved or KEEP-certified, 7-suite certified; authority
 `docs/p3-eb-land-1.md` + the `29c5588` body; earlier cost-model options in
@@ -154,11 +161,33 @@ requires your own legally-obtained disc):
 ```sh
 make -C build parse DECOMP_ROOT=external/pso-decomp       # arm64_32 legacy gate
 make -C build parse-lp64 DECOMP_ROOT=external/pso-decomp  # true LP64 battery
-python3 tools/parse_gate.py                            # regression floor
+python3 tools/parse_gate.py                            # regression floor (1,363 @pin today)
 bash host/bringup/run.sh                               # executing-logic suites (ladders 1-7) — expect rc=0, 15/15 legs
 bash host/gx/run_window.sh                             # logo-visible gates: FIXTURE + AV-1 regimes
-make -f host/link/link.mk run                          # first-link boot slice receipts
+bash host/gx/dl/run_dl.sh                              # display-list gate (CLEANS build/gxdl, builds gx_dl only)
+bash host/input/run_input.sh                           # input pump lane — expect 17/17
+make -f host/link/link.mk run                          # first-link boot slice receipts (works from clean)
 ```
+
+The title and menu drivers are separate targets and are **not** in any runner script —
+`run_dl.sh` cleans `build/gxdl` and builds only `gx_dl`, so build them explicitly before
+`preview.sh` touches them (a missing binary is `preview.sh` exit 5, not a render failure):
+
+```sh
+make -C host/gx/dl -f gx_dl.mk title menu
+# synth face (no disc assets needed) — expect rc=0, 13/13 (SG-P leg loud-SKIPPED):
+GX_TITLE_GVM=host/bringup/local_assets/title_synth.gvm GX_TITLE_SYNTHETIC=1 \
+  PSO_F7_DIR=host/bringup/local_assets build/gxdl/bin/gx_title
+# genuine face — TWO supplies required, the archive AND the fan art (expect rc=0, 21/21):
+GX_TITLE_GVM=host/bringup/local_assets/Title_eng.gvm \
+  GX_TITLE_EFFECT=host/bringup/local_assets/effect_nt.gvm \
+  PSO_F7_DIR=host/bringup/local_assets build/gxdl/bin/gx_title
+```
+
+Omitting `GX_TITLE_EFFECT` on the genuine face is a **refusal (`rc=2`)**, not a red run: the
+attract/menu/scripted goldens pin the with-fan frame, so a fan-less genuine canvas cannot
+pass. `preview.sh title-genuine` exports it and fails closed (exit 3) if `effect_nt.gvm` is
+not staged. `host/gx/preview/preview.sh <subject>` is the owner-facing render path.
 
 The genuine disc-art gates are intentionally *not* in the public runner scripts: they
 read machine-local `host/bringup/local_assets` (assets gitignored, never committed) via
@@ -170,9 +199,15 @@ that is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
 
 ## Roadmap, honestly
 
-1. **Now** — the title chain is live through real input. Next build leg: the era-true
-   confirm teardown (flag-4), so pressing START can actually leave the title screen;
-   the owner's eyeball verdict on the live title rides alongside it. Title full-look
+1. **Now** — the title chain is live through real input, and the era-true confirm
+   teardown (flag-4) has **landed** (`76367cf`, 2026-12-08: render stop in era order
+   bg→menu→logo, the one-frame fan exception preserved). All four confirm-dispatch
+   targets are unported, so a confirmed START now reaches a **stub-loud terminus
+   (`rc=7`)** naming its era target — pressing START does *not* yet leave the title
+   screen; the first real scene behind it is the next build leg, alongside the owner's
+   eyeball verdict on the live title. The era-pin bump is **armed** (zero open upstream
+   PRs today, band censused through `#447`): census the `#448`–`5a79d15c4b` band, then
+   bump once, then the full battery. Title full-look
    supply is staged and gated: the genuine `Title_eng.prs` (294,586 B, fnv1a64
    `0xF2BAFD5ABFA9500A`; 984,192 B decoded, GVMH-ok; bytes gitignored) landed on local
    disk 2026-12-05 and the era loader consumes PRS/GVM as-is (A1 file-drop gate met,
