@@ -11,12 +11,15 @@ usage: DECOMP_ROOT=... DECOMP_SHA=6b38b5383 python3 vi_slice_gen.py OUT.cpp
 """
 import hashlib
 import os
+import pathlib
 import subprocess
 import sys
 
 def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
-    decomp = os.environ.get("DECOMP_ROOT", os.path.expanduser("~/Hermes/pso-decomp/pso-decomp"))
+    # P3-REPRO-1 (2026-12-20): default = repo submodule (era pin), not a machine-local
+    # checkout that can sit off-pin; DECOMP_ROOT still overrides.
+    decomp = os.environ.get("DECOMP_ROOT", str(pathlib.Path(__file__).resolve().parents[2] / "external/pso-decomp"))
     want_sha = os.environ.get("DECOMP_SHA", "6b38b5383")
     out = sys.argv[1]
 

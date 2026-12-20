@@ -19,7 +19,13 @@
 #        LP64 pipeline's job, not the first link's.
 SHELL := /bin/bash
 REPO  := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
-D     ?= $(HOME)/Hermes/pso-decomp/pso-decomp
+# P3-REPRO-1 (2026-12-20): era root defaults to the repo submodule (the era
+# pin), and DECOMP_ROOT is honored like every other lane — README:107 says every
+# lane defaults to external/pso-decomp; this row was the exception. The old
+# machine-local default ($(HOME)/Hermes/pso-decomp/pso-decomp) is an untracked
+# checkout that can sit at a different sha than the gitlink. DECOMP_ROOT wins;
+# D= still overrides for a deliberate off-pin run.
+D     ?= $(if $(DECOMP_ROOT),$(DECOMP_ROOT),$(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../external/pso-decomp))
 BR    := $(REPO)/host/bringup
 L     := $(REPO)/host/link
 OBJ   := $(L)/obj
@@ -175,7 +181,12 @@ $(OUT)/pso_first_link: $(OBJS) | $(OUT)
 	@echo "linked: $@"
 
 # exe-level proof: remaining undefineds must ALL be system dylib imports
-run: $(OUT)/pso_first_link
+# P3-REPRO-1 (2026-12-20): `run` consumed $(OBJ)/syswhitelist.txt in `comm` but
+# never depended on it, so the documented one-command form (`clean` then `run`)
+# died with "comm: ...syswhitelist.txt: No such file or directory" and only
+# worked after `all`/`gate` had run in the same tree. Prereq added; measured
+# clean->run rc=0 with 8/8 receipts after the fix.
+run: $(OUT)/pso_first_link $(OBJ)/syswhitelist.txt
 	@nm -u $< | awk '{print $$NF}' | sort -u > $(OBJ)/exe-undefs.txt
 	@comm -23 $(OBJ)/exe-undefs.txt $(OBJ)/syswhitelist.txt > $(OBJ)/exe-open-nonsys.txt
 	@echo "exe undefined imports: $$(grep -c . $(OBJ)/exe-undefs.txt), non-system: $$(grep -c . $(OBJ)/exe-open-nonsys.txt || true) (must be 0 — ld -undefined error already proves it)"

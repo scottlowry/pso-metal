@@ -44,11 +44,18 @@ from collections import Counter
 EXTS = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"}
 SKIP_DIRS = {".git", "build", "obj", "third_party", "orig", "cache"}
 
+# P3-REPRO-1 (2026-12-20): prefer PSO_DECOMP_ROOT, then the repo submodule (the era
+# pin), then a sibling checkout. The hard-coded /Users/scott default is gone — a
+# machine-local root can sit off-pin, and a public repo must not need one.
 ROOT_FALLBACKS = [
-    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                 "pso-decomp", "pso-decomp"),  # sibling checkout
-    "/Users/scott/Hermes/pso-decomp/pso-decomp",
-]
+    p for p in [
+        os.environ.get("PSO_DECOMP_ROOT"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "external", "pso-decomp"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "..", "pso-decomp", "pso-decomp"),
+    ] if p]
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ---------------------------------------------------------------- regexes
 

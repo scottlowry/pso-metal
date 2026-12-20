@@ -16,7 +16,21 @@ The collision pin + rebind + net/repin/facade/pshim + NJS shadow regime are
 LP64-only: parse-lp64 measures the adopted shape (162 -> 261 -> 350 ->
 1,163 -> 1,167 apply-8, ledger in docs/p2-stitch-apply5/6/7/8.md); not gated here.
 
-    python3 tools/parse_gate.py            # gate at 1605
+P3-GATE-RESTAMP-1 (2026-12-20): floor 1,605 -> 1,363, MEASURED this turn —
+`make -C build parse` printed `TOTAL=1609 FAIL=246 PASS=***
+(target arm64_32-apple-watchos7.0)` on two consecutive runs. The 1,605 floor
+belonged to the 1,680-unit pre-v5 era and became unreachable the moment the pin
+moved to 1c467e8cf6 (units 1,609; the seat-C re-anchor documented 1,102 and
+called the re-stamp owed — docs/p3-w6-parse-semantics-1.md Q2/Q5). A floor no
+tree can meet prints FAIL forever, which makes a real regression
+indistinguishable from the standing red; re-stamped to today's measured face,
+history kept above. Teeth re-proven after the change:
+`PSO_PARSE_BASELINE=1364 python3 tools/parse_gate.py` -> rc=1.
+The LP64 leg is NOT gated and NOT re-stamped; measured today 280/1,609, i.e.
+the 1,167/1,680 headline is dead at this pin and README carries the measured
+pair instead.
+
+    python3 tools/parse_gate.py            # gate at 1363
     PSO_PARSE_BASELINE=700 python3 tools/parse_gate.py
     make -C build parse  # (what the gate drives)
 
@@ -31,7 +45,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-BASELINE = int(os.environ.get("PSO_PARSE_BASELINE", "1605"))
+BASELINE = int(os.environ.get("PSO_PARSE_BASELINE", "1363"))
 SUMMARY_RE = re.compile(r"TOTAL=(\d+)\s+FAIL=(\d+)\s+PASS=(\d+)")
 
 

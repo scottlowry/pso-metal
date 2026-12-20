@@ -19,7 +19,15 @@ BUILD_DIR    := $(REPO)/build
 DECOMP_ROOT  ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../external/pso-decomp)
 COMPAT       := $(REPO)/compat/pso_metal_compat.h
 WAIVER_HDR   := $(BUILD_DIR)/waivers/pso_assert_waivers.h
-PARSE_DIR    := $(BUILD_DIR)/parse
+# P3-REPRO-1 (2026-12-20): the artifact dir is TAG-SCOPED and RECURSIVE (=, not
+# :=) so the per-goal `export TAG :=` lines below actually move it. Both legs
+# used to write $(BUILD_DIR)/parse: `parse-lp64` rm -rf'd the gated arm64_32
+# artifacts + its summary.txt, so measuring one battery destroyed the other's
+# evidence (and tools/parse_gate.py had to re-run `make parse` to see its own
+# face again). Legacy consumers of build/parse keep working: TAG defaults to
+# `parse` for `make parse`, `list-fail` and `tools/parse_gate.py`.
+TAG          ?= parse
+PARSE_DIR    = $(BUILD_DIR)/$(TAG)
 UNITS        := $(BUILD_DIR)/units.txt
 JOBS         ?= 8
 
@@ -131,6 +139,10 @@ waivers: FORCE
 # One clang -fsyntax-only per unit, xargs-parallel. NOTE: the unit path is
 # passed as bash's $0 argv, NOT via xargs -I@ — BSD xargs caps each
 # -I-substituted argv element at ~255 bytes and errors "too long" otherwise.
+# P3-REPRO-1 (2026-12-20): PARSE_DIR is TAG-SCOPED. Both legs used to write
+# $(BUILD_DIR)/parse, so `parse-lp64` rm -rf'd the gated arm64_32 artifacts and
+# its summary.txt — measuring one battery destroyed the other's evidence, and
+# tools/parse_gate.py has to re-run `make parse` to see its own face again.
 define PARSE_RECIPE
 	@rm -rf $(PARSE_DIR); mkdir -p $(PARSE_DIR)/err; : > $(PARSE_DIR)/fail.txt
 	@cd $(DECOMP_ROOT) && xargs -n1 -P $(JOBS) bash -c ' \
@@ -176,7 +188,7 @@ smoke-link:
 	@$(BUILD_DIR)/bin/host_smoke && echo "smoke-link: PASS ($(LINK_TARGET) compile+link+exec)"
 
 clean:
-	@rm -rf $(PARSE_DIR) $(BUILD_DIR)/bin $(BUILD_DIR)/parse_fail.txt
+	@rm -rf $(BUILD_DIR)/parse $(BUILD_DIR)/parse-lp64 $(BUILD_DIR)/bin $(BUILD_DIR)/parse_fail.txt
 	@echo "cleaned parse artifacts (units.txt and waivers/ regenerate on next run)"
 
 FORCE:

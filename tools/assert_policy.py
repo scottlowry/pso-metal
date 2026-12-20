@@ -43,8 +43,9 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # pso-metal repo root
-DEFAULT_DECOMP = Path(os.environ.get(
-    "PSO_DECOMP_ROOT", "/Users/scott/Hermes/pso-decomp/pso-decomp"))
+# P3-REPRO-1 (2026-12-20): default era root = the repo submodule (the pin), not a
+# machine-local checkout that can sit off-pin. PSO_DECOMP_ROOT still overrides.
+DEFAULT_DECOMP = Path(os.environ.get("PSO_DECOMP_ROOT") or (ROOT / "external/pso-decomp"))
 COMPAT = ROOT / "compat" / "pso_metal_compat.h"
 CACHE = ROOT / "cache" / "assert-probe"
 VERDICT_DOCS = ["docs/p1-format-saves.md", "docs/p1-format-net-disc.md"]

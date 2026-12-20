@@ -59,7 +59,10 @@ def fail(msg) -> "NoReturn":  # noqa: F821 — exits, never returns
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--decomp", default=os.environ.get(
-        "DECOMP_ROOT", os.path.expanduser("~/Hermes/pso-decomp/pso-decomp")))
+        "DECOMP_ROOT",
+        # P3-REPRO-1 (2026-12-20): default = repo submodule (era pin), not a
+        # machine-local checkout that can sit off-pin.
+        str(__import__("pathlib").Path(__file__).resolve().parents[2] / "external/pso-decomp")))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
