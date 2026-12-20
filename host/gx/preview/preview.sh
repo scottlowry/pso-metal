@@ -141,8 +141,19 @@ elif [ "$SUBJECT" = dl ] || [ "$SUBJECT" = menu ] || [ "$SUBJECT" = logo ] || [ 
         echo "  (exit 3; not a render failure)" >&2
         exit 3
       fi
+      # P3-BATTERY-FACE-1 (2026-12-20, closes the disclosed I-20 gap): the CARD-2
+      # particle fan is part of the genuine attract face (the REV2 goldens pin it),
+      # so the effect supply rides here too. Absent = fail-CLOSEd, same grammar as
+      # the Title_eng pair above — a fan-less genuine render is NOT a preview face.
+      TE="$LOGO_ASSETS/effect_nt.gvm"
+      if [ ! -f "$TE" ]; then
+        echo "  title-genuine UNAVAILABLE: effect_nt.gvm not staged (CARD-2 fan supply; the genuine battery/goldens pin the with-fan face; exit-3 by design)" >&2
+        echo "  (exit 3; not a render failure)" >&2
+        exit 3
+      fi
       export GX_TITLE_GVM="$TG"
       export GX_TITLE_SLICES="$TS"
+      export GX_TITLE_EFFECT="$TE"
       export GX_TITLE_EYEBALL=1
     fi
     if [ "$SUBJECT" = title-synth ]; then

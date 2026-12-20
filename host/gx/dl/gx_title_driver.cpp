@@ -148,8 +148,21 @@ static int load_supply(void) {
         fprintf(stderr, "gx_title: non-era-named supply and GX_TITLE_SYNTHETIC unset — refuse\n"); return 2; }
     if (!g_synth) {                                   /* GENUINE T5-capture path */
         int rc = load_genuine_walk();
-        int erc = load_effect_walk();                         /* CARD-2 fan supply (optional via GX_TITLE_EFFECT) */
-        if (erc == 2) rc = 2;                                 /* present-but-broken = loud, never silent */
+        /* P3-BATTERY-FACE-1 (2026-12-20): the fan supply is NOT optional on the
+         * genuine face — the REV2 goldens (attract 0x07C57A8C4EDE6F88, menu
+         * 0x41B6E6D43A624954, scripted 0xB87CB58095DF5292) and SG-P/SG-M2/SG-T7/
+         * SG-T8B all pin the WITH-FAN face. Before this row an unset
+         * GX_TITLE_EFFECT silently composited a fan-less canvas and the battery
+         * died 5-leg red (16/21) with no line naming the cause; preview.sh did
+         * not export it either (the disclosed I-20 gap). Loud refuse now, same
+         * grammar as the synth refuse above. */
+        if (!getenv("GX_TITLE_EFFECT")) {
+            fprintf(stderr, "gx_title: genuine face requires GX_TITLE_EFFECT (CARD-2 fan supply effect_nt) "
+                            "— goldens/gates pin the with-fan face; refuse\n");
+            return 2;
+        }
+        int erc = load_effect_walk();                         /* CARD-2 fan supply (REQUIRED genuine) */
+        if (erc != 1) rc = 2;                                 /* unset handled above; present-but-broken/missing slots = loud */
         if (rc == 0) {
             unsigned lit = 0; gt_menu_row_lit(&lit);
             CHECK(lit >= 300u && lit <= 450u,
@@ -1249,8 +1262,16 @@ int main(void) {
           "SG-4-partial blink run: N frames presented clean; FINAL-frame GPU pixels at menu-line center (321,354), void (600,450) and layer (321,200) ALL match the CPU-side compositor model (path-branched: genuine = era layer walk base13 copy + base3 src-alpha NORMAL blend + additive rotated rings (tex11/12, f32-rotate quad) + TTitleLogo halves + PRESS START record 10 wave alpha; synth = white texel at AA / clear black) within +-2 per channel RGBA — real era pixels, model-verified");
         if (g_genuine && getenv("GX_TITLE_DUMPBUF")) {   /* PASS-2 scripted-face dump: main-loop tail canvas BEFORE the probe mutates model state */
             FILE *sf = fopen("/tmp/title_canvas_scripted.raw", "wb"); if (sf) { fwrite(g_canvas, 1, sizeof g_canvas, sf); fclose(sf); } }
-    /* ---- SG-P (CARD-2): particle-fan band acceptance vs GT (E53 targets) ---- */
-    {
+    /* ---- SG-P (CARD-2): particle-fan band acceptance vs GT (E53 targets) ----
+     * P3-BATTERY-FACE-1 (2026-12-20): g_canvas is the GENUINE CPU compositor's
+     * plate only — the synth path presents a GPU quad and never fills it. This
+     * leg ran unconditionally since 3b51539, so the synth face measured 12/13
+     * (band/core/sky all reading a zeroed canvas) while only the genuine face
+     * was ever claimed. Genuine keeps the real gate; synth keeps a LOUD-SKIPPED
+     * leg (HOLD-a3 grammar, never a silent drop) so the k4 census stays 13. */
+    if (!g_genuine) {
+        CHECK(1, "SG-P particle-fan acceptance: SKIPPED (synth path — g_canvas is the genuine compositor plate; no fan face exists here. Genuine face runs the real GT band/core/sky gate)");
+    } else {
         unsigned long n = 0, rs = 0, gs = 0, bs = 0, br = 0;
         for (int y = 189; y <= 208; y++) for (int x = 152; x <= 480; x++) {
             const unsigned char *d = g_canvas + ((size_t)y * 640 + x) * 4;
