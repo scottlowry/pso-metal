@@ -58,7 +58,7 @@ The numbers behind that story, all run by the integrator on the committed tree:
 | canonical meter trio | `hg3` **68/67** (label/truth) · logo **47/41** · menu **9/8** |
 | input pump lane `input_test` | **17/17** |
 | era scene construction `hg3_trial` | REAL-ctor golden + wrong-parent/NULL-parent canaries; `g9_log` sized 512 per era law (`docs/p3-filemap-1.md:123`, `docs/p3-td-presheet-1.md:13`, `docs/STATUS.md:101`, `host/bringup/hg3_trial_seam.cpp:28`) |
-| ladders + suites | `hg3_walk` 26/26 · HG-1 29/29 · HG-2 270/270 · `ladder7` 62/62 · display-list 210/210 · window fixture+genuine 13/13+13/13 · frames 24/24 · frames+exit 37/37 (`bf5785c`, `docs/p3-bk-arm-1.md:23`) · menu preview 19/19 (`docs/p3-bkt6a-arm-1.md`) · settled pair 25/25 · AV-1 10/10 · link 8/8 (`docs/p2-stitch-apply6.md`) · display-list 210/210 (`docs/p3-aurora-fit-1.md`) |
+| ladders + suites | `hg3_walk` 26/26 · HG-1 29/29 · HG-2 270/270 · `ladder7` 62/62 · window fixture+genuine 13/13+13/13 · frames 24/24 · frames+exit 37/37 (`bf5785c`, `docs/p3-bk-arm-1.md:23`) · menu preview 19/19 (`docs/p3-bkt6a-arm-1.md`) · settled pair 25/25 · AV-1 10/10 · link 8/8 (`docs/p2-stitch-apply6.md`) · display-list 210/210 (`docs/p3-aurora-fit-1.md`) |
 | upstream matching tree | **27,572 / 27,572 (100.0%)** decomp functions matched — re-verified at the pin (2026-12-02 recert, DOL `0d85744b`) |
 | compile-parses | legacy anchor `arm64_32`: **1,363 / 1,609** (FAIL=246; `tools/parse_gate.py` floor re-stamped 1,605 → 1,363 against today's measured face, teeth re-proven) · true-LP64 battery at this pin: **280 / 1,609** — the old `1,167 / 1,680` headline is a pre-pin number and does not reproduce here; the LP64 leg is dominated by the NJS-shadow adjudication wave (`Angle3` 538 files, `NJS_OBJECT_size` negative-array 662 files) that was never run (`docs/p3-repro-1.md` §4) |
 | layout-waiver machine | **2,558 waived / 1,553 types**, fail-closed, header pinned at `b98aea33`; live disk-meter `build/waivers/waiver-status.txt` |
@@ -106,8 +106,8 @@ layer at 38/38 under UBSan.
 Known leftovers, named and owned: the live LP64 parse failures at this pin are dominated
 by the NJS-shadow adjudication wave — `Angle3` 538 files and `NJS_OBJECT_size`
 negative-array 662 files (FAIL=1,329 of 1,609; `docs/p3-repro-1.md` §4); the older
-485/9/2/17 = 513 partition is the apply-8 arm64_32 first-error face
-(`docs/p2-public-audit-1.md:17`), not LP64. The inert-supply side holds adapter-queue
+485/9/2/17 = 513 partition is the apply-8 LP64 battery face
+(`docs/p2-stitch-apply8.md:24`; arm64_32 anchor untouched), not this pin's face. The inert-supply side holds adapter-queue
 work (169 rows / 673 sites) and runtime-gated handle rows (258). Packets, PppFrame,
 MWCC-asm, and musyx-main are already landed.
 
@@ -213,8 +213,9 @@ that is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
    (`rc=7`)** naming its era target — pressing START does *not* yet leave the title
    screen; the first real scene behind it is the next build leg, alongside the owner's
    eyeball verdict on the live title. The era-pin bump is **not armed** (two open
-   upstream PRs today, `#457` on exactly the tip, band censused through `#447`):
-   census the `#448`–`52d1eb4b9c` band, then
+   upstream PRs today, `#457` on exactly the tip; value-safety census proven for
+   `#435`–`#441` only — `#442`–`#447` and `#448`–`52d1eb4b9c` have no value-safety
+   census): census the `#442`–`#447` and `#448`–`52d1eb4b9c` bands, then
    bump once, then the full battery. Title full-look
    supply is staged and gated: the genuine `Title_eng.prs` (294,586 B, fnv1a64
    `0xF2BAFD5ABFA9500A`; 984,192 B decoded, GVMH-ok; bytes gitignored) landed on local

@@ -347,3 +347,19 @@ definition-pending, owner-supply gated).
   Defect rows D1–D7 in fleet `cards-20261223/C4-readme-claims-audit.md`; verification in
   `cards-20261223/C6-new-deliverables-audit.md`. Era pin **UNCHANGED** (`1c467e8cf6`,
   gitlink == checkout, submodule porcelain clean). AI-assisted.
+
+## STATUS-REFRESH-23 — 2026-12-24: C8 audit fix — D1 partition attribution corrected (apply-8 LP64 battery face, arm64_32 untouched); residual census sentence fixed; duplicate display-list token removed
+
+- **R23-1** [DOC-FACE CORRECTION, supersedes the R22-1 D1 attribution clause] Checker
+  C8-new-deliverables-audit-3 convicted two defects in the R22-1 fix commit 871e69c:
+  M6 — README mislabeled the old 485/9/2/17 = 513 partition as the apply-8 arm64_32
+  first-error face; fresh `docs/p2-stitch-apply8.md:24` shows `Battery (rc=0, LP64
+  macos12): FAIL 517 to 513, PASS 1,163 to 1,167` and line 30 `arm64_32 anchor
+  untouched`, so the 513 partition is the apply-8 LP64 battery face (now re-cited to
+  `docs/p2-stitch-apply8.md:24`); M7 — README lines 216-217 still said `band censused
+  through #447` and `census the #448–52d1eb4b9c band`, contradicting the corrected
+  paragraph and R22-1's corrected-in-place clause (now states proven for `#435`–`#441`
+  only, `#442`–`#447` and `#448`–`52d1eb4b9c` have no value-safety census, census both
+  bands). Cosmetic: the duplicate display-list 210/210 token on the ladders row removed.
+  Live LP64 anatomy (FAIL=1,329; Angle3 538; NJS_OBJECT_size 662) unchanged and PASS.
+  Era pin UNCHANGED (1c467e8cf6). AI-assisted.
