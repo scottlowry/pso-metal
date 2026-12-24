@@ -112,20 +112,23 @@ PppFrame, MWCC-asm, and musyx-main are already landed.
 
 Upstream development continues, so the pin is a decision, not an accident. This repo
 stands at era commit **`1c467e8cf6`** (gitlink == checkout, verified same-turn at every
-landing; re-verified 2026-12-20, porcelain clean). Upstream master is at **`5a79d15c4b`**
-— **18 commits ahead of the pin**, measured today with `git ls-remote` + `gh api
-compare 1c467e8cf6...master` (ahead 18, behind 0) — which adds `#449` (`2f33337e71`,
+landing; re-verified 2026-12-23, porcelain clean). Upstream master is at **`52d1eb4b9c`**
+— **19 commits ahead of the pin**, measured today with `git ls-remote` + `gh api
+compare 1c467e8cf6...master` (ahead 19, behind 0) — which adds `#449` (`2f33337e71`,
 896 files), `b6f6b933f5` (77 classes + city resources), `#451` (`f6105a0e16`, TU-fold
 compiler debt), `#453` (`dc5a778372`, naming after the Trial/Xbox/DC/PC versions) and
-`5a79d15c4b` (placement parameters + member conversion) on top of the `#432`–`#447` band.
-**Zero upstream PRs are open** (measured today), so the old land-or-die hold is gone.
+`5a79d15c4b` (placement parameters + member conversion) and `52d1eb4b9c` (`#456`,
+helper-fragment fold, merged 2026-12-23) on top of the `#432`–`#447` band.
+**Two upstream PRs are open** (measured today): `#457` (ready, MERGEABLE, exactly on
+the tip) and `#455` (draft) — so the old land-or-die hold is back in force.
 Census value-safety is proven through `#447` (`#435`–`#447`, 2,567+ files, zero numeric
 deltas, table values 46/46 identical; only raw line-number cites went stale — fleet census
-N1-BAND-CENSUS-441.md); the **`#448`–`5a79d15c4b` band has not been censused**, and that
+N1-BAND-CENSUS-441.md); the **`#448`–`52d1eb4b9c` band has not been censused**, and that
 census is the gate on the bump. The standing rule is unchanged — **one bump at the next
-seat-clear, never onto a tip an open mergeable PR sits on exactly** — and with the band
-now merged and nothing open, the bump is armed: census, then bump straight to the
-then-current tip, then the full battery. Groundwork already in tree: bump substrate
+seat-clear, never onto a tip an open mergeable PR sits on exactly** — and that condition
+now fires (`#457` open, MERGEABLE, sitting exactly on the current tip), so the bump is
+**not armed**: census the band, wait for `#457` to land or die, then bump straight to
+the then-current tip, then the full battery. Groundwork already in tree: bump substrate
 `1040c23`, re-anchor seats A/B
 (`0bb7df8`, `db9171c` — waiver restamp `b98aea33`, allowlist 811→685, canon Δ0 met) and
 seat C `29c5588` (residuals resolved or KEEP-certified, 7-suite certified; authority
@@ -205,8 +208,9 @@ that is a feature; see `docs/p1-buildsystem.md` and `docs/p2-stitch-apply*.md`.
    targets are unported, so a confirmed START now reaches a **stub-loud terminus
    (`rc=7`)** naming its era target — pressing START does *not* yet leave the title
    screen; the first real scene behind it is the next build leg, alongside the owner's
-   eyeball verdict on the live title. The era-pin bump is **armed** (zero open upstream
-   PRs today, band censused through `#447`): census the `#448`–`5a79d15c4b` band, then
+   eyeball verdict on the live title. The era-pin bump is **not armed** (two open
+   upstream PRs today, `#457` on exactly the tip, band censused through `#447`):
+   census the `#448`–`52d1eb4b9c` band, then
    bump once, then the full battery. Title full-look
    supply is staged and gated: the genuine `Title_eng.prs` (294,586 B, fnv1a64
    `0xF2BAFD5ABFA9500A`; 984,192 B decoded, GVMH-ok; bytes gitignored) landed on local

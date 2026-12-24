@@ -307,3 +307,21 @@ definition-pending, owner-supply gated).
   `gx_dl_fifo_reset` — safe at today's 1–2-frame drivers, an `exit(3)` batch overflow in any
   long-running loop. Promoting `TTitleMenu::run_task` / `TTitleBackground::render` to real
   slices (the logo path is the precedent) is the owner's strategy call. AI-assisted.
+
+## STATUS-REFRESH-21 — 2026-12-23 band: upstream moved again — `#456` merged (master `52d1eb4b9c` = pin +19), `#457` opened on exactly that tip; R20-6 upstream face and the armed posture superseded by this dated row
+
+- **R21-1** [UPSTREAM FACE, supersedes R20-6] Measured 2026-12-23 (E5 card, zero-build):
+  `git ls-remote` master → **`52d1eb4b9c`** — that is `#456` (Fold helper fragments into
+  their files, make helpers members, and write guard clauses and string literals) merged
+  2026-12-23T00:47:20Z as merge commit `52d1eb4b9c99527a138f750196748e759cd12f22`;
+  `gh api compare 1c467e8cf6...master` → **ahead 19, behind 0**; `gh pr list --state open`
+  → **two open PRs**: `#457` (zeroz41, ready, MERGEABLE, 40 files, head `b8b616963e`,
+  base exactly the current tip) and `#455` (lokinmodar, draft, MERGEABLE, 4 files, base
+  `5a79d15c4b`). R20-6's master token `5a79d15c4b`, **ahead 18**, **zero open PRs** and
+  **nothing sits open on the tip** are superseded: the standing rule's own condition now
+  fires — an open mergeable PR sits exactly on the tip — so the bump is **not armed**.
+  Value-safety census is proven through `#447` only; the **`#448`–`52d1eb4b9c` band is
+  uncensused**, and that census gates the bump. Era pin **UNCHANGED** (`1c467e8cf6`,
+  gitlink == checkout, submodule porcelain clean, zero writes to the submodule). README
+  era-pin and roadmap faces carry the matching E5 fix-sheet replacements (fleet
+  `cards-20261223/E5-public-doc-stale-fix-sheet.md`, integrator-applied). AI-assisted.
