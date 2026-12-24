@@ -325,3 +325,25 @@ definition-pending, owner-supply gated).
   gitlink == checkout, submodule porcelain clean, zero writes to the submodule). README
   era-pin and roadmap faces carry the matching E5 fix-sheet replacements (fleet
   `cards-20261223/E5-public-doc-stale-fix-sheet.md`, integrator-applied). AI-assisted.
+
+## STATUS-REFRESH-22 — 2026-12-24: checker doc-defect fix pass — value-safety census range corrected to `#435`–`#441`; README stale claims fixed in place; R21-1/R20-6 census clause superseded
+
+- **R22-1** [DOC-FACE CORRECTION, supersedes the R21-1 and R20-6 census clauses] Checker
+  C4-readme-claims-audit (confirmed by C6-new-deliverables-audit, fleet
+  `cards-20261223/`) convicted the "value-safety census is proven through `#447`" claim:
+  the cited census N1-BAND-CENSUS-441.md spans `#435`–`#441` (7 commits, 2,567 files;
+  STATUS R13-1 says coverage ends at `#441`; E408 marks `#442`–`#445` CITED-DEFER and
+  `#446` NEW EVIDENCE); the pre-2026-12-20 README said proven for `#435`–`#441` with
+  `#442`–`#447` needing the pass. README is corrected in place: proven for `#435`–`#441`;
+  `#442`–`#447` and `#448`–`52d1eb4b9c` have **no value-safety census** (the latter has a
+  structural census only — fleet `cards-20261223/R2-band-census.md`, verdict NO-BUMP/HOLD).
+  Same audit also fixed in README: D1 LP64 leftovers anatomy (live LP64 FAIL=1,329 =
+  `Angle3` 538 + `NJS_OBJECT_size` 662; old 485/9/2/17=513 is the apply-8 arm64_32 face,
+  `docs/p2-public-audit-1.md:17`); D2 first full green `69527b8` (not `8ccebae`); D3 stale
+  "logo exit suite 33/33" clause removed (current 37/37, `bf5785c`); D4 hazard index dated
+  to its 2026-11-26 scan basis (regeneration pending); D5 T3 canary receipts re-cited
+  (`docs/p3-filemap-1.md:123`, `docs/p3-td-presheet-1.md:13`, `docs/STATUS.md:101`,
+  `host/bringup/hg3_trial_seam.cpp:28`) and the ladders row's receipt list widened.
+  Defect rows D1–D7 in fleet `cards-20261223/C4-readme-claims-audit.md`; verification in
+  `cards-20261223/C6-new-deliverables-audit.md`. Era pin **UNCHANGED** (`1c467e8cf6`,
+  gitlink == checkout, submodule porcelain clean). AI-assisted.

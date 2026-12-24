@@ -52,13 +52,13 @@ The numbers behind that story, all run by the integrator on the committed tree:
 
 | meter | current value |
 |---|---|
-| full bring-up suite `host/bringup/run.sh` | **rc=0, 15/15 legs** (first full green at `8ccebae`, still true at today's tip; 14 `EXIT=` lines in the file face, 15 in a green log — both faces are correct) |
+| full bring-up suite `host/bringup/run.sh` | **rc=0, 15/15 legs** (first full green at `69527b8`, still true at today's tip; 14 `EXIT=` lines in the file face, 15 in a green log — both faces are correct) |
 | title-screen check battery | **21/21 genuine** (with-fan face) · **13/13 synthetic** — re-measured 2026-12-20; the genuine face refuses `rc=2` unless the CARD-2 fan supply (`GX_TITLE_EFFECT`) is staged, because the goldens pin it (`docs/p3-repro-1.md` §1) |
 | byte-locked screens | attract `0x07C57A8C4EDE6F88` — **two-source, mirror in-repo** (`tools/canvas_mirrors/`, 0 mismatch / 1,228,800 B, measured 2026-12-20) · menu `0x41B6E6D43A624954` · scripted timeline `0xB87CB58095DF5292` — those last two are currently **equality-to-a-literal** gates: their fan-era python mirrors were lost with the lane scratch and need re-derivation (`docs/p3-repro-1.md` §2) |
 | canonical meter trio | `hg3` **68/67** (label/truth) · logo **47/41** · menu **9/8** |
 | input pump lane `input_test` | **17/17** |
-| era scene construction `hg3_trial` | REAL-ctor golden + wrong-parent/NULL-parent canaries; `g9_log` sized 512 per era law (`docs/p2-hg3-1.md`, `docs/p2-hg3-2.md`) |
-| ladders + suites | `hg3_walk` 26/26 · HG-1 29/29 · HG-2 270/270 · `ladder7` 62/62 · display-list 210/210 · window fixture+genuine 13/13+13/13 · frames 24/24 · frames+exit 37/37 · logo exit suite 33/33 · menu preview 19/19 · settled pair 25/25 · AV-1 10/10 · link 8/8 (`docs/p2-seq-1.md`, `docs/p2-frames-1.md`) |
+| era scene construction `hg3_trial` | REAL-ctor golden + wrong-parent/NULL-parent canaries; `g9_log` sized 512 per era law (`docs/p3-filemap-1.md:123`, `docs/p3-td-presheet-1.md:13`, `docs/STATUS.md:101`, `host/bringup/hg3_trial_seam.cpp:28`) |
+| ladders + suites | `hg3_walk` 26/26 · HG-1 29/29 · HG-2 270/270 · `ladder7` 62/62 · display-list 210/210 · window fixture+genuine 13/13+13/13 · frames 24/24 · frames+exit 37/37 (`bf5785c`, `docs/p3-bk-arm-1.md:23`) · menu preview 19/19 (`docs/p3-bkt6a-arm-1.md`) · settled pair 25/25 · AV-1 10/10 · link 8/8 (`docs/p2-stitch-apply6.md`) · display-list 210/210 (`docs/p3-aurora-fit-1.md`) |
 | upstream matching tree | **27,572 / 27,572 (100.0%)** decomp functions matched — re-verified at the pin (2026-12-02 recert, DOL `0d85744b`) |
 | compile-parses | legacy anchor `arm64_32`: **1,363 / 1,609** (FAIL=246; `tools/parse_gate.py` floor re-stamped 1,605 → 1,363 against today's measured face, teeth re-proven) · true-LP64 battery at this pin: **280 / 1,609** — the old `1,167 / 1,680` headline is a pre-pin number and does not reproduce here; the LP64 leg is dominated by the NJS-shadow adjudication wave (`Angle3` 538 files, `NJS_OBJECT_size` negative-array 662 files) that was never run (`docs/p3-repro-1.md` §4) |
 | layout-waiver machine | **2,558 waived / 1,553 types**, fail-closed, header pinned at `b98aea33`; live disk-meter `build/waivers/waiver-status.txt` |
@@ -100,13 +100,16 @@ Game logic arrives only as byte-verbatim slices extracted from the pinned decomp
 build time; guarded generators fail loud on drift, host code supplies prelude seams and
 never re-authors game logic, and golden values are hand-traced from the era PPC
 disassembly so a test can't share a bug with the code it tests. Big-endian trouble is
-bounded and measured: 629 hazard files indexed (`tools/be_scan.py`), byte-true swap
+bounded and measured: 629 hazard files indexed on a 2026-11-26 scan basis (`tools/be_scan.py`; the index predates the pin, regeneration pending), byte-true swap
 layer at 38/38 under UBSan.
 
-Known leftovers, named and owned: the LP64 parse failures partition into the NJS handle
-wall (485), FloorPop (9), musyx (2), and a 17-TU tail; the inert-supply side holds
-adapter-queue work (169 rows / 673 sites) and runtime-gated handle rows (258). Packets,
-PppFrame, MWCC-asm, and musyx-main are already landed.
+Known leftovers, named and owned: the live LP64 parse failures at this pin are dominated
+by the NJS-shadow adjudication wave — `Angle3` 538 files and `NJS_OBJECT_size`
+negative-array 662 files (FAIL=1,329 of 1,609; `docs/p3-repro-1.md` §4); the older
+485/9/2/17 = 513 partition is the apply-8 arm64_32 first-error face
+(`docs/p2-public-audit-1.md:17`), not LP64. The inert-supply side holds adapter-queue
+work (169 rows / 673 sites) and runtime-gated handle rows (258). Packets, PppFrame,
+MWCC-asm, and musyx-main are already landed.
 
 ## The era pin
 
@@ -121,10 +124,11 @@ compiler debt), `#453` (`dc5a778372`, naming after the Trial/Xbox/DC/PC versions
 helper-fragment fold, merged 2026-12-23) on top of the `#432`–`#447` band.
 **Two upstream PRs are open** (measured today): `#457` (ready, MERGEABLE, exactly on
 the tip) and `#455` (draft) — so the old land-or-die hold is back in force.
-Census value-safety is proven through `#447` (`#435`–`#447`, 2,567+ files, zero numeric
-deltas, table values 46/46 identical; only raw line-number cites went stale — fleet census
-N1-BAND-CENSUS-441.md); the **`#448`–`52d1eb4b9c` band has not been censused**, and that
-census is the gate on the bump. The standing rule is unchanged — **one bump at the next
+Census value-safety is proven for `#435`–`#441` (2,567 files, zero numeric deltas, table
+values 46/46 identical; only raw line-number cites went stale — fleet census
+N1-BAND-CENSUS-441.md); the **`#442`–`#447` and `#448`–`52d1eb4b9c` bands have no
+value-safety census** (the latter has a structural census only, fleet
+`R2-band-census.md`), and that census is the gate on the bump. The standing rule is unchanged — **one bump at the next
 seat-clear, never onto a tip an open mergeable PR sits on exactly** — and that condition
 now fires (`#457` open, MERGEABLE, sitting exactly on the current tip), so the bump is
 **not armed**: census the band, wait for `#457` to land or die, then bump straight to
